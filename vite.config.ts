@@ -1,0 +1,56 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+import { PerformancePage } from './src/performance/PerformancePage';
+import type { PerformanceReport } from './src/performance/report';
+import { searchImplementationSha256 } from './scripts/search-fingerprint';
+
+const firebaseConfig = JSON.parse(readFileSync(new URL('./firebase.json', import.meta.url), 'utf8'));
+const securityHeaders = Object.fromEntries(firebaseConfig.hosting.headers[0].headers.map(
+  ({ key, value }: { key: string; value: string }) => [key, value],
+));
+const homeEntry = fileURLToPath(new URL('./index.html', import.meta.url));
+const performanceEntry = fileURLToPath(new URL('./search-performance/index.html', import.meta.url));
+const reportPath = fileURLToPath(new URL('./public/data/search-performance.json', import.meta.url));
+const benchmarkQuestions = 'virtual:benchmark-questions';
+
+function readPerformanceReport(): PerformanceReport {
+  return JSON.parse(readFileSync(reportPath, 'utf8'));
+}
+
+export default defineConfig({
+  plugins: [tailwindcss(), {
+    name: 'asknownyc-search-performance',
+    resolveId(id) {
+      if (id === benchmarkQuestions) return '\0' + id;
+    },
+    load(id) {
+      if (id !== '\0' + benchmarkQuestions) return;
+      this.addWatchFile(reportPath);
+      const questions = readPerformanceReport().questions
+        .filter(row => row.scope === 'covered')
+        .map(({ id, question }) => ({ id, question }));
+      return 'export default ' + JSON.stringify(questions);
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        if (ctx.filename !== performanceEntry) return html;
+        const report = readPerformanceReport();
+        const manifest = JSON.parse(readFileSync(new URL('./public/data/manifest.json', import.meta.url), 'utf8'));
+        if (report.indexVersion !== manifest.version || report.sectionTextSha256 !== manifest.sectionTextSha256 || report.askNowSearchSha256 !== searchImplementationSha256()) {
+          throw new Error('The corpus or ranker has changed. Run npm run evaluate -- --write to refresh the performance report.');
+        }
+        return html.replace('<!--performance-report-->', () => renderToStaticMarkup(createElement(PerformancePage, { report })));
+      },
+    },
+  }],
+  build: { rollupOptions: { input: { home: homeEntry, performance: performanceEntry } } },
+  esbuild: { jsx: 'automatic' },
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
+  preview: { headers: securityHeaders },
+});

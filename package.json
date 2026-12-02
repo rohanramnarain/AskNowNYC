@@ -1,0 +1,40 @@
+{
+  "name": "asknownyc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "ingest": "node scripts/ingest.mjs",
+    "evaluate": "vite-node scripts/evaluate.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "@mlc-ai/web-llm": "0.2.79",
+    "@tailwindcss/vite": "4.3.5",
+    "lucide-react": "0.575.0",
+    "minisearch": "7.2.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "happy-dom": "21.0.4",
+    "typescript": "~5.9.3",
+    "vite": "6.4.6",
+    "vite-node": "^3.2.4",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "sharp": "0.35.5"
+  }
+}

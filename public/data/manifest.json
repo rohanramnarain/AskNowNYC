@@ -1,0 +1,50 @@
+{
+  "version": "f6d4ab8bd3c39886",
+  "versionDate": "2026-11-27",
+  "sectionCount": 300,
+  "sectionTextSha256": "1fa49bae544e1331fa59c5b2087480d39213c8434ad8ce5a59ba453b015a4960",
+  "passageCount": 1455,
+  "passages": "passages-f6d4ab8bd3c39886.json",
+  "embeddings": "embeddings-f6d4ab8bd3c39886.i8",
+  "embedding": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "dtype": "q8",
+    "dimension": 384,
+    "pooling": "mean",
+    "normalized": true
+  },
+  "upstream": {
+    "repository": "https://github.com/BetaNYC/nyc-charter-laws-rules",
+    "revision": "c12ccc8ff95eb4cb225b0884fe95896c60ae90e4"
+  },
+  "corpora": [
+    {
+      "id": "charter",
+      "name": "NYC Charter",
+      "selectedSections": 50,
+      "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
+      "indexedAt": "2026-11-26T11:07:21.962Z",
+      "sectionCount": 856,
+      "sha256": "e8b1592944cbfb5056403c85ab88caca223c301a6226daec319585898ba0ecab"
+    },
+    {
+      "id": "admin_code",
+      "name": "NYC Administrative Code",
+      "selectedSections": 242,
+      "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
+      "indexedAt": "2026-11-27T02:49:16.487Z",
+      "sectionCount": 12995,
+      "sha256": "ad85bae8c4c10073be95f8bbdb51e347e811bbcf6d3233bd52d6db6323a96d0d"
+    },
+    {
+      "id": "rules",
+      "name": "Rules of the City of New York",
+      "selectedSections": 8,
+      "currentThrough": "Current through rules effective November 29, 2026.",
+      "indexedAt": "2026-11-27T02:49:32.628Z",
+      "sectionCount": 8786,
+      "sha256": "f9746de2e7d586c48bfd4ff63dc791adbc05c860534f88631555a765e2ffedfd"
+    }
+  ]
+}

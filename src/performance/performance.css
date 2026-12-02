@@ -1,0 +1,62 @@
+.report-hero { position: relative; overflow: hidden; }
+.report-hero::after { content: ''; position: absolute; inset: 0 0 0 58%; opacity: .24; background-image: radial-gradient(circle, #a9d38b 1px, transparent 1.5px); background-size: 10px 10px; mask-image: linear-gradient(100deg, transparent 10%, black); pointer-events: none; }
+.report-hero .hero-inner { position: relative; z-index: 1; padding-block: clamp(2rem, 5vw, 4.05rem) clamp(1.8rem, 3.7vw, 2.9rem); }
+.report-hero h1 { font-size: clamp(2.85rem, 7vw, 6rem); }
+.report-hero .hero-kicker span { display: inline-block; width: 1.3rem; height: 3px; background: var(--color-lime); }
+.report-hero .hero-description { max-width: 48rem; }
+.run-date { color: #d4e8c9; font-size: .9rem; margin-top: 1.05rem; }
+.report-content { padding-block: clamp(2rem, 4vw, 3.1rem) 3.2rem; }
+.performance h2 { font-size: clamp(1.85rem, 3.3vw, 2.55rem); }
+.performance h3 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 730; letter-spacing: -.025em; }
+.report-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: clamp(1.6rem, 5vw, 4rem); align-items: start; }
+.report-content p { color: var(--color-muted); }
+.report-summary > p, .report-section > p { line-height: 1.55; margin-top: .65rem; }
+.report-content a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .17em; }
+.report-content a:hover { color: #10442e; text-decoration-thickness: 2px; }
+.performance table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 1rem; }
+.performance table th, .performance table td { border-bottom: 1px solid var(--color-line); }
+.performance thead { background: #e5efdc; }
+.performance thead th { color: #334e3a; font-size: .875rem; font-weight: 700; }
+.performance th:first-child { text-align: left; }
+.score-table, .questions-table { background: var(--color-card); }
+.score-table td, .score-table th { text-align: center; padding: .7rem .9rem; }
+.score-table td strong { font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 730; letter-spacing: -.045em; line-height: 1.2; }
+.score-table small { display: block; color: var(--color-muted); font-size: .875rem; font-weight: 400; }
+.report-summary .report-finding { margin-top: .8rem; color: var(--color-ink); font-weight: 660; }
+.rank-changes { margin-top: 1.4rem; }
+.rank-changes li { margin-top: .45rem; }
+.rank-changes li span { margin-left: .5rem; white-space: nowrap; color: var(--color-muted); font-size: .9rem; }
+.control-note { margin-top: .6rem; font-size: .9rem; }
+.shared-misses { font-size: .95rem; }
+.launch-limits { border: 1px solid #c4d5bc; border-top: 3px solid #719957; background: #edf3e7; padding: 1.05rem 1.25rem 1.2rem; border-radius: .65rem; }
+.launch-limits h2 { font-size: 1.55rem; }
+.launch-limits dt { margin-top: .85rem; font-weight: 720; }
+.launch-limits dd { color: var(--color-muted); margin-top: .12rem; font-size: .95rem; line-height: 1.45; }
+.report-section { margin-top: 2.4rem; border-top: 1px solid var(--color-line); padding-top: 1.7rem; scroll-margin-top: .85rem; }
+.questions-table thead th { padding: .65rem .8rem; }
+.questions-table tbody th { padding: .8rem; font-weight: 400; }
+.questions-table td { text-align: center; padding: .6rem .45rem; }
+.questions-table th:not(:first-child) { width: 16%; }
+.questions-table tr:target { background: #e6f3c8; }
+.question-id, .question-text, .expected-law { display: block; }
+.question-id { font-size: .8rem; color: var(--color-muted); font-weight: 640; }
+.question-text { font-weight: 640; margin-block: .12rem; }
+.expected-law { color: var(--color-muted); font-size: .88rem; }
+.rank-number { font-weight: 730; color: var(--color-accent); }
+.rank-excluded, .rank-miss { font-size: .88rem; color: var(--color-muted); }
+.rank-miss { color: #845724; }
+.report-notes { max-width: 56rem; }
+.report-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; padding-block: .35rem; }
+.report-links a { font-weight: 650; }
+.report-notes .build-id { font-size: .88rem; overflow-wrap: anywhere; }
+@media (max-width: 46rem) {
+  .report-overview { grid-template-columns: 1fr; }
+  .rank-changes li span { display: block; margin-left: 0; }
+}
+@media (max-width: 30rem) {
+  .report-hero h1 span { display: block; }
+  .score-table td, .score-table th { padding: .55rem .45rem; }
+  .questions-table thead th, .questions-table tbody th, .questions-table td { padding: .55rem .35rem; }
+  .questions-table th:not(:first-child) { width: 20%; }
+  .questions-table thead th, .questions-table td { font-size: .83rem; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,20 @@
+{
+  "charter": {
+    "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
+    "indexedAt": "2026-11-26T11:07:21.962Z",
+    "sectionCount": 856,
+    "sha256": "e8b1592944cbfb5056403c85ab88caca223c301a6226daec319585898ba0ecab"
+  },
+  "admin_code": {
+    "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
+    "indexedAt": "2026-11-27T02:49:16.487Z",
+    "sectionCount": 12995,
+    "sha256": "ad85bae8c4c10073be95f8bbdb51e347e811bbcf6d3233bd52d6db6323a96d0d"
+  },
+  "rules": {
+    "currentThrough": "Current through rules effective November 29, 2026.",
+    "indexedAt": "2026-11-27T02:49:32.628Z",
+    "sectionCount": 8786,
+    "sha256": "f9746de2e7d586c48bfd4ff63dc791adbc05c860534f88631555a765e2ffedfd"
+  }
+}
