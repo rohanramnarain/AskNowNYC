@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ConversationReply, type Answer, type SearchRun } from './ConversationReply';
 import { ExampleQuestions } from './ExampleQuestions';
 import { claimMatchesSources, type GroundedClaim } from './ai/grounding';
-import { lawLocationMatchesSources } from './ai/law-location';
+import { findLawLocation, lawLocationMatchesSources } from './ai/law-location';
+import { statutoryAnswer, statutoryTopic } from './ai/statutory-answers';
 import { useLocalModel } from './ai/useLocalModel';
 import { isCitationLookup, readMode, rememberMode, type SearchMode } from './ai/search-mode';
 import { ModePicker } from './ai/SearchControls';
@@ -14,8 +15,8 @@ import { SiteHeader } from './SiteHeader';
 function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
   return (
     <>
-      <p>The prototype covers selected portions of the NYC Charter, Administrative Code, and Rules of the City of New York. It focuses on housing, public spaces, city government, and business. The collection is a snapshot and may omit laws, amendments, definitions, or exceptions relevant to a particular question.</p>
-      {metadata && <p>{metadata.sectionCount.toLocaleString()} sections, {metadata.passageCount.toLocaleString()} passages. Snapshot dated {metadata.versionDate}. Index version <code>{metadata.version}</code>.</p>}
+      <p>The prototype covers selected portions of the NYC Charter, Administrative Code, and Rules of the City of New York, including housing, parks, sanitation, traffic, noise, city government, and business. The collection is a snapshot and may omit laws, amendments, definitions, or exceptions relevant to a particular question.</p>
+      {metadata && <p>{metadata.sectionCount.toLocaleString()} sections with full text, {metadata.passageCount.toLocaleString()} passages. {metadata.catalogCount?.toLocaleString()} catalog records link to the publisher. Snapshot dated {metadata.versionDate}. Index version <code>{metadata.version}</code>.</p>}
       {metadata && <ul className="corpus-list">{metadata.corpora.map((corpus) => <li key={corpus.id}><strong>{corpus.name}</strong> · {corpus.selectedSections} sections. {corpus.currentThrough.replace(/,$/, '.')}</li>)}</ul>}
       <p>Source data by <a href="https://github.com/BetaNYC/nyc-charter-laws-rules" target="_blank" rel="noreferrer">BetaNYC</a>, based on the city’s law publications from <a href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview" target="_blank" rel="noreferrer">American Legal Publishing</a>.</p>
       <p>BetaNYC converted the publisher’s XML and derived citations from headings. AskNowNYC independently selected and split these sections for search. The legal accuracy of AI answers is untested.</p>
@@ -31,10 +32,17 @@ export function App() {
   const [run, setRun] = useState<SearchRun>();
   const [mode, setMode] = useState<SearchMode>(readMode);
   const [keepModelReady, setKeepModelReady] = useState(false);
-  const wantsAnswer = Boolean(run && !run.lookup && run.phase !== 'error' && mode === 'ai');
-  const { state: model, retry } = useLocalModel(wantsAnswer || (!run && mode === 'ai' && keepModelReady));
-  const engine = model.status === 'ready' ? model.engine : undefined;
+  const ruleTopic = run && !run.lookup && mode === 'ai' && statutoryTopic(run.question);
   const [answer, setAnswer] = useState<Answer>();
+  const sourcePassages = run?.phase === 'done' && !run.lookup && mode === 'ai'
+    ? [...run.hits.map(hit => hit.passage), ...(run.related ?? [])] : undefined;
+  const rule = sourcePassages && run && ruleTopic ? statutoryAnswer(run.question, sourcePassages) : undefined;
+  const location = sourcePassages && run && !ruleTopic ? findLawLocation(run.question, sourcePassages) : null;
+  const wantsAnswer = Boolean(sourcePassages && !ruleTopic && !location && run?.canAnswer !== false);
+  const { state: model, retry } = useLocalModel(wantsAnswer || (mode === 'ai' && keepModelReady));
+  const engine = model.status === 'ready' ? model.engine : undefined;
+  const visibleAnswer: Answer | undefined = rule ? { ...rule, claims: rule.status === 'answered' ? rule.claims : [] }
+    : location ? { status: 'answered', claims: [location] } : answer;
   const worker = useRef<Worker | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLTextAreaElement>(null);
@@ -55,7 +63,7 @@ export function App() {
       setRun((current) => {
         if (current?.id !== data.id) return current;
         if (data.type === 'error') return { ...current, phase: 'error', notice: data.message };
-        return { ...current, hits: data.hits, related: data.related, phase: data.done ? 'done' : 'semantic', mode: data.mode, evidence: data.evidence, notice: data.notice };
+        return { ...current, hits: data.hits, related: data.related, references: data.references, canAnswer: data.canAnswer, phase: data.done ? 'done' : 'semantic', mode: data.mode, evidence: data.evidence, notice: data.notice };
       });
     };
     instance.onerror = () => {
@@ -72,7 +80,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!run || run.phase !== 'done' || !engine) return;
+    if (!run || run.phase !== 'done' || !engine || !wantsAnswer) return;
     if (!run.evidence) {
       setAnswer({ status: 'insufficient', claims: [] });
       return;
@@ -99,13 +107,14 @@ export function App() {
       ++answerSequence.current;
       engine.interrupt();
     };
-  }, [run, engine]);
+  }, [run, engine, wantsAnswer]);
 
   function search(input: string) {
     const query = input.trim();
     if (!query || query.length > 500) return;
     ++answerSequence.current;
     engine?.interrupt();
+    setKeepModelReady(Boolean(engine && answer?.status !== 'error'));
     if (model.status === 'error') retry();
     setQuestion(query);
     setAnswer(undefined);
@@ -149,7 +158,9 @@ export function App() {
 
   const selectedMode = model.status === 'unavailable' ? 'sources' : mode;
   const aiLabel = { checking: 'Checking AI', idle: selectedMode === 'ai' ? 'Local AI' : 'Sources only', unavailable: 'AI unavailable', loading: 'Loading local AI', ready: 'AI ready', error: 'AI unavailable' }[model.status];
-  const modeHelp = model.status === 'unavailable' ? model.reason + ' You can search the sources here.'
+  const modeHelp = ruleTopic || location ? 'This reply comes directly from the legal text.'
+    : !run?.lookup && run?.canAnswer === false ? 'Read the matching sources for this question.'
+    : model.status === 'unavailable' ? model.reason + ' You can search the sources here.'
     : selectedMode === 'sources' ? 'Search the legal text without loading the AI model.'
     : model.status === 'loading' ? 'Loading local AI on this device.'
     : model.status === 'ready' ? 'Local AI is ready on this device.'
@@ -159,7 +170,7 @@ export function App() {
   const preparingAnswer = wantsAnswer && model.status === 'ready' && run?.phase === 'done' && !answer;
   const reading = preparingAnswer || answer?.status === 'streaming';
   const canClearQuestion = run?.phase === 'error' || (run?.phase === 'done'
-    && (run.lookup || selectedMode === 'sources' || model.status === 'error' || (answer && answer.status !== 'streaming')));
+    && (run.lookup || run.canAnswer === false || selectedMode === 'sources' || model.status === 'error' || (visibleAnswer && visibleAnswer.status !== 'streaming')));
   const buttonBusy = sameQuestion && (model.status === 'loading' || reading || run?.phase === 'searching' || run?.phase === 'semantic');
   const buttonLabel = !buttonBusy ? 'Search laws' : model.status === 'loading' ? 'Loading local AI…' : reading ? 'Reading sources…' : 'Searching…';
   return (
@@ -196,7 +207,7 @@ export function App() {
                 </div>
                 <p id="mode-help" className="mode-help">{modeHelp}</p>
               </form>
-              {run ? <ConversationReply key={run.id} run={run} answer={answer} model={model} mode={selectedMode}
+              {run ? <ConversationReply key={run.id} run={run} answer={visibleAnswer} ruleSummary={Boolean(ruleTopic)} model={model} mode={selectedMode}
                 editedQuestion={question} onUseSources={() => changeMode('sources')}
                 onNewQuestion={canClearQuestion ? clearQuestion : undefined}
                 onRetry={() => { setAnswer(undefined); retry(); }}

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { checkLocalAI, createLocalAI, type LocalAI } from './ai/client';
 import { describeProgress, isCitationLookup } from './ai/search-mode';
-import type { Passage, SearchEvent, SearchRequest } from './search/types';
+import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './search/types';
 import type { PerformanceReport } from './performance/report';
 
 vi.mock('./ai/client', () => ({ checkLocalAI: vi.fn(), createLocalAI: vi.fn() }));
@@ -134,30 +134,57 @@ function pendingModel() {
 }
 
 describe('local AI in the search flow', () => {
-  it('starts exactly once from Search laws, shows real progress and sources, and answers the newest question', async () => {
+  it('starts once for the newest eligible search and shows model progress with the sources', async () => {
     const ready = pendingModel();
     await mount();
     expect(createLocalAI).not.toHaveBeenCalled();
     expect(host.querySelector('#mode-help')?.textContent).toContain('900 MB');
     await ask('Who adopts the budget?');
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: 'Who adopts the budget?' });
-    expect(createLocalAI).toHaveBeenCalledTimes(1);
+    expect(createLocalAI).not.toHaveBeenCalled();
     const reply = host.querySelector('.query')?.nextElementSibling;
     expect(reply?.classList.contains('conversation-reply')).toBe(true);
     expect(reply?.querySelector('.reply-activity')).toBeTruthy();
     expect(document.activeElement).toBe(reply?.querySelector('h2'));
+    await ask('Which office is independent?', true);
+    await act(() => { publish(1); publish(2); });
+    expect(createLocalAI).toHaveBeenCalledTimes(1);
     const [progress] = vi.mocked(createLocalAI).mock.calls[0];
     await act(() => {
       progress({ text: 'Fetching param cache[3/12]: 78MB fetched.', progress: 0.23, timeElapsed: 2 });
-      publish(1);
     });
     expect(host.querySelector('progress')?.value).toBe(0.23);
     expect(host.querySelector('.load-stage')?.textContent).toContain('78 MB downloaded · 23%');
     expect(host.querySelector('.source-card')).toBeTruthy();
-    await ask('Which office is independent?', true);
-    expect(createLocalAI).toHaveBeenCalledTimes(1);
-    await act(() => { publish(1); publish(2); ready(engine); });
+    await act(() => ready(engine));
     expect(engine.answer).toHaveBeenCalledExactlyOnceWith('Which office is independent?', [passage], expect.any(Function));
+  });
+
+  it('gives the cited snow rule immediately on browsers without WebGPU', async () => {
+    const data: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${data.passages}`, 'utf8'));
+    const snow = passages.filter(passage => passage.citation === '§ 16-123');
+    vi.mocked(checkLocalAI).mockResolvedValue({ supported: false, reason: 'No WebGPU.' });
+    await mount();
+    await ask('How soon after a snowstorm do I have to shovel the sidewalk outside my building?');
+    await act(() => publish(1, snow));
+    expect(createLocalAI).not.toHaveBeenCalled();
+    const reply = host.querySelector('.conversation-reply')!;
+    expect(reply.querySelector('h2')?.textContent).toBe('Rule summary');
+    expect(reply.querySelector('.answer-point')?.textContent).toContain('4 hours after the snow stops');
+    expect(reply.querySelector('.citation-button')?.textContent).toContain('16-123');
+  });
+
+  it('shows a catalog link and skips the model when only the citation is available', async () => {
+    await mount();
+    await ask('NYC Charter § 292');
+    await act(() => worker.onmessage?.({ data: {
+      type: 'results', id: 1, done: true, mode: 'exact', evidence: false, hits: [], canAnswer: false,
+      references: [{ id: 'charter:292', title: 'Sinking fund', citation: 'NYC Charter § 292', sourceUrl: 'https://codelibrary.amlegal.com/' }],
+    } }));
+    expect(createLocalAI).not.toHaveBeenCalled();
+    expect(host.querySelector('.catalog-references a')?.textContent).toBe('Sinking fund');
+    expect(host.querySelector('.answer-point')).toBeNull();
   });
 
   it('honors source-only searches, cancels a pending model, and ignores its late completion', async () => {

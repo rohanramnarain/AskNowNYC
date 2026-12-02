@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "ingest": "node scripts/ingest.mjs",
-    "evaluate": "vite-node scripts/evaluate.ts"
+    "evaluate": "vite-node scripts/evaluate.ts",
+    "evaluate:new": "vite-node scripts/evaluate-new.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

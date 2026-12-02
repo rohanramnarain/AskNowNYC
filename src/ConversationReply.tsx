@@ -5,15 +5,15 @@ import { LoadingModel, PendingLine } from './ai/SearchControls';
 import type { SearchMode } from './ai/search-mode';
 import type { ModelState } from './ai/useLocalModel';
 import type { RankedPassage } from './search/retrieval';
-import type { Passage } from './search/types';
+import type { CatalogReference, Passage } from './search/types';
 
-export type SearchRun = { id: number; question: string; lookup: boolean; hits: RankedPassage[]; related?: Passage[]; phase: 'searching' | 'semantic' | 'done' | 'error'; mode?: 'hybrid' | 'keyword' | 'exact'; evidence?: boolean; notice?: string };
+export type SearchRun = { id: number; question: string; lookup: boolean; hits: RankedPassage[]; related?: Passage[]; references?: CatalogReference[]; canAnswer?: boolean; phase: 'searching' | 'semantic' | 'done' | 'error'; mode?: 'hybrid' | 'keyword' | 'exact'; evidence?: boolean; notice?: string };
 export type Answer = { status: 'streaming' | 'answered' | 'insufficient' | 'invalid' | 'stopped' | 'error'; claims: GroundedClaim[] };
 
 function legalReference(passage: Passage) {
-  if (passage.titleNumber && passage.corpus === 'Rules of the City of New York') return `${passage.titleNumber} RCNY ${passage.citation}`;
-  const book = passage.corpus === 'NYC Administrative Code' ? 'NYC Admin. Code' : passage.corpus;
-  return `${book} ${passage.citation}`;
+  const book = passage.titleNumber && passage.corpus === 'Rules of the City of New York' ? `${passage.titleNumber} RCNY`
+    : passage.corpus === 'NYC Administrative Code' ? 'NYC Admin. Code' : passage.corpus;
+  return `${book} ${passage.citation}${passage.subdivision ? ` ${passage.subdivision}` : ''}`;
 }
 
 function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; index: number; evidence?: GroundedClaim; onBack: () => void }) {
@@ -44,6 +44,7 @@ function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; inde
 interface ReplyProps {
   run: SearchRun;
   answer?: Answer;
+  ruleSummary?: boolean;
   model: ModelState;
   mode: SearchMode;
   editedQuestion: string;
@@ -54,13 +55,14 @@ interface ReplyProps {
   onNewQuestion?: () => void;
 }
 
-export function ConversationReply({ run, answer, model, mode, editedQuestion, onUseSources, onRetry, onStop, onEdit, onNewQuestion }: ReplyProps) {
+export function ConversationReply({ run, answer, ruleSummary, model, mode, editedQuestion, onUseSources, onRetry, onStop, onEdit, onNewQuestion }: ReplyProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCitation = useRef<HTMLButtonElement>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>();
   const [selectedEvidence, setSelectedEvidence] = useState<GroundedClaim>();
-  const showAnswer = mode === 'ai' && !run.lookup && run.phase !== 'error';
   const isLocation = answer?.claims[0]?.kind === 'location';
+  const showAI = mode === 'ai' && !run.lookup && !ruleSummary && !isLocation && run.canAnswer !== false && run.phase !== 'error';
+  const showAnswer = showAI || Boolean(isLocation) || (ruleSummary && run.phase === 'done');
   const failedAnswer = answer && ['insufficient', 'invalid', 'error', 'stopped'].includes(answer.status);
   const expanded = sourcesExpanded ?? (!showAnswer || model.status === 'error' || Boolean(failedAnswer));
   const searching = run.phase === 'searching' || run.phase === 'semantic';
@@ -109,25 +111,26 @@ export function ConversationReply({ run, answer, model, mode, editedQuestion, on
     requestAnimationFrame(() => lastCitation.current?.focus());
   }
 
-  const loading = showAnswer && model.status === 'loading';
+  const loading = showAI && model.status === 'loading';
   const streaming = showAnswer && answer?.status === 'streaming';
-  const pendingText = showAnswer && model.status === 'checking' ? 'Checking this device for local AI…'
-    : showAnswer && model.status === 'ready' && run.phase === 'done' && (!answer || (streaming && !answer.claims.length)) ? 'Reading the law and checking your answer…'
+  const pendingText = showAI && model.status === 'checking' ? 'Checking this device for local AI…'
+    : showAI && model.status === 'ready' && run.phase === 'done' && (!answer || (streaming && !answer.claims.length)) ? 'Reading the law and checking your answer…'
     : searching && !loading ? (run.phase === 'semantic' ? 'Comparing related legal passages…' : 'Searching NYC laws…')
     : undefined;
   const sourceListId = 'reply-sources-' + run.id;
   return (
     <section className="conversation-reply" aria-labelledby="reply-title">
       <div className="reply-head">
-        <span className="reply-avatar" aria-hidden="true">{showAnswer ? <Sparkles size={19} /> : <BookOpen size={19} />}</span>
-        <h2 id="reply-title" ref={heading} tabIndex={-1}>{isLocation ? 'Law location' : showAnswer ? 'Plain-English answer' : run.lookup ? 'Citation lookup' : 'Legal sources'}</h2>
+        <span className="reply-avatar" aria-hidden="true">{showAI ? <Sparkles size={19} /> : <BookOpen size={19} />}</span>
+        <h2 id="reply-title" ref={heading} tabIndex={-1}>{isLocation ? 'Law location' : ruleSummary ? 'Rule summary' : showAI ? 'Plain-English answer' : run.lookup ? 'Citation lookup' : 'Legal sources'}</h2>
         {streaming && <button className="text-button" type="button" onClick={onStop}>Stop</button>}
       </div>
       {editedQuestion.trim() !== run.question && <p className="reply-question">Reply to “{run.question}”</p>}
       {pendingText && <PendingLine text={pendingText} />}
       {loading && <LoadingModel progress={model.progress} onCancel={onUseSources} />}
-      {showAnswer && model.status === 'error' && <div className="answer-card"><h3>Local AI couldn’t load</h3><p>{model.reason}</p><button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></div>}
-      {!run.lookup && model.status === 'unavailable' && <p role="status" className="inline-note"><strong>Showing sources only.</strong> {model.reason}</p>}
+      {!ruleSummary && !run.lookup && run.canAnswer === false && mode === 'ai' && <p className="inline-note" role="status">The available evidence supports a source search for this question.</p>}
+      {showAI && model.status === 'error' && <div className="answer-card"><h3>Local AI couldn’t load</h3><p>{model.reason}</p><button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></div>}
+      {!ruleSummary && !run.lookup && model.status === 'unavailable' && <p role="status" className="inline-note"><strong>Showing sources only.</strong> {model.reason}</p>}
       {showAnswer && answer && <div className="answer-card answer-content" aria-live="polite" aria-relevant="additions text">
         {answer.status === 'insufficient' && <p>{run.evidence
           ? 'The retrieved passages do not provide enough evidence to answer this question.'
@@ -154,7 +157,11 @@ export function ConversationReply({ run, answer, model, mode, editedQuestion, on
         <span className="result-state">{sourceMode}{citedRelated.length > 0 ? ' · Includes cited subdivisions' : ''}</span>
         <div className="sources" id={sourceListId} hidden={!expanded}>{sources.map((hit, i) => <SourceCard key={hit.passage.id} hit={hit} index={i} onBack={returnToAnswer} evidence={selectedEvidence?.sourceId === hit.passage.id ? selectedEvidence : undefined} />)}</div>
       </div>}
-      {run.phase === 'done' && !run.hits.length && <div className="empty-state"><FileSearch size={20} aria-hidden="true" /><p>No passages matched within the prototype’s coverage.</p><button type="button" className="text-button" onClick={onEdit}>Edit question</button></div>}
+      {Boolean(run.references?.length) && <section className="catalog-references" aria-label="Law catalog references">
+        <h3>{run.mode === 'exact' ? 'Read the law' : 'More law titles'}</h3>
+        <ul>{run.references?.map(reference => <li key={reference.id}><a href={reference.sourceUrl} target="_blank" rel="noreferrer">{reference.title}</a><small>{reference.citation}</small></li>)}</ul>
+      </section>}
+      {run.phase === 'done' && !run.hits.length && !run.references?.length && <div className="empty-state"><FileSearch size={20} aria-hidden="true" /><p>No passages matched within the prototype’s coverage.</p><button type="button" className="text-button" onClick={onEdit}>Edit question</button></div>}
     </section>
   );
 }

@@ -8,9 +8,9 @@ const MAX_EXCERPT_BYTES = 1000;
 const utf8 = new TextEncoder();
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 
-export interface EvidencePassage { id: string; citation: string; text: string; title?: string; corpus?: string; }
+export interface EvidencePassage { id: string; citation: string; text: string; title?: string; corpus?: string; titleNumber?: string; subdivision?: string; }
 export interface Excerpt { sourceId: string; quote: string; guidance?: { task: string; required?: string[] }; }
-export interface GroundedClaim extends Excerpt { text: string; kind?: 'location'; }
+export interface GroundedClaim extends Excerpt { text: string; kind?: 'location' | 'rule'; }
 export type GroundedAnswer =
   | { status: 'answered'; claims: GroundedClaim[] }
   | { status: 'insufficient' }
@@ -49,21 +49,15 @@ function excerptsFrom(text: string) {
 
 const sidewalkShedTerm = /\bsidewalk shed permits? shall be issued for a period of \d+ days?[^.]*\./i;
 const generalVendorLicense = /\bunlawful for any individual to act as a general vendor without having first obtained a license\b.*\bexcept that\b/i;
-const offLeashSchedule = /\bmay be unleashed within a designated park\b.*?\bopening until (\d{1,2}(?::\d\d)?\s+a\.m\.) and from (\d{1,2}(?::\d\d)?\s+p\.m\.) until the park closes/i;
 const sidewalkLicenseQuestion = /^(?:do (?:i|you|we) need a licen[cs]e|is a licen[cs]e required) to (?:sell|vend) (?:(?:non-food|retail) )?(?:goods|merchandise)\b/i;
 const publicVendingLocation = /^(?:on (?:a|an|the) (?:nyc |new york city )?(?:sidewalk|street)|in (?:a|an|the) (?:nyc |new york city )?public space)(?: in (?:nyc|new york city))?[.!?]*$/i;
-const parkHoursQuestion = /^(?:when (?:are|can|may) dogs? (?:be |go )?(?:allowed |permitted )?(?:off[ -]leash|unleashed)|what are (?:the )?off[ -]leash hours(?: for dogs)?)(?: in (?:designated )?(?:nyc |new york city )?parks?)?[.!?]*$/i;
 
 const vendorSystem = 'Explain the quoted law in two short sentences for someone considering selling goods on the sidewalk. Lead with whether a general vendor normally needs a license. Describe the exception for selling only written material, and preserve the limit on selling other items that require a license. Use plain English. Omit citations.';
-const parkSystem = 'You are explaining a city park rule in plain English. Use two short sentences. Start with both off-leash time windows and the kind of area where they apply. Then explain any license, rabies vaccination and owner-control requirements.';
 
 function answerFocus(question: string) {
   const vending = sidewalkLicenseQuestion.exec(question.trim());
   if (vending && publicVendingLocation.test(question.trim().slice(vending[0].length).trim())) {
     return { clause: generalVendorLicense, system: vendorSystem, question: 'What does the quoted rule say about a license for general vendors and the exception for written materials?' };
-  }
-  if (parkHoursQuestion.test(question.trim())) {
-    return { clause: offLeashSchedule, system: parkSystem, question };
   }
   return undefined;
 }
@@ -74,6 +68,12 @@ function permitTermEvidence(question: string, passages: readonly EvidencePassage
     const quote = passage.text.match(sidewalkShedTerm)?.[0];
     return quote ? [{ passage, parts: [quote] }] : [];
   });
+}
+
+export function scopedSelectionPrompt(question: string, passages: readonly EvidencePassage[]) {
+  const focus = answerFocus(question);
+  const supported = focus ? passages.filter(passage => focus.clause.test(passage.text)) : [];
+  return makeSelectionPrompt(question, supported);
 }
 
 export function makeSelectionPrompt(question: string, passages: readonly EvidencePassage[]): SelectionPrompt | null {
@@ -160,20 +160,15 @@ export function makePointPrompts(question: string, excerpt: Excerpt): PointPromp
   const focus = answerFocus(question);
   const schedule = temperatureSchedule(excerpt.quote);
   const clauses = schedule ?? [{ quote: excerpt.quote, phrases: [] }];
-  const prompts = clauses.map(({ quote: source, phrases }, i): PointPrompt => {
-    const focused = focus && focus.clause.test(source) ? focus : undefined;
-    // The schedule and first condition supply the hours and basic eligibility for the park answer.
-    const parkHours = focused?.clause === offLeashSchedule ? offLeashSchedule.exec(source)?.slice(1) : undefined;
-    const quote = parkHours ? source.split(' and shall not at any time harass', 1)[0] : source;
+  const prompts = clauses.map(({ quote, phrases }, i): PointPrompt => {
+    const focused = focus && focus.clause.test(quote) ? focus : undefined;
     const law = asData(readingCopy(quote));
     let user = focused
       ? 'Source clause: ' + law + '\nQuestion: ' + asData(focused.question)
       : 'Question: ' + asData(question) + '\nSource clause: ' + law;
     let grammar: string | undefined;
     let required: string[] = phrases;
-    if (parkHours) {
-      required = ['designated', 'open', 'clos', 'licens', 'rabies', 'control', ...parkHours];
-    } else if (focused?.clause === generalVendorLicense) {
+    if (focused?.clause === generalVendorLicense) {
       required = ['general vendor', 'licen', 'only', 'written'];
     } else if (schedule && i === 0) {
       const central = /centrally[- ]supplied heat/i.test(quote);

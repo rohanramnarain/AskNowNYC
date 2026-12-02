@@ -7,6 +7,7 @@ const penaltyTier = /\bWhere a sidewalk shed is in existence for ([^,]+), the pe
 const penaltyException = /Exception: Department penalties for sidewalk sheds in the public right-of-way[^.]+\./i;
 const smokingIndoors = /Smoking, and using electronic cigarettes, are prohibited in all enclosed areas within public places[\s\S]+?\bRestaurants\./i;
 const smokingOutdoors = /Smoking, and using electronic cigarettes, are prohibited in all indoor and outdoor areas of the following public places[\s\S]+?theatrical productions\./i;
+const homeHeat = /During the period from October first through May thirty-first, centrally-supplied heat[^:]+:\s*\(1\)[\s\S]+?\(2\)[\s\S]+?degrees Fahrenheit\./i;
 
 const directRules = [
   {
@@ -75,6 +76,18 @@ function shedPenaltyEvidence(passages: readonly EvidencePassage[]): Excerpt[] {
 
 export function findRuleEvidence(question: string, passages: readonly EvidencePassage[]): Excerpt[] | undefined {
   const query = question.trim().replace(/[?.!]+$/, '');
+  if (/\b(?:landlord|apartment|home|dwellings?|central heat)\b/i.test(query)
+    && /\b(?:heat|heating|heat season|warm|cold|temperature)\b/i.test(query)
+    && /\b(?:how (?:warm|cold)|provide heat|heat season|winter|night|midnight|minimum)\b/i.test(query)
+    && !/\b(?:water|cooling|summer|penalt\w*|fine|complaint|report|repair)\b/i.test(query)) {
+    const passage = passages.find(p => p.corpus === 'NYC Administrative Code' && p.citation === '§ 27-2029' && homeHeat.test(p.text));
+    return passage ? [{ sourceId: passage.id, quote: homeHeat.exec(passage.text)![0] }] : [];
+  }
+  if (/^who appoints (?:the |nyc.s )?police commissioner$/i.test(query)) {
+    const appointment = /(?:a|the) police commissioner who shall be appointed by the mayor\b/i;
+    const passage = passages.find(p => p.corpus === 'NYC Charter' && p.citation === '§ 431' && appointment.test(p.text));
+    return passage ? [excerpt(passage, appointment.exec(passage.text)![0], 'Who appoints the police commissioner? Give one sentence.', ['mayor', 'appoint'])] : [];
+  }
   const rule = directRules.find(rule => rule.question.test(query));
   if (rule) {
     for (const passage of passages) {

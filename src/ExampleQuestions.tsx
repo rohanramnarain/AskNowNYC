@@ -1,4 +1,4 @@
-import { Building2, CarFront, ChevronLeft, ChevronRight, Database, House, Landmark, Store, Trees } from 'lucide-react';
+import { Building2, CarFront, ChevronLeft, ChevronRight, Database, House, Landmark, Snowflake, Store, Trees } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import benchmarkQuestions from 'virtual:benchmark-questions';
 
@@ -11,6 +11,8 @@ const everyday = [
   'Q14',
   { id: 'dogs', question: 'When are dogs allowed off leash in NYC parks?' },
   'Q15',
+  { id: 'snow', question: 'How soon do I have to shovel my sidewalk after it snows?' },
+  { id: 'window-guards', question: 'Can I ask for window guards if I don’t have kids?' },
   { id: 'hot-water', question: 'How hot does the water in my apartment have to be?' },
   'Q13',
   { id: 'bedbugs', question: 'Does my landlord have to disclose past bedbugs when I sign a new lease?' },
@@ -35,6 +37,8 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
   dogs: parks,
   'hot-water': housing,
   bedbugs: housing,
+  snow: { label: 'Sidewalks', icon: Snowflake },
+  'window-guards': housing,
   vending: { label: 'Street vending', icon: Store },
   camping: parks,
   'landlord-entry': housing,

@@ -1,6 +1,7 @@
-import { hasEvidence, LegalSearch, searchLanguage, type RankedPassage } from './retrieval';
-import { relatedSectionPassages } from './related';
-import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
+import { LegalSearch, searchLanguage, type RankedPassage } from './retrieval';
+import { LegalCatalog } from './catalog';
+import { assessEvidence } from './evidence';
+import type { CatalogRecord, CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
 
 const scope = self as DedicatedWorkerGlobalScope;
 const base = new URL(`${import.meta.env.BASE_URL}data/`, scope.location.origin);
@@ -11,6 +12,7 @@ let manifestRequest: Promise<CorpusManifest> | undefined;
 let searchRequest: Promise<LegalSearch> | undefined;
 let corpusPassages: Passage[] = [];
 let vectorRequest: Promise<Int8Array> | undefined;
+let catalogRequest: Promise<LegalCatalog> | undefined;
 let latestSearch = 0;
 let semanticQueue = Promise.resolve();
 
@@ -49,6 +51,16 @@ function post(event: SearchEvent) {
   scope.postMessage(event);
 }
 
+function getCatalog(manifest: CorpusManifest) {
+  if (!manifest.catalog) return Promise.resolve(undefined);
+  catalogRequest ??= loadAsset(manifest.catalog).then(async response => {
+    const records: CatalogRecord[] = await response.json();
+    if (!Array.isArray(records) || records.length !== manifest.catalogCount) throw new Error('Invalid citation catalog.');
+    return new LegalCatalog(records);
+  }).catch(error => { catalogRequest = undefined; throw error; });
+  return catalogRequest.catch(() => undefined);
+}
+
 async function search(id: number, query: string) {
   try {
     const manifest = await getManifest();
@@ -66,7 +78,8 @@ async function search(id: number, query: string) {
     post({ type: 'metadata', metadata: manifest });
     const exact = index.citation(query);
     if (exact) {
-      post({ type: 'results', id, hits: exact.slice(0, limit), done: true, mode: 'exact', evidence: exact.length > 0 });
+      const references = exact.length ? undefined : (await getCatalog(manifest))?.exact(query);
+      if (id === latestSearch) post({ type: 'results', id, hits: exact.slice(0, limit), done: true, mode: 'exact', evidence: exact.length > 0, references, canAnswer: false });
       return;
     }
     const keyword = index.keyword(query, limit);
@@ -89,15 +102,17 @@ async function search(id: number, query: string) {
         const vector = await embedText(searchLanguage(query));
         if (id !== latestSearch) return;
         const hits = index.hybrid(query, vector, embeddings, limit);
-        publish(hits, 'hybrid');
+        await publish(hits, 'hybrid');
       } catch {
-        if (id === latestSearch) publish(keyword, 'keyword', 'Semantic search is unavailable. Keyword matches are shown.');
+        if (id === latestSearch) await publish(keyword, 'keyword', 'Semantic search is unavailable. Keyword matches are shown.');
       }
     }
 
-    function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword', notice?: string) {
-      const evidence = hasEvidence(hits, query);
-      post({ type: 'results', id, hits, done: true, mode, evidence, related: evidence ? relatedSectionPassages(hits, corpusPassages) : [], notice });
+    async function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword', notice?: string) {
+      const ranked = hits.map(hit => hit.passage);
+      const { evidence, related, canAnswer } = assessEvidence(query, hits, corpusPassages);
+      const references = canAnswer ? undefined : (await getCatalog(manifest))?.titles(query, ranked);
+      if (id === latestSearch) post({ type: 'results', id, hits, done: true, mode, evidence, related, references, canAnswer, notice });
     }
 
     semanticQueue = semanticQueue.then(refine);

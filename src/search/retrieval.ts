@@ -1,4 +1,5 @@
 import MiniSearch from 'minisearch';
+import { statutoryTopic } from '../ai/statutory-answers';
 import type { Passage } from './types';
 
 export interface RankedPassage {
@@ -15,12 +16,15 @@ const rrfConstant = 60;
 const minimumSimilarity = 0.22;
 const stopWords = new Set('a an am and are as at be by can could do does for from had has have how i if in is it me my of on or our s shall should that the their them there this to up us was we were what when where which who why will with would you your nyc city new york'.split(' '));
 
-function terms(text: string) {
+export function terms(text: string) {
   return text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((term) => !stopWords.has(term)) ?? [];
 }
 
-// Residents describe a cold home; the housing code describes a minimum temperature.
+// Add the language used by the codes to everyday questions.
 export function searchLanguage(question: string) {
+  const topic = statutoryTopic(question);
+  if (topic === 'park-dogs') return question + ' Designated park hours for unleashed dogs from park opening until closing. License and rabies vaccination.';
+  if (topic === 'overnight-heat') return question + ' Minimum temperature to be maintained overnight in a dwelling where centrally-supplied heat is required.';
   const heating = /\b(?:heat|heating|warm|cold|freezing|radiators?)\b/i.test(question);
   const residential = /\b(?:landlords?|tenants?|apartments?|homes?|flats?|dwellings?|bedrooms?|heat(?:ing)? season)\b/i.test(question);
   const limit = /\b(?:when|how (?:warm|cold)|turn on|kick in|minimum|temperature|season|winter|night|hours?)\b/i.test(question);
@@ -30,11 +34,11 @@ export function searchLanguage(question: string) {
   return question;
 }
 
-function normalizeCitation(text: string) {
+export function normalizeCitation(text: string) {
   return text.normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-').toLowerCase();
 }
 
-function citations(text: string) {
+export function citations(text: string) {
   return [...normalizeCitation(text).matchAll(/(?<![\w.-])\d+[a-z]*(?:-(?:\d+[a-z]*|[a-z]+))+(?:\.\d+[a-z]*)*|(?:§\s*|\bsections?\s+|\bcharter\s+)(\d+[a-z]*(?:\.\d+[a-z]*)*)(?![\w.-])/g)]
     .map((match) => match[1] ?? match[0]);
 }

@@ -188,6 +188,11 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .conversation-reply .answer-point:first-of-type { font-weight: 575; }
 .new-question-button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .45rem; padding: .35rem .75rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #b9cab8; border-radius: .46rem; font-size: .92rem; font-weight: 700; }
 .new-question-button:hover { background: #e1efd8; border-color: #699b78; }
+.catalog-references { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--color-line); }
+.catalog-references h3 { font-weight: 750; }
+.catalog-references li { margin-top: .45rem; }
+.catalog-references a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .18em; }
+.catalog-references small { display: block; color: var(--color-muted); }
 .pending-line { display: flex; align-items: center; gap: .58rem; color: var(--color-forest); font-size: .94rem; margin-block: .85rem .35rem; }
 .reply-activity { height: 1.05rem; display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
 .reply-activity i { width: 4px; height: 12px; background: #307445; border-radius: 3px; animation: activity-bars .95s ease-in-out infinite; }

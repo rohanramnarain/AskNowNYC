@@ -38,18 +38,6 @@ describe('evidence selection', () => {
     }
   });
 
-  it('requires both designated off-leash time windows and eligibility in the parks example', () => {
-    const question = 'When are dogs allowed off leash in NYC parks?';
-    const run = { id: 'run', citation: '§ 1-05', text: 'Dog runs are fenced park areas where dogs can be unleashed.' };
-    const rule = { id: 'hours', citation: '§ 1-04', text: "Properly licensed dogs vaccinated against rabies may be unleashed within a designated park from the park's opening until 9:00 a.m. and from 9:00 p.m. until the park closes under the following conditions: (i) dogs shall be kept under the control of their owner and shall not at any time harass park patrons." };
-    const prompt = makeSelectionPrompt(question, [run, rule])!;
-    expect([...prompt.excerpts.values()].map(e => e.sourceId)).toEqual([rule.id]);
-    const [point] = makePointPrompts(question, { sourceId: rule.id, quote: rule.text });
-    const good = 'Dogs can go off leash in designated areas from opening until 9 a.m. and from 9 p.m. until closing. They must be licensed, vaccinated against rabies, and under their owner’s control.';
-    expect(resolvePoint(good, point)).toBeTruthy();
-    expect(resolvePoint(good.replace('from opening until 9 a.m. and from 9 p.m. until closing', 'from 9 p.m. to 9 a.m.'), point)).toBeNull();
-  });
-
   it('uses the permit term exception for a shed duration question', () => {
     const penalty = { id: 'penalty', citation: '§ 28-220.1', text: 'Where a sidewalk shed is in existence for 4 years or more, penalties shall be assessed.' };
     const term = 'Sidewalk shed permits shall be issued for a period of 90 days and may not be renewed until department penalties are paid.';

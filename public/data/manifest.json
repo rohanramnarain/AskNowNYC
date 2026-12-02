@@ -1,11 +1,13 @@
 {
-  "version": "f6d4ab8bd3c39886",
+  "version": "2fcdf6ca58660e54",
   "versionDate": "2026-11-27",
-  "sectionCount": 300,
-  "sectionTextSha256": "1fa49bae544e1331fa59c5b2087480d39213c8434ad8ce5a59ba453b015a4960",
-  "passageCount": 1455,
-  "passages": "passages-f6d4ab8bd3c39886.json",
-  "embeddings": "embeddings-f6d4ab8bd3c39886.i8",
+  "sectionCount": 1095,
+  "sectionTextSha256": "916412d43043e45de69df668060e7f8eb972708b9099bfe16185f28425cbfafe",
+  "passageCount": 5630,
+  "catalogCount": 22637,
+  "catalog": "catalog-2fcdf6ca58660e54.json",
+  "passages": "passages-2fcdf6ca58660e54.json",
+  "embeddings": "embeddings-2fcdf6ca58660e54.i8",
   "embedding": {
     "model": "Xenova/all-MiniLM-L6-v2",
     "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
@@ -22,7 +24,7 @@
     {
       "id": "charter",
       "name": "NYC Charter",
-      "selectedSections": 50,
+      "selectedSections": 62,
       "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
       "indexedAt": "2026-11-26T11:07:21.962Z",
       "sectionCount": 856,
@@ -31,7 +33,7 @@
     {
       "id": "admin_code",
       "name": "NYC Administrative Code",
-      "selectedSections": 242,
+      "selectedSections": 767,
       "currentThrough": "Current through Local Law 2026/171, enacted November 21, 2026,",
       "indexedAt": "2026-11-27T02:49:16.487Z",
       "sectionCount": 12995,
@@ -40,7 +42,7 @@
     {
       "id": "rules",
       "name": "Rules of the City of New York",
-      "selectedSections": 8,
+      "selectedSections": 266,
       "currentThrough": "Current through rules effective November 29, 2026.",
       "indexedAt": "2026-11-27T02:49:32.628Z",
       "sectionCount": 8786,

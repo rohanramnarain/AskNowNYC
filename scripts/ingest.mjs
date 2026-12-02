@@ -20,20 +20,32 @@ const corpora = [
   { id: 'admin_code', name: 'NYC Administrative Code', slug: 'NYCadmin' },
   { id: 'rules', name: 'Rules of the City of New York', slug: 'NYCrules' },
 ];
+const corpusIds = new Set(corpora.map(book => book.id));
+
+const rulesChapters = new Map([
+  ['16', /^(?:1|4|15|16)-/], // Residential collection, recycling and enforcement hours.
+  ['24', /^(?:12-|(131|161)\.)/], // Window guards and public nuisances.
+  ['28', /^(?:25|51|53|54|56|59)-/], // Housing maintenance rules and disclosures.
+  ['34', /^4-/], // Traffic, parking and street use.
+  ['56', /^(?:1|2|3|5)-/], // Parks use, recreation, permitting and trees.
+]);
 
 function selectSection(section) {
   const { citation, corpus, level, text, titleNumber } = section;
   if (!text?.trim() || !citation.startsWith('§ ') || (level && level !== 'Section')) return false;
+  const number = citation.slice(2);
   if (corpus === 'charter') {
     // Elected offices, land use, agency oversight, hearings and community boards.
-    return /^§ (?:[1-9]|[23]\d|19[567][-\w]*|25[89]|43[01]|440|64[35]|104[138]|1138|280[01])$/i.test(citation);
+    return /^(?:[1-9]|[23]\d|4[589]|8[1-6]|9[3-6]|19[567][-\w]*|25[89]|43[01]|440|64[35]|104[138]|1138|280[01])$/i.test(number);
   }
   if (corpus === 'admin_code') {
     // Housing maintenance and enforcement, open data, public health, public ways and commerce.
-    return citation === '§ 28-105.8.1' // Sidewalk shed permit duration
-      || /^§ (?:27-20[0-5]\d|27-21[01]\d|17-50\d|24-163|28-220|23-50\d|20-1[01]\d|20-4[456]\d|20-70\d)(?:\.\d+)*$/.test(citation);
+    return number === '28-105.8.1' // Sidewalk shed permit duration
+      || /^(?:27-20\d\d|27-21[01]\d|17-50\d|24-163|28-220|23-50\d|20-1[01]\d|20-4[456]\d|20-70\d)(?:\.\d+)*$/.test(number)
+      // Sanitation, sidewalks and streets, noise, consumer and worker protections, and civil rights.
+      || /^(?:8-10[1-9]|10-12\d|16-[134]\d\d|19-1\d\d|20-(?:84|91|92|93|94)\d|24-2\d\d)(?:[a-z]*|[.-][a-z0-9.-]+)$/i.test(number);
   }
-  return titleNumber === '56' && /^§ 1-0\d$/.test(citation);
+  return rulesChapters.get(titleNumber)?.test(number) ?? false;
 }
 
 function digest(bytes) {
@@ -115,6 +127,7 @@ const [versionBytes, provenance, license] = await Promise.all([
 ]);
 const versions = JSON.parse(versionBytes);
 const passages = [];
+const catalog = [];
 const sectionCounts = {};
 const sectionHash = createHash('sha256');
 for (const { id, name, slug } of corpora) {
@@ -134,6 +147,11 @@ for (const { id, name, slug } of corpora) {
   }
   const bySourceId = new Map(structure.sections.map(record => [record.id, record]));
   const sourceBase = `https://codelibrary.amlegal.com/codes/newyorkcity/latest/${slug}/`;
+  for (const record of records) {
+    if (!record.citation?.trim() || !record.heading?.trim() || !/^\d+(?:-\d+){3}$/.test(record.id)) continue;
+    // The catalog carries reference metadata for every indexed record. Only selected text becomes answer evidence.
+    catalog.push([id, record.id, record.citation, record.heading, record.titleNumber ?? '']);
+  }
   const selected = records.filter(selectSection);
   sectionCounts[id] = selected.length;
   for (const section of selected) {
@@ -145,20 +163,30 @@ for (const { id, name, slug } of corpora) {
     if (normalizeWhitespace(chunks.map(chunk => chunk.text).join(' ')) !== normalizeWhitespace(section.text)) {
       throw new Error(`Chunk boundaries altered the legal text of ${id} ${section.citation} (${section.id}).`);
     }
-    chunks.forEach((chunk, index) => passages.push({
-      id: `${id}-${section.id}-${index + 1}`,
-      sourceId: section.id,
-      corpus: name,
-      corpusId: id,
-      title: section.heading,
-      citation: section.citation,
-      text: chunk.text,
-      sourceUrl: sourceBase + section.id,
-      versionDate: version.indexedAt.slice(0, 10),
-      ...(chunk.subdivision ? { subdivision: chunk.subdivision } : {}),
-      ...(section.titleNumber ? { titleNumber: section.titleNumber } : {}),
-      ...(chapter ? { chapter } : {}),
-    }));
+    let sectionOffset = 0;
+    chunks.forEach((chunk, index) => {
+      const start = section.text.indexOf(chunk.text, sectionOffset);
+      if (start < 0) throw new Error(`Passage offset is missing for ${id} ${section.citation}.`);
+      sectionOffset = start + chunk.text.length;
+      const references = [...new Set((structureEntry?.links ?? [])
+        .filter(link => link.start >= start && link.end <= sectionOffset && corpusIds.has(link.to?.corpus) && /^\d+(?:-\d+){3}$/.test(link.to?.id))
+        .map(({ to }) => `${to.corpus}:${to.id}`))];
+      passages.push({
+        id: `${id}-${section.id}-${index + 1}`,
+        sourceId: section.id,
+        corpus: name,
+        corpusId: id,
+        title: section.heading,
+        citation: section.citation,
+        text: chunk.text,
+        sourceUrl: sourceBase + section.id,
+        versionDate: version.indexedAt.slice(0, 10),
+        ...(chunk.subdivision ? { subdivision: chunk.subdivision } : {}),
+        ...(section.titleNumber ? { titleNumber: section.titleNumber } : {}),
+        ...(chapter ? { chapter } : {}),
+        ...(references.length ? { references } : {}),
+      });
+    });
   }
 }
 
@@ -187,13 +215,16 @@ try {
 }
 
 const compact = JSON.stringify(passages);
-const version = digest(Buffer.concat([Buffer.from(revision), Buffer.from(compact), vectors])).slice(0, 16);
+const compactCatalog = JSON.stringify(catalog);
+const version = digest(Buffer.concat([Buffer.from(revision), Buffer.from(compact), vectors, Buffer.from(compactCatalog)])).slice(0, 16);
 const manifest = {
   version,
   versionDate: Object.values(versions).map(x => x.indexedAt.slice(0, 10)).sort().at(-1),
   sectionCount: Object.values(sectionCounts).reduce((sum, value) => sum + value, 0),
   sectionTextSha256: sectionHash.digest('hex'),
   passageCount: passages.length,
+  catalogCount: catalog.length,
+  catalog: `catalog-${version}.json`,
   passages: `passages-${version}.json`,
   embeddings: `embeddings-${version}.i8`,
   embedding: { model, revision: modelRevision, dtype: 'q8', dimension, pooling: 'mean', normalized: true },
@@ -205,6 +236,7 @@ await mkdir(output, { recursive: true });
 await Promise.all([
   writeFile(resolve(output, manifest.passages), compact),
   writeFile(resolve(output, manifest.embeddings), vectors),
+  writeFile(resolve(output, manifest.catalog), compactCatalog),
   writeFile(resolve(output, 'BETANYC-DATA-SOURCES.json'), provenance),
   writeFile(resolve(output, 'BETANYC-LICENSE.txt'), license),
   writeFile(resolve(output, 'BETANYC-VERSIONS.json'), versionBytes),

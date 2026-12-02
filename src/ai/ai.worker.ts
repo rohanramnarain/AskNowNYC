@@ -1,6 +1,5 @@
 import { CreateMLCEngine, prebuiltAppConfig, type MLCEngine } from '@mlc-ai/web-llm';
 import {
-  makeSelectionPrompt,
   selectedExcerpts,
   makePointPrompts,
   resolvePoint,
@@ -11,8 +10,7 @@ import {
   MODEL_ID,
 } from './grounding';
 import type { AIEvent, AIRequest } from './protocol';
-import { findLawLocation } from './law-location';
-import { findRuleEvidence } from './rule-evidence';
+import { planAnswer } from './answer-plan';
 
 const modelRepository = `https://huggingface.co/mlc-ai/${MODEL_ID}`;
 const modelRevision = '9bd564b064631febf14deadcac492efb761d60c3';
@@ -58,11 +56,9 @@ async function initialize() {
   }
 }
 
-async function selectEvidence(engine: MLCEngine, { id, question, passages }: Extract<AIRequest, { type: 'answer' }>) {
-  const focused = findRuleEvidence(question, passages);
-  if (focused) return focused.length ? { status: 'selected' as const, excerpts: focused } : { status: 'insufficient' as const };
-  const prompt = makeSelectionPrompt(question, passages);
-  if (!prompt) return { status: 'insufficient' as const };
+async function selectEvidence(engine: MLCEngine, id: number, plan: Extract<NonNullable<ReturnType<typeof planAnswer>>, { kind: 'selection' | 'excerpts' }>) {
+  if (plan.kind === 'excerpts') return { status: 'selected' as const, excerpts: plan.excerpts };
+  const { prompt } = plan;
   const reply = await withGrammar(id, prompt.grammar, grammar => engine.chat.completions.create({
     messages: prompt.messages, temperature: 0, max_tokens: 20,
     ...(grammar ? { response_format: { type: 'grammar' as const, grammar } } : {}),
@@ -76,12 +72,12 @@ async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
   if (!engine || activeId !== id) return;
 
   try {
-    const location = findLawLocation(question, passages);
-    if (location) {
-      send({ type: 'answer', id, answer: { status: 'answered', claims: [location] } });
+    const plan = planAnswer(question, passages);
+    if (!plan || plan.kind === 'direct') {
+      send({ type: 'answer', id, answer: plan?.answer ?? { status: 'insufficient' } });
       return;
     }
-    const selected = await selectEvidence(engine, request);
+    const selected = await selectEvidence(engine, id, plan);
     if (activeId !== id) return;
     if (selected.status !== 'selected') {
       send({ type: 'answer', id, answer: { status: selected.status } });
