@@ -5,7 +5,7 @@
 **Project owners:** AskNowNYC — Rohan Ramnarain and Marilyn Echeverria; BetaNYC retains ownership and approval authority over Law Reader.  
 **Purpose:** Give Codex an incremental, test-driven plan for improving AskNowNYC, contributing WebMCP to Law Reader, and investigating a privacy-preserving connection between them.
 
-**Current work, December 2, 2026.** P0 and A1 are complete. [The local A1 design](docs/a1-webmcp.md) defines both Law Reader tools and records the browser evidence. A2 is next in Part 1. Part 2 remains the optional connection in C. See [engineering progress](docs/engineering-progress.md) for results and approval gates.
+**Current work, December 2, 2026.** P0 and A1–A3 are complete locally. The Law Reader branch passed the full browser suite and both tools ran through Chrome DevTools. The [draft PR](docs/law-reader-pr-70.md) is ready for owner review at G1. B1–B4 remain in Part 1. See [engineering progress](docs/engineering-progress.md) for test results and the local Firebase preview check.
 
 ## 0. Instructions for Codex
 
@@ -134,8 +134,8 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 |---|---|---|---|---|
 | P0 | Audit current code, pin versions, run baselines | Both | None | Complete Dec 2, 2026 |
 | A1 | Specify #70 provider contracts and browser feasibility | Law Reader fork | P0 | Complete Dec 2, 2026 |
-| A2 | Implement citation and search tools | Law Reader fork | A1 | [ ] |
-| A3 | Browser regression tests, docs and upstream-ready PR draft | Law Reader fork | A2 | [ ] |
+| A2 | Implement citation and search tools | Law Reader fork | A1 | Complete Dec 2, 2026 |
+| A3 | Browser regression tests, docs and upstream-ready PR draft | Law Reader fork | A2 | Complete locally Dec 2, 2026 |
 | B1 | Build independent benchmark and evidence rubric | AskNowNYC | P0 | [ ] |
 | B2 | Optimize retrieval and corpus coverage | AskNowNYC | B1 | [ ] |
 | B3 | Improve grounded inference and abstention | AskNowNYC | B2 | [ ] |
@@ -148,7 +148,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 
 A and B can proceed independently after P0. C is experimental and must never block either. G1 can proceed without C; upstream #70 should not be held hostage to an ambitious integration proposal.
 
-**Part 1 progress.** A1 defined both tools. A2 and A3 still need the provider implementation, browser regression tests and draft contribution. AskNowNYC already has a reproducible retrieval report, 30 development checks, a larger corpus, direct clause-backed answers, and local browser verification. B1–B4 still need independent answer review and fresh held-out tests, coverage and retrieval profiling, stronger failure and abstention testing, and accessibility and performance checks on physical devices.
+**Part 1 progress.** The local Law Reader contribution is through A3 and ready for G1 review. AskNowNYC already has a reproducible retrieval report, 30 development checks, a larger corpus, direct clause-backed answers, and local browser verification. B1–B4 still need independent answer review and fresh held-out tests, coverage and retrieval profiling, stronger failure and abstention testing, and accessibility and performance checks on physical devices.
 
 ## 5. P0 — Establish a reproducible baseline
 
@@ -183,21 +183,21 @@ A and B can proceed independently after P0. C is experimental and must never blo
 
 ### A2 — Implement as a progressive enhancement
 
-- [ ] Add feature-gated native tool registration to the relevant pages using `document.modelContext`. Load each tool's static data on demand. Use supported lifecycle primitives and prevent duplicate registration.
-- [ ] Register both tools, with clear user-oriented descriptions, schemas, bounded validated inputs, safe structured outputs, and appropriate annotations for non-mutating tools. Support cancellation where available for long search work. Do not add arbitrary navigation URLs or model-controlled DOM actions.
-- [ ] Reuse normal navigation and search code; handle initialization failures, malformed/oversized inputs, ambiguous citations, empty results, exceptions and interrupted navigation gracefully. Avoid exposing hidden state, private data or configuration.
-- [ ] When the API is absent, denied or registration fails, ordinary Law Reader remains unchanged. No required WebMCP flag for human use. Do not enable cross-origin exposure or add iframe integration to the #70 patch.
+- [x] Register both tools through the browser's native API after the normal Law Reader controls are ready. Load the search and citation indexes on the first relevant call and use a registration signal for cleanup if registration fails.
+- [x] Validate bounded input and return structured references. Check the execution signal before navigation and around asynchronous search work. Use generated same-origin destinations.
+- [x] Reuse the citation resolver and Pagefind ranking and pagination. Handle invalid input, missing assets, choices, no results and cancellation.
+- [x] Verify that human search and citation navigation work with the API disabled or denied. The provider is scoped to Law Reader pages with the browser API available. It requires no cross-origin configuration.
 
 **Done when:** both registered tools operate against the existing functions; no dependency/server change, no modification of the legal corpus or unrelated MCP server; human search and navigation still work.
 
 ### A3 — Tests and upstream-ready contribution
 
-- [ ] Unit-test existing/helper behavior with tool inputs and outputs. Test unique citation, ambiguous citation, unknown citation, malformed inputs, search success/no results, lazy index failure, repeated registration and cleanup if applicable.
-- [ ] Run upstream regression checks with WebMCP absent and with API failures simulated. Preserve accessibility tree, keyboard search, ordinary links and JavaScript-off reading where supported.
-- [ ] Test in a real browser with experimental WebMCP enabled using the current inspector/DevTools or an in-page harness. Discover both tools, invoke them with synthetic legal questions, confirm citation and search behavior, and record browser build and actual outputs. A mock-only test is not a pass for the real-browser acceptance criterion.
-- [ ] Test in an unsupported/unflagged browser: no new visible errors, no required download, no degraded search. Verify site build and ordinary existing MCP tests remain green.
-- [ ] Update upstream docs: explain the difference between regular MCP and WebMCP, experimental availability and test instructions. Record consulted spec date, browser status, no-new-dependency/no-server design, and any manual reproduction steps.
-- [ ] Prepare a narrowly scoped draft PR description referencing #70: summary, implementation, spec revision, browser matrix, regression results, limitations, screenshots or short demo if useful. Keep permissioned cross-origin work in a separate branch/PR proposal. Do not submit until authorized.
+- [x] Verify tool inputs and outputs, including choices and misses, failed index loading, cancellation, registration rollback and invalid destinations.
+- [x] Run the full upstream browser regression suite and check the reader with native WebMCP disabled or denied. The suite includes accessibility, keyboard and JavaScript-off reading checks.
+- [x] Discover and invoke both tools through Chrome DevTools' WebMCP pane. Verify the ranked search output and the citation's rendered subdivision. Record the browser version and manual invocation evidence.
+- [x] Verify the full site build and core MCP and site-data suites. The unsupported-browser test confirms ordinary search and citation navigation without the provider asset.
+- [x] Document WebMCP and regular MCP, the pinned draft, experimental browser support and manual and automated reproduction in the Law Reader README.
+- [x] Write the [local draft PR](docs/law-reader-pr-70.md) for #70 and preserve the regression results. G1 governs external submission.
 
 **Acceptance (G1):** real-browser proof of both tools, unchanged behavior without WebMCP, docs updated, no new server/dependency, relevant tests passed. Maintainers decide whether to merge or request changes.
 
