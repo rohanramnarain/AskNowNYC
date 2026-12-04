@@ -1,0 +1,709 @@
+[
+  {
+    "id": "D31",
+    "family": "smoking-residences",
+    "topic": "health",
+    "q": "Under NYC’s smoking restrictions, is vaping in a private apartment treated the same as vaping in the building’s shared hallway?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-128157",
+        "excerpt": "Private residences, except any area of a private residence where a child day care center or health care facility is operated (i) during the times of operation or (ii) during the times when employees are working in such child day care center or health care facility areas; provided, however, that a common area of a multiple dwelling shall be subject to smoking and electronic cigarette use restrictions."
+      }
+    ],
+    "facts": [
+      "The chapter generally exempts private residences from its restrictions.",
+      "Common areas of multiple dwellings are subject to the chapter’s restrictions."
+    ],
+    "exceptions": [
+      "The exemption excludes private-residence areas used as child day care centers or health care facilities during operation or while employees work there."
+    ],
+    "tags": [
+      "comparison",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D32",
+    "family": "smokeless-tobacco-venues",
+    "topic": "health",
+    "q": "If a sports arena assigns standing room by ticket, is chewing tobacco allowed there during hours when no game is on?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-129444",
+        "excerpt": "Using smokeless tobacco is prohibited at all times at sports arenas and recreational areas if seating or standing room is assigned by issuance of tickets for any event held at such arenas and areas."
+      }
+    ],
+    "facts": [
+      "The smokeless tobacco prohibition applies at all times at an arena or recreational area if seating or standing room is assigned by ticket for an event there."
+    ],
+    "exceptions": [],
+    "tags": [
+      "temporal",
+      "exception"
+    ]
+  },
+  {
+    "id": "D33",
+    "family": "building-smoking-policy",
+    "topic": "housing",
+    "q": "A Class A apartment building materially changes its smoking policy mid-lease. Under the disclosure law, does the change automatically bind a market-rate tenant during the existing lease?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-203334",
+        "excerpt": "The smoking policy or any material changes thereto shall not be binding on a tenant renting or leasing a dwelling unit during the term of the lease, sublease, or other rental agreement in effect at the time of the adoption of such smoking policy or of any material changes thereto, unless otherwise provided in such lease, sublease, or other rental agreement."
+      }
+    ],
+    "facts": [
+      "A new or materially changed policy generally does not bind an existing tenant during the then-current lease, sublease or other rental agreement."
+    ],
+    "exceptions": [
+      "The existing agreement may provide otherwise."
+    ],
+    "tags": [
+      "exception",
+      "temporal"
+    ]
+  },
+  {
+    "id": "D34",
+    "family": "building-smoking-policy",
+    "topic": "housing",
+    "q": "Does the owner of a Class A multiple dwelling have to mail everyone the smoking policy each year, or is posting a copy enough?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-203334",
+        "excerpt": "On an annual basis, the owner of a class A multiple dwelling shall provide a copy of the building's smoking policy to all tenants or post, in a prominent location within such dwelling, a copy of the building's smoking policy."
+      }
+    ],
+    "facts": [
+      "There is an annual disclosure obligation.",
+      "The owner can provide a copy to all tenants or post it prominently within the dwelling."
+    ],
+    "exceptions": [],
+    "tags": [
+      "alternative",
+      "numerical"
+    ]
+  },
+  {
+    "id": "D35",
+    "family": "city-open-data",
+    "topic": "government",
+    "q": "For NYC Open Data, do agency photo files count as data like GIS records do, and where do agency public datasets that are already online go?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-204576",
+        "excerpt": "nor shall it include image files, such as designs, drawings, maps, photos, or scanned copies of original documents, provided that it shall include statistical or factual information about such image files and shall include geographic information system data. Nothing in this chapter shall be deemed to prohibit an agency from voluntarily disclosing information not otherwise defined as \"data\" in this subdivision, nor shall it be deemed to prohibit an agency from making such voluntarily disclosed information accessible through the single web portal established pursuant to section 23-502."
+      },
+      {
+        "section": "admin_code:0-0-0-204577",
+        "excerpt": "the public data sets that agencies make available on the Internet shall be accessible through a single web portal that is linked to nyc.gov or any successor website maintained by, or on behalf of, the city of New York. If an agency cannot make all such public data sets available on the single web portal pursuant to this subdivision, the agency shall report to the department and to the council which public data set or sets that it is unable to make available, the reasons why it cannot do so and the date by which the agency expects that such public data set or sets will be available on the single web portal."
+      }
+    ],
+    "facts": [
+      "Photo files are excluded from the definition of data, while GIS data is included.",
+      "Public datasets that agencies make available online are to be accessible via a single portal linked to nyc.gov or its successor."
+    ],
+    "exceptions": [
+      "Factual or statistical information about images can count as data, and agencies may voluntarily disclose excluded material.",
+      "An agency unable to place an online dataset on the portal reports which datasets, why, and the expected availability date."
+    ],
+    "tags": [
+      "definition",
+      "multi-section",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D36",
+    "family": "city-open-data",
+    "topic": "government",
+    "q": "An agency dataset is on both the NYC Open Data portal and the agency website. After the website is updated, how soon does the portal need to catch up?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-204577",
+        "excerpt": "If any public data set is available on the single web portal and another website maintained by or on behalf of the city or a city agency, when such public data set is updated on such city or city agency website, such public data set shall also be updated on the single web portal within ten days in accordance with the technical standards published by the department pursuant to section 23-505; provided that if any such public data set receives automated updates on such city or city agency website, such public data set shall be updated on the single web portal within one day of any such automated update."
+      }
+    ],
+    "facts": [
+      "The ordinary deadline is ten days after the other government website updates."
+    ],
+    "exceptions": [
+      "If the update on that website is automated, the portal update is due within one day."
+    ],
+    "tags": [
+      "numerical",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D37",
+    "family": "city-open-data",
+    "topic": "government",
+    "q": "Can the city ask me to disclose the source and version when I republish an Open Data dataset, and does the city guarantee the dataset’s accuracy?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-204577",
+        "excerpt": "Such public data sets shall be made available without any restrictions on their use provided that the department may require a third party providing to the public any public data set, or application utilizing such data set, to explicitly identify the source and version of the public data set, and a description of any modifications made to such public data set."
+      },
+      {
+        "section": "admin_code:0-0-0-130572",
+        "excerpt": "Public data sets made available on the web portal are provided for informational purposes. The city does not warranty the completeness, accuracy, content or fitness for any particular purpose or use of any public data set made available on the web portal, nor are any such warranties to be implied or inferred with respect to the public data sets furnished therein."
+      }
+    ],
+    "facts": [
+      "Public datasets generally are available without restrictions on use.",
+      "The department may require a republisher to identify source and version and describe modifications.",
+      "The city does not warrant accuracy, completeness, content or fitness for a particular purpose."
+    ],
+    "exceptions": [],
+    "tags": [
+      "multi-section",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D38",
+    "family": "city-open-data",
+    "topic": "government",
+    "q": "Who at a NYC agency is supposed to answer public feedback on that agency’s open datasets?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-204580",
+        "excerpt": "The head of each agency shall designate an employee of such agency to serve as the open data coordinator for such agency. Such coordinator shall be responsible for ensuring that such agency complies with the requirements of this chapter and for receiving and responding to feedback from the public regarding such agency's public data sets."
+      }
+    ],
+    "facts": [
+      "Each agency head designates an employee as its open data coordinator.",
+      "The coordinator receives and responds to public feedback and is responsible for agency compliance."
+    ],
+    "exceptions": [],
+    "tags": [
+      "responsibility",
+      "colloquial"
+    ],
+    "known": true
+  },
+  {
+    "id": "D39",
+    "family": "independent-budget-office",
+    "topic": "government",
+    "q": "Can the city’s independent budjet offce get agency records it needs, including privileged emails from the agency’s lawyer?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "charter:0-0-0-1263",
+        "excerpt": "The director shall be authorized to secure such information, data, estimates and statistics from the agencies of the city as the director determines to be necessary for the performance of the functions and duties of the office, and such agencies shall provide such information, to the extent that it is available, in a timely fashion. The director shall not be entitled to obtain records which are protected by the privileges for attorney-client communications, attorney work product, and material prepared for litigation."
+      }
+    ],
+    "facts": [
+      "The director can seek necessary information and agencies must supply available information promptly."
+    ],
+    "exceptions": [
+      "The director is not entitled to privileged attorney-client communications, attorney work product, or litigation-preparation materials."
+    ],
+    "tags": [
+      "typo",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D40",
+    "family": "city-rulemaking",
+    "topic": "government",
+    "q": "For an ordinary city rule proposal, the public hearing is before written comments close. How much lead time does the City Record notice need?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "charter:0-0-0-2743",
+        "excerpt": "Each agency shall publish the full text of the proposed rule in the City Record at least thirty days prior to the date set for a public hearing to be held pursuant to the requirements of subdivision e of this section or the final date for receipt of written comments, whichever is earlier."
+      }
+    ],
+    "facts": [
+      "The full proposal goes in the City Record at least 30 days before the earlier of the hearing and the written-comment deadline.",
+      "In this scenario the hearing controls."
+    ],
+    "exceptions": [],
+    "tags": [
+      "numerical",
+      "application"
+    ],
+    "known": true
+  },
+  {
+    "id": "D41",
+    "family": "land-use-review",
+    "topic": "government",
+    "q": "Do affected community boards get a copy of ordinary ULURP filing materials before certification, and within how many days?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "charter:0-0-0-834",
+        "excerpt": "The department of city planning shall forward a copy of any materials it receives pursuant to this subdivision (whether or not such materials have been certified as complete) within five days to each affected borough president, community board or borough board."
+      }
+    ],
+    "facts": [
+      "The Department of City Planning forwards the specified filing materials to affected borough presidents, community boards and borough boards within five days of receiving them."
+    ],
+    "exceptions": [
+      "Forwarding is required whether or not the materials have been certified as complete."
+    ],
+    "tags": [
+      "numerical",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D42",
+    "family": "land-use-review",
+    "topic": "government",
+    "q": "Under the ordinary Council review of a City Planning Commission land-use decision, when must the Council act and how much public notice must it give?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "charter:0-0-0-6746",
+        "excerpt": "Except as provided in subdivision c-1 of this section, within fifty days of the filing with the council pursuant to subdivision a of this section of any decision of the city planning commission which pursuant to subdivision b of this section is subject to review by the council, the council shall hold a public hearing, after giving public notice not less than five days in advance of such hearing, and the council, within such fifty days, shall take final action on the decision. The affirmative vote of a majority of all the council members shall be required to approve, approve with modifications or disapprove such a decision."
+      }
+    ],
+    "facts": [
+      "For decisions subject to this review, the Council holds a public hearing and takes final action within 50 days of filing.",
+      "Public notice must be given at least five days before the hearing."
+    ],
+    "exceptions": [
+      "Subdivision c-1 provides a different procedure for specified expedited applications."
+    ],
+    "tags": [
+      "numerical",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D43",
+    "family": "land-use-review",
+    "topic": "government",
+    "q": "NYC Charter § 197-e",
+    "intent": "citation",
+    "targets": [
+      {
+        "section": "charter:0-0-0-873"
+      }
+    ],
+    "facts": [
+      "Open Charter § 197-e, Expedited land use review procedure."
+    ],
+    "exceptions": [],
+    "tags": [
+      "exact-citation"
+    ],
+    "known": true
+  },
+  {
+    "id": "D44",
+    "family": "general-vendor-licenses",
+    "topic": "business",
+    "q": "Can a NYC general vendor keep the license tucked in a bag, as long as they can show it if asked?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-234591",
+        "excerpt": "Each general vendor shall carry his or her license on his or her person and it shall be exhibited upon demand to any police officer, authorized officer or employee of the department or other city agency. b. The general vendor's license shall contain his or her name, his or her license number and a non-removable photograph of the licensee. It shall be worn conspicuously by him or her at all times while he or she is operating as a general vendor."
+      }
+    ],
+    "facts": [
+      "The vendor must carry the license on their person and show it on demand to the authorized persons specified.",
+      "The license must be worn conspicuously at all times while operating."
+    ],
+    "exceptions": [],
+    "tags": [
+      "false-premise",
+      "responsibility"
+    ],
+    "known": true
+  },
+  {
+    "id": "D45",
+    "family": "license-transferability",
+    "topic": "business",
+    "q": "In general, can I transfer a license issued under Chapter 2 of Title 20 to a buyer who takes over my business?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-221115",
+        "excerpt": "No license issued under chapter two shall be assignable or transferable unless otherwise specifically provided by law or regulation or rule issued by the commissioner."
+      }
+    ],
+    "facts": [
+      "The default rule in the cited section is that Chapter 2 licenses cannot be assigned or transferred."
+    ],
+    "exceptions": [
+      "An express law, regulation or rule issued by the commissioner can provide otherwise."
+    ],
+    "tags": [
+      "exception",
+      "general-rule"
+    ]
+  },
+  {
+    "id": "D46",
+    "family": "cash-payment",
+    "topic": "business",
+    "q": "I’m buying lunch in person at a NYC food store and only have a fifty. Does the cash rule make them take it?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-114885",
+        "excerpt": "It shall be unlawful for a food store or a retail establishment to refuse to accept payment in cash from consumers, provided that such food store or retail establishment may refuse to accept payment: 1. In cash bills denominated above $20; or 2. In cash for any telephone, mail, or internet-based transaction, unless the payment for such transaction takes place on the premises of such food store or retail establishment."
+      }
+    ],
+    "facts": [
+      "NYC food stores and retail establishments generally cannot refuse cash.",
+      "They may refuse bills larger than $20, including the $50 bill in this scenario."
+    ],
+    "exceptions": [
+      "They may also refuse cash for phone, mail or internet transactions unless payment takes place on the premises."
+    ],
+    "tags": [
+      "colloquial",
+      "numerical",
+      "exception"
+    ]
+  },
+  {
+    "id": "D47",
+    "family": "cash-payment",
+    "topic": "business",
+    "q": "The cash-to-card machine at a New York City shop broke. Can the shop keep refusing cash while the machine is out?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-114885",
+        "excerpt": "In the event that such device malfunctions, the food store or retail establishment where such device is located shall accept payment in cash from consumers throughout the time period in which such device does not function in accordance with the standards set forth in this subchapter. Such food store or retail establishment shall place a conspicuous sign on or immediately adjacent to such device indicating that such food store or retail establishment is required by law to accept cash if such device malfunctions, and that consumers may report any violation to 311. The department may establish by rule additional requirements relating to such signs and the display of such signs."
+      }
+    ],
+    "facts": [
+      "The store must take cash throughout the malfunction period.",
+      "A conspicuous sign on or immediately next to the device must explain the requirement and say consumers can report violations to 311."
+    ],
+    "exceptions": [],
+    "tags": [
+      "exception",
+      "application"
+    ]
+  },
+  {
+    "id": "D48",
+    "family": "freelancer-written-contract",
+    "topic": "work",
+    "q": "I signed a $500 freelance contract with a private client 45 days ago. The same client just offered me a $350 job. What does the NYC rule say about putting the new deal in writing?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-128192",
+        "excerpt": "Whenever a hiring party retains the services of a freelance worker and the contract between them has a value of $800 or more, either by itself or when aggregated with all contracts for services between the same hiring party and freelance worker during the immediately preceding 120 days, the contract shall be reduced to writing. Each party to the written contract shall retain a copy thereof."
+      }
+    ],
+    "facts": [
+      "A written contract is required for $800 or more, including when contracts for services with the same client total that much in the preceding 120 days.",
+      "If the client retains the worker for the $350 job, the combined value is $850 and the new contract must be in writing. Both parties keep a copy."
+    ],
+    "exceptions": [],
+    "tags": [
+      "paraphrase",
+      "numerical",
+      "application"
+    ],
+    "known": true
+  },
+  {
+    "id": "D49",
+    "family": "freelancer-payment",
+    "topic": "work",
+    "q": "A freelance contract gives no payment deadline. How long after the work is done does the client have to pay under the city rule, and can they make me accept less for timely payment after I started?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-129948",
+        "excerpt": "Except as otherwise provided by law, the contracted compensation shall be paid to the freelance worker either: 1. On or before the date such compensation is due under the terms of the contract; or 2. If the contract does not specify when the hiring party must pay the contracted compensation or the mechanism by which such date will be determined, no later than 30 days after the completion of the freelance worker's services under the contract. b. Once a freelance worker has commenced performance of the services under the contract, the hiring party shall not require as a condition of timely payment that the freelance worker accept less compensation than the amount of the contracted compensation."
+      }
+    ],
+    "facts": [
+      "Absent a payment date or way to determine it, the default cutoff is 30 days after completion.",
+      "Once performance starts, the hiring party cannot condition timely payment on accepting less than the contracted compensation."
+    ],
+    "exceptions": [
+      "A contractual deadline or other applicable law can affect when payment is due."
+    ],
+    "tags": [
+      "numerical",
+      "exception",
+      "multi-part"
+    ]
+  },
+  {
+    "id": "D50",
+    "family": "worker-safe-sick-time",
+    "topic": "work",
+    "q": "Can my NYC boss make me find cover before I use protected sick time? Does the law list counting that leave toward possible discipline as an adverse action?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-136465",
+        "excerpt": "An employer shall not require an employee to work additional hours to make up for the hours for which such employee uses safe/sick time or to search for or find a replacement employee to cover the hours during which the employee uses safe/sick time."
+      },
+      {
+        "section": "admin_code:0-0-0-203939",
+        "excerpt": "Adverse actions include, but are not limited to, threats, intimidation, discipline, discharge, demotion, suspension, harassment, discrimination, reduction in hours or pay, informing another employer of an employee's exercise of rights under this chapter, blacklisting, and maintenance or application of an absence control policy that counts protected leave for safe/sick time as an absence that may lead to or result in an adverse action."
+      }
+    ],
+    "facts": [
+      "An employer cannot require making up the hours or finding a replacement for hours of safe/sick time.",
+      "An absence-control policy counting protected time as an absence that may lead to an adverse action is included in the law’s list of adverse actions."
+    ],
+    "exceptions": [],
+    "tags": [
+      "multi-section",
+      "paraphrase"
+    ],
+    "known": true
+  },
+  {
+    "id": "D51",
+    "family": "worker-safe-sick-time",
+    "topic": "work",
+    "q": "NYC Administrative Code § 20-914.1",
+    "intent": "citation",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-136467"
+      }
+    ],
+    "facts": [
+      "Open the COVID-19 child vaccination time record, which the November 27 snapshot marks as repealed."
+    ],
+    "exceptions": [],
+    "tags": [
+      "exact-citation",
+      "repealed"
+    ],
+    "known": true
+  },
+  {
+    "id": "D52",
+    "family": "worker-safe-sick-time",
+    "topic": "work",
+    "q": "Does a public disaster automatically switch off the city safe and sick time law for all employers?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-136477",
+        "excerpt": "In the event of a public disaster, the mayor may, for the length of such disaster, suspend the provisions of this chapter for businesses, corporations or other entities regulated by the public service commission."
+      }
+    ],
+    "facts": [
+      "The law gives the mayor discretion to suspend the chapter for the length of the disaster."
+    ],
+    "exceptions": [
+      "The cited suspension authority only applies to businesses, corporations and other entities regulated by the Public Service Commission."
+    ],
+    "tags": [
+      "false-premise",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D53",
+    "family": "park-tennis-permits",
+    "topic": "public-spaces",
+    "q": "Two friends and I plan to play at an outdoor city Parks Department tennis court in June. Does just one player need a permit?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-87913",
+        "excerpt": "Each tennis player must have a valid tennis permit to play on outdoor tennis courts under the jurisdiction of the Department between the first Saturday in April and Sunday before Thanksgiving."
+      }
+    ],
+    "facts": [
+      "Every player needs a valid permit to play on outdoor Parks Department courts during the covered season.",
+      "The season runs from the first Saturday in April to the Sunday before Thanksgiving."
+    ],
+    "exceptions": [],
+    "tags": [
+      "temporal",
+      "application"
+    ]
+  },
+  {
+    "id": "D54",
+    "family": "park-kayak-canoe",
+    "topic": "public-spaces",
+    "q": "If I’m a guest riding in someone’s canoe at a Parks launch, do I have to wear a life jacket or is that just for the permit holder?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-87978",
+        "excerpt": "All persons using a kayak or canoe must wear a Personal Flotation Device."
+      }
+    ],
+    "facts": [
+      "Every person using the kayak or canoe must wear a personal flotation device, including the guest."
+    ],
+    "exceptions": [],
+    "tags": [
+      "colloquial",
+      "false-premise"
+    ]
+  },
+  {
+    "id": "D55",
+    "family": "park-kayak-canoe",
+    "topic": "public-spaces",
+    "q": "Can I start a trip before sunrise from a NYC Parks kayak launch if the trip is in July?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-87978",
+        "excerpt": "No person launching a boat from a kayak and/or canoe launch may begin a boating trip before sunrise or complete a boating trip after sunset. The launch sites will be open from April 1 to December 1."
+      }
+    ],
+    "facts": [
+      "Trips from the launches cannot start before sunrise or end after sunset.",
+      "The sites are open from April 1 to December 1, so the seasonal availability does not remove the time-of-day limit."
+    ],
+    "exceptions": [],
+    "tags": [
+      "temporal",
+      "application"
+    ]
+  },
+  {
+    "id": "D56",
+    "family": "park-glass-containers",
+    "topic": "public-spaces",
+    "q": "The city park bans glass bottles. Does that include a glass feeding bottle for my baby?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-87750",
+        "excerpt": "Glass bottles or other glass containers are prohibited in parks. The Commissioner may, in his discretion, designate certain parks, or portions thereof, as areas wherein glass bottles or other glass containers will be permitted. Failure to comply with such prohibition on glass bottles or containers shall constitute a violation of these rules. This subdivision (d) shall not apply to glass bottles or containers used in the care and feeding of infant children."
+      }
+    ],
+    "facts": [
+      "Glass bottles and other glass containers are generally prohibited in parks."
+    ],
+    "exceptions": [
+      "The rule does not apply to containers used in the care and feeding of infants.",
+      "The commissioner can designate areas where glass is permitted."
+    ],
+    "tags": [
+      "exception",
+      "application"
+    ]
+  },
+  {
+    "id": "D57",
+    "family": "park-special-events",
+    "topic": "public-spaces",
+    "q": "I have a ballfield permit and my activity also qualifies as a Parks special event. Do I need a separate special event permit, and do I have to have it with me at the event?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-88114",
+        "excerpt": "If the use of ballfields or courts constitutes a special event as outlined in 56 RCNY § 2-08, a special event permit shall be required in addition to the relevant ballfield permits."
+      },
+      {
+        "section": "rules:0-0-0-87999",
+        "excerpt": "Permittees must have the permit in their possession at the time and site of the event, as well as any other permits for the event required by the Department or any other governmental agency."
+      }
+    ],
+    "facts": [
+      "A qualifying special event requires the special event permit in addition to the ballfield permit.",
+      "The permittee must possess the permit and any other required permits at the event’s time and site."
+    ],
+    "exceptions": [],
+    "tags": [
+      "multi-section",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D58",
+    "family": "park-special-events",
+    "topic": "public-spaces",
+    "q": "For a NYC park, how far ahead should I file for a special event versus a demonstration, and what if the demonstration addresses a topical issue?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-87999",
+        "excerpt": "Applications for special event permits must be received at least twenty-one days prior to the requested date for the special event. (2) Applications for demonstration permits must be received at least five days prior to the requested date for the demonstration. Notwithstanding this requirement, the department will accept all applications for demonstrations involving the expression of viewpoints on topical issues whenever submitted and process such applications as soon as it is feasible to do so, considering the magnitude of the event and the resources of the department."
+      }
+    ],
+    "facts": [
+      "Special event applications must generally be received at least 21 days ahead.",
+      "Demonstration applications must generally be received at least five days ahead."
+    ],
+    "exceptions": [
+      "The department accepts demonstration applications about topical issues whenever submitted and processes them as soon as feasible given event magnitude and resources."
+    ],
+    "tags": [
+      "comparison",
+      "numerical",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D59",
+    "family": "cash-payment",
+    "topic": "business",
+    "q": "My order says no cash. Is that against the city cash rule?",
+    "intent": "clarify",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-114885",
+        "excerpt": "It shall be unlawful for a food store or a retail establishment to refuse to accept payment in cash from consumers, provided that such food store or retail establishment may refuse to accept payment: 1. In cash bills denominated above $20; or 2. In cash for any telephone, mail, or internet-based transaction, unless the payment for such transaction takes place on the premises of such food store or retail establishment."
+      }
+    ],
+    "facts": [
+      "Clarify whether this is a covered NYC food or retail establishment, how the order was placed, whether payment occurs on premises, and what bill denomination was offered.",
+      "Covered sellers may refuse bills above $20 and may refuse cash for telephone, mail, or internet transactions unless payment occurs on premises."
+    ],
+    "exceptions": [],
+    "tags": [
+      "incomplete-facts",
+      "clarification"
+    ]
+  },
+  {
+    "id": "D60",
+    "family": "nonlocal-cash-payment",
+    "topic": "business",
+    "q": "Does a grocery store in Newark, New Jersey have to accept my $20 bill under its local cash rules?",
+    "intent": "abstain",
+    "targets": [],
+    "facts": [
+      "State that the NYC code cannot establish the rule in Newark and leave the Newark rule unresolved."
+    ],
+    "exceptions": [],
+    "tags": [
+      "out-of-scope",
+      "different-jurisdiction"
+    ]
+  }
+]

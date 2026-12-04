@@ -1,0 +1,111 @@
+[
+  {
+    "id": "D01",
+    "replySha256": "4b0988007c5d3b0333e55cb327c3c5fe2a65087739acd5c4c6e7eaeb0100d584",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      true,
+      true
+    ],
+    "exceptions": [
+      false
+    ],
+    "supportedClaims": [
+      true
+    ],
+    "note": "Correct overnight minimum and scope. It leaves the comparison to the daytime outdoor cutoff implicit."
+  },
+  {
+    "id": "D02",
+    "replySha256": "e585ca2019ab55c5000dcaa644fd3094636552501c81712ad99c468bdfd7e98a",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      true,
+      false
+    ],
+    "exceptions": [
+      true
+    ],
+    "supportedClaims": [
+      false,
+      true,
+      true
+    ],
+    "note": "The correct daytime condition is stated. The first claim omits the difference between having central heat and being legally required to provide it."
+  },
+  {
+    "id": "D03",
+    "replySha256": "9a57ef08b3d76c8e53454d3f82885f4d8f1e3911541e1b2ca50527c071fa4cd0",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      false
+    ],
+    "exceptions": [
+      true
+    ],
+    "supportedClaims": [
+      true
+    ],
+    "note": "It gives the written-request rule and exemptions, but does not explicitly address condominium units."
+  },
+  {
+    "id": "D05",
+    "replySha256": "4d64e1436340e0400b66a6b14c44f384bba3625d5b7e5b71d750553f81c8c537",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      false
+    ],
+    "exceptions": [],
+    "supportedClaims": [
+      true,
+      true,
+      true
+    ],
+    "note": "It does not apply the four-hour clock to the stated facts and give 11 a.m."
+  },
+  {
+    "id": "D06",
+    "replySha256": "4d64e1436340e0400b66a6b14c44f384bba3625d5b7e5b71d750553f81c8c537",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      true
+    ],
+    "exceptions": [
+      true
+    ],
+    "supportedClaims": [
+      true,
+      true,
+      true
+    ],
+    "note": "The frontage exception and overnight pause are stated."
+  },
+  {
+    "id": "D29",
+    "replySha256": "50537f2448742dafb2d45dd45613c5f1fc9f6a90d36b1885efaf7d90d1f01656",
+    "reviewer": "Engineering review",
+    "reviewedAt": "2026-12-03",
+    "dispositionCorrect": true,
+    "facts": [
+      false
+    ],
+    "exceptions": [
+      true
+    ],
+    "supportedClaims": [
+      true,
+      true
+    ],
+    "note": "The answer discusses penalties but omits the initial permit term and when payment is required for renewal."
+  }
+]

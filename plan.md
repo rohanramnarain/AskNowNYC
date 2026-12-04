@@ -7,6 +7,8 @@
 
 **Current work, December 2, 2026.** P0 and A1–A3 are complete locally. The Law Reader branch passed the full browser suite and both tools ran through Chrome DevTools. The [draft PR](docs/law-reader-pr-70.md) is ready for owner review at G1. B1–B4 remain in Part 1. See [engineering progress](docs/engineering-progress.md) for test results and the local Firebase preview check.
 
+**December 3 update.** B1 is complete as an internal engineering pilot. The [100-case benchmark](evaluation/pilot/README.md) separates retrieval from answer quality and preserves the public report. B2 is next in Part 1. Independent legal review remains required before making public answer-accuracy claims.
+
 ## 0. Instructions for Codex
 
 Use this document as the master roadmap, not as permission to rewrite either project or implement every phase at once.
@@ -136,7 +138,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 | A1 | Specify #70 provider contracts and browser feasibility | Law Reader fork | P0 | Complete Dec 2, 2026 |
 | A2 | Implement citation and search tools | Law Reader fork | A1 | Complete Dec 2, 2026 |
 | A3 | Browser regression tests, docs and upstream-ready PR draft | Law Reader fork | A2 | Complete locally Dec 2, 2026 |
-| B1 | Build independent benchmark and evidence rubric | AskNowNYC | P0 | [ ] |
+| B1 | Build independent benchmark and evidence rubric | AskNowNYC | P0 | Engineering pilot complete Dec 3, 2026 |
 | B2 | Optimize retrieval and corpus coverage | AskNowNYC | B1 | [ ] |
 | B3 | Improve grounded inference and abstention | AskNowNYC | B2 | [ ] |
 | B4 | Device performance, accessibility, privacy and release candidate | AskNowNYC | B3 | [ ] |
@@ -148,7 +150,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 
 A and B can proceed independently after P0. C is experimental and must never block either. G1 can proceed without C; upstream #70 should not be held hostage to an ambitious integration proposal.
 
-**Part 1 progress.** The local Law Reader contribution is through A3 and ready for G1 review. AskNowNYC already has a reproducible retrieval report, 30 development checks, a larger corpus, direct clause-backed answers, and local browser verification. B1–B4 still need independent answer review and fresh held-out tests, coverage and retrieval profiling, stronger failure and abstention testing, and accessibility and performance checks on physical devices.
+**Part 1 progress.** The local Law Reader contribution is through A3 and ready for G1 review. AskNowNYC now has the public retrieval comparison, 30 regression checks, and the 60-development/40-confirmation pilot. B2–B4 still need coverage and retrieval profiling, broader evidence-grounded answers and safe abstention, and accessibility and performance checks on physical devices.
 
 ## 5. P0 — Establish a reproducible baseline
 
@@ -207,13 +209,13 @@ The goal is robust **generalization**, not a hardcoded list of supported questio
 
 ### B1 — Independent evaluation harness
 
-- [ ] Freeze the current retrieval baseline and corpus/version manifest. Retain the existing public benchmark and clearly label any known or tuned questions; don't delete cases that perform poorly.
-- [ ] Expand toward a 100-question pilot benchmark, with distinct development and held-out sets. Suggested split: 60 development, 40 held-out. Use housing, public spaces/sanitation, city government, business, transportation, health/safety, ambiguous questions and out-of-scope state/federal questions. Coverage must be explicit rather than assumed.
-- [ ] Include paraphrases, colloquial wording, typos, exact citations, multi-section questions, exceptions, definitions, numerical thresholds, conflicting-looking rules, incomplete facts, stale laws, and questions the available municipal sources cannot resolve. Split by underlying legal issue/section family so paraphrases do not leak across sets.
-- [ ] For each case, store question ID, question, relevant book-qualified section IDs, supporting text/version, required facts and exceptions, expected answerability, reviewer and date. Build gold answers from the published legal text, not from Qwen output; seek qualified review for legal correctness before public claims. Unreviewed labels are provisional, not ground truth.
-- [ ] Evaluate **retrieval** separately from **generation**: Recall@5/@10 (relevant evidence in results), MRR (first relevant result), all-required-section recall for multi-section questions; then citation/excerpt validity, factual accuracy, exception completeness, unsupported-claim rate, and correct abstention/clarification. Report denominators, scope, coverage misses and uncertainty.
-- [ ] Compare models with both identical retrieved evidence and normal retrieval; this helps isolate reasoning failures from retrieval failures. Record median/p95 search and generation latency, cold asset downloads, warm performance and browser/device limitations.
-- [ ] Establish repeatable commands and versioned reports. Add fixtures for deterministic tests. Keep held-out labels and cases separate from prompt tuning; record when a held-out set is exposed and replace it for subsequent confirmation if needed.
+- [x] Freeze the corpus and retrieval results in the [versioned pilot baseline](evaluation/pilot/baseline-2026-12-03.json). Preserve both prior evaluations. Mark previously evaluated development cases.
+- [x] Author a 100-question pilot with 60 development and 40 confirmation cases. Separate legal issues and book-qualified authorities by split. Record substantive coverage, citation lookups, missing facts and out-of-scope prompts.
+- [x] Include multiple prompts for the same issue within a split, alongside typos, multiple provisions, exceptions, thresholds and effective-date cases.
+- [x] Store required facts, exceptions, expected disposition and verbatim supporting spans against the pinned corpus. Separately spot-check labels against the legal text and record the engineering answer reviews. The labels remain provisional.
+- [x] Score retrieval, citation traceability, answer coverage, fact and exception completeness, unsupported claims, abstention and clarification separately. Provide denominators for both splits and for the manually reviewed replies.
+- [x] Record warm search timing and local WebGPU results for the one case that reached generation. Compare models on identical retrieved evidence and a fixed source passage. Phone speed, internet download time and broad model quality remain open.
+- [x] Add repeatable commands and metric tests. Treat the December 3 confirmation results as the exposed baseline and keep those cases out of tuning.
 
 **Done when:** a reproducible benchmark format, initial independently checked cases, baseline retrieval report and answer-quality scoring process exist. The 100-question pilot is a target, not a claim of completed legal validation.
 

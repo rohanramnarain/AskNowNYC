@@ -1,0 +1,474 @@
+{
+  "measuredOn": "2026-12-03",
+  "appRevision": "6734c3b",
+  "node": "v20.19.5",
+  "device": "Apple M4 MacBook Pro",
+  "split": "all",
+  "caseCounts": {
+    "development": 60,
+    "confirmation": 40
+  },
+  "corpus": {
+    "version": "2fcdf6ca58660e54",
+    "date": "2026-11-27",
+    "upstreamRevision": "c12ccc8ff95eb4cb225b0884fe95896c60ae90e4",
+    "manifestSha256": "1bf10a04c83b99f63bb073fe8163013ffe08860338c44ad620a078139cabb08c"
+  },
+  "rankerSha256": "e9a9534cf6ebefcca10501d8bc9ca480fb1b30697f9b868c294cb6ac9fa5bb7a",
+  "suiteSha256": {
+    "development-housing.json": "a160519c4ad94857ac2adf00385fe0d4277291941b19e06310d494cc36a84ed5",
+    "development-civic.json": "2654b816fd736a89a7ace9771e80fd5706ed22d160d6444d494eefffa26e7a75",
+    "confirmation.json": "62865707799c3d4c09c18ff451c797abd05c02c7a89c401e93348ae9c67fc1e0"
+  },
+  "embedding": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "network": "disabled"
+  },
+  "elapsedMs": 2660.331333,
+  "results": {
+    "development": {
+      "cases": 60,
+      "inScopeAnswers": 51,
+      "knownDevelopment": 26,
+      "route": {
+        "rule": 5,
+        "location": 0,
+        "local-ai": 1,
+        "citation": 5,
+        "sources": 49
+      },
+      "coveredAnswersWithoutReply": 45,
+      "coveredAnswersPendingInference": 0,
+      "exact": {
+        "successes": 4,
+        "total": 4
+      },
+      "abstention": {
+        "successes": 3,
+        "total": 3
+      },
+      "clarification": {
+        "successes": 0,
+        "total": 2
+      },
+      "keyword": {
+        "cases": 51,
+        "mrr10": 0.7606987239340182,
+        "at5": {
+          "anySection": {
+            "hits": 45,
+            "total": 51,
+            "rate": 0.8823529411764706
+          },
+          "sectionRecall": {
+            "hits": 48,
+            "total": 58,
+            "rate": 0.8275862068965517
+          },
+          "allSections": {
+            "hits": 41,
+            "total": 51,
+            "rate": 0.803921568627451
+          },
+          "allRequiredMultiSection": {
+            "hits": 3,
+            "total": 7,
+            "rate": 0.42857142857142855
+          },
+          "excerptRecall": {
+            "hits": 47,
+            "total": 67,
+            "rate": 0.7014925373134329
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 48,
+            "total": 51,
+            "rate": 0.9411764705882353
+          },
+          "sectionRecall": {
+            "hits": 54,
+            "total": 58,
+            "rate": 0.9310344827586207
+          },
+          "allSections": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 51,
+            "total": 67,
+            "rate": 0.7611940298507462
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 51,
+        "mrr10": 0.8763616557734206,
+        "at5": {
+          "anySection": {
+            "hits": 49,
+            "total": 51,
+            "rate": 0.9607843137254902
+          },
+          "sectionRecall": {
+            "hits": 54,
+            "total": 58,
+            "rate": 0.9310344827586207
+          },
+          "allSections": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "allRequiredMultiSection": {
+            "hits": 5,
+            "total": 7,
+            "rate": 0.7142857142857143
+          },
+          "excerptRecall": {
+            "hits": 54,
+            "total": 67,
+            "rate": 0.8059701492537313
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 50,
+            "total": 51,
+            "rate": 0.9803921568627451
+          },
+          "sectionRecall": {
+            "hits": 56,
+            "total": 58,
+            "rate": 0.9655172413793104
+          },
+          "allSections": {
+            "hits": 49,
+            "total": 51,
+            "rate": 0.9607843137254902
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 56,
+            "total": 67,
+            "rate": 0.835820895522388
+          }
+        }
+      },
+      "completeContext": 48,
+      "claimsWithVerbatimCitation": 13,
+      "displayedClaims": 13,
+      "review": {
+        "reviewed": 6,
+        "correctDisposition": {
+          "hits": 6,
+          "total": 6,
+          "rate": 1
+        },
+        "factCompleteness": {
+          "hits": 4,
+          "total": 8,
+          "rate": 0.5
+        },
+        "exceptionCompleteness": {
+          "hits": 4,
+          "total": 5,
+          "rate": 0.8
+        },
+        "unsupportedClaims": {
+          "hits": 1,
+          "total": 13,
+          "rate": 0.07692307692307693
+        },
+        "fullyCorrect": {
+          "hits": 1,
+          "total": 6,
+          "rate": 0.16666666666666666
+        }
+      },
+      "timing": {
+        "keyword": {
+          "count": 54,
+          "medianMs": 5.892561999999884,
+          "p95Ms": 13.31899999999996
+        },
+        "hybrid": {
+          "count": 54,
+          "medianMs": 16.538062999999738,
+          "p95Ms": 23.130499999999984
+        },
+        "localInference": {
+          "count": 1,
+          "medianMs": 7822.800000190735,
+          "p95Ms": 7822.800000190735
+        },
+        "firstHybridMs": 134.8711659999999
+      }
+    },
+    "confirmation": {
+      "cases": 40,
+      "inScopeAnswers": 36,
+      "knownDevelopment": 0,
+      "route": {
+        "rule": 0,
+        "location": 0,
+        "local-ai": 0,
+        "citation": 2,
+        "sources": 38
+      },
+      "coveredAnswersWithoutReply": 36,
+      "coveredAnswersPendingInference": 0,
+      "exact": {
+        "successes": 2,
+        "total": 2
+      },
+      "abstention": {
+        "successes": 1,
+        "total": 1
+      },
+      "clarification": {
+        "successes": 0,
+        "total": 1
+      },
+      "keyword": {
+        "cases": 36,
+        "mrr10": 0.7507716049382717,
+        "at5": {
+          "anySection": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "sectionRecall": {
+            "hits": 33,
+            "total": 37,
+            "rate": 0.8918918918918919
+          },
+          "allSections": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 33,
+            "total": 41,
+            "rate": 0.8048780487804879
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "sectionRecall": {
+            "hits": 34,
+            "total": 37,
+            "rate": 0.918918918918919
+          },
+          "allSections": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 34,
+            "total": 41,
+            "rate": 0.8292682926829268
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 36,
+        "mrr10": 0.8675925925925925,
+        "at5": {
+          "anySection": {
+            "hits": 36,
+            "total": 36,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 36,
+            "total": 37,
+            "rate": 0.972972972972973
+          },
+          "allSections": {
+            "hits": 35,
+            "total": 36,
+            "rate": 0.9722222222222222
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 38,
+            "total": 41,
+            "rate": 0.926829268292683
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 36,
+            "total": 36,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 36,
+            "total": 37,
+            "rate": 0.972972972972973
+          },
+          "allSections": {
+            "hits": 35,
+            "total": 36,
+            "rate": 0.9722222222222222
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 39,
+            "total": 41,
+            "rate": 0.9512195121951219
+          }
+        }
+      },
+      "completeContext": 35,
+      "claimsWithVerbatimCitation": 0,
+      "displayedClaims": 0,
+      "review": {
+        "reviewed": 0,
+        "correctDisposition": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "factCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "exceptionCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "unsupportedClaims": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "fullyCorrect": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "timing": {
+        "keyword": {
+          "count": 38,
+          "medianMs": 4.09381250000024,
+          "p95Ms": 7.535207999999784
+        },
+        "hybrid": {
+          "count": 38,
+          "medianMs": 14.84704150000016,
+          "p95Ms": 18.137917000000016
+        },
+        "localInference": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null
+        },
+        "firstHybridMs": null
+      }
+    }
+  },
+  "browserRun": {
+    "chrome": "Chrome/158.0.8127.108",
+    "adapter": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false,
+      "f16": true
+    },
+    "modelAssetRequestsDuringInference": 0,
+    "evidenceCases": [
+      "D02"
+    ],
+    "models": {
+      "current": {
+        "model": "Qwen2.5-1.5B-Instruct",
+        "runtime": "0.2.79",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "downloadBytes": 879804433,
+        "cachedStartupMs": 2754.7000002861023,
+        "retrievedStatus": "answered",
+        "retrievedMs": 7822.800000190735,
+        "fixedClauseDraft": "The city apartment heating rule does not set a 68°F daytime minimum.",
+        "fixedClauseMs": 1347.8000001907349
+      },
+      "baseline": {
+        "model": "Qwen2.5-1.5B-Instruct",
+        "runtime": "0.2.89",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "downloadBytes": 881931140,
+        "cachedStartupMs": 2048.4000000953674,
+        "retrievedStatus": "answered",
+        "retrievedMs": 8995.400000095367,
+        "fixedClauseDraft": "The city apartment heating rule does not set a 68°F daytime minimum.",
+        "fixedClauseMs": 854.6000003814697
+      },
+      "qwen3": {
+        "model": "Qwen3-1.7B",
+        "runtime": "0.2.89",
+        "revision": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
+        "downloadBytes": 986150347,
+        "cachedStartupMs": 1763.1999998092651,
+        "retrievedStatus": "answered",
+        "retrievedMs": 7026.900000095367,
+        "fixedClauseDraft": "The city apartment heating rule sets a 68°F daytime minimum, but it does not apply during the day when the outside temperature is above 55°F. The rule requires heating to maintain a minimum temperature of 68°F between 6 a.m. and 10 p.m., but if the outside temperature is above 55°F, the rule does not require heating to be provided.",
+        "fixedClauseMs": 3095.0999999046326
+      },
+      "qwen35": {
+        "model": "Qwen3.5-2B",
+        "runtime": "0.2.89",
+        "revision": "dd74e9c8a20c4546df85c844103bff87b6dcacad",
+        "downloadBytes": 1079674223,
+        "cachedStartupMs": 2370.199999809265,
+        "retrievedStatus": "invalid",
+        "retrievedMs": 4481.900000095367,
+        "fixedClauseDraft": "The city apartment heating rule does not set a 68°F daytime minimum; it requires a 68°F minimum only between 6 a.m. and 10 p.m. when the outside temperature falls below 55°F.",
+        "fixedClauseMs": 2732
+      }
+    }
+  }
+}

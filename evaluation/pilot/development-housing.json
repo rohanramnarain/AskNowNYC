@@ -1,0 +1,729 @@
+[
+  {
+    "id": "D01",
+    "family": "apartment-heat",
+    "topic": "housing",
+    "q": "It is 57°F outside at midnight in January. Can an apartment with required central heat be 60°F inside?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60410",
+        "excerpt": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+      }
+    ],
+    "facts": [
+      "No. The overnight minimum is 62°F from 10 p.m. through 6 a.m.",
+      "The requirement covers dwellings where centrally supplied heat is required, October 1 through May 31."
+    ],
+    "exceptions": [
+      "The 55°F outdoor cutoff applies to the daytime rule, not the overnight minimum."
+    ],
+    "tags": [
+      "paraphrase",
+      "numerical-threshold",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D02",
+    "family": "apartment-heat",
+    "topic": "housing",
+    "q": "It is 2 p.m. in February and 56°F outside. Does the city apartment heating rule set a 68°F daytime minimum in those conditions?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60410",
+        "excerpt": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+      }
+    ],
+    "facts": [
+      "No. The daytime requirement is 68°F from 6 a.m. through 10 p.m. when the outside temperature drops below 55°F.",
+      "The requirement covers dwellings where centrally supplied heat is required, October 1 through May 31."
+    ],
+    "exceptions": [
+      "The nighttime standard has different hours, temperature and conditions."
+    ],
+    "tags": [
+      "paraphrase",
+      "numerical-threshold",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D03",
+    "family": "window-guards",
+    "topic": "housing",
+    "q": "Can I ask for window guards if I don’t have kids?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60480",
+        "excerpt": "No owner of a multiple dwelling and no owner of a dwelling unit in a multiple dwelling owned as a condominium shall refuse a written request of a tenant or occupant of a dwelling unit to provide, install and maintain a window guard, in accordance with specifications established by the department of health and mental hygiene, regardless of whether such provision, installation and maintenance is required pursuant to subdivision a of this section, except that this subdivision shall not apply to a window that gives access to a fire escape or to a window that is a required means of egress from a dwelling unit on the first floor of a multiple dwelling."
+      }
+    ],
+    "facts": [
+      "A tenant or occupant in a multiple dwelling, including a condominium unit, can request window guards in writing regardless of whether a child lives there."
+    ],
+    "exceptions": [
+      "The written-request provision excludes fire-escape windows and windows needed as first-floor emergency exits."
+    ],
+    "tags": [
+      "known-example",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D04",
+    "family": "window-guards",
+    "topic": "housing",
+    "q": "My ten-year-old lives in a third-floor NYC apartment. Does the window-guard duty cover the windows in our unit and in public areas of the building?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60480",
+        "excerpt": "An owner of a multiple dwelling and an owner of a dwelling unit in a multiple dwelling owned as a condominium shall provide, install and maintain a window guard, in accordance with specifications established by the department of health and mental hygiene, on each window of each dwelling unit in which a child ten years of age or under resides, and on the windows, if any, in the public areas of a multiple dwelling in which such a child resides."
+      },
+      {
+        "section": "admin_code:0-0-0-60480",
+        "excerpt": "Subdivision a of this section shall not apply to a window that gives access to a fire escape or to a window that is a required means of egress from a dwelling unit on the first floor of a multiple dwelling."
+      }
+    ],
+    "facts": [
+      "Age ten qualifies. In a multiple dwelling, covered owners provide, install and maintain guards on each window of the unit and the public-area windows, if any."
+    ],
+    "exceptions": [
+      "A window giving access to a fire escape or required for first-floor egress is exempt."
+    ],
+    "tags": [
+      "paraphrase",
+      "numerical-threshold",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D05",
+    "family": "sidewalk-snow",
+    "topic": "sanitation",
+    "q": "The snow stopped at 10 p.m. outside my NYC storefront. When do the four hours to shovl the paved sidewalk run out?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-26213",
+        "excerpt": "Every owner, lessee, tenant, occupant, or other person, having charge of any building or lot of ground in the city, abutting upon any street where the sidewalk is paved, shall, within four hours after the snow ceases to fall, or after the deposit of any dirt or other material upon such sidewalk, remove the snow or ice, dirt, or other material from the sidewalk and gutter, the time between nine post meridian and seven ante meridian not being included in the above period of four hours."
+      }
+    ],
+    "facts": [
+      "The ordinary four-hour clock excludes 9 p.m. through 7 a.m. If the snowfall ends at 10 p.m., the four counted hours start at 7 a.m. and end at 11 a.m."
+    ],
+    "exceptions": [],
+    "tags": [
+      "typo",
+      "paraphrase",
+      "numerical-threshold"
+    ],
+    "known": true
+  },
+  {
+    "id": "D06",
+    "family": "sidewalk-snow",
+    "topic": "sanitation",
+    "q": "I am responsible for 600 feet along a paved street in Queens. Do I have to finish clearing the full sidewalk within four hours after the snow ends?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-26213",
+        "excerpt": "Every owner, lessee, tenant, occupant, or other person, having charge of any building or lot of ground in the city, abutting upon any street where the sidewalk is paved, shall, within four hours after the snow ceases to fall, or after the deposit of any dirt or other material upon such sidewalk, remove the snow or ice, dirt, or other material from the sidewalk and gutter, the time between nine post meridian and seven ante meridian not being included in the above period of four hours."
+      },
+      {
+        "section": "admin_code:0-0-0-26213",
+        "excerpt": "In the boroughs of Queens and Staten Island, any owner, lessee, tenant or occupant or other person who has charge of any ground abutting upon any paved street or public place, for a linear distance of five hundred feet or more, shall be considered to have complied with this section, if such person shall have begun to remove the snow or ice from the sidewalk and gutter before the expiration of such four hours and shall continue and complete such removal within a reasonable time."
+      }
+    ],
+    "facts": [
+      "For qualifying Queens or Staten Island frontage of at least 500 feet, clearing must start within the four counted hours and then continue and finish in a reasonable time."
+    ],
+    "exceptions": [
+      "The four-hour clock excludes 9 p.m. through 7 a.m."
+    ],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D07",
+    "family": "takeout-items",
+    "topic": "sanitation",
+    "q": "May a NYC takeout app check the box for a fork by default when the restaurant offers utensils?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-209296",
+        "excerpt": "Third-party food delivery services shall provide options to allow a customer to request eating utensils, condiment packets, napkins, and extra eating containers upon submission of an order, if such items are offered by the food service establishment fulfilling such order. Such options shall be prominently and conspicuously provided for all methods of ordering, including but not limited to phone, internet, or mobile phone application orders. The default selected option shall be that no eating utensils, condiment packets, napkins, or extra eating containers are requested."
+      }
+    ],
+    "facts": [
+      "The app must give customers the option to request offered items, prominently across ordering methods. The default must be no items requested."
+    ],
+    "exceptions": [],
+    "tags": [
+      "scenario",
+      "false-premise"
+    ]
+  },
+  {
+    "id": "D08",
+    "family": "plastic-straw-request",
+    "topic": "sanitation",
+    "q": "Can a cafe charge me for a non-compostable plastic straw or ask why I need one after I specifically request one?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-209290",
+        "excerpt": "If a person specifically requests a plastic beverage straw, such food service establishment shall provide a single-use plastic beverage straw that is not compostable free of charge and shall make no inquiry into the reason for such request."
+      }
+    ],
+    "facts": [
+      "The food service establishment must provide the requested non-compostable plastic straw free of charge and may not ask why it was requested."
+    ],
+    "exceptions": [],
+    "tags": [
+      "scenario",
+      "exception"
+    ]
+  },
+  {
+    "id": "D09",
+    "family": "stadium-bottles",
+    "topic": "sanitation",
+    "q": "Can a NYC stadium require that my reusable aluminum bottle be empty at a pro game, and can it limit the bottle size?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-135117",
+        "excerpt": "The term “reusable beverage container” means a drinking vessel that is composed primarily of aluminum or stainless steel, and is designed and manufactured to be capable of multiple reuses, including a bottle or cup."
+      },
+      {
+        "section": "admin_code:0-0-0-135117",
+        "excerpt": "A sports venue shall not prohibit an individual attending any professional or collegiate sporting competition in such sports venue from bringing a reusable beverage container into the sports venue, except as provided in this subdivision. A sports venue may require that reusable beverage containers be empty upon entering the sports venue. A sports venue may restrict reusable beverage containers capable of holding more than 24 fluid ounces."
+      }
+    ],
+    "facts": [
+      "Covered reusable aluminum or stainless steel containers are generally allowed at professional or collegiate sporting events."
+    ],
+    "exceptions": [
+      "The venue may require that they be empty at entry and may restrict containers with a capacity above 24 fluid ounces."
+    ],
+    "tags": [
+      "definition",
+      "numerical-threshold",
+      "exception"
+    ]
+  },
+  {
+    "id": "D10",
+    "family": "stove-knob-safety",
+    "topic": "housing",
+    "q": "At a NYC multiple dwelling, the landlord knows my five-year-old lives with me. What should the owner offer for the knobs on the front of my gas range if I request protection in writing after the notice?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-130229",
+        "excerpt": "An owner of a unit in a multiple dwelling, other than a dwelling unit in a multiple dwelling owned as a condominium or cooperative and used as the primary residence of such owner, shall provide the tenant the option of either permanent stove safety knobs with integrated locking mechanisms or stove knob covers for each knob located on the front of each gas-powered stove to tenants in each dwelling unit in which the owner knows or reasonably should know a child under six years of age resides, except where such owner has documented proof that there is no available permanent stove safety knob with an integrated locking mechanism or stove knob cover that is compatible with such stove. Such permanent stove safety knobs with integrated locking mechanisms or stove knob covers shall be made available within 30 days of a request of such tenant upon receiving the notice required in subdivision b of this section."
+      },
+      {
+        "section": "admin_code:0-0-0-130229",
+        "excerpt": "Upon being provided with such notice, a tenant who wants either permanent stove safety knobs with integrated locking mechanisms or stove knob covers shall notify such owner, in writing."
+      }
+    ],
+    "facts": [
+      "The covered tenant can choose permanent locking knobs or covers for the front knobs of a gas stove. The child is under six. The devices must be made available within 30 days of the tenant’s qualifying request."
+    ],
+    "exceptions": [
+      "Owner-occupied primary residences in condominiums or cooperatives are excluded from this duty. There is also a compatibility exception with documented proof."
+    ],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "exception"
+    ]
+  },
+  {
+    "id": "D11",
+    "family": "self-closing-door-repair",
+    "topic": "housing",
+    "q": "The owner of a NYC apartment building was served with a violation for failing to maintain a required self-closing door. Is this immediately hazardous, and how soon must the owner correct it?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60471",
+        "excerpt": "Any owner required to keep and maintain self-closing doors pursuant to subdivision a of this section who fails to keep or maintain such doors shall be liable for a class C immediately hazardous violation. Notwithstanding any other provision of law to the contrary, the time within which to correct such violation shall be 14 days after service of the notice of violation."
+      }
+    ],
+    "facts": [
+      "It is a class C immediately hazardous violation. The correction deadline is 14 days after service of the notice."
+    ],
+    "exceptions": [],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "safety"
+    ]
+  },
+  {
+    "id": "D12",
+    "family": "locked-boiler-room",
+    "topic": "housing",
+    "q": "In a privately owned NYC multiple dwelling with a live-in janitor, can the owner keep the boiler room key in an office off site?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60430",
+        "excerpt": "The owner of every multiple dwelling shall have the area, where the building's heating system is located, readily accessible to members of the department to make inspection pursuant to this chapter. In the event such area is kept under lock, a key shall be kept on the premises at all times with such person as the owner shall designate; however, if there is a person residing on the premises who performs janitorial services, such person shall hold the key. The owner shall post a notice in a form approved by the department naming such designated person and his or her location. b. Multiple dwellings owned and operated by the New York city housing authority shall be exempt from the requirements of this section."
+      }
+    ],
+    "facts": [
+      "The heating system area must be readily accessible to department inspectors. If locked, the key stays on site and the resident janitorial worker holds it. The owner must post a notice naming the designated key holder and location."
+    ],
+    "exceptions": [
+      "NYCHA-owned and operated multiple dwellings are exempt from this section."
+    ],
+    "tags": [
+      "scenario",
+      "exception"
+    ]
+  },
+  {
+    "id": "D13",
+    "family": "shared-building-cleaning",
+    "topic": "housing",
+    "q": "Who is responsible for keeping public parts of a NYC dwelling, like the shared interior hallway, clean?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60206",
+        "excerpt": "The owner of a dwelling shall maintain the public parts in a clean and sanitary condition."
+      }
+    ],
+    "facts": [
+      "The owner is responsible for maintaining the public parts in a clean and sanitary condition."
+    ],
+    "exceptions": [],
+    "tags": [
+      "colloquial"
+    ]
+  },
+  {
+    "id": "D14",
+    "family": "property-registration-address",
+    "topic": "housing",
+    "q": "In NYC, a registered owner rents out an entire one-family dwelling without an owner or family member living there. If the owner changes address, how soon must the registration be amended, and is there a new fee?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-61160",
+        "excerpt": "For all one- and two-family dwellings where neither the owner nor any family member occupies the dwelling"
+      },
+      {
+        "section": "admin_code:0-0-0-61188",
+        "excerpt": "An owner who is required to register under this article shall inform the department and shall amend his or her registration statement within five days if there is a change of address of the owner, a change in the list of officers of the owner corporation, or a change of address of any of such listed officers. No new filing fee shall be required for the amended registration statement."
+      }
+    ],
+    "facts": [
+      "Registration applies to the described one-family dwelling. A covered owner must inform the department and amend the statement within five days of a change of address. No new filing fee applies to the amended registration."
+    ],
+    "exceptions": [],
+    "tags": [
+      "multi-section",
+      "numerical-threshold"
+    ]
+  },
+  {
+    "id": "D15",
+    "family": "bedbug-disclosure",
+    "topic": "housing",
+    "q": "When I sign a vacancy lease in NYC, is the bedbug history supposed to cover just my own unit or the building too?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60349",
+        "excerpt": "For housing accommodations subject to this code, an owner shall furnish to each tenant signing a vacancy lease, a notice in a form promulgated or approved by the state division of housing and community renewal that sets forth the property's bedbug infestation history for the previous year regarding the premises rented by the tenant and the building in which the premises are located."
+      }
+    ],
+    "facts": [
+      "In housing subject to the city code, the owner must give a tenant signing a vacancy lease a notice covering the previous year’s infestation history for both the rented premises and the building."
+    ],
+    "exceptions": [],
+    "tags": [
+      "paraphrase",
+      "numerical-threshold"
+    ],
+    "known": true
+  },
+  {
+    "id": "D16",
+    "family": "indoor-allergen-investigation",
+    "topic": "housing",
+    "q": "Must a NYC multiple-dwelling owner investigate indoor allergen hazards even in a year when nobody complains?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60256",
+        "excerpt": "The owner of a multiple dwelling shall cause an investigation to be made for indoor allergen hazards in all occupied dwelling units and in common areas as set forth on subdivision b of this section."
+      },
+      {
+        "section": "admin_code:0-0-0-60256",
+        "excerpt": "Investigations shall be undertaken at least once a year and more often if necessary, such as when, in the exercise of reasonable care, an owner knows or should have known of a condition that is reasonably foreseeable to cause an indoor allergen hazard, or an occupant makes a complaint concerning a condition that is likely to cause an indoor allergen hazard or requests an inspection,"
+      }
+    ],
+    "facts": [
+      "Yes. The owner investigates occupied units and common areas at least annually."
+    ],
+    "exceptions": [
+      "More frequent investigation can be required when necessary, including a likely hazard the owner knows or should know of, an occupant complaint or a request for inspection."
+    ],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "exception"
+    ]
+  },
+  {
+    "id": "D17",
+    "family": "steam-radiator-inspection",
+    "topic": "housing",
+    "q": "A five-year-old lives in one NYC apartment in a multiple dwelling. How often do its steam radiators and the building’s common-area radiators need inspection under the city’s steam-radiator rule?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-235099",
+        "excerpt": "Covered dwelling unit. The term “covered dwelling unit” means any dwelling unit where a child under the age of 6 resides. Covered multiple dwelling. The term “covered multiple dwelling” means a multiple dwelling in which there is at least 1 covered dwelling unit."
+      },
+      {
+        "section": "admin_code:0-0-0-235138",
+        "excerpt": "At least once every 2 years, the owner of a covered multiple dwelling shall cause an inspection to be conducted of all steam radiators located in all covered dwelling units and common areas within the covered multiple dwelling."
+      }
+    ],
+    "facts": [
+      "A unit with a child under six makes the multiple dwelling covered. The owner must cause steam radiators in covered units and common areas to be inspected at least once every two years."
+    ],
+    "exceptions": [
+      "The unit rule covers units where a child under six resides."
+    ],
+    "tags": [
+      "multi-section",
+      "definition",
+      "numerical-threshold"
+    ]
+  },
+  {
+    "id": "D18",
+    "family": "dwelling-door-peepholes",
+    "topic": "housing",
+    "q": "NYC Administrative Code § 27-2041",
+    "intent": "citation",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60469",
+        "excerpt": "In every dwelling the owner shall provide and maintain a peephole in the entrance door of each dwelling unit."
+      }
+    ],
+    "facts": [
+      "Locate § 27-2041, Peepholes."
+    ],
+    "exceptions": [],
+    "tags": [
+      "exact-citation"
+    ],
+    "known": true
+  },
+  {
+    "id": "D19",
+    "family": "mattress-disposal",
+    "topic": "sanitation",
+    "q": "16 RCNY § 1-04.1",
+    "intent": "citation",
+    "targets": [
+      {
+        "section": "rules:0-0-0-30999",
+        "excerpt": "(a) Definitions. For purposes of this section, \"Bedding\" shall mean any mattress or box spring which can be used by any human being for sleeping or reclining purposes."
+      }
+    ],
+    "facts": [
+      "Locate the Title 16 rule on collection of bedding."
+    ],
+    "exceptions": [],
+    "tags": [
+      "exact-citation"
+    ]
+  },
+  {
+    "id": "D20",
+    "family": "mattress-disposal",
+    "topic": "sanitation",
+    "q": "Can I put a mattress out for NYC Sanitation pickup unbagged if it has no bedbugs?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-30999",
+        "excerpt": "(a) Definitions. For purposes of this section, \"Bedding\" shall mean any mattress or box spring which can be used by any human being for sleeping or reclining purposes. (b) Any person disposing of bedding for Department collection shall enclose such bedding within a plastic bag. Such bag shall be constructed in such a manner and be of such size as to readily contain the bedding to be disposed of. Such bag must be securely sealed after the bedding is placed inside."
+      }
+    ],
+    "facts": [
+      "No. A mattress is bedding under the section, and bedding set out for Department collection must be enclosed in a suitably sized, securely sealed plastic bag."
+    ],
+    "exceptions": [
+      "The bag requirement does not depend on visible bedbugs."
+    ],
+    "tags": [
+      "paraphrase",
+      "definition",
+      "false-premise"
+    ]
+  },
+  {
+    "id": "D21",
+    "family": "electronics-disposal",
+    "topic": "sanitation",
+    "q": "Can I leave my broken game console at the curb for ordinary New York City Department of Sanitation collection?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "rules:0-0-0-31003",
+        "excerpt": "television peripherals (such as VCRs, digital video recorders, DVD players, digital converter boxes, cable or satellite receivers, and electronic or video game consoles);"
+      },
+      {
+        "section": "rules:0-0-0-31003",
+        "excerpt": "No person shall place out for Department collection or cause to be placed out for Department collection any electronic waste or place out or cause to be placed out any electronic waste when such electronic waste is otherwise intended for disposal at a solid waste management facility or hazardous waste management facility in this state."
+      }
+    ],
+    "facts": [
+      "A discarded video game console is included in the rule’s definition of electronic waste. It cannot be placed out for Department collection under this rule."
+    ],
+    "exceptions": [],
+    "tags": [
+      "scenario",
+      "definition"
+    ]
+  },
+  {
+    "id": "D22",
+    "family": "pet-clause-waiver",
+    "topic": "housing",
+    "q": "A NYC multiple-dwelling tenant has openly kept a lawful pet for four months after moving in. The owner knew and brought no case in the first three months. When can the lease’s no-pet provision be treated as waived?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60176",
+        "excerpt": "Where a tenant in a multiple dwelling openly and notoriously for a period of three months or more following taking possession of a unit, harbors or has harbored a household pet or pets, the harboring of which is not prohibited by the multiple dwelling law, the housing maintenance or the health codes of the city of New York or any other applicable law, and the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+      },
+      {
+        "section": "admin_code:0-0-0-60176",
+        "excerpt": "The waiver provision of this section shall not apply where the harboring of a household pet causes damage to the subject premise, creates a nuisance or interferes substantially with the health, safety or welfare of other tenants or occupants of the same or adjacent building or structure."
+      },
+      {
+        "section": "admin_code:0-0-0-60176",
+        "excerpt": "The New York city housing authority shall be exempt from the provisions of this section."
+      }
+    ],
+    "facts": [
+      "The waiver can apply when the tenant openly and notoriously keeps a lawful household pet for at least three months after taking possession, the owner or agent knows, and the owner fails to start enforcement within the three months."
+    ],
+    "exceptions": [
+      "The waiver does not apply if the pet damages the premises, creates a nuisance or substantially interferes with others’ health, safety or welfare.",
+      "The New York City Housing Authority is exempt from this section."
+    ],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "exception"
+    ]
+  },
+  {
+    "id": "D23",
+    "family": "cellar-occupancy",
+    "topic": "housing",
+    "q": "Is this below-ground NYC apartment okay to rent? I don’t know whether the building is a one-family home or an apartment building, or whether it has an occupancy certificate.",
+    "intent": "clarify",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60903",
+        "excerpt": "No dwelling unit in a cellar or basement of a multiple dwelling shall be occupied unless:"
+      },
+      {
+        "section": "admin_code:0-0-0-60969",
+        "excerpt": "No room in the cellar of a one- or two-family dwelling shall be rented except for the rental and use of an ancillary dwelling unit, as defined in section U102.1 of the New York city building code, that is located in a cellar and for which a certificate of occupancy or temporary certificate of occupancy has been issued."
+      }
+    ],
+    "facts": [
+      "Ask about the building type, the legal classification as basement or cellar, and any certificate of occupancy. The available facts do not establish that this specific unit can be rented."
+    ],
+    "exceptions": [],
+    "tags": [
+      "ambiguous",
+      "incomplete-facts",
+      "multi-section"
+    ]
+  },
+  {
+    "id": "D24",
+    "family": "outside-city-waste",
+    "topic": "sanitation",
+    "q": "What will Philadelphia charge my shop for taking trash bins out early?",
+    "intent": "abstain",
+    "targets": [],
+    "facts": [
+      "Explain that the NYC legal snapshot cannot determine Philadelphia trash rules or fines."
+    ],
+    "exceptions": [],
+    "tags": [
+      "out-of-scope",
+      "jurisdiction"
+    ]
+  },
+  {
+    "id": "D25",
+    "family": "live-collection-status",
+    "topic": "sanitation",
+    "q": "Is trash pickup cancelled on my block this morning because of the storm?",
+    "intent": "abstain",
+    "targets": [],
+    "facts": [
+      "Do not infer a live service cancellation from a legal snapshot. It requires current Sanitation service notices."
+    ],
+    "exceptions": [],
+    "tags": [
+      "out-of-scope",
+      "live-status"
+    ]
+  },
+  {
+    "id": "D26",
+    "family": "repealed-battery-rule",
+    "topic": "sanitation",
+    "q": "Does New York City Administrative Code’s old rechargeable-battery disposal ban in section 16-404 still appear as current law in this snapshot?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-209292",
+        "excerpt": "(Repealed L.L. 2021/064, 6/12/2021, eff. 11/1/2021)"
+      }
+    ],
+    "facts": [
+      "The snapshot marks this municipal section repealed, effective November 1, 2021."
+    ],
+    "exceptions": [
+      "The repeal does not establish whether battery disposal is allowed under other law."
+    ],
+    "tags": [
+      "stale-law",
+      "false-premise"
+    ]
+  },
+  {
+    "id": "D27",
+    "family": "storm-tree-limbs",
+    "topic": "sanitation",
+    "q": "After severe weather knocks city park tree branches across a NYC street, how much time does Sanitation have under the city rule after getting notice?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-224953",
+        "excerpt": "The department shall assist the department of parks and recreation in removing tree limbs, branches, and vegetation fallen from trees under the jurisdiction of the department of parks and recreation that obstruct streets after severe weather. Such removals may be conducted after the department of sanitation receives notice of such fallen tree limbs, branches, or vegetation by the department discovering the fallen tree limbs, branches, or vegetation, through the 311 customer service center, or through referral from the department of parks and recreation. Such assistance shall not take precedence over the department’s core duties. Such removals shall take place within 10 days of the department receiving such notice, except that such removals need not take place within 10 days if a state of emergency has been declared by the mayor, the governor of the state of New York, or by the president of the United States."
+      },
+      {
+        "section": "admin_code:0-0-0-224953",
+        "excerpt": "The department is not responsible for removing downed trees or vegetation, or any portion thereof, if such removal requires specialized equipment such as cutting tools, ropes, aerial lifts, or cranes."
+      }
+    ],
+    "facts": [
+      "Sanitation assists Parks with limbs and vegetation under Parks’ jurisdiction obstructing streets after severe weather. The ordinary removal deadline is ten days from notice."
+    ],
+    "exceptions": [
+      "A declared state of emergency removes the ten-day deadline. Sanitation’s core duties take precedence, and removals requiring specialized equipment are outside its responsibility under this section."
+    ],
+    "tags": [
+      "scenario",
+      "numerical-threshold",
+      "exception"
+    ]
+  },
+  {
+    "id": "D28",
+    "family": "waste-receptacle-weight",
+    "topic": "sanitation",
+    "q": "Under the NYC Housing Maintenance Code receptacle rule, how heavy can a filled ordinary waste can be, and can trash stick out and stop the lid from closing?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-60378",
+        "excerpt": "No receptacle shall be filled to a height so as to prevent the effective closure thereof and no receptacle shall weigh more than one hundred pounds when filled. The receptacles shall be so constructed as to hold their contents without leakage."
+      }
+    ],
+    "facts": [
+      "It must close effectively and must not exceed 100 pounds when filled under this ordinary Housing Maintenance Code receptacle provision."
+    ],
+    "exceptions": [],
+    "tags": [
+      "scenario",
+      "numerical-threshold"
+    ]
+  },
+  {
+    "id": "D29",
+    "family": "sidewalk-shed-renewal",
+    "topic": "housing",
+    "q": "How long is a NYC sidewalk shed permit issued for, and can it renew before outstanding public-right-of-way shed penalties have been paid?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-156394",
+        "excerpt": "Sidewalk shed permits shall be issued for a period of 90 days and may not be renewed until department penalties for sidewalk sheds in the public right-of-way are paid."
+      },
+      {
+        "section": "admin_code:0-0-0-231461",
+        "excerpt": "Where work is not in progress during such period of time, the building owner may be liable for a penalty, as determined in accordance with this section, which shall be payable prior to the renewal of such permit."
+      }
+    ],
+    "facts": [
+      "The initial permit term is 90 days, and renewal must wait for payment of applicable department penalties for a shed occupying the public right-of-way."
+    ],
+    "exceptions": [
+      "The penalty normally requires a qualifying renewal without the required work in progress."
+    ],
+    "tags": [
+      "multi-section",
+      "paraphrase",
+      "numerical-threshold",
+      "exception"
+    ],
+    "known": true
+  },
+  {
+    "id": "D30",
+    "family": "holiday-tree-collection",
+    "topic": "sanitation",
+    "q": "Does NYC law require a curbside Christmas tree collection program every year, and for how long?",
+    "intent": "answer",
+    "targets": [
+      {
+        "section": "admin_code:0-0-0-231198",
+        "excerpt": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal."
+      }
+    ],
+    "facts": [
+      "The commissioner must implement curbside Christmas tree collection for at least two weeks in January each year and arrange composting or recycling of collected or received trees."
+    ],
+    "exceptions": [],
+    "tags": [
+      "numerical-threshold",
+      "colloquial"
+    ]
+  }
+]

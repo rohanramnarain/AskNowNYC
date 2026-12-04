@@ -1,0 +1,25 @@
+[
+  {
+    "id": "D02",
+    "evidenceSha256": "dfe8924f2426f810e4e601268a3547cd2ed1fac8f0e7521d93dd55c790faa98e",
+    "status": "answered",
+    "claims": [
+      {
+        "sourceId": "admin_code-0-0-0-60410-1",
+        "quote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes",
+        "text": "This standard applies to homes with central heat, during the months of October 1 through May 31."
+      },
+      {
+        "sourceId": "admin_code-0-0-0-60410-1",
+        "quote": "between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees",
+        "text": "From 6 a.m. to 10 p.m., the indoor temperature must be at least 68 degrees Fahrenheit when the outdoor temperature is below 55 degrees."
+      },
+      {
+        "sourceId": "admin_code-0-0-0-60410-1",
+        "quote": "between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit.",
+        "text": "From 10 p.m. to 6 a.m., the indoor temperature must be at least 62 degrees Fahrenheit."
+      }
+    ],
+    "milliseconds": 7822.800000190735
+  }
+]
