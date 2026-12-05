@@ -6,7 +6,11 @@ import { findLawLocation } from './law-location';
 import { findRuleEvidence } from './rule-evidence';
 import { statutoryAnswer } from './statutory-answers';
 
+const otherStates = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming';
+const namedLocationOutsideState = new RegExp(`\\b(?:in|near|within|around|at)\\s+[\\p{L}.'’ -]{2,64},\\s*(?:${otherStates})\\b`, 'iu');
+
 function outsideCityCode(question: string) {
+  if (namedLocationOutsideState.test(question)) return true;
   if (/^\s*(?:who (?:won|scored|is winning)|(?:what(?:'s| is)|how is) the (?:weather|forecast)|how (?:do i|to) (?:bake|cook))\b/i.test(question)) return true;
   const timeSensitive = /\b(?:right now|currently|today|tomorrow|tonight|this (?:morning|afternoon|evening))\b/i;
   const trafficOrTransit = /\b(?:parking|train|subway|bus|ferry|route|street|road|school)\b/i;

@@ -16,7 +16,7 @@ import {
 import type { EvidencePassage, Excerpt } from './grounding';
 import type { AIEvent, AIRequest } from './protocol';
 import { planAnswer } from './answer-plan';
-import { makeConditionPrompt, resolveCondition } from './conditional-evidence';
+import { makeConditionPrompt, makeConditionReview, resolveCondition } from './conditional-evidence';
 import { sourceExcerptAnswer } from './source-answer';
 
 const modelRepository = `https://huggingface.co/mlc-ai/${MODEL_ID}`;
@@ -93,14 +93,16 @@ function publishAnswer(id: number, claims: GroundedClaim[]) {
 type SelectionPlan = Extract<NonNullable<ReturnType<typeof planAnswer>>, { kind: 'selection' }>;
 const insufficientSource = { status: 'insufficient' } as const;
 
-async function missingCondition(model: MLCEngine, id: number, prompt: ReturnType<typeof makeConditionPrompt>) {
+async function missingCondition(model: MLCEngine, id: number, question: string, prompt: ReturnType<typeof makeConditionPrompt>) {
   if (!prompt || activeId !== id) return;
   const reply = await withGrammar(id, prompt.grammar, grammar => model.chat.completions.create({
     messages: prompt.messages, temperature: 0, max_tokens: 8,
     ...(grammar ? { response_format: { type: 'grammar' as const, grammar } } : {}),
   }));
   const choice = reply.choices[0];
-  if (activeId === id && choice?.finish_reason === 'stop') return resolveCondition(choice.message.content ?? '', prompt);
+  if (activeId !== id || choice?.finish_reason !== 'stop') return;
+  const option = resolveCondition(choice.message.content ?? '', prompt);
+  if (option && await reviewMessages(model, id, makeConditionReview(question, option))) return option;
 }
 
 async function hasAnswerProof(model: MLCEngine, id: number, question: string, excerpt: Excerpt, passages: readonly EvidencePassage[]) {
@@ -113,12 +115,12 @@ async function hasAnswerProof(model: MLCEngine, id: number, question: string, ex
   return activeId === id && choice?.finish_reason === 'stop' && answerProofMatches(question, choice.message.content ?? '', excerpt);
 }
 
-async function verifiedRetry(model: MLCEngine, id: number, question: string, candidates: readonly Excerpt[], passages: readonly EvidencePassage[]) {
-  for (const excerpt of candidates) {
-    if (activeId !== id) return insufficientSource;
-    if (await hasAnswerProof(model, id, question, excerpt, passages) && await reviewMessages(model, id, makeSourceReviewPrompt(question, [excerpt]))) {
-      return { status: 'selected' as const, excerpts: [excerpt] };
-    }
+async function verifiedRetry(model: MLCEngine, id: number, question: string, candidates: readonly Excerpt[]) {
+  // Review only the leading typed clause. Its subject, action and requested fact
+  // were already checked together in the same source sentence.
+  const [excerpt] = candidates;
+  if (excerpt && activeId === id && await reviewMessages(model, id, makeSourceReviewPrompt(question, [excerpt]))) {
+    return { status: 'selected' as const, excerpts: [excerpt] };
   }
   return insufficientSource;
 }
@@ -174,7 +176,7 @@ async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
       return;
     }
     if (plan.kind === 'targeted' || (plan.kind === 'selection' && plan.prompt.sourceOnly)) {
-      const condition = await missingCondition(engine, id, plan.kind === 'targeted' ? plan.condition
+      const condition = await missingCondition(engine, id, question, plan.kind === 'targeted' ? plan.condition
         : makeConditionPrompt(question, [...plan.prompt.excerpts.values()], passages));
       if (activeId !== id) return;
       if (condition) {
@@ -183,7 +185,7 @@ async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
       }
       let result = plan.kind === 'selection' ? await checkedSourceExcerpts(engine, id, question, passages, plan) : insufficientSource;
       if (result.status === 'insufficient' && activeId === id) result = await verifiedRetry(engine, id, question,
-        plan.kind === 'targeted' ? plan.excerpts : structuredSourceEvidence(question, passages), passages);
+        plan.kind === 'targeted' ? plan.excerpts : structuredSourceEvidence(question, passages));
       if (activeId !== id) return;
       if (result.status === 'selected') publishAnswer(id, result.excerpts.map(sourceExcerptAnswer));
       else send({ type: 'answer', id, answer: { status: result.status } });

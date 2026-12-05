@@ -1,0 +1,113 @@
+{
+  "evaluatedOn": "2026-12-05",
+  "transfer": {
+    "fixtureSha256": "4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937",
+    "upgradedBuild": {
+      "/assets/ai.worker-CrOAswi8.js": "5865decfdc477b616b3f7d0f3f80d63879eef12decc4d181e75fa003939e81bd",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-BfBNM1qB.js": "d1571cb2e3d28a6448828a6bf10a293e43caebb8a957225212a87592d5fe0640",
+      "/assets/search.worker-BWUOW52T.js": "dd779d5e19540fac4476c19981f1e43bc09eafac452b4e869c153481f32b3357"
+    },
+    "previousBuild": {
+      "/assets/ai.worker-DkoJM0vv.js": "1493bd9966b62c752d5131c5cbe84ab4e48829089fa828e09e8ef10d09d5e6ed",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-D0le6X6-.js": "cead06d2f8d089e9ac8cbc8adb39c2ec8d5056056de195c417327e71c38ba6e2",
+      "/assets/search.worker-DCP0_ze7.js": "6248feb20fc98f8c05cab8118f1f0451253f26d429fa311b6ccbfb1e3ca859f2"
+    },
+    "unchangedQuestions": 8,
+    "scopeRepairs": [
+      {
+        "id": "T09",
+        "before": {
+          "id": "T09",
+          "heading": "From the law",
+          "notice": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof. NYC Admin. Code § 19-168",
+          "claims": [
+            {
+              "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+              "label": "NYC Admin. Code § 19-168",
+              "sourceId": "admin_code-0-0-0-139528-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+              "highlightedQuote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof."
+            }
+          ],
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ai": {
+            "status": "answered",
+            "claims": [
+              {
+                "sourceId": "admin_code-0-0-0-139528-1",
+                "quote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+                "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+                "kind": "excerpt"
+              }
+            ]
+          },
+          "ranked": [
+            "admin_code-0-0-0-139528-1",
+            "rules-0-0-0-113954-7",
+            "admin_code-0-0-0-224935-2",
+            "rules-0-0-0-120528-12",
+            "admin_code-0-0-0-224935-1",
+            "rules-0-0-0-120528-15",
+            "admin_code-0-0-0-135335-1",
+            "rules-0-0-0-120593-6",
+            "rules-0-0-0-87799-21",
+            "rules-0-0-0-64385-7"
+          ],
+          "related": [
+            "admin_code-0-0-0-224935-3",
+            "admin_code-0-0-0-224935-4",
+            "admin_code-0-0-0-224935-5",
+            "admin_code-0-0-0-224935-6",
+            "admin_code-0-0-0-224935-7",
+            "rules-0-0-0-113954-1"
+          ],
+          "openedCitation": true,
+          "modelRequests": 0
+        },
+        "after": {
+          "id": "T09",
+          "heading": "Legal sources",
+          "claims": [],
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "modelRequests": 0
+        }
+      }
+    ],
+    "externalOrigins": [],
+    "nonAssetRequests": []
+  },
+  "revised": {
+    "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+    "upgradedBuild": {
+      "/assets/ai.worker-CrOAswi8.js": "5865decfdc477b616b3f7d0f3f80d63879eef12decc4d181e75fa003939e81bd",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-BfBNM1qB.js": "d1571cb2e3d28a6448828a6bf10a293e43caebb8a957225212a87592d5fe0640",
+      "/assets/search.worker-BWUOW52T.js": "dd779d5e19540fac4476c19981f1e43bc09eafac452b4e869c153481f32b3357"
+    },
+    "previousBuild": {
+      "/assets/ai.worker-DkoJM0vv.js": "1493bd9966b62c752d5131c5cbe84ab4e48829089fa828e09e8ef10d09d5e6ed",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-D0le6X6-.js": "cead06d2f8d089e9ac8cbc8adb39c2ec8d5056056de195c417327e71c38ba6e2",
+      "/assets/search.worker-DCP0_ze7.js": "6248feb20fc98f8c05cab8118f1f0451253f26d429fa311b6ccbfb1e3ca859f2"
+    },
+    "unchangedQuestions": 17,
+    "scopeRepairs": [],
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "followUp": {
+      "id": "M04",
+      "status": "insufficient",
+      "displayedClaims": 0
+    }
+  }
+}

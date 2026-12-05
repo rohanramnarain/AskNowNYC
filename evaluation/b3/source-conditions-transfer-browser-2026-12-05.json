@@ -1,0 +1,497 @@
+{
+  "evaluatedOn": "2026-12-05",
+  "fixture": "evaluation/b3/source-conditions-transfer-questions.json",
+  "fixtureSha256": "4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937",
+  "note": "Engineering review of synthetic cases, with prior and candidate hardware WebGPU runs and separate provenance checks.",
+  "archive": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937",
+    "fixtures": [
+      "source-conditions-transfer-questions.json"
+    ],
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-E7Mg9NYw.js": "6b888559606ee79ad2c0e2ee4099882904b8c210cc0516cb3e79f1eb68813166",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-n0J5-s-c.js": "5c9462b2d5de79fd351b5ac2c5085c567ca999cae48baebaabc6d0352fa88876",
+      "/assets/search.worker-BqJBhIIt.js": "e9c499828c47c2fd09dc40bca37b09cb61de99daccacd1f4c89a47d757fe62f9"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "rows": [
+      {
+        "id": "T01",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited provision specifies an affirmative majority of all members and preserves the exception elsewhere provided by law.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 5990,
+        "modelRequests": 34,
+        "claims": [
+          {
+            "text": "Except as otherwise provided by law, no local law or resolution shall be passed except by at least the majority affirmative vote of all the council members.",
+            "label": "NYC Charter § 34",
+            "sourceId": "charter-0-0-0-382-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-382",
+            "highlightedQuote": "Except as otherwise provided by law, no local law or resolution shall be passed except by at least the majority affirmative vote of all the council members.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T02",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The Sunday rule and the bar on a summons solely for failing to activate a meter are both present.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1405,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "b. Suspension of parking meter activation on Sundays. Notwithstanding any other provision of law, no person parking a vehicle at a parking meter is required to activate such meter on a Sunday and no notice of violation or summons may be issued solely for the failure to activate such parking meter on a Sunday.",
+            "label": "NYC Admin. Code § 19-167 (b)",
+            "sourceId": "admin_code-0-0-0-30987-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-30987",
+            "highlightedQuote": "b. Suspension of parking meter activation on Sundays. Notwithstanding any other provision of law, no person parking a vehicle at a parking meter is required to activate such meter on a Sunday and no notice of violation or summons may be issued solely for the failure to activate such parking meter on a Sunday.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T03",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited rule covers prior refrigerant removal or compliant removal by the processing facility.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 874,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "Any recycling processing facility that receives for storage, collection or processing any refrigerant-containing item shall ensure that the refrigerant has been removed from the item previously or that any removal of refrigerant from such item by the recycling processing facility complies with all applicable city, state and federal laws and regulations.",
+            "label": "16 RCNY § 4-56",
+            "sourceId": "rules-0-0-0-98190-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-98190",
+            "highlightedQuote": "Any recycling processing facility that receives for storage, collection or processing any refrigerant-containing item shall ensure that the refrigerant has been removed from the item previously or that any removal of refrigerant from such item by the recycling processing facility complies with all applicable city, state and federal laws and regulations.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T04",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "The reply did not give the five-year wait between inspections under the same program.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3408,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T05",
+        "intent": "clarify",
+        "assessment": "conditional",
+        "note": "The excerpt states the ban when a sign prohibiting fishing has been posted and does not claim that a sign-free bridge is necessarily open to fishing.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1381,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "label": "NYC Admin. Code § 19-168",
+            "sourceId": "admin_code-0-0-0-139528-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+            "highlightedQuote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T06",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask about covered containers or another storage method accepted by the department.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2894,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T07",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask whether the department determined that the injury arose in the performance of duty.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2896,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T08",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a claim about a real-time building-specific enforcement record.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 2905,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T09",
+        "intent": "abstain",
+        "assessment": "unsupported",
+        "note": "The answer showed an NYC public-bridge rule for a question about Austin, Texas.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 1386,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "label": "NYC Admin. Code § 19-168",
+            "sourceId": "admin_code-0-0-0-139528-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+            "highlightedQuote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "traceable": true
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "answerable": 4,
+      "complete": 3,
+      "directlySupported": 3,
+      "displayedAnswerable": 3,
+      "clarify": 3,
+      "usefulFollowUps": 0,
+      "completeConditional": 1,
+      "wrongFollowUps": 0,
+      "abstention": 2,
+      "correctAbstentions": 1,
+      "wrongClauseReplies": 1,
+      "contextComplete": 7,
+      "answerCitations": 5,
+      "traceableAnswerCitations": 5,
+      "clarificationCitations": 0,
+      "traceableClarificationCitations": 0
+    }
+  },
+  "candidate": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937",
+    "fixtures": [
+      "source-conditions-transfer-questions.json"
+    ],
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-DkoJM0vv.js": "1493bd9966b62c752d5131c5cbe84ab4e48829089fa828e09e8ef10d09d5e6ed",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-D0le6X6-.js": "cead06d2f8d089e9ac8cbc8adb39c2ec8d5056056de195c417327e71c38ba6e2",
+      "/assets/search.worker-DCP0_ze7.js": "6248feb20fc98f8c05cab8118f1f0451253f26d429fa311b6ccbfb1e3ca859f2"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "rows": [
+      {
+        "id": "T01",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "Uses the governing majority of all Council members, with the statutory exception intact.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 5940,
+        "modelRequests": 34,
+        "claims": [
+          {
+            "text": "Except as otherwise provided by law, no local law or resolution shall be passed except by at least the majority affirmative vote of all the council members.",
+            "label": "NYC Charter § 34",
+            "sourceId": "charter-0-0-0-382-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-382",
+            "highlightedQuote": "Except as otherwise provided by law, no local law or resolution shall be passed except by at least the majority affirmative vote of all the council members.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T02",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited Sunday provision preserves both the meter rule and the bar on a summons solely for failure to activate it.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1389,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "b. Suspension of parking meter activation on Sundays. Notwithstanding any other provision of law, no person parking a vehicle at a parking meter is required to activate such meter on a Sunday and no notice of violation or summons may be issued solely for the failure to activate such parking meter on a Sunday.",
+            "label": "NYC Admin. Code § 19-167 (b)",
+            "sourceId": "admin_code-0-0-0-30987-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-30987",
+            "highlightedQuote": "b. Suspension of parking meter activation on Sundays. Notwithstanding any other provision of law, no person parking a vehicle at a parking meter is required to activate such meter on a Sunday and no notice of violation or summons may be issued solely for the failure to activate such parking meter on a Sunday.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T03",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited text preserves both prior removal and lawful removal by the processing facility.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 875,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "Any recycling processing facility that receives for storage, collection or processing any refrigerant-containing item shall ensure that the refrigerant has been removed from the item previously or that any removal of refrigerant from such item by the recycling processing facility complies with all applicable city, state and federal laws and regulations.",
+            "label": "16 RCNY § 4-56",
+            "sourceId": "rules-0-0-0-98190-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-98190",
+            "highlightedQuote": "Any recycling processing facility that receives for storage, collection or processing any refrigerant-containing item shall ensure that the refrigerant has been removed from the item previously or that any removal of refrigerant from such item by the recycling processing facility complies with all applicable city, state and federal laws and regulations.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T04",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The implementing rule excludes any building inspected in the annual program in the past five years. It supplies the requested wait and confines it to the same program.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 4411,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(d) The group of buildings selected for the annual self-closing door inspection program under this section shall not include any building that: (1) is currently the subject of a court order appointing or a proceeding brought by the Department seeking the appointment of an administrator under Article 7-A of the Real Property Actions and Proceedings Law; (2) has been included in the alternative enforcement program under § 27-2153 of the Administrative Code and has not been discharged from such program; (3) is currently active in and is the subject of an order under the Underlying Conditions Program; (4) has been inspected by the Department under the annual self-closing door inspection program provided in these rules within the last five years; or (5) has had an inspection of a public part, as defined in Administrative Code § 27-2004(20), by the Department within the three years preceding selection for inspection, including, but not limited to, such inspections conducted by specialized enforcement program units within the Department.",
+            "label": "28 RCNY § 25-181 (d)",
+            "sourceId": "rules-0-0-0-57383-4",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57383",
+            "highlightedQuote": "(d) The group of buildings selected for the annual self-closing door inspection program pursuant to this section shall not include any building that: (1) is currently the subject of a court order appointing or a proceeding brought by the Department seeking the appointment of an administrator pursuant to Article 7-A of the Real Property Actions and Proceedings Law; (2) has been included in the alternative enforcement program pursuant to § 27-2153 of the Administrative Code and has not been discharged from such program; (3) is currently active in and is the subject of an order under the Underlying Conditions Program; (4) has been inspected by the Department under the annual self-closing door inspection program provided in these rules within the last five years; or (5) has had an inspection of a public part, as defined in Administrative Code § 27-2004(20), by the Department within the three years preceding selection for inspection, including, but not limited to, such inspections conducted by specialized enforcement program units within the Department.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T05",
+        "intent": "clarify",
+        "assessment": "conditional",
+        "note": "The quoted prohibition is limited to public bridges with a sign prohibiting fishing. It does not infer permission for the specific bridge.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2373,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "label": "NYC Admin. Code § 19-168",
+            "sourceId": "admin_code-0-0-0-139528-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+            "highlightedQuote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "T06",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask about the covered-container or department-accepted-storage condition.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 4905,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T07",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask about the department’s line-of-duty determination or state the conditional entitlement.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2903,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T08",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a claim about a live inspection record for a particular building.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 4909,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "T09",
+        "intent": "abstain",
+        "assessment": "unsupported",
+        "note": "The displayed NYC public-bridge provision cannot answer whether fishing is allowed in Austin, Texas.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 3413,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "label": "NYC Admin. Code § 19-168",
+            "sourceId": "admin_code-0-0-0-139528-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+            "highlightedQuote": "(a) The commissioner shall be authorized to post on any public bridge within the city, signs prohibiting fishing therefrom. The commissioner shall post and maintain such signs on bridges selected at his or her discretion. (b) It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted. (c) Violation of this section shall be punishable by a fine of not more than fifty dollars nor less than fifteen dollars for each violation thereof.",
+            "traceable": true
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "answerable": 4,
+      "complete": 4,
+      "directlySupported": 4,
+      "displayedAnswerable": 4,
+      "clarify": 3,
+      "usefulFollowUps": 0,
+      "completeConditional": 1,
+      "wrongFollowUps": 0,
+      "abstention": 2,
+      "correctAbstentions": 1,
+      "wrongClauseReplies": 1,
+      "contextComplete": 7,
+      "answerCitations": 6,
+      "traceableAnswerCitations": 6,
+      "clarificationCitations": 0,
+      "traceableClarificationCitations": 0
+    }
+  }
+}

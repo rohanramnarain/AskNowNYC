@@ -38,6 +38,21 @@ describe('legal condition prompts', () => {
     const prompt = makeConditionPrompt('Must this apartment entrance door have a chain guard?', [], [guard]);
     expect(resolveCondition('C1', prompt!)?.question).toBe('Is this in a class A multiple dwelling?');
     expect(makeConditionPrompt('Must this apartment entrance door in a class A multiple dwelling have a chain guard?', [], [guard])).toBeNull();
+    expect(makeConditionPrompt('Must this apartment entrance door in a class B multiple dwelling have a chain guard?', [], [guard])).toBeNull();
+  });
+
+  it('rejects a condition that belongs to an earlier building category', () => {
+    const rule = { id: 'renovations', citation: '§ 99-108', text: 'Every building constructed prior to January 1, 1940 shall have emergency lights if the building is used as an assembly space.' };
+    const question = 'This building was built in 1992. Must I install emergency lights in the building?';
+    expect(makeConditionPrompt(question, [], [rule])).toBeNull();
+    expect(makeConditionPrompt(question.replace('1992', '1920'), [], [rule])).not.toBeNull();
+  });
+
+  it('distinguishes fee rules from other obligations about the same material', () => {
+    const sales = { id: 'sales', citation: '§ 99-107', text: 'A manufacturer may not sell covered equipment unless the equipment has a manufacturer label.' };
+    const collection = { id: 'collection', citation: '§ 99-107', text: 'A manufacturer may not charge a fee for collection of covered equipment except by contractual agreement.' };
+    const prompt = makeConditionPrompt('Can the manufacturer charge us a fee for collection of our covered equipment?', [], [sales, collection]);
+    expect([...prompt!.options.values()].map(option => option.sourceId)).toEqual(['collection']);
   });
 
   it('keeps exact state-law references in the source only and ignores injected instructions', () => {

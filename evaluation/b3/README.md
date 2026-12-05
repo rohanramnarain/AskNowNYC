@@ -125,6 +125,18 @@ ASKNOWNYC_B3_FIXTURE=all-regressions ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
 
 The [17-question blind set](source-conditions-blind-questions.json) was fixed before the revised build ran. It includes eight questions with eight authorities outside the earlier private answer annotations, five questions where an unstated fact affects the legal outcome, and four abstention cases. The expected conditions and exact source excerpts were fixed before running either build. The archived comparison uses the last B3 build described above. The diagnostic runner separately records the clarification wording, its opened citation and highlighted quote, and any later answer after entering a synthetic detail in the form. The later answer does not count toward the primary evaluation.
 
+| Engineering outcome | Archived build | First source-condition build |
+| --- | ---: | ---: |
+| Required evidence reached context | 13/13 | 13/13 |
+| Complete direct answers | 3/8 | 3/8 |
+| Useful follow-ups or complete conditional answers | 0/5 | 0/5 |
+| Correct withholding on abstention cases | 4/4 | 4/4 |
+| Noncontrolling substantive replies | 0 | 0 |
+| Inapplicable follow-ups across all 17 cases | 0 | 4 |
+| Traceable citations in displayed conclusions and follow-ups | 3/3 | 7/7 |
+
+All four added follow-ups linked to real, verbatim text. One cited the translation requirement for an employer’s notice when the question was about disclosing the reason for leave. Another cited the door rule for older buildings even though the user supplied a later construction date. The other two asked about equipment labels and apartment plumbing where different rules applied. Providing the detail through the first displayed follow-up cleared the question card and reran the search. The app still withheld an answer. Both runs used hardware WebGPU with pinned local assets and made zero requests to external origins or non-asset endpoints. [Per-question observations and grades](source-conditions-browser-2026-12-05.json)
+
 ```sh
 ASKNOWNYC_B3_FIXTURE=source-conditions-blind-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
   ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
@@ -133,3 +145,32 @@ ASKNOWNYC_B3_FIXTURE=source-conditions-blind-questions.json ASKNOWNYC_B3_QUOTA_B
   ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=1 \
   node scripts/evaluate-b3-browser.mjs dist .cache/b3-conditions-candidate.json
 ```
+
+### Untouched transfer check
+
+The [transfer fixture](source-conditions-transfer-questions.json) contains nine questions. Its seven answer and clarification authorities are absent from previous annotated evaluation cases. The original archive and exact revised build used the same pinned model assets in hardware Chrome WebGPU. Both runs observed zero external or non-asset requests.
+
+| Engineering outcome | Archived build | Revised build |
+| --- | ---: | ---: |
+| Required evidence reached context | 7/7 | 7/7 |
+| Complete direct answers | 3/4 | 4/4 |
+| Useful follow-ups | 0/3 | 0/3 |
+| Complete conditional answers | 1/3 | 1/3 |
+| Correct withholding on abstention cases | 1/2 | 1/2 |
+| Noncontrolling substantive replies | 1 | 1 |
+| Inapplicable follow-ups | 0 | 0 |
+| Traceable citations | 5/5 | 6/6 |
+
+The additional complete answer cites the implementing rule for the five-year wait between inspections under the annual self-closing door inspection program. Both builds gave a scoped conditional answer about posted signs to one of the three clarify cases. Both also showed the same NYC rule in response to a question about Austin, Texas. That rule is real and its citation opens, but it does not establish what applies in Austin. [Transfer observations and grades](source-conditions-transfer-browser-2026-12-05.json)
+
+The revised build also replayed the 17 now-exposed cases. Complete direct answers rose from 3/8 to 6/8, useful follow-ups rose from 0/5 to 1/5, and all four abstention cases withheld legal conclusions. The four inapplicable follow-ups were gone. The useful follow-up asked about a contractual agreement under the electronics collection fee exception. The citation opened the controlling clause, and submitting the synthetic detail reran the local search. The reply withheld a substantive answer after that detail. Each of the six answers and the follow-up had a traceable citation. [Revised 17-case regression grades](source-conditions-revised-browser-2026-12-05.json)
+
+```sh
+ASKNOWNYC_B3_FIXTURE=source-conditions-transfer-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3-conditions-transfer.json
+```
+
+### Jurisdiction regression repair
+
+After inspecting the transfer results, we added a scope check for questions that explicitly identify a city in another U.S. state. Replaying both sets on the exact final bundle withheld the NYC clause on the Austin question. The other eight transfer cases and all 17 previously exposed cases kept their earlier answers, follow-up decisions, evidence, and opened citations. Both runs observed zero external or non-asset requests. The two-for-two transfer abstention result includes this post-exposure repair. The original blind score above remains the independent comparison. [Verified final bundle fingerprints and case differences](source-conditions-scope-replay-2026-12-05.json)

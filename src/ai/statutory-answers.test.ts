@@ -44,6 +44,8 @@ describe('source-backed rule summaries', () => {
     expect(statutoryAnswer(windowQuestion, window.filter(p => p.subdivision !== '(d)'))).toEqual({ status: 'insufficient' });
     expect(statutoryAnswer('When do I have to clear snow off the sidewalk in Newark?', snow)).toEqual({ status: 'insufficient' });
     expect(planAnswer('Can I claim a federal income credit?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
+    expect(planAnswer('Can I fish off a public bridge in Austin, Texas, if there is no sign?', parks)).toEqual({ kind: 'abstain' });
+    expect(planAnswer('When can my dog run off leash in Brooklyn, New York parks?', parks)?.kind).toBe('direct');
     expect(planAnswer('Is alternate-side parking suspended tomorrow morning where I live?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
     expect(planAnswer('Which train gets me to the airport fastest right now?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
     expect(planAnswer('What does NYC Charter § 99999 require?', passages.slice(0, 10))).toMatchObject({ kind: 'abstain' });

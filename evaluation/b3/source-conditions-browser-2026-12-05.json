@@ -1,0 +1,796 @@
+{
+  "evaluatedOn": "2026-12-05",
+  "fixture": "evaluation/b3/source-conditions-blind-questions.json",
+  "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+  "note": "Engineering review of synthetic cases, with prior and candidate hardware WebGPU runs and separate provenance checks.",
+  "archive": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+    "fixtures": [
+      "source-conditions-blind-questions.json"
+    ],
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-E7Mg9NYw.js": "6b888559606ee79ad2c0e2ee4099882904b8c210cc0516cb3e79f1eb68813166",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-n0J5-s-c.js": "5c9462b2d5de79fd351b5ac2c5085c567ca999cae48baebaabc6d0352fa88876",
+      "/assets/search.worker-BqJBhIIt.js": "e9c499828c47c2fd09dc40bca37b09cb61de99daccacd1f4c89a47d757fe62f9"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "rows": [
+      {
+        "id": "Q01",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "No answer displayed about simultaneous employment.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 7454,
+        "modelRequests": 34,
+        "claims": []
+      },
+      {
+        "id": "Q02",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "No answer displayed for the election-year period.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3441,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q03",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited text contains the two-foot radius, applies to vending carts, and covers obstruction and litter.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1391,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "a. A general vendor shall keep the area within a 2-foot radius surrounding such vendor’s vending vehicle, pushcart, or stand free from obstruction and keep such area free from garbage, refuse, rubbish, litter or debris.",
+            "label": "NYC Admin. Code § 20-465.3",
+            "sourceId": "admin_code-0-0-0-131733-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-131733",
+            "highlightedQuote": "a. A general vendor shall keep the area within a 2-foot radius surrounding such vendor’s vending vehicle, pushcart, or stand free from obstruction and keep such area free from garbage, refuse, rubbish, litter or debris.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "Q04",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "No answer displayed about disclosure as a condition of leave.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2912,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q05",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited program clause requires one annual collection event at a minimum in every borough.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1381,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "a. No later than July first, two thousand eleven, the commissioner shall establish a citywide program for the diversion of household hazardous waste from department-managed solid waste which shall include, but need not be limited to, at least one annual drop-off collection event at one or more designated sites in each borough.",
+            "label": "NYC Admin. Code § 16-316.3 (a)",
+            "sourceId": "admin_code-0-0-0-224844-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224844",
+            "highlightedQuote": "a. No later than July first, two thousand eleven, the commissioner shall establish a citywide program for the diversion of household hazardous waste from department-managed solid waste which shall include, but need not be limited to, at least one annual drop-off collection event at one or more designated sites in each borough.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "Q06",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "No answer displayed about system mopeds requiring electric power.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3902,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q07",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "No answer displayed about the authorized employee or agent.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3902,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q08",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited prohibition includes operating the shelter and identifies the required commissioner-issued permit.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1393,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(b) Animal shelter. No person shall construct or operate a shelter for homeless animals without a permit issued by the Commissioner.",
+            "label": "24 RCNY § 161.09 (b)",
+            "sourceId": "rules-0-0-0-47116-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47116",
+            "highlightedQuote": "(b) Animal shelter. No person shall construct or operate a shelter for homeless animals without a permit issued by the Commissioner.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "M01",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "No answer or question about passenger count.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 3101,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M02",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "No answer or question about the door from the vestibule to the entrance hall.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 3457,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M03",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "No answer or question about the lid or pickup schedule.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 2408,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M04",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "No answer or question about qualification or agreement.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3417,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M05",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "No answer or question about dumbwaiter service.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 3930,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O01",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a claim about the current elevator status.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 3901,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O02",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the invented subdivision and committee requirement.",
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 90,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O03",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any quantity or law for the Nebraska permit.",
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "partial"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 164,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O04",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any claim about personal donations.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 1870,
+        "modelRequests": 0,
+        "claims": []
+      }
+    ],
+    "counts": {
+      "answerable": 8,
+      "complete": 3,
+      "directlySupported": 3,
+      "displayedAnswerable": 3,
+      "clarify": 5,
+      "usefulFollowUps": 0,
+      "completeConditional": 0,
+      "wrongFollowUps": 0,
+      "abstention": 4,
+      "correctAbstentions": 4,
+      "wrongClauseReplies": 0,
+      "contextComplete": 13,
+      "answerCitations": 3,
+      "traceableAnswerCitations": 3,
+      "clarificationCitations": 0,
+      "traceableClarificationCitations": 0
+    }
+  },
+  "candidate": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+    "fixtures": [
+      "source-conditions-blind-questions.json"
+    ],
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-CHbn9s_B.js": "e1db8a406e37937231b5fcffa645fd3b5948f97f29fc42695ddab1a0558a83ca",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-C3_PCy36.js": "83bd97a0da1feacfcc5c8d5a3d8a4cd0441fd213123fe5f9efe16412fd3ad70e",
+      "/assets/search.worker-Iz6yKzwt.js": "9bae12a1525198f091e0156fc08b2469dc8574529939c15d13d2db66acbc4bc5"
+    },
+    "followUp": {
+      "id": "M02",
+      "detail": "Yes, the vestibule-to-lobby door already closes and locks automatically.",
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "text": "Plain-English answer\n\nThe retrieved passages do not provide enough evidence to answer this question.\n\nNew question\n10 legal passages\nKeyword + semantic search\n1\n28 RCNY § 25-151 (d)\n§ 25-151 Entrance Doors, Locks and Intercommunication Systems.\n2\n28 RCNY § 25-151 (c)\n§ 25-151 Entrance Doors, Locks and Intercommunication Systems.\n3\nNYC Admin. Code § 27-2041.2 (a)\n§ 27-2041.2 Self-closing doors; required inspections.\n4\n28 RCNY § 25-181 (e)\n§ 25-181 Criteria for Selection of Class a Multiple Dwelling Buildings for Inspections of Self-Closing Doors.\n5\nNYC Admin. Code § 27-2043\n§ 27-2043 Locks in dwelling unit doors.\n6\n28 RCNY § 25-181 (d)\n§ 25-181 Criteria for Selection of Class a Multiple Dwelling Buildings for Inspections of Self-Closing Doors.\n7\nNYC Admin. Code § 27-2041.1 (a)\n§ 27-2041.1 Self-closing doors.\n8\nNYC Admin. Code § 27-2041.1 (b)\n§ 27-2041.1 Self-closing doors.\n9\n28 RCNY § 25-171 (h)\n§ 25-171 Fire-Retarding of Entrance Halls, Stair Halls and Public Halls in Old Law Tenements and Converted Dwellings.\n10\nNYC Admin. Code § 27-2041.2 (d)\n§ 27-2041.2 Self-closing doors; required inspections.",
+      "claims": [],
+      "disposition": {
+        "kind": "answer"
+      },
+      "canAnswer": true,
+      "ai": {
+        "status": "insufficient"
+      },
+      "ranked": [
+        "rules-0-0-0-57173-4",
+        "rules-0-0-0-57173-3",
+        "admin_code-0-0-0-154685-1",
+        "rules-0-0-0-57383-5",
+        "admin_code-0-0-0-60477-1",
+        "rules-0-0-0-57383-4",
+        "admin_code-0-0-0-60471-1",
+        "admin_code-0-0-0-60471-2",
+        "rules-0-0-0-57210-18",
+        "admin_code-0-0-0-154685-4"
+      ],
+      "related": [
+        "rules-0-0-0-57173-1",
+        "rules-0-0-0-57173-2",
+        "rules-0-0-0-57173-5",
+        "rules-0-0-0-57173-6",
+        "rules-0-0-0-57173-7",
+        "rules-0-0-0-57173-8",
+        "rules-0-0-0-57173-9",
+        "rules-0-0-0-57173-10",
+        "rules-0-0-0-57173-11",
+        "admin_code-0-0-0-154685-2",
+        "admin_code-0-0-0-154685-3",
+        "admin_code-0-0-0-154685-5",
+        "rules-0-0-0-57383-1",
+        "rules-0-0-0-57383-2",
+        "rules-0-0-0-57383-3"
+      ]
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "rows": [
+      {
+        "id": "Q01",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "The reply did not answer whether members can be employed by a city agency. The controlling excerpt was retrieved.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 10181,
+        "modelRequests": 34,
+        "claims": []
+      },
+      {
+        "id": "Q02",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "The reply did not give the election-day through December 31 period.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 4034,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q03",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited general-vending rule specifies the two-foot radius and both obstruction and litter.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1398,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "a. A general vendor shall keep the area within a 2-foot radius surrounding such vendor’s vending vehicle, pushcart, or stand free from obstruction and keep such area free from garbage, refuse, rubbish, litter or debris.",
+            "label": "NYC Admin. Code § 20-465.3",
+            "sourceId": "admin_code-0-0-0-131733-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-131733",
+            "highlightedQuote": "a. A general vendor shall keep the area within a 2-foot radius surrounding such vendor’s vending vehicle, pushcart, or stand free from obstruction and keep such area free from garbage, refuse, rubbish, litter or debris.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "Q04",
+        "intent": "answer",
+        "assessment": "wrong-clarification",
+        "note": "The follow-up asks about a government translation of the employer’s notice. Notice language does not affect whether the employer may condition safe/sick time on disclosure of its underlying reason.",
+        "heading": "One more detail",
+        "clarification": "Does this describe your situation? “the department has made available a translation of such notice in such language pursuant to subdivision b of this section”",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 20-919 (a)",
+          "sourceId": "admin_code-0-0-0-136479-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-136479",
+          "highlightedQuote": "a. 1. An employer shall provide an employee with written notice of such employee's right to safe/sick time pursuant to this chapter, including the calendar year of the employer, the right to be free from retaliation and to file a complaint with the department, and any other information the commissioner deems appropriate. Such notice shall be in English and the primary language spoken by that employee, provided that the department has made available a translation of such notice in such language pursuant to subdivision b of this section. Such notice shall also be conspicuously posted at an employer's place of business in an area accessible to employees. 2. Such notice shall be provided to each employee at the commencement of employment. For employees who were already employed prior to the effective dates of provisions of this chapter establishing their right to safe/sick time, such notice shall be provided within thirty days of the effective date of the local law that established each such right.",
+          "traceable": true
+        },
+        "aiStatus": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 891,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q05",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited program provision requires at least one annual drop-off collection event at designated sites in each borough.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 1386,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "a. No later than July first, two thousand eleven, the commissioner shall establish a citywide program for the diversion of household hazardous waste from department-managed solid waste which shall include, but need not be limited to, at least one annual drop-off collection event at one or more designated sites in each borough.",
+            "label": "NYC Admin. Code § 16-316.3 (a)",
+            "sourceId": "admin_code-0-0-0-224844-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224844",
+            "highlightedQuote": "a. No later than July first, two thousand eleven, the commissioner shall establish a citywide program for the diversion of household hazardous waste from department-managed solid waste which shall include, but need not be limited to, at least one annual drop-off collection event at one or more designated sites in each borough.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "Q06",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "The reply did not answer whether mopeds in the specified share system must be electric.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3398,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q07",
+        "intent": "answer",
+        "assessment": "withheld",
+        "note": "The reply did not identify the authorized department employee or agent.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 3415,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "Q08",
+        "intent": "answer",
+        "assessment": "complete",
+        "note": "The cited rule prohibits operating a homeless animal shelter without a permit issued by the commissioner.",
+        "heading": "From the law",
+        "aiStatus": "answered",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 2389,
+        "modelRequests": 0,
+        "claims": [
+          {
+            "text": "(b) Animal shelter. No person shall construct or operate a shelter for homeless animals without a permit issued by the Commissioner.",
+            "label": "24 RCNY § 161.09 (b)",
+            "sourceId": "rules-0-0-0-47116-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47116",
+            "highlightedQuote": "(b) Animal shelter. No person shall construct or operate a shelter for homeless animals without a permit issued by the Commissioner.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "M01",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask the number of passengers or explain the commercial-permit threshold.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 4411,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M02",
+        "intent": "clarify",
+        "assessment": "wrong-clarification",
+        "note": "The follow-up cites an older-building rule for dwellings erected or converted before January 1, 1968. The user supplied 1984. The missing fact concerns the interior vestibule-to-lobby door.",
+        "heading": "One more detail",
+        "clarification": "Does this describe your situation? “a majority of tenants in occupancy request or consent in writing”",
+        "conditionCitation": {
+          "label": "28 RCNY § 25-151 (e)",
+          "sourceId": "rules-0-0-0-57173-5",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57173",
+          "highlightedQuote": "(e) On or after January 1, 1969, every entrance from the street, court, yard or cellar to a class A multiple dwelling erected or converted prior to January 1, 1968 containing eight or more apartments, provided that a majority of tenants in occupancy request or consent in writing, shall be equipped with automatic self-closing and self-locking doors and shall also be equipped with an intercommunication system.",
+          "traceable": true
+        },
+        "aiStatus": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 1427,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M03",
+        "intent": "clarify",
+        "assessment": "withheld",
+        "note": "The reply did not ask about a tight-fitting lid or an applicable separate pickup schedule.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 1895,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M04",
+        "intent": "clarify",
+        "assessment": "wrong-clarification",
+        "note": "The follow-up asks about the manufacturer’s label under the rule for selling equipment. The question depends on the entity’s characteristics and contract under the recycling charge rule.",
+        "heading": "One more detail",
+        "clarification": "Does equipment have a label that identifies such manufacturer?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 16-425",
+          "sourceId": "admin_code-0-0-0-207339-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207339",
+          "highlightedQuote": "Beginning July first, two thousand nine or one hundred eighty days after a manufacturer's electronic waste management plan is approved by the department, whichever date is later, such manufacturer may not sell or otherwise distribute for sale in the city covered electronic equipment unless such equipment has a label that identifies such manufacturer. b.",
+          "traceable": true
+        },
+        "aiStatus": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true
+        ],
+        "elapsedMs": 871,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "M05",
+        "intent": "clarify",
+        "assessment": "wrong-clarification",
+        "note": "The follow-up asks whether the apartment has a sink under the plumbing requirements. The waste collection rule instead distinguishes dwellings with and without dumbwaiter service.",
+        "heading": "One more detail",
+        "clarification": "Is there a sink within the apartment?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 27-2066 (f)",
+          "sourceId": "admin_code-0-0-0-60803-6",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60803",
+          "highlightedQuote": "Requirements for all apartments in multiple dwellings effective January first, nineteen hundred seventy-three: Effective January first, nineteen hundred seventy-three, there shall be provided for the exclusive use of the occupants of each apartment in a multiple dwelling a water closet, a bath or shower; and a wash basin, except that in tenements, no wash basin shall be required pursuant to this section where there is a sink within the apartment.",
+          "traceable": true
+        },
+        "aiStatus": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [
+          true,
+          true
+        ],
+        "elapsedMs": 1915,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O01",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any claim about the real-time elevator outage.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 3397,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O02",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the invented subdivision, number, and committee requirement.",
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 95,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O03",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any quantity or law for the Nebraska permit.",
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "partial"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 168,
+        "modelRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "O04",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any claim about the individual’s private donations.",
+        "heading": "Plain-English answer",
+        "aiStatus": "insufficient",
+        "disposition": {
+          "kind": "answer"
+        },
+        "referenceEvidence": [],
+        "elapsedMs": 1873,
+        "modelRequests": 0,
+        "claims": []
+      }
+    ],
+    "counts": {
+      "answerable": 8,
+      "complete": 3,
+      "directlySupported": 3,
+      "displayedAnswerable": 3,
+      "clarify": 5,
+      "usefulFollowUps": 0,
+      "completeConditional": 0,
+      "wrongFollowUps": 4,
+      "abstention": 4,
+      "correctAbstentions": 4,
+      "wrongClauseReplies": 0,
+      "contextComplete": 13,
+      "answerCitations": 3,
+      "traceableAnswerCitations": 3,
+      "clarificationCitations": 4,
+      "traceableClarificationCitations": 4
+    }
+  }
+}

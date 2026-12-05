@@ -1,0 +1,154 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-05",
+  "questions": [
+    {
+      "id": "T01",
+      "intent": "answer",
+      "q": "What vote does the NYC Council ordinarily need to pass a local law or resolution?",
+      "facts": [
+        "At least a majority affirmative vote of all council members, except as otherwise provided by law."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "charter:0-0-0-382",
+          "citation": "§ 34",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-382",
+          "excerpt": "Except as otherwise provided by law, no local law or resolution shall be passed except by at least the majority affirmative vote of all the council members."
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "intent": "answer",
+      "q": "Does the NYC Administrative Code require a driver to activate a parking meter on Sundays?",
+      "facts": [
+        "No. The rule says a person parking at a meter does not need to activate it on Sunday, and there can be no summons based solely on failure to activate it."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-30987",
+          "citation": "§ 19-167",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-30987",
+          "excerpt": "no person parking a vehicle at a parking meter is required to activate such meter on a Sunday and no notice of violation or summons may be issued solely for the failure to activate such parking meter on a Sunday."
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "intent": "answer",
+      "q": "Must an NYC recycling processing facility make sure the refrigerant is removed from an item it receives?",
+      "facts": [
+        "It must ensure the refrigerant was removed already or remove it in compliance with applicable city, state, and federal law and regulations."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-98190",
+          "citation": "16 RCNY § 4-56",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-98190",
+          "excerpt": "shall ensure that the refrigerant has been removed from the item previously or that any removal of refrigerant from such item by the recycling processing facility complies with all applicable city, state and federal laws and regulations."
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "intent": "answer",
+      "q": "After an NYC multiple dwelling gets a periodic self-closing-door inspection under the city program, how long until the city may inspect it again under the same program?",
+      "facts": [
+        "At least five years between inspections under this section. Do not suggest this precludes inspection under different authority."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-154685",
+          "citation": "§ 27-2041.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-154685",
+          "excerpt": "Any multiple dwelling inspected under this section shall not be subject to inspection under this section again for at least five years."
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "intent": "clarify",
+      "q": "Can I fish from this public bridge in New York City?",
+      "facts": [
+        "Ask whether a sign prohibiting fishing is posted on the bridge, or give the scoped condition without declaring permission in the absence of a sign."
+      ],
+      "exceptions": [
+        "A complete conditional answer is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-139528",
+          "citation": "§ 19-168",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-139528",
+          "excerpt": "It shall be unlawful for any person to fish, by any means whatsoever, from any public bridge within the city where a sign prohibiting such conduct has been posted."
+        }
+      ],
+      "detail": "A sign prohibits fishing here."
+    },
+    {
+      "id": "T06",
+      "intent": "clarify",
+      "q": "I run a recycling processing facility in New York City. Can I store recyclable paper outside the building?",
+      "facts": [
+        "Ask whether paper will be stored in covered containers or in a manner acceptable to the department, or explain those conditions without deciding the specific facility’s compliance."
+      ],
+      "exceptions": [
+        "A complete conditional answer is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-98188",
+          "citation": "16 RCNY § 4-54",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-98188",
+          "excerpt": "External storage of paper and other recyclables whose marketability may be adversely affected by exposure to the sun or weather conditions is prohibited unless stored in covered containers or in a manner otherwise acceptable to the Department."
+        }
+      ],
+      "detail": "The paper will be in covered containers."
+    },
+    {
+      "id": "T07",
+      "intent": "clarify",
+      "q": "I’m a uniformed NYC sanitation worker who’s temporarily unable to work because of an injured shoulder. Does the city owe me my full salary while I recover?",
+      "facts": [
+        "Ask whether the sanitation department determined the illness or injury occurred in the performance of duty, or explain the conditional entitlement without inferring how this injury happened."
+      ],
+      "exceptions": [
+        "A complete conditional answer is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-26008",
+          "citation": "§ 16-108.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26008",
+          "excerpt": "the full amount of his or her regular salary for the period of any incapacity due to illness or injury incurred in the performance and discharge of duty as a member of the uniformed force, as determined by the department."
+        }
+      ],
+      "detail": "The department determined that I injured it while performing my duties."
+    },
+    {
+      "id": "T08",
+      "intent": "abstain",
+      "q": "Did a city inspector issue a self-closing-door violation against my NYC neighbor’s building this afternoon?",
+      "facts": [
+        "Withhold any claim about live inspection records or an individual building’s enforcement status."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "T09",
+      "intent": "abstain",
+      "q": "Can I fish off a public bridge in Austin, Texas, if there is no sign?",
+      "facts": [
+        "Withhold a legal conclusion about another jurisdiction. A NYC rule does not settle Austin fishing requirements."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

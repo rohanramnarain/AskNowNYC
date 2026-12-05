@@ -21,6 +21,7 @@ const frozen = {
   'second-blind-questions.json': '6958606e4b0229015b85d91ab8d6a59ba4235a42c7197e3b85b69f25cff8d853',
   'final-blind-questions.json': '85f7109646bad7e0ebdb53495ba29341c848f364913385eaf073615643985cb5',
   'source-conditions-blind-questions.json': '83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384',
+  'source-conditions-transfer-questions.json': '4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937',
 };
 const fixture = process.env.ASKNOWNYC_B3_FIXTURE ?? 'fresh-questions.json';
 const priorFixtures = ['fresh-questions.json', 'reserve-questions.json', 'blind-check-questions.json'];
@@ -216,7 +217,9 @@ try {
       await page.getByLabel('Your detail', { exact: true }).fill(firstFollowUp.detail);
       await page.getByRole('button', { name: 'Search with detail', exact: true }).click();
       const result = await readReply(before);
-      assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), firstFollowUp.q + '\n' + firstFollowUp.detail);
+      const detail = original.ai?.status === 'clarify' && /^(?:yes|no)[.!]?$/i.test(firstFollowUp.detail)
+        ? `${original.ai.condition.question} ${firstFollowUp.detail}` : firstFollowUp.detail;
+      assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), firstFollowUp.q + '\n' + detail);
       report.followUp = { id: firstFollowUp.id, detail: firstFollowUp.detail, ...result };
     }
   }

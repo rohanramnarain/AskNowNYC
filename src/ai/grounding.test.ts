@@ -21,6 +21,13 @@ it('requires a copied answer with the requested kind of fact in the controlling 
 });
 
 describe('structured evidence retry', () => {
+  it('prioritizes a prohibition about the requested actor and activity', () => {
+    const exact = { id: 'officer', citation: '§ 8', title: 'Municipal board service', text: 'No municipal board member shall also serve as a paid employee of an agency.' };
+    const different = { id: 'secretary', citation: '§ 9', title: 'Municipal board records', text: 'No municipal board secretary shall disclose a paid employee’s confidential agency records.' };
+    expect(structuredSourceEvidence('Can a municipal board member serve as a paid agency employee?', [exact, different])[0])
+      .toEqual({ sourceId: exact.id, quote: exact.text });
+  });
+
   it('offers the exact dated reporting rule ahead of publication locations and another program', () => {
     const locations = { id: 'locations', citation: '§ 1', title: 'Accessible pedestrian signals',
       text: 'The department shall publish the locations of accessible pedestrian signals in a list each year.' };

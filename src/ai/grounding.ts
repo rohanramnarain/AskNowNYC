@@ -249,21 +249,26 @@ export function makeSelectionPrompt(question: string, passages: readonly Evidenc
   };
 }
 
-type StructuredAnswerKind = 'deadline' | 'duration' | 'membership' | 'placement' | 'delivery' | 'schedule';
+type StructuredAnswerKind = 'deadline' | 'duration' | 'membership' | 'placement' | 'delivery' | 'schedule' | 'window' | 'actor' | 'obligation';
 
 function structuredAnswerKind(part: string): StructuredAnswerKind | undefined {
+  if (/\bfrom when to when\b|\bbetween what (?:dates|times)\b/i.test(part)) return 'window';
   if (/\b(?:by\s+(?:when|what date|what day)|what (?:is the )?(?:date|deadline)|when [^.?!]*\b(?:annually|every year|each year))\b/i.test(part)) return 'deadline';
   if (asksDuration.test(part)) return 'duration';
   if (/\bwho (?:sits|serves|is on|are the members)\b|\b(?:which|what) (?:people|officials|officers) (?:sit|serve)\b/i.test(part)) return 'membership';
+  if (/^\s*who\b/i.test(part)) return 'actor';
   if (/\bwhere\b[^?.!]*\b(?:post|display|install|locate|place|store)\w*\b/i.test(part)) return 'placement';
   if (/\bhow\b[^?.!]*\b(?:send|mail|deliver|serve|file|submit)\w*\b/i.test(part)) return 'delivery';
   if (/\b(?:open|closing|enter|access)\b/i.test(part) && clockInClause.test(part)) return 'schedule';
+  if (/^\s*(?:can|may|must|do(?:es)?|is|are)\b/i.test(part)) return 'obligation';
   return undefined;
 }
 
 function matchesAnswerKind(kind: StructuredAnswerKind, part: string, source: string) {
   const text = readingCopy(source);
   switch (kind) {
+    case 'window': return /\b(?:from|between|beginning)\b[^.!?]{3,135}\b(?:through|until|and|ending)\b/i.test(text)
+      && (dateInClause.test(text) || clockInClause.test(text) || /\b(?:election day|day of (?:January|February|March|April|May|June|July|August|September|October|November|December))\b/i.test(text));
     case 'deadline': return dateInClause.test(text) || timeInClause.test(text) || relativeTimeInClause.test(text);
     case 'duration': {
       const spans = [...text.matchAll(new RegExp(relativeTimeInClause.source, 'gi'))];
@@ -276,6 +281,8 @@ function matchesAnswerKind(kind: StructuredAnswerKind, part: string, source: str
       return spans.some(span => matching.test(text.slice(span.index + span[0].length, span.index + span[0].length + 28)));
     }
     case 'membership': return /\b(?:consist(?:s|ing)? of|composed of|comprised of|members (?:shall|must) (?:be|include))\b/i.test(text);
+    case 'actor': return /\b(?:an? authorized|other than an?|only (?:an?|the)|must be (?:sent|filed|received|delivered) by|shall be (?:made|issued|signed) by)\b/i.test(text);
+    case 'obligation': return /\b(?:no\s+[^.!?;]{2,90}?\s+shall|shall not|may not|must(?: not)?|is prohibited|is required)\b/i.test(text);
     case 'placement': return /\b(?:post|display|install|place|store|locat)\w*\b[^.!?]{0,58}\b(?:at|within|on|inside|outside|near|upon|in)\b\s+[^.!?]{4,}/i.test(text);
     case 'delivery': return /\b(?:by|via|through)\s+(?:registered|certified|ordinary|first.class|electronic|the department['’]s (?:website|portal)|email|mail|personal service|hand delivery)\b/i.test(text);
     case 'schedule': return clockInClause.test(text) && /\b(?:from|between)\b[^.!?]{0,60}\b(?:until|through|to|and)\b/i.test(text.replace(/([ap])\.\s*m\./gi, '$1m'));
@@ -304,10 +311,17 @@ export function structuredSourceEvidence(question: string, passages: readonly Ev
       // together, rather than somewhere else in a multi-sentence excerpt.
       const matched = parts.filter(({ kind, part }) => {
         const focus = legalTerms(part);
+        const partPairs = wordPairs(legalWords(part), true);
         return [...segmenter.segment(quote)].some(({ segment }) => {
           if (!matchesAnswerKind(kind, part, segment)) return false;
           const words = legalTerms(segment);
-          return [...focus].filter(term => words.has(term)).length >= 2
+          const anchors = [...focus].filter(term => words.has(term)).length;
+          if (kind === 'actor' || kind === 'obligation' || kind === 'window') {
+            const closeTerms = wordPairs(legalWords(segment), true);
+            const matches = [...partPairs].filter(pair => closeTerms.has(pair)).length;
+            return anchors >= 3 && (matches >= 2 || (kind === 'obligation' && anchors >= 4 && matches === 1));
+          }
+          return anchors >= 2
             || (kind === 'placement' && /\bsuch signs?\b/i.test(segment) && shared >= 4)
             || (kind === 'delivery' && /\b(?:notify|notice)\b/i.test(segment) && [...questionTerms].filter(term => words.has(term)).length >= 4);
         });
