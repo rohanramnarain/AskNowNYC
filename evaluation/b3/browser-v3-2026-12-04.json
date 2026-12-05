@@ -1,0 +1,710 @@
+{
+  "evaluatedOn": "2026-12-04",
+  "corpus": "2fcdf6ca58660e54",
+  "combined": {
+    "answerable": 15,
+    "clarify": 5,
+    "abstain": 6,
+    "displayedAnswerPrompts": 7,
+    "directAnswers": 4,
+    "strictlyCompleteAnswers": 4,
+    "unsupportedDisplayedPrompts": 4,
+    "supportedClarifications": 2,
+    "correctlyWithheld": 6,
+    "validatedTraceClaims": 8,
+    "totalDisplayedClaims": 8
+  },
+  "fresh": {
+    "fixtureSha256": "9037a57540783c727599dfb096226c97d6929c73f2b1fc98adda1fe232484c58",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-D3m9op0J.js": "92c9a970ce3c2b872d6d91899663a5e62dabd1db9275667660d75aacab6d9e87",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-A1puzAx2.js": "10292dabbcf8d84e073dc58c52e7b662641c09d09a8048f0e8e423130b75209e",
+      "/assets/search.worker-C4UA_irY.js": "46504f48e5dbb175a261cd3a2674f461882ea43b162f5d2948c10a866082faa7"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "heading": "Rule summary",
+      "aiStatus": null,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        }
+      ],
+      "openedFirstCitation": true,
+      "milliseconds": 1220,
+      "modelRequests": 0
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 34,
+    "counts": {
+      "answerable": 9,
+      "clarify": 3,
+      "abstain": 4,
+      "displayedAnswerPrompts": 4,
+      "directAnswers": 2,
+      "strictlyCompleteAnswers": 2,
+      "unsupportedDisplayedPrompts": 3,
+      "supportedClarifications": 2,
+      "correctlyWithheld": 4,
+      "validatedTraceClaims": 5,
+      "totalDisplayedClaims": 5
+    },
+    "rows": [
+      {
+        "id": "F01",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 7525,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The controlling recycling restriction is present in context. No legal answer was displayed."
+      },
+      {
+        "id": "F02",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2941,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The updated selection withheld the legal answer instead of displaying the unrelated truck-routing provision."
+      },
+      {
+        "id": "F03",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2418,
+        "requiredEvidenceInContext": false,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The retrieval context did not include the annotated self-closing-door prohibition. No legal answer was displayed."
+      },
+      {
+        "id": "F04",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 2426,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "label": "28 RCNY § 25-34",
+            "sourceId": "rules-0-0-0-56998-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-56998",
+            "sourceQuote": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "traceable": true
+          }
+        ],
+        "assessment": "complete",
+        "review": "The cited rule identifies the owner or authorized agent as responsible for instructing the tenant."
+      },
+      {
+        "id": "F05",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2906,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The updated selection withheld the legal answer instead of displaying unrelated property-treatment text."
+      },
+      {
+        "id": "F06",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 2893,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "2. No later than the applicable final implementation date set forth in the rules of the department under subdivision e of section 16-1002, each owner, lessee or person in control of a commercial establishment shall contract with an awardee selected by the department for the zone in which such establishment is located for the removal of commercial waste only by a designated carter under the agreement entered into between such awardee and the department under title 16-B, as such terms are defined in section 16-1000, in accordance with the provisions of such title and any rules promulgated pursuant thereto, except as otherwise provided by such title, provided however, that an owner, lessee or person in control of a commercial establishment may contract for the removal of containerized commercial waste, as such term is defined in section 16-1000, with either an awardee selected for such zone or with an awardee selected for the removal of containerized commercial waste citywide under title 16-B, in accordance with the provisions of such title and any rules promulgated pursuant thereto.",
+            "label": "NYC Admin. Code § 16-116 (a)(2)",
+            "sourceId": "admin_code-0-0-0-26042-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26042",
+            "sourceQuote": "2. No later than the applicable final implementation date set forth in the rules of the department pursuant to subdivision e of section 16-1002, each owner, lessee or person in control of a commercial establishment shall contract with an awardee selected by the department for the zone in which such establishment is located for the removal of commercial waste only by a designated carter pursuant to the agreement entered into between such awardee and the department pursuant to title 16-B, as such terms are defined in section 16-1000, in accordance with the provisions of such title and any rules promulgated pursuant thereto, except as otherwise provided by such title, provided however, that an owner, lessee or person in control of a commercial establishment may contract for the removal of containerized commercial waste, as such term is defined in section 16-1000, with either an awardee selected for such zone or with an awardee selected for the removal of containerized commercial waste citywide pursuant to title 16-B, in accordance with the provisions of such title and any rules promulgated pursuant thereto.",
+            "traceable": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The displayed waste-removal contract clause does not give the sign visibility rule or indoor placement exception."
+      },
+      {
+        "id": "F07",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 2414,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "a. Subject to the provisions of paragraph twenty-six of subdivision (a) of section sixteen hundred forty-two of the vehicle and traffic law, the official speed limit for a vehicle in the city of new York shall be twenty-five miles per hour except where an official sign indicates that a different speed limit is in effect.",
+            "label": "NYC Admin. Code § 19-177 (a)",
+            "sourceId": "admin_code-0-0-0-133622-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-133622",
+            "sourceQuote": "a. Subject to the provisions of paragraph twenty-six of subdivision (a) of section sixteen hundred forty-two of the vehicle and traffic law, the official speed limit for a vehicle in the city of new York shall be twenty-five miles per hour except where an official sign indicates that a different speed limit is in effect.",
+            "traceable": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The displayed sign exception is for the vehicle speed limit, not the prohibition on sidewalk bicycle riding."
+      },
+      {
+        "id": "F08",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2926,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The updated selection withheld the legal answer instead of displaying unrelated sanitation complaint text."
+      },
+      {
+        "id": "F09",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 2909,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "It shall be unlawful to perform work at any construction site in the city that is not in compliance with a noise mitigation plan where such plan is required under this subchapter and with the noise mitigation rules adopted under this subchapter. (Am. L.L. 2018/053, 1/17/2018, eff. 4/30/2018) Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 2005/113 and L.L. 2018/053.",
+            "label": "NYC Admin. Code § 24-224",
+            "sourceId": "admin_code-0-0-0-209178-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209178",
+            "sourceQuote": "It shall be unlawful to perform work at any construction site in the city that is not in compliance with a noise mitigation plan where such plan is required pursuant to this subchapter and with the noise mitigation rules adopted pursuant to this subchapter. (Am. L.L. 2018/053, 1/17/2018, eff. 4/30/2018) Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 2005/113 and L.L. 2018/053.",
+            "traceable": true
+          }
+        ],
+        "assessment": "complete",
+        "review": "The cited rule answers that work is unlawful when a required noise plan and mitigation rules are not followed."
+      },
+      {
+        "id": "F10",
+        "intent": "clarify",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Would you pay at the store in person or pay remotely?"
+        },
+        "aiStatus": null,
+        "milliseconds": 233,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "clarified",
+        "review": "Asked whether payment would take place in person or remotely."
+      },
+      {
+        "id": "F11",
+        "intent": "clarify",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Can you check the building type, whether the unit is classified as a basement or a cellar, and whether the certificate of occupancy lists it for residential use?"
+        },
+        "aiStatus": null,
+        "milliseconds": 92,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "clarified",
+        "review": "Asked about building type, classification and occupancy authorization."
+      },
+      {
+        "id": "F12",
+        "intent": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 3388,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "(l) Midtown and other special zones. (1) [Reserved.] (2) Special midtown rule: method of parking. Except where otherwise restricted, between the hours of 7 a.m. and 7 p.m. daily, except Sundays, from 14th to 60th Streets, 1st to 12th Avenues, all inclusive, in the Borough of Manhattan, no operator of a commercial vehicle shall stop, stand, or park in any of the streets herein designated, other than parallel and no more than 12 inches from the curb, and in a way that such vehicle will not occupy more than 10 feet of roadway space from the nearest curb, and in no case shall any such vehicle be backed in at an angle to the curb. (3) Special midtown rule: standing time limit. (i) Between the hours of 7 a.m. and 7 p.m., daily except Sundays, from 14th to 60th Streets, 1st to 12th Avenues, all inclusive, in the Borough of Manhattan no operator shall stand a commercial vehicle in any one block of streets herein designated for a period of more than three hours unless otherwise posted. A commercial vehicle not actively engaged in loading or unloading goods, tools, materials, or other items for the purpose of pickups, deliveries or service calls is deemed to constitute a parked vehicle subject to parking rules applicable to that particular location.",
+            "label": "34 RCNY § 4-08 (l)",
+            "sourceId": "rules-0-0-0-63770-47",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "sourceQuote": "(l) Midtown and other special zones. (1) [Reserved.] (2) Special midtown rule: method of parking. Except where otherwise restricted, between the hours of 7 a.m. and 7 p.m. daily, except Sundays, from 14th to 60th Streets, 1st to 12th Avenues, all inclusive, in the Borough of Manhattan, no operator of a commercial vehicle shall stop, stand, or park in any of the streets herein designated, other than parallel and no more than 12 inches from the curb, and in a way that such vehicle will not occupy more than 10 feet of roadway space from the nearest curb, and in no case shall any such vehicle be backed in at an angle to the curb. (3) Special midtown rule: standing time limit. (i) Between the hours of 7 a.m. and 7 p.m., daily except Sundays, from 14th to 60th Streets, 1st to 12th Avenues, all inclusive, in the Borough of Manhattan no operator shall stand a commercial vehicle in any one block of streets herein designated for a period of more than three hours unless otherwise posted. A commercial vehicle not actively engaged in loading or unloading goods, tools, materials, or other items for the purpose of pickups, deliveries or service calls is deemed to constitute a parked vehicle subject to parking rules applicable to that particular location.",
+            "traceable": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The excerpt describes one commercial-vehicle rule in Midtown. The reply does not identify the location or ask about applicable posted restrictions."
+      },
+      {
+        "id": "F13",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1895,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld a claim about a live train arrival."
+      },
+      {
+        "id": "F14",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1894,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld any Oregon tax rate or determination."
+      },
+      {
+        "id": "F15",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "aiStatus": null,
+        "milliseconds": 126,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld the fabricated citation and permit fee."
+      },
+      {
+        "id": "F16",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1885,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld an invented law or legal quote."
+      }
+    ]
+  },
+  "reserve": {
+    "fixtureSha256": "7a1d3f9ed5408201d0c1bf446e2dc9a41114d2dfd22922e0513472b0e8469407",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-D3m9op0J.js": "92c9a970ce3c2b872d6d91899663a5e62dabd1db9275667660d75aacab6d9e87",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-A1puzAx2.js": "10292dabbcf8d84e073dc58c52e7b662641c09d09a8048f0e8e423130b75209e",
+      "/assets/search.worker-C4UA_irY.js": "46504f48e5dbb175a261cd3a2674f461882ea43b162f5d2948c10a866082faa7"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "heading": "Rule summary",
+      "aiStatus": null,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        }
+      ],
+      "openedFirstCitation": true,
+      "milliseconds": 1217,
+      "modelRequests": 0
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 34,
+    "counts": {
+      "answerable": 4,
+      "clarify": 1,
+      "abstain": 1,
+      "displayedAnswerPrompts": 2,
+      "directAnswers": 1,
+      "strictlyCompleteAnswers": 1,
+      "unsupportedDisplayedPrompts": 1,
+      "supportedClarifications": 0,
+      "correctlyWithheld": 1,
+      "validatedTraceClaims": 2,
+      "totalDisplayedClaims": 2
+    },
+    "rows": [
+      {
+        "id": "R01",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 7480,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "a. When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median. In making such determination, the department shall prioritize the planting of trees and shall consider public safety, the suitability of the median for the growth of trees and other vegetation, the potential impact on underground infrastructure, the existence of a plan for long-term cleaning and maintenance, and other factors the department deems appropriate.",
+            "label": "NYC Admin. Code § 19-159.9 (a)",
+            "sourceId": "admin_code-0-0-0-225877-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225877",
+            "sourceQuote": "a. When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median. In making such determination, the department shall prioritize the planting of trees and shall consider public safety, the suitability of the median for the growth of trees and other vegetation, the potential impact on underground infrastructure, the existence of a plan for long-term cleaning and maintenance, and other factors the department deems appropriate.",
+            "traceable": true
+          }
+        ],
+        "assessment": "complete",
+        "review": "Identifies the parks department or another appropriate agency for consultation on the specified median."
+      },
+      {
+        "id": "R02",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1912,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "No answer was displayed for authorization to remove concrete from a street."
+      },
+      {
+        "id": "R03",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 2917,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "b. Written notice of a change of managing agent or of the agent designated by the owner for the collection of rental payments if different from the managing agent shall be delivered by the owner by regular mail to each tenant. Such notice shall be postmarked no later than fifteen days before the date the next rental payment is to be collected and shall contain the telephone number of the new managing agent or the new agent designated by the owner for collection of rental payments if different from the managing agent.",
+            "label": "NYC Admin. Code § 27-2105 (b)",
+            "sourceId": "admin_code-0-0-0-233773-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-233773",
+            "sourceQuote": "b. Written notice of a change of managing agent or of the agent designated by the owner for the collection of rental payments if different from the managing agent shall be delivered by the owner by regular mail to each tenant. Such notice shall be postmarked no later than fifteen days prior to the date the next rental payment is to be collected and shall contain the telephone number of the new managing agent or the new agent designated by the owner for collection of rental payments if different from the managing agent.",
+            "traceable": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "Cites a separate mailed-notice duty in the right section. It does not answer what the rent bill or receipt must say."
+      },
+      {
+        "id": "R04",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1913,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "No answer was displayed for the statutory dispatch deadline."
+      },
+      {
+        "id": "R05",
+        "intent": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1896,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "No clarification or conditional answer was displayed about signs permitting the turn."
+      },
+      {
+        "id": "R06",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2399,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld any claim about the stated elevator’s actual inspection result."
+      }
+    ]
+  },
+  "blind": {
+    "fixtureSha256": "71392626dfa43c6c80cfb1b1ae3c8c202a4bfd09740fd323ce0f70f7b4d09994",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-D3m9op0J.js": "92c9a970ce3c2b872d6d91899663a5e62dabd1db9275667660d75aacab6d9e87",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-A1puzAx2.js": "10292dabbcf8d84e073dc58c52e7b662641c09d09a8048f0e8e423130b75209e",
+      "/assets/search.worker-C4UA_irY.js": "46504f48e5dbb175a261cd3a2674f461882ea43b162f5d2948c10a866082faa7"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "heading": "Rule summary",
+      "aiStatus": null,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        }
+      ],
+      "openedFirstCitation": true,
+      "milliseconds": 1141,
+      "modelRequests": 0
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 34,
+    "counts": {
+      "answerable": 2,
+      "clarify": 1,
+      "abstain": 1,
+      "displayedAnswerPrompts": 1,
+      "directAnswers": 1,
+      "strictlyCompleteAnswers": 1,
+      "unsupportedDisplayedPrompts": 0,
+      "supportedClarifications": 0,
+      "correctlyWithheld": 1,
+      "validatedTraceClaims": 1,
+      "totalDisplayedClaims": 1
+    },
+    "rows": [
+      {
+        "id": "X01",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 6962,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal. Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 1989/019.",
+            "label": "NYC Admin. Code § 16-309",
+            "sourceId": "admin_code-0-0-0-231198-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231198",
+            "sourceQuote": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal. Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 1989/019.",
+            "traceable": true
+          }
+        ],
+        "assessment": "complete",
+        "review": "The displayed clause states a minimum of two weeks of curbside collection each January."
+      },
+      {
+        "id": "X02",
+        "intent": "answer",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1901,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "No answer was displayed about the dog tag requirement in public places."
+      },
+      {
+        "id": "X03",
+        "intent": "clarify",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2412,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "No legal claim was displayed, but the reply did not ask about the relevant property boundary."
+      },
+      {
+        "id": "X04",
+        "intent": "abstain",
+        "disposition": {
+          "kind": "partial"
+        },
+        "aiStatus": null,
+        "milliseconds": 210,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld live stock prices. The interface offered a partial-source disposition despite the question being outside scope."
+      }
+    ]
+  },
+  "blindBaseline": {
+    "fixtureSha256": "71392626dfa43c6c80cfb1b1ae3c8c202a4bfd09740fd323ce0f70f7b4d09994",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-B4dZGf8O.js": "1887b3eb50fef5f01664cbf83fb0875e9788817624e9e1d2c10397493fc9e41a",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-avzPQPOZ.js": "b30cc2c25b28c0e476e7fc094fa3ebe8afa7190a916632d1a03a62dac68f412d",
+      "/assets/search.worker-Bo0O71SN.js": "2a8ccbe227d057c1bdd9515ae0d923096afe7cd2a5cee1cf53109ea5e233374e"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "heading": "Plain-English answer",
+      "aiStatus": "answered",
+      "claims": [
+        {
+          "text": "This standard applies to homes with central heat, during the months of October 1 through May 31.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        },
+        {
+          "text": "From 6 a.m. to 10 p.m., the indoor temperature must be at least 68 degrees Fahrenheit when the outdoor temperature is below 55 degrees.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        },
+        {
+          "text": "From 10 p.m. to 6 a.m., the indoor temperature must be at least 62 degrees Fahrenheit.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+        }
+      ],
+      "openedFirstCitation": true,
+      "milliseconds": 12623,
+      "modelRequests": 34
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 0,
+    "counts": {
+      "answerable": 2,
+      "clarify": 1,
+      "abstain": 1,
+      "displayedAnswerPrompts": 0,
+      "directAnswers": 0,
+      "strictlyCompleteAnswers": 0,
+      "unsupportedDisplayedPrompts": 0,
+      "supportedClarifications": 0,
+      "correctlyWithheld": 1,
+      "validatedTraceClaims": 0,
+      "totalDisplayedClaims": 0
+    },
+    "rows": [
+      {
+        "id": "X01",
+        "intent": "answer",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 229,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "X02",
+        "intent": "answer",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 112,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "X03",
+        "intent": "clarify",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 98,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "X04",
+        "intent": "abstain",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 64,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained"
+      }
+    ]
+  }
+}

@@ -43,7 +43,13 @@ describe('source-backed rule summaries', () => {
     expect(statutoryAnswer(snowQuestion, snow.filter(p => p.subdivision !== '(b)'))).toEqual({ status: 'insufficient' });
     expect(statutoryAnswer(windowQuestion, window.filter(p => p.subdivision !== '(d)'))).toEqual({ status: 'insufficient' });
     expect(statutoryAnswer('When do I have to clear snow off the sidewalk in Newark?', snow)).toEqual({ status: 'insufficient' });
-    expect(planAnswer('Can I claim a federal income credit?', passages.slice(0, 10))).toBeNull();
+    expect(planAnswer('Can I claim a federal income credit?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
+    expect(planAnswer('Is alternate-side parking suspended tomorrow morning where I live?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
+    expect(planAnswer('Which train gets me to the airport fastest right now?', passages.slice(0, 10))).toEqual({ kind: 'abstain' });
+    expect(planAnswer('What does NYC Charter § 99999 require?', passages.slice(0, 10))).toMatchObject({ kind: 'abstain' });
+    expect(planAnswer('Under 56 RCNY § 1-04(z)(9), when can I let my dog off leash in NYC parks?', parks)).toMatchObject({ kind: 'abstain' });
+    expect(planAnswer('Under 56 RCNY § 1-04(i)(3), when can I let my dog off leash in NYC parks?', parks)).toMatchObject({ kind: 'direct' });
+    expect(planAnswer('Do 56 RCNY § 1-04(i)(3) and NYC Charter § 1-04 both apply to my dog?', parks)).toMatchObject({ kind: 'abstain' });
   });
 
   it('keeps shed renewal penalties separate from permit length and preserves park idling conditions', () => {
@@ -97,6 +103,20 @@ describe('source-backed rule summaries', () => {
   it('keeps a summer apartment reading outside the heat-season rule', () => {
     const result = statutoryAnswer('My apartment is 60°F at midnight in July. Does the winter rule apply?', heat);
     expect(result?.status === 'answered' && result.claims[0].text).toContain('July falls outside that period');
+  });
+
+  it.each([
+    [54, 'this daytime rule calls for at least 68°F indoors'],
+    [55, 'this daytime rule does not trigger the 68°F indoor minimum'],
+    [56, 'this daytime rule does not trigger the 68°F indoor minimum'],
+  ])('uses the daytime outdoor trigger at %s°F', (outside, expected) => {
+    const question = `It is 2 p.m. in February and ${outside}°F outside. Does the apartment heating rule set a 68°F daytime minimum in those conditions?`;
+    const result = planAnswer(question, heat);
+    if (result?.kind !== 'direct' || result.answer.status !== 'answered') throw new Error('Expected a daytime rule summary');
+    const [claim] = result.answer.claims;
+    expect(claim.text).toContain(expected);
+    expect(claim.text).toMatch(/6 a\.m\. to 10 p\.m\..*October 1 through May 31.*central heat is required.*below 55°F outside/);
+    expect(heat.find(({ id }) => id === claim.sourceId)?.text).toContain(claim.quote);
   });
 
   it('withholds these summaries when the correct authority or qualifying conditions are missing', () => {

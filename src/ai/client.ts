@@ -1,5 +1,5 @@
 import type { EvidencePassage, GroundedAnswer, GroundedClaim } from './grounding';
-import type { AIEvent, AIRequest, ModelProgress } from './protocol';
+import type { AIEvent, AIRequest, LocalReply, ModelProgress } from './protocol';
 
 export type { EvidencePassage, GroundedAnswer, GroundedClaim, ModelProgress };
 
@@ -17,7 +17,7 @@ export interface LocalAI {
     question: string,
     passages: readonly EvidencePassage[],
     onClaim: (claim: GroundedClaim) => void,
-  ): Promise<GroundedAnswer>;
+  ): Promise<LocalReply>;
   interrupt(): void;
   dispose(): void;
 }
@@ -46,7 +46,7 @@ function canceled() {
 
 interface PendingAnswer {
   id: number;
-  resolve: (answer: GroundedAnswer) => void;
+  resolve: (answer: LocalReply) => void;
   reject: (error: Error) => void;
   onClaim: (claim: GroundedClaim) => void;
 }

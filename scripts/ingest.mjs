@@ -1,10 +1,19 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env, pipeline } from '@huggingface/transformers';
 
 const revision = 'c12ccc8ff95eb4cb225b0884fe95896c60ae90e4';
+// The pinned versions file authenticates the text indexes. Lock the other inputs separately.
+const pinnedSha256 = {
+  'data/index/json/versions.json': 'f871bdcd6f9dd26d77f4d82e979eb5f814734f3d6233f43547ce68763d714a27',
+  'data/structure/charter.json': '312ea1923f0cf412ed4877ec901cac3c7fac349b5712969ae0e341f4a8133482',
+  'data/structure/admin_code.json': 'f632894195e8881d9d9f38e4bdde5eef00fae61801b15133e63025c5f72f85ec',
+  'data/structure/rules.json': '99cc984841cacaefa5417d896019c360e43c8090f36433c753ef578c36356306',
+  'DATA-SOURCES.json': '258e3cb58c2d4aa614da2c878311ecdac62316382b8bbdd1f9ac43263123de6c',
+  LICENSE: '163f40e6d8cdd1b849674cba399364ddda09b2f0e049179b980f29f5076652f1',
+};
 const model = 'Xenova/all-MiniLM-L6-v2';
 const modelRevision = '751bff37182d3f1213fa05d7196b954e230abad9';
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -30,9 +39,12 @@ const rulesChapters = new Map([
   ['56', /^(?:1|2|3|5)-/], // Parks use, recreation, permitting and trees.
 ]);
 
+function isTextSection({ citation, level, text }) {
+  return Boolean(text?.trim()) && citation.startsWith('§ ') && (!level || level === 'Section');
+}
+
 function selectSection(section) {
-  const { citation, corpus, level, text, titleNumber } = section;
-  if (!text?.trim() || !citation.startsWith('§ ') || (level && level !== 'Section')) return false;
+  const { citation, corpus, titleNumber } = section;
   const number = citation.slice(2);
   if (corpus === 'charter') {
     // Elected offices, land use, agency oversight, hearings and community boards.
@@ -52,18 +64,24 @@ function digest(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-async function asset(path, localName = basename(path)) {
+async function asset(path, expectedSha256, localName = basename(path)) {
   const file = resolve(input, localName);
+  let bytes;
+  let downloaded = false;
   try {
-    return await readFile(file);
+    bytes = await readFile(file);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
+    const response = await fetch(upstream + path);
+    if (!response.ok) throw new Error(`BetaNYC download failed for ${path} (HTTP ${response.status}).`);
+    bytes = Buffer.from(await response.arrayBuffer());
+    downloaded = true;
   }
-  const response = await fetch(upstream + path);
-  if (!response.ok) throw new Error(`BetaNYC download failed for ${path} (HTTP ${response.status}).`);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, bytes);
+  if (digest(bytes) !== expectedSha256) throw new Error(`BetaNYC ${path} does not match its pinned SHA-256.`);
+  if (downloaded) {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, bytes);
+  }
   return bytes;
 }
 
@@ -121,24 +139,25 @@ function parentChapter(parents, groups, sourceBase) {
 }
 
 const [versionBytes, provenance, license] = await Promise.all([
-  asset('data/index/json/versions.json'),
-  asset('DATA-SOURCES.json'),
-  asset('LICENSE'),
+  asset('data/index/json/versions.json', pinnedSha256['data/index/json/versions.json']),
+  asset('DATA-SOURCES.json', pinnedSha256['DATA-SOURCES.json']),
+  asset('LICENSE', pinnedSha256.LICENSE),
 ]);
 const versions = JSON.parse(versionBytes);
 const passages = [];
 const catalog = [];
-const sectionCounts = {};
+const coverage = [];
 const sectionHash = createHash('sha256');
 for (const { id, name, slug } of corpora) {
-  const [source, hierarchy] = await Promise.all([
-    asset(`data/index/json/${id}.json`),
-    asset(`data/structure/${id}.json`, `${id}-structure.json`),
-  ]);
   const version = versions[id];
+  const structurePath = `data/structure/${id}.json`;
+  const [source, hierarchy] = await Promise.all([
+    asset(`data/index/json/${id}.json`, version.sha256),
+    asset(structurePath, pinnedSha256[structurePath], `${id}-structure.json`),
+  ]);
   const structure = JSON.parse(hierarchy);
-  if (digest(source) !== version.sha256 || structure.indexSha256 !== version.sha256) {
-    throw new Error(`BetaNYC ${id} records and structure do not match the pinned index checksum.`);
+  if (structure.indexSha256 !== version.sha256) {
+    throw new Error(`BetaNYC ${id} structure does not refer to the pinned index checksum.`);
   }
   const records = JSON.parse(source);
   if (!Array.isArray(records) || !Array.isArray(structure.sections) || records.length !== version.sectionCount
@@ -147,13 +166,21 @@ for (const { id, name, slug } of corpora) {
   }
   const bySourceId = new Map(structure.sections.map(record => [record.id, record]));
   const sourceBase = `https://codelibrary.amlegal.com/codes/newyorkcity/latest/${slug}/`;
+  const catalogStart = catalog.length;
+  const passageStart = passages.length;
   for (const record of records) {
     if (!record.citation?.trim() || !record.heading?.trim() || !/^\d+(?:-\d+){3}$/.test(record.id)) continue;
     // The catalog carries reference metadata for every indexed record. Only selected text becomes answer evidence.
     catalog.push([id, record.id, record.citation, record.heading, record.titleNumber ?? '']);
   }
-  const selected = records.filter(selectSection);
-  sectionCounts[id] = selected.length;
+  const textSections = records.filter(isTextSection);
+  const selected = textSections.filter(selectSection);
+  const selectedIds = new Set(selected.map(section => section.id));
+  const bookCatalog = catalog.slice(catalogStart);
+  const catalogOnlyRecords = bookCatalog.filter(([, sourceId]) => !selectedIds.has(sourceId)).length;
+  if (bookCatalog.length - catalogOnlyRecords !== selected.length) {
+    throw new Error(`The ${id} citation catalog must include each selected section exactly once.`);
+  }
   for (const section of selected) {
     // Fingerprint the original search fields, in source order, before making passages.
     sectionHash.update(JSON.stringify([id, section.id, section.citation, section.heading, section.text]) + '\n');
@@ -188,6 +215,16 @@ for (const { id, name, slug } of corpora) {
       });
     });
   }
+  coverage.push({
+    id, name, selectedSections: selected.length,
+    eligibleSections: textSections.length,
+    excludedSections: textSections.length - selected.length,
+    catalogRecords: bookCatalog.length,
+    catalogOnlyRecords,
+    passageCount: passages.length - passageStart,
+    structureSha256: pinnedSha256[structurePath],
+    ...version,
+  });
 }
 
 if (new Set(passages.map(passage => passage.id)).size !== passages.length) {
@@ -199,7 +236,7 @@ env.cacheDir = process.env.ASKNOWNYC_MODEL_CACHE ?? resolve(root, '.cache/minilm
 const embed = await pipeline('feature-extraction', model, { dtype: 'q8', revision: modelRevision });
 const vectors = Buffer.alloc(passages.length * dimension);
 const batchSize = 24;
-console.log(`Selected ${JSON.stringify(sectionCounts)}. Embedding ${passages.length} passages.`);
+console.log(`Selected ${coverage.map(book => `${book.selectedSections}/${book.eligibleSections} ${book.id}`).join(', ')}. Embedding ${passages.length} passages.`);
 try {
   for (let offset = 0; offset < passages.length; offset += batchSize) {
     const texts = passages.slice(offset, offset + batchSize).map(({ title, text }) => `${title}\n${text}`);
@@ -220,26 +257,46 @@ const version = digest(Buffer.concat([Buffer.from(revision), Buffer.from(compact
 const manifest = {
   version,
   versionDate: Object.values(versions).map(x => x.indexedAt.slice(0, 10)).sort().at(-1),
-  sectionCount: Object.values(sectionCounts).reduce((sum, value) => sum + value, 0),
+  sectionCount: coverage.reduce((sum, { selectedSections }) => sum + selectedSections, 0),
   sectionTextSha256: sectionHash.digest('hex'),
   passageCount: passages.length,
   catalogCount: catalog.length,
   catalog: `catalog-${version}.json`,
   passages: `passages-${version}.json`,
   embeddings: `embeddings-${version}.i8`,
+  assetSha256: {
+    [`catalog-${version}.json`]: digest(compactCatalog),
+    [`passages-${version}.json`]: digest(compact),
+    [`embeddings-${version}.i8`]: digest(vectors),
+    'BETANYC-DATA-SOURCES.json': pinnedSha256['DATA-SOURCES.json'],
+    'BETANYC-LICENSE.txt': pinnedSha256.LICENSE,
+    'BETANYC-VERSIONS.json': pinnedSha256['data/index/json/versions.json'],
+  },
   embedding: { model, revision: modelRevision, dtype: 'q8', dimension, pooling: 'mean', normalized: true },
   upstream: { repository: 'https://github.com/BetaNYC/nyc-charter-laws-rules', revision },
-  corpora: corpora.map(({ id, name }) => ({ id, name, selectedSections: sectionCounts[id], ...versions[id] })),
+  corpora: coverage,
 };
 
 await mkdir(output, { recursive: true });
-await Promise.all([
-  writeFile(resolve(output, manifest.passages), compact),
-  writeFile(resolve(output, manifest.embeddings), vectors),
-  writeFile(resolve(output, manifest.catalog), compactCatalog),
-  writeFile(resolve(output, 'BETANYC-DATA-SOURCES.json'), provenance),
-  writeFile(resolve(output, 'BETANYC-LICENSE.txt'), license),
-  writeFile(resolve(output, 'BETANYC-VERSIONS.json'), versionBytes),
-]);
-await writeFile(resolve(output, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+const staging = await mkdtemp(resolve(output, '.ingest-'));
+try {
+  const assets = [
+    [manifest.passages, compact],
+    [manifest.embeddings, vectors],
+    [manifest.catalog, compactCatalog],
+    ['BETANYC-DATA-SOURCES.json', provenance],
+    ['BETANYC-LICENSE.txt', license],
+    ['BETANYC-VERSIONS.json', versionBytes],
+    ['manifest.json', `${JSON.stringify(manifest, null, 2)}\n`],
+  ];
+  for (const [name, content] of assets) {
+    await writeFile(resolve(staging, name), content);
+  }
+  // Publish the manifest last so the app only sees references to complete assets.
+  for (const [name] of assets) {
+    await rename(resolve(staging, name), resolve(output, name));
+  }
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}
 console.log(`Wrote ${manifest.sectionCount} sections and ${manifest.passageCount} passages to ${output} (${version}).`);

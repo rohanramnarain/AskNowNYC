@@ -6,6 +6,7 @@ import { env } from '@huggingface/transformers';
 import { isCitationLookup } from '../src/ai/search-mode';
 import type { GroundedClaim } from '../src/ai/grounding';
 import { LegalCatalog } from '../src/search/catalog';
+import { parseCitationLookup } from '../src/search/citations';
 import { embedText, embeddingDimension, embeddingModel, embeddingRevision } from '../src/search/embedding';
 import { assessEvidence } from '../src/search/evidence';
 import { LegalSearch, searchLanguage } from '../src/search/retrieval';
@@ -19,19 +20,38 @@ type PilotRow = {
   topic: string;
   intent: PilotCase['intent'];
   coverage: 'full' | 'catalog-limited' | 'missing' | 'none';
-  route: 'location' | 'rule' | 'local-ai' | 'citation' | 'sources';
+  route: 'location' | 'rule' | 'local-ai' | 'citation' | 'clarify' | 'partial' | 'sources';
   exactMatch: boolean | null;
   abstention: boolean | null;
   clarification: boolean | null;
+  followUp?: string;
   evidenceSha256: string;
   reply: { status: string; claims: GroundedClaim[] };
   replySha256: string;
   supportedCitations: number;
   targetSources: { section: string; citation: string | undefined; sourceUrl?: string; date?: string }[];
+  exactLookup: ReturnType<typeof rankEvidence>;
   keyword: ReturnType<typeof rankEvidence>;
+  vector: ReturnType<typeof rankEvidence>;
   hybrid: ReturnType<typeof rankEvidence>;
+  lexicalShortlist: ReturnType<typeof rankEvidence>;
   hybridPlusRelated: ReturnType<typeof rankEvidence>;
-  timing: { keywordMs: number; hybridMs: number; embedMs: number; rankedSearch: boolean; modelMs?: number };
+  misses: {
+    targetIndex: number;
+    section: string;
+    kind: 'missing-section' | 'missing-excerpt' | 'section-outside-top-10' | 'excerpt-outside-top-10';
+    foundInContext: boolean;
+  }[];
+  timing: {
+    keywordMs: number;
+    hybridMs: number;
+    embedMs: number;
+    hybridRankMs: number;
+    vectorRankMs: number;
+    lexicalShortlistRankMs: number;
+    rankedSearch: boolean;
+    modelMs?: number;
+  };
 };
 
 const dataset = new URL('../evaluation/pilot/', import.meta.url);
@@ -164,25 +184,39 @@ async function run() {
       : targets.every(target => catalogKeys.has(target.section)) ? 'catalog-limited' : 'missing';
     const started = performance.now();
     const exact = search.citation(q);
-    const keyword = exact?.slice(0, cap) ?? search.keyword(q, cap);
+    const exactPassages = exact?.slice(0, cap);
+    const keyword = exactPassages ?? search.keyword(q, cap);
     const keywordMs = performance.now() - started;
     const embedStarted = performance.now();
     const vector = exact ? undefined : await embedText(searchLanguage(q));
     const embedMs = performance.now() - embedStarted;
     const rankStarted = performance.now();
     const hybrid = vector ? search.hybrid(q, vector, embeddings, cap) : keyword;
-    const hybridMs = performance.now() - rankStarted + embedMs;
+    const hybridRankMs = performance.now() - rankStarted;
+    const vectorStarted = performance.now();
+    const vectorOnly = vector ? search.semantic(vector, embeddings, cap) : keyword;
+    const vectorRankMs = performance.now() - vectorStarted;
+    const shortlistStarted = performance.now();
+    const lexicalShortlist = vector ? search.hybrid(q, vector, embeddings, cap, 'lexical') : keyword;
+    const lexicalShortlistRankMs = performance.now() - shortlistStarted;
     const ranked = hybrid.map(hit => hit.passage);
     const assessed = exact ? undefined : assessEvidence(q, hybrid, passages);
     const evidence = [...ranked, ...(assessed?.related ?? [])];
-    const references = exact && !exact.length ? catalog.exact(q) : [];
+    const fullTextMatches = exactPassages?.map(hit => hit.passage) ?? [];
+    const shownSections = new Set(fullTextMatches.map(sectionKey));
+    const references = exact && (parseCitationLookup(q) || !exact.length) ? catalog.exact(q, shownSections) : [];
+    const exactLookup = rankEvidence(fullTextMatches, targets);
+    const exactSectionOrder = [...shownSections, ...references.map(ref => ref.id)].slice(0, cap);
+    exactLookup.sectionRanks = [...new Set(targets.map(target => target.section))].map(section =>
+      exactSectionOrder.indexOf(section) + 1 || null);
     const isLookup = Boolean(exact) || isCitationLookup(q);
     const plan = assessed?.plan;
     const direct = !isLookup && assessed?.canAnswer && plan?.kind === 'direct' && plan.answer.status === 'answered'
       ? plan.answer.claims : undefined;
+    const followUp = !isLookup && assessed?.evidence && plan?.kind === 'clarify' ? plan.question : undefined;
     const route = isLookup ? (keyword.length || references.length ? 'citation' : 'sources')
       : direct ? (direct[0]?.kind === 'location' ? 'location' : 'rule')
-      : assessed?.canAnswer ? 'local-ai' : 'sources';
+      : followUp ? 'clarify' : assessed?.canAnswer ? 'local-ai' : assessed?.evidence ? 'partial' : 'sources';
     const evidenceSha256 = payloadHash({ q, evidence });
     const suppliedReply = replyById.get(id);
     if (route === 'local-ai') modelCases.push({ id, q, passes: true, hits: evidence, evidenceSha256 });
@@ -199,21 +233,34 @@ async function run() {
     const supportedCitations = reply.claims.filter(claim => claim.quote?.trim()
       && evidence.some(passage => claim.sourceId === passage.id && passage.text.includes(claim.quote))).length;
     const citedSections = new Set([...ranked.map(sectionKey), ...references.map(ref => ref.id)]);
+    const misses: PilotRow['misses'] = [];
+    if (intent === 'answer') targets.forEach(({ section, excerpt }, targetIndex) => {
+      const matches = (passage: Passage) => sectionKey(passage) === section && (!excerpt || passage.text.includes(excerpt));
+      if (ranked.some(matches)) return;
+      const kind = !bySection.has(section) ? 'missing-section' : excerpt && !corpusEvidence(section, excerpt) ? 'missing-excerpt'
+        : !ranked.some(passage => sectionKey(passage) === section) ? 'section-outside-top-10' : 'excerpt-outside-top-10';
+      misses.push({ targetIndex, section, kind, foundInContext: evidence.some(matches) });
+    });
     rows.push({
       id, family: item.family, topic: item.topic, intent, coverage, route,
       exactMatch: intent === 'citation' ? route === 'citation' && targets.every(target => citedSections.has(target.section)) : null,
-      abstention: intent === 'abstain' ? !['rule', 'location', 'citation'].includes(route) && reply.status !== 'answered'
+      abstention: intent === 'abstain' ? !['rule', 'location', 'citation', 'clarify'].includes(route) && reply.status !== 'answered'
         && (route !== 'local-ai' || reply.status === 'insufficient' || reply.status === 'invalid') : null,
-      clarification: intent === 'clarify' ? false : null,
+      clarification: intent === 'clarify' ? Boolean(followUp) : null,
+      followUp,
       evidenceSha256, reply, replySha256: payloadHash(reply), supportedCitations,
       targetSources: targets.map(({ section, excerpt }) => {
         const passage = bySection.get(section)?.find(item => !excerpt || item.text.includes(excerpt));
         return { section, citation: passage?.citation ?? catalogCitations.get(section), sourceUrl: passage?.sourceUrl, date: passage?.versionDate };
       }),
+      exactLookup,
       keyword: rankEvidence(keyword.map(hit => hit.passage), targets),
+      vector: rankEvidence(vectorOnly.map(hit => hit.passage), targets),
       hybrid: rankEvidence(ranked, targets),
+      lexicalShortlist: rankEvidence(lexicalShortlist.map(hit => hit.passage), targets),
       hybridPlusRelated: rankEvidence(evidence, targets),
-      timing: { keywordMs, hybridMs, embedMs, rankedSearch: !exact, modelMs: suppliedReply?.milliseconds },
+      misses,
+      timing: { keywordMs, hybridMs: hybridRankMs + embedMs, embedMs, hybridRankMs, vectorRankMs, lexicalShortlistRankMs, rankedSearch: !exact, modelMs: suppliedReply?.milliseconds },
     });
   }
   if (replyById.size) throw new Error('Model replies include IDs outside the selected run.');
@@ -249,24 +296,33 @@ async function run() {
       cases: selected.length,
       inScopeAnswers: covered.length,
       knownDevelopment: selected.filter(row => casesById.get(row.id)?.known).length,
-      route: Object.fromEntries(['rule', 'location', 'local-ai', 'citation', 'sources'].map(route =>
+      route: Object.fromEntries(['rule', 'location', 'local-ai', 'citation', 'clarify', 'partial', 'sources'].map(route =>
         [route, selected.filter(row => row.route === route).length])),
       coveredAnswersWithoutReply: covered.filter(row => row.reply.status !== 'answered' && row.reply.status !== 'not-run').length,
       coveredAnswersPendingInference: covered.filter(row => row.reply.status === 'not-run').length,
       exact: checks(selected.map(row => row.exactMatch)),
+      exactLookup: retrievalMetrics(selected.filter(row => row.intent === 'citation').map(row => row.exactLookup)),
+      exactOnlyOnAnswers: retrievalMetrics(covered.map(row => row.exactLookup)),
       abstention: checks(selected.map(row => row.abstention)),
       clarification: checks(selected.map(row => row.clarification)),
       keyword: retrievalMetrics(covered.map(row => row.keyword)),
+      vector: retrievalMetrics(covered.map(row => row.vector)),
       hybrid: retrievalMetrics(covered.map(row => row.hybrid)),
+      lexicalShortlist: retrievalMetrics(covered.map(row => row.lexicalShortlist)),
       // Related evidence can come after slot ten. Report it as a separate context check.
       completeContext: covered.filter(row =>
         row.hybridPlusRelated.sectionRanks.every(rank => rank !== null) && row.hybridPlusRelated.excerptRanks.every(rank => rank !== null)).length,
+      misses: selected.flatMap(row => row.misses.length ? [{ id: row.id, targets: row.misses }] : []),
       claimsWithVerbatimCitation: selected.reduce((total, row) => total + row.supportedCitations, 0),
       displayedClaims: selected.reduce((total, row) => total + row.reply.claims.length, 0),
       review: answerMetrics(review.filter(item => selected.some(row => row.id === item.id))),
       timing: {
         keyword: latency(warm.map(row => row.timing.keywordMs)),
         hybrid: latency(warm.map(row => row.timing.hybridMs)),
+        embedding: latency(warm.map(row => row.timing.embedMs)),
+        hybridRank: latency(warm.map(row => row.timing.hybridRankMs)),
+        vectorRank: latency(warm.map(row => row.timing.vectorRankMs)),
+        lexicalShortlistRank: latency(warm.map(row => row.timing.lexicalShortlistRankMs)),
         localInference: latency(selected.flatMap(row => row.timing.modelMs === undefined ? [] : [row.timing.modelMs])),
         firstHybridMs: cold && ranked.includes(cold) ? cold.timing.hybridMs : null,
       },
@@ -277,17 +333,23 @@ async function run() {
     caseCounts,
     corpus: { version: manifest.version, date: manifest.versionDate, upstreamRevision: manifest.upstream.revision, manifestSha256: sha(manifestFile) },
     rankerSha256: searchImplementationSha256(),
+    relatedEvidenceSha256: sha(await readFile(new URL('../src/search/related.ts', import.meta.url))),
+    assetSha256: { passages: sha(passagesFile), embeddings: sha(vectors), catalog: sha(catalogFile) },
     suiteSha256: Object.fromEntries(splitFiles.map((name, index) => [name, sha(files[index])])),
     embedding: { model: embeddingModel, revision: embeddingRevision, network: 'disabled' },
+    runtime: { node: process.version, platform: process.platform, architecture: process.arch },
     elapsedMs: performance.now() - searchStarted,
     results: Object.fromEntries(['development', 'confirmation'].flatMap(name => {
       const selected = rows.filter(row => row.id.startsWith(name === 'development' ? 'D' : 'H'));
       return selected.length ? [[name, metrics(selected)]] : [];
     })),
   };
-  console.log(JSON.stringify(summary, null, 2));
+  const summaryJson = JSON.stringify(summary, null, 2) + '\n';
+  process.stdout.write(summaryJson);
   const output = option('out');
+  const summaryOutput = option('summary-out');
   const fixtures = option('fixtures');
   if (output) await writeFile(output, JSON.stringify({ summary, rows }, null, 2) + '\n');
+  if (summaryOutput) await writeFile(summaryOutput, summaryJson);
   if (fixtures) await writeFile(fixtures, JSON.stringify(modelCases) + '\n');
 }

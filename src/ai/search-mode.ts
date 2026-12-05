@@ -1,4 +1,5 @@
 import type { ModelProgress } from './protocol';
+import { parseCitationLookup } from '../search/citations';
 
 export type SearchMode = 'ai' | 'sources';
 const modeKey = 'asknownyc.search-mode';
@@ -14,8 +15,7 @@ export function rememberMode(mode: SearchMode) {
 
 // A bare reference opens the law directly. A question mentioning a reference can still use AI.
 export function isCitationLookup(query: string) {
-  const normalized = query.trim().normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-');
-  return /^(?:(?:nyc\s+)?(?:charter|(?:\d+\s+)?rcny|admin(?:istrative)?\.?\s+code)\s+)?(?:§+\s*|sections?\s+)?\d+[a-z]*(?:[.-][a-z\d]+)*(?:\s*\([a-z\d]+\))*\.?$/i.test(normalized);
+  return Boolean(parseCitationLookup(query));
 }
 
 export function describeProgress(report?: ModelProgress): { stage: string; detail?: string; fraction?: number } {

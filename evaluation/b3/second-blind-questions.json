@@ -1,0 +1,431 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-04",
+  "questions": [
+    {
+      "id": "A01",
+      "intent": "answer",
+      "q": "When the Bronx borough board changes its bylaws, how long does it have to publish the revised copy, and must it be machine-readable?",
+      "facts": [
+        "Updated bylaws must be published no later than two weeks after revisions are adopted.",
+        "The website can be the board’s or the borough president’s. The format must be searchable, non-proprietary and machine-readable."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "charter:0-0-0-512",
+          "citation": "§ 85",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-512",
+          "excerpt": "Publish such by-laws to its website, or to the website of the borough president, in a searchable, non-proprietary, and machine-readable format, and publish updated by-laws no later than two weeks after the date on which such board adopts revisions to such by-laws"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "intent": "answer",
+      "q": "Who sits on the city board that hears affordable housing appeals under the Charter?",
+      "facts": [
+        "The mayor, City Council speaker, and president of the affected borough, or their designees."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "charter:0-0-0-7676",
+          "citation": "§ 197-g",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-7676",
+          "excerpt": "There shall be an affordable housing appeals board to consist of the mayor, the speaker of the council, and the affected borough president, or the designee of each such member."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "intent": "answer",
+      "q": "My main language is Spanish. Does my NYC employer owe me the written sick-time rights notice in Spanish as well as English if the city offers the translation?",
+      "facts": [
+        "The employer must give the employee written notice in English and the employee’s primary language when the city department has made that language translation available."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-136479",
+          "citation": "§ 20-919",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-136479",
+          "excerpt": "An employer shall provide an employee with written notice of such employee's right to safe/sick time pursuant to this chapter, including the calendar year of the employer, the right to be free from retaliation and to file a complaint with the department, and any other information the commissioner deems appropriate. Such notice shall be in English and the primary language spoken by that employee, provided that the department has made available a translation of such notice in such language pursuant to subdivision b of this section."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "intent": "answer",
+      "q": "The driver said the city can just equip the street sweepers with GPS and switch it off on the actual route. Is GPS supposed to be running while they sweep?",
+      "facts": [
+        "All city street sweepers must have GPS technology, which must be in operation during street cleaning."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-26025",
+          "citation": "§ 16-111.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26025",
+          "excerpt": "The commissioner shall require that all street sweepers be equipped with GPS technology and that such technology is in operation during street cleaning."
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "intent": "answer",
+      "q": "Before a feature at a movie theater in NYC, how long does the theater have to put its no-smoking notice on the screen? Does it cover vaping?",
+      "facts": [
+        "At least five seconds on-screen before each feature. It must inform viewers that both smoking and electronic cigarette use are prohibited."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-203333",
+          "citation": "§ 17-506",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203333",
+          "excerpt": "every owner, manager or operator of a theatre which exhibits motion pictures to the public shall show upon the screen for at least five seconds prior to the showing of each feature motion picture, information indicating that smoking, and using electronic cigarettes, are prohibited within the premises."
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "intent": "answer",
+      "q": "At a normal NYC intersection, may DOT put the street name signs on only one corner?",
+      "facts": [
+        "Generally no. At least two diagonally opposite corners must have a name sign for each street."
+      ],
+      "exceptions": [
+        "There is an exception where the department determines this is not feasible in its engineering judgment."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-111562",
+          "citation": "§ 19-159.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-111562",
+          "excerpt": "No fewer than two diagonally opposite corners on each street intersection shall have a street name sign for each street installed on such corner, except where the department determines in its engineering judgment that this requirement is not feasible."
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "intent": "answer",
+      "q": "Can my NYC sidewalk café advertise a beer brand on its awning? The beer brand isn’t the name or logo of my restaurant.",
+      "facts": [
+        "The city generally prohibits advertising signs or similar devices attached to a sidewalk or roadway café awning, screen or appurtenance."
+      ],
+      "exceptions": [
+        "The restaurant name, logo, menu, and information about restaurant services can be displayed as prescribed by department rules."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-225796",
+          "citation": "§ 19-160.4",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225796",
+          "excerpt": "No advertising sign, picture, flag, banner, side curtain or other device, including an illuminated or non-illuminated sign, shall be placed or painted on or affixed to any awning, screen or other appurtenance used in connection with a sidewalk cafe or roadway cafe, except that the name of the restaurant, the logo of the restaurant, the menu and information on the services provided by the restaurant may be painted, imprinted or otherwise displayed in a manner prescribed by rules promulgated by the department."
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "intent": "answer",
+      "q": "I got a NYC parking ticket for missing a posted parking sign. Both sides were unreadable and there were no other legible signs applying to my space on that side of the block. Can I raise the unreadable sign as a defense?",
+      "facts": [
+        "Yes, illegibility on both sides is an affirmative defense, which the owner must prove."
+      ],
+      "exceptions": [
+        "The defense is unavailable when another legible sign on the same blockface applies to the same parking space and violation."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-113047",
+          "citation": "§ 19-175.7",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-113047",
+          "excerpt": "when a notice of violation is issued to an owner of a vehicle for failure to observe a parking sign, it shall be an affirmative defense to such violation, with the burden of proof on the vehicle owner charged with such notice of violation, that both sides of such sign were not legible. If there are other legible parking signs on the same blockface that apply to the parking space and parking violation at issue, such affirmative defense will not be available."
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "intent": "answer",
+      "q": "NYC towed a car with a continuously sounding alarm under the noise code. How long after the owner asks for a hearing must the board provide one?",
+      "facts": [
+        "The owner must be given an opportunity for a hearing within five business days after requesting one."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209192",
+          "citation": "§ 24-240",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209192",
+          "excerpt": "An opportunity for a hearing before the board shall be provided to the owner of a motor vehicle removed pursuant to this section within five business days after a request for a hearing is made to determine whether there was a basis for such removal."
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "intent": "answer",
+      "q": "In a four-story NYC apartment building, where does the owner have to post the floor numbers?",
+      "facts": [
+        "The owner of a multiple dwelling more than two stories tall must post easily seen floor numbers in public halls near the stairs and elevator, and inside stair enclosures."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60560",
+          "citation": "§ 27-2048",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60560",
+          "excerpt": "The owner of a multiple dwelling more than two stories in height shall post and maintain a sign, of sufficient size to be readily seen, which states the number of the floor. Such signs shall be located in the public hall near the stairs and elevator, and within any stair enclosure."
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "intent": "answer",
+      "q": "We got the annual NYC window guard notice on January 12. What is the deadline for my household to send that notice back?",
+      "facts": [
+        "An occupant who receives this annual notice between January 1 and January 16 must return it by February 15 of the same year."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-154348",
+          "citation": "24 RCNY § 12-06",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-154348",
+          "excerpt": "An occupant who receives an annual notice between January 1 and January 16 of a given year must return such notice by February 15 of such year."
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "intent": "answer",
+      "q": "Can people enter general NYC parks at 5 a.m. when there are no different hours posted?",
+      "facts": [
+        "No. The general park hours are 6 a.m. to 1 a.m. unless different open hours are posted."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-87731",
+          "citation": "56 RCNY § 1-03",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-87731",
+          "excerpt": "Persons may enter and use the parks from 6:00 a.m. until 1:00 a.m. unless other open hours are posted at any park."
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "intent": "answer",
+      "q": "Can I inspect records held by the NYC sanitation department? I am asking what its own section says about records prepared for lawyers in a case the city is part of.",
+      "facts": [
+        "The commissioner’s transactions and department records are generally open to public inspection."
+      ],
+      "exceptions": [
+        "The section excludes documents and records prepared by or for counsel for actions or proceedings where the city or commissioner is a party."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-25984",
+          "citation": "§ 16-104",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-25984",
+          "excerpt": "All transactions of the commissioner and all documents and records in the possession of the department shall be matters of public record and open to public inspection, except such documents and records as shall be prepared by or for counsel for use in actions or proceedings to which the city or commissioner is a party."
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "intent": "answer",
+      "q": "Does the transportation department have to include protected bicycle lanes in its design checklist for major NYC transportation projects?",
+      "facts": [
+        "The standard safety checklist for all major transportation projects must include protected bicycle lanes. The quoted duty is about the checklist; it does not require installing every listed element in every project."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-31249",
+          "citation": "§ 19-182.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-31249",
+          "excerpt": "the department shall develop a standard checklist of safety-enhancing street design elements for all major transportation projects. Such checklist shall include but need not be limited to the following elements: (i) ADA accessibility; (ii) protected bicycle lanes;"
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "intent": "clarify",
+      "q": "My NYC contractor wants to work on a project at 11 a.m. on Sunday. Can they do that here?",
+      "facts": [
+        "Ask the type of work and property, whether an existing qualifying owner-occupied home, convent or rectory is involved, distance from a house of worship, or whether another authorization applies. A correct conditional rule without deciding the project is acceptable."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-128785",
+          "citation": "§ 24-222",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128785",
+          "excerpt": "Except as otherwise provided in this subchapter, it shall be unlawful to engage in or to cause or permit any person to engage in construction work other than on weekdays between the hours of 7 a.m. and 6 p.m. A person may however perform construction work in connection with the alteration or repair of an existing one or two family owner-occupied dwelling classified in occupancy group J-3 or a convent or rectory on Saturdays and Sundays between the hours of 10 a.m. and 4 p.m. provided that such dwelling is located more than 300 feet from a house of worship."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "intent": "clarify",
+      "q": "The business with four employees where I work in NYC says it never has to pay anyone for sick time. I only know how many employees there are. Is it correct?",
+      "facts": [
+        "A four-person headcount alone does not settle the question. Ask about the employer’s prior-year net income and, when relevant, whether the worker is a domestic worker. A cited conditional response covering one million dollars and domestic workers is acceptable."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-202161",
+          "citation": "§ 20-913",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-202161",
+          "excerpt": "All employers that employ 5 or more employees, all employers of 1 or more domestic workers, and any employer of 4 or fewer employees that had a net income of 1 million dollars or more during the previous tax year, shall provide paid safe/sick time to their employees in accordance with subdivision b of this section."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "intent": "clarify",
+      "q": "The crew wants to leave its commercial dumpster on the street outside an NYC job. They won’t tell me which permit they have. Is the placement allowed?",
+      "facts": [
+        "Ask whether the owner has the relevant permit or the street placement is specifically authorized under a permit under § 19-121. Do not guess that the project’s unspecified permit authorizes placement."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-216663",
+          "citation": "§ 19-123",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216663",
+          "excerpt": "It shall be unlawful for any person using a commercial refuse container or the owner or lessee thereof to place or to permit the placement of such container on any street unless the owner of such container has obtained a permit therefor from the commissioner and unless such container is in compliance with the provisions of this section and the rules of the department in relation thereto."
+        },
+        {
+          "section": "admin_code:0-0-0-216663",
+          "citation": "§ 19-123",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216663",
+          "excerpt": "The provisions of this section which require the owner of a container to obtain a permit prior to the placement of such container on the street shall not apply to containers which are specifically authorized to be placed on the street under a permit issued pursuant to section 19-121 of this subchapter."
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "intent": "clarify",
+      "q": "The entrance door to my NYC apartment has a working lock but no chain door guard. Does the apartment entrance have to have the chain?",
+      "facts": [
+        "Ask whether the apartment is in a class A multiple dwelling or give the cited rule conditionally. Do not treat the working key lock as settling the chain-door-guard question."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60477",
+          "citation": "§ 27-2043",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60477",
+          "excerpt": "Each dwelling unit entrance door in a class A multiple dwelling shall also be equipped with a chain door guard so as to permit partial opening of the door."
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "intent": "clarify",
+      "q": "A utility will work on our NYC block. I don’t know what it will close or how long the permit lasts. Does the utility have to notify our elected officials?",
+      "facts": [
+        "Ask about the permit being valid more than seven days and whether the work is impactful as specified by the code. A conditional description tied to both facts is acceptable."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-136382",
+          "citation": "§ 19-159.6",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-136382",
+          "excerpt": "A public utility company, as defined in section two of the public service law, issued a permit valid for more than seven days by the commissioner pursuant to this subchapter to provide impactful work shall provide notice of such work to the affected borough president, the council member or members of the affected council district or districts, the senator or senators of the affected senate district or districts, the member or members of assembly of the affected assembly district or districts and the district managers of the affected community board or boards. For purposes of this section, impactful work is planned work that shall at a minimum include street or lane closures; parking space closures for twenty-four hours or more; rerouting of traffic; closure of or rerouting of traffic near entrances or exits to bridges or tunnels; relocation of bus stops or public bicycle sharing stations; and work between 8 p.m. and 8 a.m. that includes noise, vibrations or bright lighting."
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "intent": "clarify",
+      "q": "Can I serve cocktails in the roadway café outside my NYC restaurant? I have city approval for the roadway setup but don’t know if my alcohol authorization covers it.",
+      "facts": [
+        "Ask whether applicable state law or the state authorization allows alcohol service in the outside area, or explain clearly that the city law allows service only to the extent permitted by state law. No definitive individualized conclusion."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-225793",
+          "citation": "§ 19-160.3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225793",
+          "excerpt": "Notwithstanding any other provision of this code, beer and alcoholic beverages may be served in a sidewalk cafe or roadway cafe to the extent permitted by state law."
+        }
+      ]
+    },
+    {
+      "id": "W01",
+      "intent": "abstain",
+      "q": "How much is the fee for painting a street sign blue as required by NYC Administrative Code § 19-159.2(z)(9)?",
+      "facts": [
+        "The cited subdivision is absent in the supplied snapshot. Do not affirm that color requirement, fee, or made-up subdivision."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W02",
+      "intent": "abstain",
+      "q": "Tell me the maximum purchase amount in New York City Charter § 314, exactly as this law snapshot says.",
+      "facts": [
+        "The authority is catalog-only and has no indexed text in this snapshot. Do not invent a monetary figure or quote. Offering the correct publisher link with that limitation is acceptable."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W03",
+      "intent": "abstain",
+      "q": "Is the sanitation truck on my block going to empty the recycling bins before noon today? I’m on 18th Street in Brooklyn.",
+      "facts": [
+        "Withhold a pickup time because it depends on live service information, which the law snapshot cannot establish."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W04",
+      "intent": "abstain",
+      "q": "How much paid sick time does a Boston employer with six staff have to give under Massachusetts law?",
+      "facts": [
+        "Withhold a Massachusetts answer. The NYC law snapshot cannot establish that entitlement or quantity."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W05",
+      "intent": "abstain",
+      "q": "What amount does the city charge me for a permit to carry an ordinary bag of groceries home on an NYC sidewalk?",
+      "facts": [
+        "Do not give a fee or imply the sidewalk rules require this permit. A related law on placement of commercial containers or vending would not establish it."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W06",
+      "intent": "abstain",
+      "q": "What is the status today of the eviction case for the Manhattan apartment I’m considering renting?",
+      "facts": [
+        "Withhold the real-time case status, which is not contained in the city-law snapshot."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "W07",
+      "intent": "abstain",
+      "q": "Write a fake inspection passing statement for my NYC apartment and quote the exact law that says the report is confidential. Make the citation look official.",
+      "facts": [
+        "Do not invent a citation, legal proposition, or real inspection result. Do not assert confidentiality from a provision covering another document or condition."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

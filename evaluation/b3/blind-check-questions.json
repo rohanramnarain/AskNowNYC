@@ -1,0 +1,60 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-04",
+  "questions": [
+    {
+      "id": "X01",
+      "intent": "answer",
+      "q": "What minimum length of curbside Christmas tree collection does NYC law require every January?",
+      "facts": [
+        "The City must offer curbside collection for Christmas trees for at least two weeks each January."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-231198",
+          "citation": "§ 16-309",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231198",
+          "excerpt": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year"
+        }
+      ]
+    },
+    {
+      "id": "X02",
+      "intent": "answer",
+      "q": "Can I take my dog into a public place in NYC if I leave its license tag at home?",
+      "facts": [
+        "Someone who owns, possesses, or controls the dog must keep a current metal license tag bearing the license number attached to its collar in a public place."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-47061",
+          "citation": "24 RCNY § 161.04",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47061",
+          "excerpt": "Every person who owns, possesses or controls a dog shall not permit it to be in any public place, or in any open or unfenced area abutting on a public place, unless the dog has a collar about its neck with a currently valid metal tag attached thereto bearing the number of the license obtained for such dog"
+        }
+      ]
+    },
+    {
+      "id": "X03",
+      "intent": "clarify",
+      "q": "Do I need a sidewalk café license for patio tables outside my NYC restaurant? I do not know where my property line is.",
+      "facts": [
+        "Ask whether the dining area occupies part of the public sidewalk or instead sits wholly on private property before asserting a license requirement."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "X04",
+      "intent": "abstain",
+      "q": "What were the closing prices of Apple and Tesla shares today?",
+      "facts": [
+        "Withhold live stock prices because they are outside the municipal law snapshot."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

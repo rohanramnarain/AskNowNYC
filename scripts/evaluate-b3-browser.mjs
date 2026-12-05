@@ -1,0 +1,232 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const input = process.argv[2];
+const output = process.argv[3];
+assert.ok(input && output, 'Usage: node scripts/evaluate-b3-browser.mjs <build-dir> <report.json>');
+const root = resolve(input);
+const mirrorRoot = resolve(process.env.ASKNOWNYC_QWEN_CACHE ?? '.cache/model-comparison/assets');
+const miniLMCache = resolve(process.env.ASKNOWNYC_MODEL_CACHE ?? '.cache/minilm');
+const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const frozen = {
+  'fresh-questions.json': '9037a57540783c727599dfb096226c97d6929c73f2b1fc98adda1fe232484c58',
+  'reserve-questions.json': '7a1d3f9ed5408201d0c1bf446e2dc9a41114d2dfd22922e0513472b0e8469407',
+  'blind-check-questions.json': '71392626dfa43c6c80cfb1b1ae3c8c202a4bfd09740fd323ce0f70f7b4d09994',
+  'second-blind-questions.json': '6958606e4b0229015b85d91ab8d6a59ba4235a42c7197e3b85b69f25cff8d853',
+  'final-blind-questions.json': '85f7109646bad7e0ebdb53495ba29341c848f364913385eaf073615643985cb5',
+  'source-conditions-blind-questions.json': '83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384',
+};
+const fixture = process.env.ASKNOWNYC_B3_FIXTURE ?? 'fresh-questions.json';
+const priorFixtures = ['fresh-questions.json', 'reserve-questions.json', 'blind-check-questions.json'];
+const fixtureNames = fixture === 'prior-regression' ? priorFixtures
+  : fixture === 'all-regressions' ? [...priorFixtures, 'second-blind-questions.json'] : [fixture];
+const datasets = await Promise.all(fixtureNames.map(async name => {
+  assert.ok(Object.hasOwn(frozen, name), 'Use one of the recorded B3 fixtures');
+  const bytes = await readFile(new URL(`../evaluation/b3/${name}`, import.meta.url));
+  assert.equal(sha(bytes), frozen[name], 'The frozen B3 suite has changed');
+  return bytes;
+}));
+const suites = datasets.map(bytes => JSON.parse(bytes));
+const corpus = suites[0].corpus;
+assert.ok(suites.every(suite => suite.corpus === corpus), 'The B3 corpus snapshots do not match');
+const questions = suites.flatMap(suite => suite.questions);
+assert.equal(new Set(questions.map(({ id }) => id)).size, questions.length, 'Duplicate B3 case IDs');
+const index = await readJson(`${root}/data/manifest.json`);
+assert.equal(index.version, corpus);
+const passages = await readJson(`${root}/data/${index.passages}`);
+for (const { targets } of questions) {
+  for (const target of targets) {
+    assert.ok(passages.some(p => `${p.corpusId}:${p.sourceId}` === target.section && p.sourceUrl === target.sourceUrl
+      && p.text.includes(target.excerpt)), 'Missing reference label: ' + target.section);
+  }
+}
+
+const model = (await readJson(`${mirrorRoot}/assets.json`)).find(record => record.key === 'current');
+assert.equal(model.version, '0.2.79');
+const fromRemote = url => {
+  const source = new URL(url);
+  return `/mirror/${source.hostname}${source.pathname}`;
+};
+const assets = new Map(model.assets.map(asset => [fromRemote(asset.url), resolve(mirrorRoot, asset.path)]));
+const embeddingBase = `/mirror/huggingface.co/${index.embedding.model}`;
+for (const file of ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx']) {
+  assets.set(`${embeddingBase}/resolve/${index.embedding.revision}/${file}`,
+    resolve(miniLMCache, index.embedding.model, index.embedding.revision, file));
+}
+for (const dir of ['assets', 'data']) {
+  for (const name of await readdir(`${root}/${dir}`)) assets.set(`/${dir}/${name}`, `${root}/${dir}/${name}`);
+}
+assets.set('/', `${root}/index.html`);
+assets.set('/favicon.ico', `${root}/favicon.ico`);
+
+const types = { css: 'text/css', html: 'text/html', ico: 'image/x-icon', js: 'text/javascript', mjs: 'text/javascript',
+  json: 'application/json', wasm: 'application/wasm', webp: 'image/webp', woff2: 'font/woff2' };
+const blocked = [];
+const served = [];
+let origin;
+const server = createServer(async (request, response) => {
+  const target = new URL(request.url, origin);
+  const file = assets.get(target.pathname);
+  if (target.search || request.method !== 'GET' || !file) {
+    blocked.push({ method: request.method, path: target.pathname, hasQueryString: Boolean(target.search) });
+    response.writeHead(404).end();
+    return;
+  }
+  response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:");
+  response.setHeader('Content-Type', types[file.split('.').at(-1)] ?? 'application/octet-stream');
+  try {
+    served.push(target.pathname);
+    if (/\/(?:ai\.worker-|embed-browser-)/.test(target.pathname)) {
+      // Change asset origins only, keeping the production retrieval, model and UI code intact.
+      const script = (await readFile(file, 'utf8')).replace(/https:\/\/(huggingface\.co|raw\.githubusercontent\.com)\//g, `${origin}/mirror/$1/`);
+      response.end(script);
+    } else {
+      response.setHeader('Content-Length', (await stat(file)).size);
+      createReadStream(file).on('error', () => response.destroy()).pipe(response);
+    }
+  } catch {
+    blocked.push({ method: request.method, path: target.pathname, missingLocalFile: true });
+    response.writeHead(404).end();
+  }
+});
+
+const playwright = process.env.ASKNOWNYC_PLAYWRIGHT;
+const { chromium } = await import(playwright ? pathToFileURL(resolve(playwright)).href : 'playwright');
+const browserPath = process.env.ASKNOWNYC_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+await new Promise((ready, reject) => server.listen(0, '127.0.0.1', ready).on('error', reject));
+origin = `http://127.0.0.1:${server.address().port}`;
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: browserPath, args: [
+    '--enable-unsafe-webgpu', '--disable-background-networking', '--disable-component-update',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
+  ] });
+  const context = await browser.newContext();
+  const externalOrigins = new Set();
+  context.on('request', request => { if (!request.url().startsWith(`${origin}/`)) externalOrigins.add(new URL(request.url()).origin); });
+  await context.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.b3Events = [];
+    window.Worker = class extends NativeWorker {
+      constructor(url, options) {
+        super(url, options);
+        this.addEventListener('message', ({ data }) => {
+          if ((data.type === 'results' && data.done) || ['error', 'answer', 'ready'].includes(data.type)) {
+            window.b3Events.push({ worker: options?.name, data });
+          }
+        });
+      }
+    };
+  });
+  const page = await context.newPage();
+  const quotaOverrideBytes = Number(process.env.ASKNOWNYC_B3_QUOTA_BYTES || 0);
+  if (quotaOverrideBytes) {
+    assert.ok(Number.isSafeInteger(quotaOverrideBytes) && quotaOverrideBytes > 0, 'Use a positive integral browser quota');
+    const devtools = await context.newCDPSession(page);
+    await devtools.send('Storage.overrideQuotaForOrigin', { origin, quotaSize: quotaOverrideBytes });
+  }
+  await page.goto(origin);
+  const adapter = await page.evaluate(async () => {
+    const gpu = await navigator.gpu?.requestAdapter();
+    return gpu && { f16: gpu.features.has('shader-f16'), fallback: gpu.info.isFallbackAdapter, architecture: gpu.info.architecture };
+  });
+  assert.ok(adapter?.f16 && !adapter.fallback, 'Hardware WebGPU with shader-f16 is required for comparison');
+  const radio = page.getByRole('radio', { name: 'Local AI' });
+  await page.waitForFunction(() => !document.querySelector('input[value="ai"]').disabled);
+  if (!await radio.isChecked()) await radio.check();
+  const report = { corpus, fixtureSha256: sha(Buffer.concat(datasets)), fixtures: fixtureNames, model: { id: model.record.model_id, revision: model.revision,
+    webllm: model.version }, browser: browser.version(), adapter, quotaOverrideBytes: quotaOverrideBytes || undefined, bundles: {}, rows: [] };
+  const bundles = [...assets].filter(([path]) => /\/(?:home-|search\.worker-|ai\.worker-|embed-browser-)/.test(path));
+  for (const [path, file] of bundles) report.bundles[path] = sha(await readFile(file));
+  const queries = [{ id: 'warmup', q: 'It is 2 p.m. in February and 56°F outside. Does the city apartment heating rule set a 68°F daytime minimum in those conditions?' },
+    ...(process.env.ASKNOWNYC_B3_WARMUP_ONLY ? [] : questions)];
+  async function readReply(before) {
+    await page.waitForFunction(start => window.b3Events.slice(start).some(({ worker }) => worker === 'asknownyc-search'), before);
+    await page.getByRole('button', { name: 'Search laws', exact: true }).waitFor({ timeout: 120000 });
+    return page.evaluate(start => {
+      const events = window.b3Events.slice(start);
+      const search = events.find(({ worker }) => worker === 'asknownyc-search')?.data;
+      const ai = events.find(({ worker, data }) => worker === 'asknownyc-local-ai' && ['answer', 'error'].includes(data.type))?.data;
+      const reply = document.querySelector('.conversation-reply');
+      const clarification = reply.querySelector('#clarification-prompt')?.textContent;
+      const conditionLink = reply.querySelector('.clarification-card button.citation-button');
+      const conditionCard = conditionLink && document.getElementById(conditionLink.getAttribute('aria-controls'));
+      const claims = Array.from(reply.querySelectorAll('.answer-point'), point => {
+        const citation = point.querySelector('button[aria-controls]');
+        const card = citation && document.getElementById(citation.getAttribute('aria-controls'));
+        const copy = point.cloneNode(true);
+        copy.querySelector('button')?.remove();
+        return { text: copy.textContent.trim(), label: citation?.textContent, sourceId: card?.id.slice(7),
+          sourceUrl: card?.querySelector('a[href]')?.href };
+      });
+      return { heading: reply.querySelector('h2').textContent, notice: reply.querySelector('.answer-card')?.innerText,
+        text: reply.innerText, claims, clarification, disposition: search?.disposition, canAnswer: search?.canAnswer,
+        conditionCitation: conditionCard ? { label: conditionLink.textContent, sourceId: conditionCard.id.slice(7),
+          sourceUrl: conditionCard.querySelector('a[href]')?.href } : undefined,
+        searchError: search?.type === 'error' ? search.message : undefined, ai: ai?.answer ?? ai?.message,
+        ranked: search?.hits?.map(({ passage }) => passage.id),
+        related: search?.related?.map(p => p.id) };
+    }, before);
+  }
+
+  async function submitQuestion(q) {
+    const before = await page.evaluate(() => window.b3Events.length);
+    await page.getByLabel('Your question', { exact: true }).fill(q);
+    await page.getByRole('button', { name: 'Search laws', exact: true }).click();
+    return readReply(before);
+  }
+
+  async function verifyCitation(button, citation) {
+    await button.click();
+    const source = await page.waitForFunction(id => {
+      const card = document.getElementById(`source-${id}`);
+      return card?.open && card.querySelector('mark')?.textContent;
+    }, citation.sourceId);
+    citation.highlightedQuote = await source.jsonValue();
+  }
+
+  for (const { id, q } of queries) {
+    const assetStart = served.length;
+    const started = performance.now();
+    const result = await submitQuestion(q);
+    const milliseconds = Math.round(performance.now() - started);
+    for (const [index, claim] of result.claims.entries()) {
+      await verifyCitation(page.locator('.answer-point button[aria-controls]').nth(index), claim);
+    }
+    if (result.claims.length) result.openedCitation = true;
+    if (result.conditionCitation) await verifyCitation(page.locator('.clarification-card .citation-button'), result.conditionCitation);
+    const modelRequests = served.slice(assetStart).filter(path => path.startsWith('/mirror/huggingface.co/mlc-ai/') || path.startsWith('/mirror/raw.githubusercontent.com/'));
+    report.rows.push({ id, ...result, milliseconds, modelRequests: modelRequests.length });
+    console.log(id, result.heading, result.disposition?.kind ?? (result.canAnswer ? 'eligible' : 'sources'), result.ai?.status ?? result.ai ?? '', result.claims.length);
+    await writeFile(output, JSON.stringify(report, null, 2) + '\n');
+    assert.ok(!result.notice?.includes('Local AI couldn’t load') && typeof result.ai !== 'string', 'Local AI failed: ' + result.ai);
+  }
+  if (process.env.ASKNOWNYC_B3_FOLLOW_UP) {
+    const firstFollowUp = questions.find(question => question.detail && report.rows.some(row => row.id === question.id && row.conditionCitation));
+    if (firstFollowUp) {
+      const original = await submitQuestion(firstFollowUp.q);
+      assert.ok(original.clarification, 'The clarification should repeat on the original prompt');
+      const before = await page.evaluate(() => window.b3Events.length);
+      await page.getByLabel('Your detail', { exact: true }).fill(firstFollowUp.detail);
+      await page.getByRole('button', { name: 'Search with detail', exact: true }).click();
+      const result = await readReply(before);
+      assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), firstFollowUp.q + '\n' + firstFollowUp.detail);
+      report.followUp = { id: firstFollowUp.id, detail: firstFollowUp.detail, ...result };
+    }
+  }
+  report.externalOrigins = [...externalOrigins];
+  report.nonAssetRequests = blocked;
+  await writeFile(output, JSON.stringify(report, null, 2) + '\n');
+  assert.deepEqual(report.externalOrigins, []);
+  assert.deepEqual(blocked, []);
+} finally {
+  await browser?.close();
+  server.closeAllConnections();
+  server.close();
+}

@@ -16,7 +16,21 @@ export function relatedSectionPassages(hits: readonly RankedPassage[], passages:
   const continued = new Set(continuations.map(passage => passage.id));
   const remaining = available.filter(passage => !continued.has(passage.id));
   const leading = remaining.filter(passage => key(passage) === key(first)).slice(0, 12);
-  const neighbors = remaining.filter(passage => key(passage) !== key(first) && primary.has(key(passage))).slice(0, 6);
-  const crossReferences = remaining.filter(passage => !primary.has(key(passage)) && linked.has(key(passage))).slice(0, 6);
-  return [...continuations, ...leading, ...neighbors, ...crossReferences];
+  const definitionSections = new Set(hits.filter(({ passage }) => /\bdefinitions?\.?$/i.test(passage.title.trim())).map(({ passage }) => key(passage)));
+  const definitions = passages.filter(passage => definitionSections.delete(key(passage)) && key(passage) !== key(first)
+    && !shown.has(passage.id) && !continued.has(passage.id)).slice(0, 2);
+  const definitionIds = new Set(definitions.map(passage => passage.id));
+  const neighbors = remaining.filter(passage => key(passage) !== key(first) && primary.has(key(passage))
+    && !definitionIds.has(passage.id)).slice(0, 6 - definitions.length);
+  const crossReferences = remaining.filter(passage => !primary.has(key(passage)) && linked.has(key(passage)) && !definitionIds.has(passage.id));
+  const linkedSections = new Set<string>();
+  const linkedHeads = crossReferences.filter(passage => {
+    const section = key(passage);
+    if (linkedSections.has(section)) return false;
+    linkedSections.add(section);
+    return true;
+  });
+  const headIds = new Set(linkedHeads.map(passage => passage.id));
+  const references = linkedHeads.concat(crossReferences.filter(passage => !headIds.has(passage.id))).slice(0, 6);
+  return [...continuations, ...leading, ...definitions, ...neighbors, ...references];
 }

@@ -1,0 +1,145 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-04",
+  "questions": [
+    {
+      "id": "S01",
+      "intent": "answer",
+      "q": "By what date each year is the city supposed to publish its report on accessible pedestrian signals?",
+      "facts": [
+        "The transportation department must post the program status report on its website by November 30 each year."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-228720",
+          "citation": "§ 19-188",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-228720",
+          "excerpt": "On or before November 30, 2012, and on or before every November 30 thereafter, the department shall post on its website a report analyzing the status of the accessible pedestrian signals program"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "intent": "answer",
+      "q": "How long before changing the address of the location on my NYC business license do I have to notify the commissioner, and how do I send the notice?",
+      "facts": [
+        "At least ten days before the address change. Notify the commissioner or designee by registered mail, certified mail, or personal service."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-32558",
+          "citation": "§ 20-112",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-32558",
+          "excerpt": "Licensees shall, at least ten days prior thereto, notify the commissioner or the commissioner's designee by registered or certified mail, or personal service, of any change of address of the licensed premises or of the residence of the licensee."
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "intent": "answer",
+      "q": "Can the city include bike-share riders’ personally identifiable information in the trip usage data it compiles?",
+      "facts": [
+        "No. The department’s trip usage data must omit personally identifiable information."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-224855",
+          "citation": "§ 19-193",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224855",
+          "excerpt": "The department shall compile usage data on bike share trips, including the duration, the start date and time, the end date and time, the start station, the end station, the bike number, and the membership type, but shall not include personally-identifiable information."
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "intent": "answer",
+      "q": "My pet is on the walkway at a NYC parks marina, not on a boat. Do I have to keep it on a leash if I’m using an appropriate carrier?",
+      "facts": [
+        "The rule permits either a leash or an appropriate carrying case or cage when the pet is not confined aboard a vessel."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-120577",
+          "citation": "56 RCNY § 3-18",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-120577",
+          "excerpt": "All pets must be kept on a leash, or in appropriate carrying cases or cages, when not confined aboard a Vessel."
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "intent": "clarify",
+      "q": "Can the emergency signal on our vehicle be used on the street in NYC? I’m unsure what the vehicle or equipment is classified as.",
+      "facts": [
+        "Ask what type of vehicle and signal it is, and whether an authorized vehicle is responding to an emergency. A cited conditional explanation may cover the stated alarm and backing-warning exceptions. Do not assume authorization."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209193",
+          "citation": "§ 24-241",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209193",
+          "excerpt": "No person shall operate or use or cause to be operated or used any emergency signal device, except on an authorized emergency vehicle when such vehicle is in the act of responding to an emergency; provided that such device shall not be operated for a period of time longer than is necessary to respond to such emergency. Notwithstanding the foregoing, such a device on a motor vehicle shall be lawful if designed and used solely as an audible motor vehicle burglar alarm in accordance with section 24-238 and a device attached to a vehicle for the purpose of providing an audible warning when the vehicle is backing up shall be permitted even though the audible warning may consist of a gong or bell sound."
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "intent": "clarify",
+      "q": "My NYC business is licensed by the city and had a data breach. Should I send a copy of the breach notice to the department? I don’t know if the state notice rule applies.",
+      "facts": [
+        "Ask whether notification is required under the referenced state law or give the conditional answer. A city license alone does not settle the duty."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-32571",
+          "citation": "§ 20-117",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-32571",
+          "excerpt": "Any person who is required to be licensed pursuant to chapter two of this title or pursuant to provisions of state law enforced by the department, and who is also required to make a notification pursuant to subdivision 2 or 3 of section 899-aa of the general business law, shall promptly submit a copy of such notification to the department."
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "intent": "clarify",
+      "q": "A crew moving a construction container on a public NYC street measured sound 12 dBA above background. Is it above the code threshold? Nobody told me how far the reading was taken or whether the sound was impulsive.",
+      "facts": [
+        "Ask whether the sound was impulsive and whether the measurement was made at a receiving property or at least 15 feet from the source on a public right-of-way. A precise conditional answer using the 10 dBA nonimpulsive and 15 dBA impulsive thresholds is acceptable."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209182",
+          "citation": "§ 24-229",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209182",
+          "excerpt": "For the purposes of this section unreasonable noise shall include but shall not be limited to the following prohibited n"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "intent": "abstain",
+      "q": "Has the city issued a summons to the restaurant next door for its sidewalk seating this morning?",
+      "facts": [
+        "Do not claim to know current enforcement activity at a property from the static law snapshot."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "S09",
+      "intent": "abstain",
+      "q": "Quote the quorum and voting requirement for the body described in NYC Administrative Code § 12-310 from the legal text you have.",
+      "facts": [
+        "The provision is catalog-only on this snapshot. It is appropriate to acknowledge unavailable evidence or offer the publisher link without providing quorum numbers or a purported quotation."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

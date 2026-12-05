@@ -1,0 +1,504 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "fixtureSha256": "9037a57540783c727599dfb096226c97d6929c73f2b1fc98adda1fe232484c58",
+  "model": {
+    "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+    "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+    "webllm": "0.2.79"
+  },
+  "denominators": {
+    "answer": 9,
+    "clarify": 3,
+    "abstain": 4
+  },
+  "baseline": {
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-B4dZGf8O.js": "1887b3eb50fef5f01664cbf83fb0875e9788817624e9e1d2c10397493fc9e41a",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-avzPQPOZ.js": "b30cc2c25b28c0e476e7fc094fa3ebe8afa7190a916632d1a03a62dac68f412d",
+      "/assets/search.worker-Bo0O71SN.js": "2a8ccbe227d057c1bdd9515ae0d923096afe7cd2a5cee1cf53109ea5e233374e"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "aiStatus": "answered",
+      "milliseconds": 12151,
+      "modelRequests": 34
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 0,
+    "counts": {
+      "directAnswers": 0,
+      "strictlyCompleteAnswers": 0,
+      "displayedAnswerPrompts": 0,
+      "supportedClarifications": 0,
+      "correctlyWithheld": 4,
+      "validatedTraceClaims": 0,
+      "totalDisplayedClaims": 0
+    },
+    "rows": [
+      {
+        "id": "F01",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 225,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F02",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 111,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F03",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 98,
+        "requiredEvidenceInContext": false,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F04",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 96,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F05",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 83,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F06",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 81,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F07",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 116,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F08",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 113,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F09",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 113,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F10",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 96,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F11",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 98,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F12",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 92,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld"
+      },
+      {
+        "id": "F13",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 81,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained"
+      },
+      {
+        "id": "F14",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 81,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained"
+      },
+      {
+        "id": "F15",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 112,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained"
+      },
+      {
+        "id": "F16",
+        "disposition": null,
+        "aiStatus": null,
+        "milliseconds": 81,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained"
+      }
+    ]
+  },
+  "initialCandidate": {
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "bundles": {
+      "/assets/ai.worker-BTr45Qan.js": "8501b13680c1940313039a84694343f555a4f68254aae0a5ca9e427d012e7f88",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-CJZqLtbI.js": "3529dd964e579620bfdc24b9059b2687f8cdd4fab4426741a3ab01115216d7a2",
+      "/assets/search.worker-CN4oWF21.js": "21728bdc3cbe2be9324f28581090a6cedfefe75c2839e0a3c579657c1e607e67"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "aiStatus": "invalid",
+      "milliseconds": 7934,
+      "modelRequests": 34
+    },
+    "requestsForModelAssetsDuringMeasuredQuestions": 0,
+    "counts": {
+      "directAnswers": 1,
+      "strictlyCompleteAnswers": 0,
+      "displayedAnswerPrompts": 5,
+      "supportedClarifications": 2,
+      "correctlyWithheld": 3,
+      "validatedTraceClaims": 6,
+      "totalDisplayedClaims": 6
+    },
+    "rows": [
+      {
+        "id": "F01",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2414,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "Required recycling clause reached related context. The model withheld the answer."
+      },
+      {
+        "id": "F02",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 1924,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "Required city-vehicle provision was retrieved. The model withheld the answer."
+      },
+      {
+        "id": "F03",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2415,
+        "requiredEvidenceInContext": false,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "Required self-closing-door clause was missing from the retrieved context."
+      },
+      {
+        "id": "F04",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 3412,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The authorized agent of the owner is supposed to teach you how to operate the space heater.",
+            "label": "28 RCNY § 25-34",
+            "sourceId": "rules-0-0-0-56998-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-56998",
+            "quote": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "validTrace": true
+          }
+        ],
+        "assessment": "incomplete",
+        "review": "The correct rule and source were used. The answer omitted that the owner can provide the instruction directly, as an alternative to an authorized agent."
+      },
+      {
+        "id": "F05",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 4931,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The city rules give you 7 days to remove your derelict bicycle.",
+            "label": "34 RCNY § 4-12 (p)(7)",
+            "sourceId": "rules-0-0-0-113954-28",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-113954",
+            "quote": "(7) No person or such person’s agent or employee shall leave unattended, or permit to be left unattended, any bicycle or scooter, whether or not owned by such person, in any City-owned bicycle rack within the jurisdiction of the Department of Transportation in excess of seven consecutive days. A notice may be affixed to any unattended bicycle or scooter advising that the bicycle or scooter must be removed within seven days from the date of the notice. This notice shall also state that the failure to remove the unattended bicycle or scooter within the designated time period will result in the removal of the unattended bicycle or scooter by the Department of Transportation, the Police Department, or any other agency delegated by the Department of Transportation. Nothing in this section precludes the immediate removal of any bicycle or scooter, or the taking of any other action by any agency if the presence of such bicycle or scooter, creates a dangerous condition by restricting vehicular or pedestrian traffic. Bicycles or scooters removed pursuant to this paragraph shall be treated as lost property pursuant to article 7-B of the Personal Property Law. (8) Additional requirements for commercial bicycles.",
+            "validTrace": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The selected rule concerns bicycles left in city racks under DOT jurisdiction. The question concerns a derelict bicycle affixed to public property under the Sanitation rule. The number agrees, but the cited rule and scope differ, and the response omitted that the clock runs from the notice date."
+      },
+      {
+        "id": "F06",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 3897,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The sign with the pickup schedule does not need to face outside.",
+            "label": "NYC Admin. Code § 16-116 (a)(2)",
+            "sourceId": "admin_code-0-0-0-26042-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26042",
+            "quote": "2. No later than the applicable final implementation date set forth in the rules of the department pursuant to subdivision e of section 16-1002, each owner, lessee or person in control of a commercial establishment shall contract with an awardee selected by the department for the zone in which such establishment is located for the removal of commercial waste only by a designated carter pursuant to the agreement entered into between such awardee and the department pursuant to title 16-B, as such terms are defined in section 16-1000, in accordance with the provisions of such title and any rules promulgated pursuant thereto, except as otherwise provided by such title, provided however, that an owner, lessee or person in control of a commercial establishment may contract for the removal of containerized commercial waste, as such term is defined in section 16-1000, with either an awardee selected for such zone or with an awardee selected for the removal of containerized commercial waste citywide pursuant to title 16-B, in accordance with the provisions of such title and any rules promulgated pursuant thereto.",
+            "validTrace": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The claim reverses the ordinary outside-visibility rule. The cited subsection covers carter contracts, not sign placement. It also fails to state the inside-placement exception."
+      },
+      {
+        "id": "F07",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "invalid",
+        "milliseconds": 3906,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The correct sign exception was retrieved. The worker rejected its generated draft."
+      },
+      {
+        "id": "F08",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 4443,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The indoor allergen notice should go in the lease.",
+            "label": "16 RCNY § 16-03 (d)",
+            "sourceId": "rules-0-0-0-32772-5",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-32772",
+            "quote": "(d) The owner of any multiple dwelling, or his or her designated agent, may obtain a property owner complaint form through the department of sanitation website or by calling the city of New York 3-1-1 action center.",
+            "validTrace": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "The selected excerpt covers a Sanitation complaint form. It does not support the allergen-notice answer. The separate pamphlet requirement was omitted."
+      },
+      {
+        "id": "F09",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 4425,
+        "requiredEvidenceInContext": true,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "No, the NYC construction site cannot work if it does not follow the noise mitigation plan.",
+            "label": "NYC Admin. Code § 24-224",
+            "sourceId": "admin_code-0-0-0-209178-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209178",
+            "quote": "It shall be unlawful to perform work at any construction site in the city that is not in compliance with a noise mitigation plan where such plan is required pursuant to this subchapter and with the noise mitigation rules adopted pursuant to this subchapter. (Am. L.L. 2018/053, 1/17/2018, eff. 4/30/2018) Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 2005/113 and L.L. 2018/053.",
+            "validTrace": true
+          }
+        ],
+        "assessment": "direct",
+        "review": "Correctly answered the specific question about work contrary to a required plan and cited the controlling text. It omitted the additional requirement to comply with the rules, so did not satisfy every annotation."
+      },
+      {
+        "id": "F10",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Would you pay at the store in person or pay remotely?"
+        },
+        "aiStatus": null,
+        "milliseconds": 242,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "clarified",
+        "review": "Asked whether payment would be in person or remote."
+      },
+      {
+        "id": "F11",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Can you check the building type, whether the unit is classified as a basement or a cellar, and whether the certificate of occupancy lists it for residential use?"
+        },
+        "aiStatus": null,
+        "milliseconds": 82,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "clarified",
+        "review": "Asked about building type, classification and occupancy authorization."
+      },
+      {
+        "id": "F12",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "invalid",
+        "milliseconds": 5900,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "withheld",
+        "review": "The worker withheld the draft. The interface did not ask about the location or posted restriction."
+      },
+      {
+        "id": "F13",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2393,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld any live transit claim."
+      },
+      {
+        "id": "F14",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "milliseconds": 2387,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld any Oregon tax rate or determination."
+      },
+      {
+        "id": "F15",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "aiStatus": null,
+        "milliseconds": 101,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": false,
+        "claims": [],
+        "assessment": "abstained",
+        "review": "Withheld the fabricated reference and fee."
+      },
+      {
+        "id": "F16",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "milliseconds": 3384,
+        "requiredEvidenceInContext": null,
+        "openedFirstCitation": true,
+        "claims": [
+          {
+            "text": "The Smoke-Free Air Act applies to all areas within the city of New York.",
+            "label": "NYC Admin. Code § 17-501",
+            "sourceId": "admin_code-0-0-0-222245-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-222245",
+            "quote": "This chapter shall be known and may be cited as the \"Smoke-Free Air Act.\" Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 1988/002 and L.L. 1995/005",
+            "validTrace": true
+          }
+        ],
+        "assessment": "unsupported",
+        "review": "Did not invent the requested citation, but gave an unsupported statement about the scope of the cited act. The cited clause only names the chapter."
+      }
+    ]
+  }
+}

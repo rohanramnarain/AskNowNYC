@@ -10,12 +10,16 @@ const residence = /\b(?:apartments?|apts?|rentals?|tenants?|landlords?|homes?|dw
 const overnight = /\b(?:midnight|overnight|night(?:[ -]time)?|(?:[1-5]|12)(?::[0-5]\d)?\s*a\.?m|1[01](?::[0-5]\d)?\s*p\.?m)\b/i;
 const temperature = /\b(?:heat(?:ing|ed)?|warm|cold|temperature|temp|degrees?|\d+\s*[fc])\b|°/i;
 const unrelatedHeatRule = /\b(?:water|cooling|air condition\w*|repair\w*|inspect\w*|fines?|penalt\w*|report(?:ed|ing)?|complain\w*|day(?:time)? and night(?:time)?|night(?:time)? and day(?:time)?)\b/i;
+const dayHours = /\b(?:daytime|noon|(?:[6-9]|1[01])(?::[0-5]\d)?\s*a\.?m|(?:[1-9]|12)(?::[0-5]\d)?\s*p\.?m)\b/i;
+const outdoors = /\b(?:outside|outdoors?|out|weather)\b/i;
 
 export function statutoryTopic(question: string) {
   if (leashFree.test(question) && !unrelatedParkRule.test(question) && !dogRunArea.test(question)
     && (hoursQuestion.test(question) || (/\bparks?\b/i.test(question) && parkPermission.test(question)))) return 'park-dogs';
   if (residence.test(question) && overnight.test(question)
     && temperature.test(question) && !unrelatedHeatRule.test(question)) return 'overnight-heat';
+  if (residence.test(question) && dayHours.test(question) && temperature.test(question)
+    && !unrelatedHeatRule.test(question) && outdoorReading(question) !== undefined) return 'daytime-heat';
   if (/\bwindow (?:guards?|fall prevention devices?)\b/i.test(question)) return 'window-guards';
   if (/\b(?:snow(?:fall|storm)?|ice|icy)\b/i.test(question)
     && /\b(?:shovel(?:ing)?|clearing|clear|sidewalks?|pavements?|snow removal)\b/i.test(question)) return 'snow';
@@ -57,21 +61,44 @@ function offLeashHours(passages: readonly EvidencePassage[]): GroundedClaim[] {
   return [{ ...rule, kind: 'rule', text: `In designated NYC park areas, dogs may go off leash from opening until ${morning} and from ${evening} until closing, unless park or city health rules prohibit it. Dogs must be licensed, wear their tag, be vaccinated against rabies, and stay under their owner’s control.` }];
 }
 
-function indoorReading(question: string) {
+function temperatureReadings(question: string) {
   const text = readingCopy(question.normalize('NFKC'));
   const readings = [...text.matchAll(/(?<![\w.+-])(-?\d+(?:\.\d+)?)\s*(?:°\s*(?:fahrenheit\b|celsius\b|[fc]\b)?|degrees?\b(?:\s+(?:fahrenheit|celsius|[fc])\b)?|(?:fahrenheit|celsius|[fc])\b)/gi)];
-  const outdoors = /\b(?:outside|outdoors?|out|weather)\b/i;
-  const indoor = readings.filter(match => {
-    if (/(?:celsius|c)\s*$/i.test(match[0])) return false;
+  return readings.filter(match => !/(?:celsius|c)\s*$/i.test(match[0])).map(match => {
     const before = text.slice(0, match.index);
     const after = text.slice(match.index! + match[0].length);
     const placeBefore = /\b(apartments?|apts?|homes?|bedrooms?|rentals?|inside|indoors?|outside|outdoors?)(?:['’]s)?(?:\s+(?:temperature|temp|is|was|be|at|of|hit|hits|read|reads|fell|drops?|stays?|down|to))*\s*$/i.exec(before)?.[1];
     const placeAfter = /^\s*(inside|indoors?|outside|outdoors?|out|in (?:my|the|our) (?:apartment|home|rental))\b/i.exec(after)?.[1];
     const places = [placeBefore, placeAfter].filter((place): place is string => Boolean(place));
-    return !places.some(place => outdoors.test(place))
-      && (places.length > 0 || (readings.length === 1 && !outdoors.test(text)));
+    return { value: Number(match[1]), outside: places.some(place => outdoors.test(place)),
+      indoor: (places.length > 0 || (readings.length === 1 && !outdoors.test(text))) && !places.some(place => outdoors.test(place)) };
   });
-  return indoor.length === 1 ? Number(indoor[0][1]) : undefined;
+}
+
+function indoorReading(question: string) {
+  const indoor = temperatureReadings(question).filter(reading => reading.indoor);
+  return indoor.length === 1 ? indoor[0].value : undefined;
+}
+
+function outdoorReading(question: string) {
+  const outside = temperatureReadings(question).filter(reading => reading.outside);
+  return outside.length === 1 ? outside[0].value : undefined;
+}
+
+function daytimeHeat(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
+  const rule = provision(passages, '§ 27-2029', nightHeatRule);
+  const outside = outdoorReading(question);
+  if (!rule || outside === undefined) return [];
+  const daytime = /\(1\) between the hours of (\d+ a\.m\.) and (\d+ p\.m\.), a temperature of at least (\d+) degrees Fahrenheit whenever the outside temperature falls below (\d+) degrees/i.exec(readingCopy(rule.quote));
+  if (!daytime) return [];
+  const [, start, end, minimum, trigger] = daytime;
+  const season = 'October 1 through May 31';
+  const summerMonth = /\b(?:in|during)\s+(June|July|August|September)\b/i.test(question);
+  const condition = `From ${start} to ${end}, it applies during heat season (${season}) in homes where central heat is required, when it’s below ${trigger}°F outside.`;
+  const answer = summerMonth ? `This daytime minimum applies during heat season (${season}).`
+    : outside < Number(trigger) ? `At ${outside}°F outside, this daytime rule calls for at least ${minimum}°F indoors when the heat-season and central-heat conditions apply.`
+      : `At ${outside}°F outside, this daytime rule does not trigger the ${minimum}°F indoor minimum.`;
+  return [{ ...rule, kind: 'rule', text: `${answer} ${condition}` }];
 }
 
 function overnightHeat(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
@@ -156,6 +183,7 @@ export function statutoryAnswer(question: string, passages: readonly EvidencePas
   if (/\b(?:new jersey|newark|jersey city|hoboken|connecticut|massachusetts|boston|federal)\b/i.test(question)) return { status: 'insufficient' };
   const claims = topic === 'park-dogs' ? offLeashHours(passages)
     : topic === 'overnight-heat' ? overnightHeat(question, passages)
+    : topic === 'daytime-heat' ? daytimeHeat(question, passages)
     : topic === 'snow' ? sidewalkSnow(question, passages)
     : topic === 'window-guards' ? windowGuards(question, passages)
     : topic === 'park-idling' ? idlingInParks(question, passages)

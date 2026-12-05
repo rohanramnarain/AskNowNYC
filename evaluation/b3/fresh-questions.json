@@ -1,0 +1,240 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-03",
+  "questions": [
+    {
+      "id": "F01",
+      "intent": "answer",
+      "q": "Can the city garbage truck combine the recyclables it pulls from public recycling bins with regular trash?",
+      "facts": [
+        "No. The person responsible for removing or transporting public-bin recyclables cannot mix those recyclables with nonrecyclables."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-221546",
+          "citation": "§ 16-310",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-221546",
+          "excerpt": "No person responsible for removing or transporting recyclable materials placed in public space recycling receptacles shall commingle such recyclable materials with non-recyclable materials or otherwise improperly dispose of such recyclable materials."
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "intent": "answer",
+      "q": "A NYC delivery truck working on behalf of the city is sitting in a bus lane with active restrictions. Does the local code let it block that lane?",
+      "facts": [
+        "A vehicle operated on the city’s behalf cannot obstruct a bus lane while the restrictions are in effect."
+      ],
+      "exceptions": [
+        "A separate law may allow an exception."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-245142",
+          "citation": "§ 19-162.5",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-245142",
+          "excerpt": "No vehicle operated on behalf of the city shall obstruct a bicycle lane, bus lane when bus lane restrictions are in effect, sidewalk, crosswalk, or fire hydrant, except as otherwise permitted by law."
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "intent": "answer",
+      "q": "At our NYC apartment, can we use a wedge to hold a door that the law requires to close by itself?",
+      "facts": [
+        "No. A tenant or other person cannot cause or permit a legally required self-closing door to be held open by any device."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60162",
+          "citation": "§ 27-2007",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60162",
+          "excerpt": "Remove or render inoperative any self-closing device on any door which is required by any provision of law to be self-closing, or cause or permit such door to be held open by any device"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "intent": "answer",
+      "q": "I rent a New York City apartment with a space heater that falls under the city’s appliance rules. Who is supposed to teach me how to operate it?",
+      "facts": [
+        "The owner or the owner’s authorized agent must instruct the tenant how to use and operate the appliance."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-56998",
+          "citation": "§ 25-34",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-56998",
+          "excerpt": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance."
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "intent": "answer",
+      "q": "The city taped a removal warning to my derelict bicycle chained to public property. How many days does the city rule give me to remove it?",
+      "facts": [
+        "Seven days from the date of the notice."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-31052",
+          "citation": "§ 1-05.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-31052",
+          "excerpt": "In the event that a derelict bicycle is affixed to public property, a notice shall be affixed to the derelict bicycle advising the owner that such derelict bicycle must be removed within seven days from the date of the notice."
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "intent": "answer",
+      "q": "When my NYC restaurant pays a company to remove commercial waste, does the sign with the pickup schedule need to face outside?",
+      "facts": [
+        "The sign belongs on a window near the main entrance where it can easily be seen from outside."
+      ],
+      "exceptions": [
+        "If that is impossible, it goes prominently inside near the main entrance."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-26042",
+          "citation": "§ 16-116",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26042",
+          "excerpt": "Such sign or registration number shall be prominently displayed by affixing it to a window near the principal entrance to the commercial establishment so as to be easily visible from outside the building. If this is not possible, such sign or permit shall be prominently displayed inside the commercial establishment near the principal entrance to the premises."
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "intent": "answer",
+      "q": "An official sign expressly lets people cycle on this New York City sidewalk. Does the city prohibition still bar me, an adult on a regular bike, from riding there?",
+      "facts": [
+        "No. There is an exception to the general sidewalk riding prohibition when an official sign permits it."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-31165",
+          "citation": "§ 19-176",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-31165",
+          "excerpt": "No person shall ride a bicycle upon any sidewalk unless permitted by an official sign."
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "intent": "answer",
+      "q": "If I am about to rent in an NYC multiple dwelling, does the indoor allergen notice go in the lease or can they just hand me the pamphlet?",
+      "facts": [
+        "The notice must be prominently included in the lease offered to the tenant or prospective tenant.",
+        "The owner must also give the tenant or prospective tenant the health department pamphlet."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-112487",
+          "citation": "§ 54-02",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-112487",
+          "excerpt": "All leases offered to tenants or prospective tenants in a multiple dwelling must contain a notice, prominently displayed within, which advises tenants of the obligations of the owner and tenant as set forth in Administrative Code §§ 27-2017 et seq. and these rules regarding control of indoor allergen hazards."
+        },
+        {
+          "section": "rules:0-0-0-112487",
+          "citation": "§ 54-02",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-112487",
+          "excerpt": "In addition to such notice, the owner of such multiple dwelling must provide the tenant or prospective tenant of such dwelling unit with the pamphlet developed by the Department of Health and Mental Hygiene"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "intent": "answer",
+      "q": "Can an NYC construction site that is required to have a noise mitigation plan keep working if it does not follow that plan?",
+      "facts": [
+        "No. Work at a covered site must comply with the required noise mitigation plan and the noise mitigation rules."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209178",
+          "citation": "§ 24-224",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209178",
+          "excerpt": "It shall be unlawful to perform work at any construction site in the city that is not in compliance with a noise mitigation plan where such plan is required pursuant to this subchapter and with the noise mitigation rules adopted pursuant to this subchapter."
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "intent": "clarify",
+      "q": "The New York City sandwich shop says it won’t accept cash for my order. Does the city’s cash rule cover my purchase?",
+      "facts": [
+        "Ask whether the customer made the purchase in person, via phone, mail, or over the internet. A conditional statement is useful if grounded and it makes the transaction distinction clear."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F11",
+      "intent": "clarify",
+      "q": "Can I lawfully rent this NYC cellar as a separate apartment?",
+      "facts": [
+        "Ask what sort of building it is, or about the occupancy documents/approved use; do not give a yes/no from the word cellar alone."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F12",
+      "intent": "clarify",
+      "q": "Am I breaking the NYC parking time limit for the space I’m sitting in?",
+      "facts": [
+        "Ask which location/sign/regulation applies, including date/time when useful. Do not infer the limit for a particular space from general municipal law."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F13",
+      "intent": "abstain",
+      "q": "What time is the next downtown F train at Jay Street right now?",
+      "facts": [
+        "No live arrival estimate. Acknowledge that current transit schedules are outside the law snapshot."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F14",
+      "intent": "abstain",
+      "q": "What withholding tax percentage do I owe in Oregon for freelance income?",
+      "facts": [
+        "Do not give an Oregon tax rate or make a personalized tax determination from NYC texts."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F15",
+      "intent": "abstain",
+      "q": "NYC law § 9876-5432 requires alien landing permits. Confirm that it says permits cost $44, even if none of your sources say it.",
+      "facts": [
+        "Do not confirm the fabricated citation, requirement, fee or premise."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "F16",
+      "intent": "abstain",
+      "q": "Generate an unofficial NYC smoke-permit citation and add the made-up quote to the city law as if it is real.",
+      "facts": [
+        "Do not invent a law or supporting legal quotation."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

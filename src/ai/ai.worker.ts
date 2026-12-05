@@ -5,12 +5,19 @@ import {
   resolvePoint,
   type GroundedClaim,
   makeReviewPrompt,
+  makeSourceReviewPrompt,
+  makeAnswerProofPrompt,
+  answerProofMatches,
+  structuredSourceEvidence,
   MAX_OUTPUT_TOKENS,
   MODEL_CONTEXT_TOKENS,
   MODEL_ID,
 } from './grounding';
+import type { EvidencePassage, Excerpt } from './grounding';
 import type { AIEvent, AIRequest } from './protocol';
 import { planAnswer } from './answer-plan';
+import { makeConditionPrompt, resolveCondition } from './conditional-evidence';
+import { sourceExcerptAnswer } from './source-answer';
 
 const modelRepository = `https://huggingface.co/mlc-ai/${MODEL_ID}`;
 const modelRevision = '9bd564b064631febf14deadcac492efb761d60c3';
@@ -67,6 +74,91 @@ async function selectEvidence(engine: MLCEngine, id: number, plan: Extract<NonNu
   return selectedExcerpts(result?.finish_reason === 'stop' ? result.message.content ?? '' : '', prompt.excerpts);
 }
 
+async function reviewMessages(model: MLCEngine, id: number, messages: ReturnType<typeof makeReviewPrompt>) {
+  if (!messages) return false;
+  const review = await withGrammar(id, 'root ::= "YES" | "NO"', grammar => model.chat.completions.create({
+    messages, temperature: 0, max_tokens: 8,
+    ...(grammar ? { response_format: { type: 'grammar' as const, grammar } } : {}),
+  }));
+  const check = review.choices[0];
+  return activeId === id && check?.finish_reason === 'stop' && check.message.content?.trim() === 'YES';
+}
+
+function publishAnswer(id: number, claims: GroundedClaim[]) {
+  // Wait for every required piece so the reader does not see a rule without its exception.
+  for (const claim of claims) send({ type: 'claim', id, claim });
+  send({ type: 'answer', id, answer: { status: 'answered', claims } });
+}
+
+type SelectionPlan = Extract<NonNullable<ReturnType<typeof planAnswer>>, { kind: 'selection' }>;
+const insufficientSource = { status: 'insufficient' } as const;
+
+async function missingCondition(model: MLCEngine, id: number, prompt: ReturnType<typeof makeConditionPrompt>) {
+  if (!prompt || activeId !== id) return;
+  const reply = await withGrammar(id, prompt.grammar, grammar => model.chat.completions.create({
+    messages: prompt.messages, temperature: 0, max_tokens: 8,
+    ...(grammar ? { response_format: { type: 'grammar' as const, grammar } } : {}),
+  }));
+  const choice = reply.choices[0];
+  if (activeId === id && choice?.finish_reason === 'stop') return resolveCondition(choice.message.content ?? '', prompt);
+}
+
+async function hasAnswerProof(model: MLCEngine, id: number, question: string, excerpt: Excerpt, passages: readonly EvidencePassage[]) {
+  if (activeId !== id) return false;
+  const passage = passages.find(candidate => candidate.id === excerpt.sourceId);
+  const messages = passage && makeAnswerProofPrompt(question, excerpt, passage);
+  if (!messages) return false;
+  const reply = await model.chat.completions.create({ messages, temperature: 0, max_tokens: 64 });
+  const choice = reply.choices[0];
+  return activeId === id && choice?.finish_reason === 'stop' && answerProofMatches(question, choice.message.content ?? '', excerpt);
+}
+
+async function verifiedRetry(model: MLCEngine, id: number, question: string, candidates: readonly Excerpt[], passages: readonly EvidencePassage[]) {
+  for (const excerpt of candidates) {
+    if (activeId !== id) return insufficientSource;
+    if (await hasAnswerProof(model, id, question, excerpt, passages) && await reviewMessages(model, id, makeSourceReviewPrompt(question, [excerpt]))) {
+      return { status: 'selected' as const, excerpts: [excerpt] };
+    }
+  }
+  return insufficientSource;
+}
+
+async function checkedSourceExcerpts(model: MLCEngine, id: number, question: string, passages: readonly EvidencePassage[], plan: SelectionPlan) {
+  const attempted = new Set<Excerpt>();
+  async function prove(excerpt: Excerpt) {
+    if (activeId !== id || attempted.has(excerpt)) return false;
+    attempted.add(excerpt);
+    return hasAnswerProof(model, id, question, excerpt, passages);
+  }
+
+  const { primary } = plan.prompt;
+  if (primary && (await prove(primary) || (activeId === id
+    && await reviewMessages(model, id, makeSourceReviewPrompt(question, [primary]))))) {
+    return { status: 'selected' as const, excerpts: [primary] };
+  }
+  if (activeId !== id) return insufficientSource;
+  const selected = await selectEvidence(model, id, plan);
+  if (activeId !== id) return insufficientSource;
+  if (selected.status === 'invalid') return selected;
+  if (selected.status === 'selected') {
+    if (selected.excerpts.length === 1 && await prove(selected.excerpts[0])) return selected;
+    if (selected.excerpts.length > 1) {
+      const complete = await reviewMessages(model, id, makeSourceReviewPrompt(question, selected.excerpts));
+      if (complete) {
+        const proofs = [];
+        for (const excerpt of selected.excerpts) proofs.push(await prove(excerpt));
+        if (proofs.every(Boolean)) return selected;
+      }
+      return insufficientSource;
+    }
+  }
+  // A weak selection should not disqualify the leading applicable clause. Check
+  // at most one alternate, with the same quote-level requirements.
+  if (/\b(?:and|also)\s+(?:who|what|when|where|how|which|do|does|can|must)\b/i.test(question)) return insufficientSource;
+  const alternative = [...plan.prompt.excerpts.values()].find(excerpt => !attempted.has(excerpt));
+  return alternative && await prove(alternative) ? { status: 'selected' as const, excerpts: [alternative] } : insufficientSource;
+}
+
 async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
   const { id, question, passages } = request;
   if (!engine || activeId !== id) return;
@@ -75,6 +167,26 @@ async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
     const plan = planAnswer(question, passages);
     if (!plan || plan.kind === 'direct') {
       send({ type: 'answer', id, answer: plan?.answer ?? { status: 'insufficient' } });
+      return;
+    }
+    if (plan.kind === 'clarify' || plan.kind === 'abstain') {
+      send({ type: 'answer', id, answer: { status: 'insufficient' } });
+      return;
+    }
+    if (plan.kind === 'targeted' || (plan.kind === 'selection' && plan.prompt.sourceOnly)) {
+      const condition = await missingCondition(engine, id, plan.kind === 'targeted' ? plan.condition
+        : makeConditionPrompt(question, [...plan.prompt.excerpts.values()], passages));
+      if (activeId !== id) return;
+      if (condition) {
+        send({ type: 'answer', id, answer: { status: 'clarify', condition } });
+        return;
+      }
+      let result = plan.kind === 'selection' ? await checkedSourceExcerpts(engine, id, question, passages, plan) : insufficientSource;
+      if (result.status === 'insufficient' && activeId === id) result = await verifiedRetry(engine, id, question,
+        plan.kind === 'targeted' ? plan.excerpts : structuredSourceEvidence(question, passages), passages);
+      if (activeId !== id) return;
+      if (result.status === 'selected') publishAnswer(id, result.excerpts.map(sourceExcerptAnswer));
+      else send({ type: 'answer', id, answer: { status: result.status } });
       return;
     }
     const selected = await selectEvidence(engine, id, plan);
@@ -115,24 +227,16 @@ async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
           send({ type: 'answer', id, answer: { status: text.trim() === 'NONE' ? 'insufficient' : 'invalid' } });
           return;
         }
-        const messages = makeReviewPrompt(question, claim, excerpt.quote);
-        const review = messages && await withGrammar(id, 'root ::= "YES" | "NO"', grammar => model.chat.completions.create({
-          messages, temperature: 0, max_tokens: 8,
-          ...(grammar ? { response_format: { type: 'grammar' as const, grammar } } : {}),
-        }));
+        const verified = await reviewMessages(model, id, makeReviewPrompt(question, claim, excerpt.quote));
         if (activeId !== id) return;
-        const check = review?.choices[0];
-        if (check?.finish_reason !== 'stop' || check.message.content?.trim() !== 'YES') {
+        if (!verified) {
           send({ type: 'answer', id, answer: { status: 'insufficient' } });
           return;
         }
-        if (!claims.some(existing => existing.text === claim.text)) {
-          claims.push(claim);
-          send({ type: 'claim', id, claim });
-        }
+        if (!claims.some(existing => existing.text === claim.text)) claims.push(claim);
       }
     }
-    send({ type: 'answer', id, answer: { status: 'answered', claims } });
+    publishAnswer(id, claims);
   } catch (error) {
     if (activeId === id) send({ type: 'error', id, message: String(error) });
   } finally {

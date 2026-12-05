@@ -1,6 +1,9 @@
 import MiniSearch from 'minisearch';
 import { statutoryTopic } from '../ai/statutory-answers';
+import { citationQualifier, citations, normalizeCitation, parseCitationLookup } from './citations';
 import type { Passage } from './types';
+
+export { citations, normalizeCitation } from './citations';
 
 export interface RankedPassage {
   passage: Passage;
@@ -34,16 +37,7 @@ export function searchLanguage(question: string) {
   return question;
 }
 
-export function normalizeCitation(text: string) {
-  return text.normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-').toLowerCase();
-}
-
-export function citations(text: string) {
-  return [...normalizeCitation(text).matchAll(/(?<![\w.-])\d+[a-z]*(?:-(?:\d+[a-z]*|[a-z]+))+(?:\.\d+[a-z]*)*|(?:§\s*|\bsections?\s+|\bcharter\s+)(\d+[a-z]*(?:\.\d+[a-z]*)*)(?![\w.-])/g)]
-    .map((match) => match[1] ?? match[0]);
-}
-
-function prioritizeSections<T extends { passage: Passage }>(ranking: T[]): T[] {
+function prioritizeSections<T extends { passage: Passage }>(ranking: T[], perSection = 2): T[] {
   const counts = new Map<string, number>();
   const primary: T[] = [];
   const overflow: T[] = [];
@@ -51,27 +45,19 @@ function prioritizeSections<T extends { passage: Passage }>(ranking: T[]): T[] {
     const key = `${hit.passage.corpus}:${hit.passage.sourceId}`;
     const count = counts.get(key) ?? 0;
     counts.set(key, count + 1);
-    (count < 2 ? primary : overflow).push(hit);
+    (count < perSection ? primary : overflow).push(hit);
   }
   return primary.concat(overflow);
 }
 
 export class LegalSearch {
-  private readonly index: MiniSearch;
-  private readonly byId: Map<string, Passage>;
+  private index?: MiniSearch;
+  private byId?: Map<string, Passage>;
   private readonly byCitation = new Map<string, Passage[]>();
   private vectorNorms?: Float32Array;
   private vectorIndex?: Int8Array;
 
   constructor(private readonly passages: Passage[]) {
-    this.byId = new Map(passages.map((passage) => [passage.id, passage]));
-    this.index = new MiniSearch({
-      fields: ['title', 'text', 'citation'],
-      tokenize: terms,
-      searchOptions: { boost: { title: 3, citation: 4 }, weights: { fuzzy: 0.15, prefix: 0.35 } },
-    });
-    this.index.addAll(passages);
-
     for (const passage of passages) {
       const key = citations(passage.citation)[0] ?? normalizeCitation(passage.citation).trim();
       const bucket = this.byCitation.get(key) ?? [];
@@ -81,29 +67,43 @@ export class LegalSearch {
   }
 
   citation(query: string): RankedPassage[] | undefined {
-    const normalized = normalizeCitation(query).trim();
-    const keys = citations(query);
-    if (keys.length === 0 && /^\d+[a-z]*(?:\.\d+)?$/.test(normalized)) keys.push(normalized);
+    const lookup = parseCitationLookup(query);
+    const keys = lookup ? [lookup.section] : citations(query);
     if (keys.length === 0) return undefined;
 
-    const corpus = /\b(?:rcny|rules of the city)\b/.test(normalized) ? /rcny|rules/i
-      : /\bcharter\b/.test(normalized) ? /charter/i
-      : /\b(?:administrative|admin\.?) code\b/.test(normalized) ? /admin/i : undefined;
-    const rulesTitle = normalized.match(/\b(\d+)\s+rcny\b|\brcny\s+title\s+(\d+)\b/);
+    const { book, title } = citationQualifier(normalizeCitation(query));
     const hits = [...new Set(keys.flatMap((key) => this.byCitation.get(key) ?? []))]
-      .filter((passage) => (!corpus || corpus.test(passage.corpus)) && (!rulesTitle || passage.titleNumber === (rulesTitle[1] ?? rulesTitle[2])))
+      .filter((passage) => (!book || (passage.corpusId ?? citationQualifier(normalizeCitation(passage.corpus)).book) === book)
+        && (!title || passage.titleNumber === title))
       .map((passage) => ({ passage, score: 1, exact: true }));
-    if (hits.length > 0 || /^(?:(?:nyc )?(?:charter|(?:\d+\s+)?rcny|admin(?:istrative)? code)\s+)?(?:§+\s*|section\s+)?\d+[\w.-]*(?:\([\da-z]+\))*\.?$/.test(normalized)) return hits;
-    return undefined;
+    const requested = lookup?.subdivision;
+    if (requested) {
+      const order = ({ passage }: RankedPassage) => {
+        const subdivision = passage.subdivision?.toLowerCase();
+        return subdivision?.startsWith(requested) ? 0 : subdivision && requested.startsWith(subdivision) ? 1 : 2;
+      };
+      hits.sort((a, b) => order(a) - order(b));
+    }
+    return hits.length || lookup ? prioritizeSections(hits, 1) : undefined;
   }
 
   private lexicalRanking(query: string): RankedPassage[] {
+    const byId = this.byId ??= new Map(this.passages.map(passage => [passage.id, passage]));
+    if (!this.index) {
+      const index = new MiniSearch({
+        fields: ['title', 'text', 'citation'],
+        tokenize: terms,
+        searchOptions: { boost: { title: 3, citation: 4 }, weights: { fuzzy: 0.15, prefix: 0.35 } },
+      });
+      index.addAll(this.passages);
+      this.index = index;
+    }
     const results = this.index.search(searchLanguage(query), {
       prefix: (term) => term.length >= 4,
       fuzzy: (term) => term.length >= 6 ? 0.17 : false,
     });
     return results.map(({ id, score }) => ({
-      passage: this.byId.get(String(id))!, score, keywordScore: score,
+      passage: byId.get(String(id))!, score, keywordScore: score,
     }));
   }
 
@@ -112,13 +112,7 @@ export class LegalSearch {
     return (exact ?? prioritizeSections(this.lexicalRanking(query))).slice(0, limit);
   }
 
-  hybrid(query: string, vector: Float32Array, embeddings: Int8Array, limit = 10): RankedPassage[] {
-    const exact = this.citation(query);
-    if (exact) return exact.slice(0, limit);
-    if (!terms(query).length || vector.length !== dimension || embeddings.length !== this.passages.length * dimension) {
-      return this.keyword(query, limit);
-    }
-
+  private semanticRanking(vector: Float32Array, embeddings: Int8Array, candidates?: ReadonlySet<string>): RankedPassage[] {
     if (this.vectorIndex !== embeddings) {
       this.vectorIndex = embeddings;
       this.vectorNorms = Float32Array.from(this.passages, (_, index) => {
@@ -129,22 +123,41 @@ export class LegalSearch {
       });
     }
 
+    const matches: RankedPassage[] = [];
+    for (const [index, passage] of this.passages.entries()) {
+      if (candidates && !candidates.has(passage.id)) continue;
+      let dot = 0;
+      const offset = index * dimension;
+      for (let i = 0; i < dimension; i++) dot += vector[i] * embeddings[offset + i];
+      const similarity = dot / this.vectorNorms![index];
+      if (similarity >= minimumSimilarity) matches.push({ passage, score: similarity, semanticScore: similarity });
+    }
+    return matches.sort((a, b) => b.score - a.score);
+  }
+
+  semantic(vector: Float32Array, embeddings: Int8Array, limit = 10): RankedPassage[] {
+    if (vector.length !== dimension || embeddings.length !== this.passages.length * dimension) return [];
+    return prioritizeSections(this.semanticRanking(vector, embeddings)).slice(0, limit);
+  }
+
+  hybrid(query: string, vector: Float32Array, embeddings: Int8Array, limit = 10, semanticScope: 'full' | 'lexical' = 'full'): RankedPassage[] {
+    const exact = this.citation(query);
+    if (exact) return exact.slice(0, limit);
+    if (!terms(query).length || vector.length !== dimension || embeddings.length !== this.passages.length * dimension) {
+      return this.keyword(query, limit);
+    }
+
     const fused = new Map<string, RankedPassage>();
     this.lexicalRanking(query).slice(0, candidateLimit).forEach((entry, rank) => {
       fused.set(entry.passage.id, { ...entry, score: 1 / (rrfConstant + rank + 1) });
     });
-    const semantic = this.passages.map((passage, index) => {
-      let dot = 0;
-      const offset = index * dimension;
-      for (let i = 0; i < dimension; i++) dot += vector[i] * embeddings[offset + i];
-      return { passage, similarity: dot / this.vectorNorms![index] };
-    }).filter((entry) => entry.similarity >= minimumSimilarity)
-      .sort((a, b) => b.similarity - a.similarity);
+    const candidates = semanticScope === 'lexical' ? new Set(fused.keys()) : undefined;
+    const semantic = this.semanticRanking(vector, embeddings, candidates);
 
-    semantic.slice(0, candidateLimit).forEach(({ passage, similarity }, rank) => {
+    semantic.slice(0, candidateLimit).forEach(({ passage, semanticScore }, rank) => {
       const keyword = fused.get(passage.id);
       fused.set(passage.id, {
-        passage, keywordScore: keyword?.keywordScore, semanticScore: similarity,
+        passage, keywordScore: keyword?.keywordScore, semanticScore,
         score: (keyword?.score ?? 0) + 1 / (rrfConstant + rank + 1),
       });
     });

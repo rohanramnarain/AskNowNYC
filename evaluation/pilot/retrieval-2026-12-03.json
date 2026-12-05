@@ -1,0 +1,1061 @@
+{
+  "split": "all",
+  "caseCounts": {
+    "development": 60,
+    "confirmation": 40
+  },
+  "corpus": {
+    "version": "2fcdf6ca58660e54",
+    "date": "2026-11-27",
+    "upstreamRevision": "c12ccc8ff95eb4cb225b0884fe95896c60ae90e4",
+    "manifestSha256": "44cb8e818d49bc7d407de2443e449035953ae6b9d971fd79434fedbedc3801f4"
+  },
+  "rankerSha256": "e2d68f7282e87ef37434a6d3f15f3cdc6288656554783a1ce862b9b4d5121575",
+  "relatedEvidenceSha256": "ae5db17813e7c243cd85f096ff81f722d6023668ddefc9ed3e44c1912db4d474",
+  "assetSha256": {
+    "passages": "a62037cb086582907efbf7cbc5a2eedc2c8cf6bffd8410ed37df9e472dbfc88a",
+    "embeddings": "ad599a9fbaf89a747707fd403c23fc5f3084c9ccafe233768c739bdd10302471",
+    "catalog": "2c89ce9f48a09978170dd1443601ce266a193ed9524db71982fbcbf1e8a75cbd"
+  },
+  "suiteSha256": {
+    "development-housing.json": "a160519c4ad94857ac2adf00385fe0d4277291941b19e06310d494cc36a84ed5",
+    "development-civic.json": "2654b816fd736a89a7ace9771e80fd5706ed22d160d6444d494eefffa26e7a75",
+    "confirmation.json": "62865707799c3d4c09c18ff451c797abd05c02c7a89c401e93348ae9c67fc1e0"
+  },
+  "embedding": {
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "network": "disabled"
+  },
+  "runtime": {
+    "node": "v20.19.5",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "elapsedMs": 4238.749167,
+  "results": {
+    "development": {
+      "cases": 60,
+      "inScopeAnswers": 51,
+      "knownDevelopment": 26,
+      "route": {
+        "rule": 5,
+        "location": 0,
+        "local-ai": 1,
+        "citation": 5,
+        "sources": 49
+      },
+      "coveredAnswersWithoutReply": 45,
+      "coveredAnswersPendingInference": 1,
+      "exact": {
+        "successes": 4,
+        "total": 4
+      },
+      "exactLookup": {
+        "cases": 4,
+        "mrr10": 1,
+        "at5": {
+          "anySection": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "allSections": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          },
+          "excerptRecall": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "allSections": {
+            "hits": 4,
+            "total": 4,
+            "rate": 1
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          },
+          "excerptRecall": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          }
+        }
+      },
+      "exactOnlyOnAnswers": {
+        "cases": 51,
+        "mrr10": 0.0196078431372549,
+        "at5": {
+          "anySection": {
+            "hits": 1,
+            "total": 51,
+            "rate": 0.0196078431372549
+          },
+          "sectionRecall": {
+            "hits": 1,
+            "total": 58,
+            "rate": 0.017241379310344827
+          },
+          "allSections": {
+            "hits": 1,
+            "total": 51,
+            "rate": 0.0196078431372549
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 7,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 1,
+            "total": 67,
+            "rate": 0.014925373134328358
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 1,
+            "total": 51,
+            "rate": 0.0196078431372549
+          },
+          "sectionRecall": {
+            "hits": 1,
+            "total": 58,
+            "rate": 0.017241379310344827
+          },
+          "allSections": {
+            "hits": 1,
+            "total": 51,
+            "rate": 0.0196078431372549
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 7,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 1,
+            "total": 67,
+            "rate": 0.014925373134328358
+          }
+        }
+      },
+      "abstention": {
+        "successes": 3,
+        "total": 3
+      },
+      "clarification": {
+        "successes": 0,
+        "total": 2
+      },
+      "keyword": {
+        "cases": 51,
+        "mrr10": 0.7606987239340182,
+        "at5": {
+          "anySection": {
+            "hits": 45,
+            "total": 51,
+            "rate": 0.8823529411764706
+          },
+          "sectionRecall": {
+            "hits": 48,
+            "total": 58,
+            "rate": 0.8275862068965517
+          },
+          "allSections": {
+            "hits": 41,
+            "total": 51,
+            "rate": 0.803921568627451
+          },
+          "allRequiredMultiSection": {
+            "hits": 3,
+            "total": 7,
+            "rate": 0.42857142857142855
+          },
+          "excerptRecall": {
+            "hits": 47,
+            "total": 67,
+            "rate": 0.7014925373134329
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 48,
+            "total": 51,
+            "rate": 0.9411764705882353
+          },
+          "sectionRecall": {
+            "hits": 54,
+            "total": 58,
+            "rate": 0.9310344827586207
+          },
+          "allSections": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 51,
+            "total": 67,
+            "rate": 0.7611940298507462
+          }
+        }
+      },
+      "vector": {
+        "cases": 51,
+        "mrr10": 0.8412231559290383,
+        "at5": {
+          "anySection": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "sectionRecall": {
+            "hits": 51,
+            "total": 58,
+            "rate": 0.8793103448275862
+          },
+          "allSections": {
+            "hits": 45,
+            "total": 51,
+            "rate": 0.8823529411764706
+          },
+          "allRequiredMultiSection": {
+            "hits": 4,
+            "total": 7,
+            "rate": 0.5714285714285714
+          },
+          "excerptRecall": {
+            "hits": 51,
+            "total": 67,
+            "rate": 0.7611940298507462
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 49,
+            "total": 51,
+            "rate": 0.9607843137254902
+          },
+          "sectionRecall": {
+            "hits": 55,
+            "total": 58,
+            "rate": 0.9482758620689655
+          },
+          "allSections": {
+            "hits": 48,
+            "total": 51,
+            "rate": 0.9411764705882353
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 53,
+            "total": 67,
+            "rate": 0.7910447761194029
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 51,
+        "mrr10": 0.8763616557734206,
+        "at5": {
+          "anySection": {
+            "hits": 49,
+            "total": 51,
+            "rate": 0.9607843137254902
+          },
+          "sectionRecall": {
+            "hits": 54,
+            "total": 58,
+            "rate": 0.9310344827586207
+          },
+          "allSections": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "allRequiredMultiSection": {
+            "hits": 5,
+            "total": 7,
+            "rate": 0.7142857142857143
+          },
+          "excerptRecall": {
+            "hits": 54,
+            "total": 67,
+            "rate": 0.8059701492537313
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 50,
+            "total": 51,
+            "rate": 0.9803921568627451
+          },
+          "sectionRecall": {
+            "hits": 56,
+            "total": 58,
+            "rate": 0.9655172413793104
+          },
+          "allSections": {
+            "hits": 49,
+            "total": 51,
+            "rate": 0.9607843137254902
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 56,
+            "total": 67,
+            "rate": 0.835820895522388
+          }
+        }
+      },
+      "lexicalShortlist": {
+        "cases": 51,
+        "mrr10": 0.8405228758169936,
+        "at5": {
+          "anySection": {
+            "hits": 48,
+            "total": 51,
+            "rate": 0.9411764705882353
+          },
+          "sectionRecall": {
+            "hits": 52,
+            "total": 58,
+            "rate": 0.896551724137931
+          },
+          "allSections": {
+            "hits": 45,
+            "total": 51,
+            "rate": 0.8823529411764706
+          },
+          "allRequiredMultiSection": {
+            "hits": 4,
+            "total": 7,
+            "rate": 0.5714285714285714
+          },
+          "excerptRecall": {
+            "hits": 51,
+            "total": 67,
+            "rate": 0.7611940298507462
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 48,
+            "total": 51,
+            "rate": 0.9411764705882353
+          },
+          "sectionRecall": {
+            "hits": 54,
+            "total": 58,
+            "rate": 0.9310344827586207
+          },
+          "allSections": {
+            "hits": 47,
+            "total": 51,
+            "rate": 0.9215686274509803
+          },
+          "allRequiredMultiSection": {
+            "hits": 6,
+            "total": 7,
+            "rate": 0.8571428571428571
+          },
+          "excerptRecall": {
+            "hits": 52,
+            "total": 67,
+            "rate": 0.7761194029850746
+          }
+        }
+      },
+      "completeContext": 49,
+      "misses": [
+        {
+          "id": "D03",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "admin_code:0-0-0-60480",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D04",
+          "targets": [
+            {
+              "targetIndex": 1,
+              "section": "admin_code:0-0-0-60480",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D14",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "admin_code:0-0-0-61160",
+              "kind": "section-outside-top-10",
+              "foundInContext": false
+            }
+          ]
+        },
+        {
+          "id": "D17",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "admin_code:0-0-0-235099",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D21",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "rules:0-0-0-31003",
+              "kind": "section-outside-top-10",
+              "foundInContext": false
+            },
+            {
+              "targetIndex": 1,
+              "section": "rules:0-0-0-31003",
+              "kind": "section-outside-top-10",
+              "foundInContext": false
+            }
+          ]
+        },
+        {
+          "id": "D22",
+          "targets": [
+            {
+              "targetIndex": 1,
+              "section": "admin_code:0-0-0-60176",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            },
+            {
+              "targetIndex": 2,
+              "section": "admin_code:0-0-0-60176",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D27",
+          "targets": [
+            {
+              "targetIndex": 1,
+              "section": "admin_code:0-0-0-224953",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D47",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "admin_code:0-0-0-114885",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        },
+        {
+          "id": "D57",
+          "targets": [
+            {
+              "targetIndex": 1,
+              "section": "rules:0-0-0-87999",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        }
+      ],
+      "claimsWithVerbatimCitation": 10,
+      "displayedClaims": 10,
+      "review": {
+        "reviewed": 0,
+        "correctDisposition": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "factCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "exceptionCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "unsupportedClaims": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "fullyCorrect": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "timing": {
+        "keyword": {
+          "count": 54,
+          "medianMs": 5.896499999999946,
+          "p95Ms": 12.70733300000029
+        },
+        "hybrid": {
+          "count": 54,
+          "medianMs": 14.892749499999809,
+          "p95Ms": 21.72595799999999
+        },
+        "embedding": {
+          "count": 54,
+          "medianMs": 3.441291500000034,
+          "p95Ms": 5.980542000000014
+        },
+        "hybridRank": {
+          "count": 54,
+          "medianMs": 11.675416500000097,
+          "p95Ms": 17.02066700000023
+        },
+        "vectorRank": {
+          "count": 54,
+          "medianMs": 7.376166499999954,
+          "p95Ms": 10.124084000000039
+        },
+        "lexicalShortlistRank": {
+          "count": 54,
+          "medianMs": 5.014124999999922,
+          "p95Ms": 11.624000000000024
+        },
+        "localInference": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null
+        },
+        "firstHybridMs": 143.94833399999993
+      }
+    },
+    "confirmation": {
+      "cases": 40,
+      "inScopeAnswers": 36,
+      "knownDevelopment": 0,
+      "route": {
+        "rule": 0,
+        "location": 0,
+        "local-ai": 0,
+        "citation": 2,
+        "sources": 38
+      },
+      "coveredAnswersWithoutReply": 36,
+      "coveredAnswersPendingInference": 0,
+      "exact": {
+        "successes": 2,
+        "total": 2
+      },
+      "exactLookup": {
+        "cases": 2,
+        "mrr10": 1,
+        "at5": {
+          "anySection": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "allSections": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          },
+          "excerptRecall": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "allSections": {
+            "hits": 2,
+            "total": 2,
+            "rate": 1
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          },
+          "excerptRecall": {
+            "hits": 0,
+            "total": 0,
+            "rate": null
+          }
+        }
+      },
+      "exactOnlyOnAnswers": {
+        "cases": 36,
+        "mrr10": 0,
+        "at5": {
+          "anySection": {
+            "hits": 0,
+            "total": 36,
+            "rate": 0
+          },
+          "sectionRecall": {
+            "hits": 0,
+            "total": 37,
+            "rate": 0
+          },
+          "allSections": {
+            "hits": 0,
+            "total": 36,
+            "rate": 0
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 0,
+            "total": 41,
+            "rate": 0
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 0,
+            "total": 36,
+            "rate": 0
+          },
+          "sectionRecall": {
+            "hits": 0,
+            "total": 37,
+            "rate": 0
+          },
+          "allSections": {
+            "hits": 0,
+            "total": 36,
+            "rate": 0
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 0,
+            "total": 41,
+            "rate": 0
+          }
+        }
+      },
+      "abstention": {
+        "successes": 1,
+        "total": 1
+      },
+      "clarification": {
+        "successes": 0,
+        "total": 1
+      },
+      "keyword": {
+        "cases": 36,
+        "mrr10": 0.7507716049382717,
+        "at5": {
+          "anySection": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "sectionRecall": {
+            "hits": 33,
+            "total": 37,
+            "rate": 0.8918918918918919
+          },
+          "allSections": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 33,
+            "total": 41,
+            "rate": 0.8048780487804879
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "sectionRecall": {
+            "hits": 34,
+            "total": 37,
+            "rate": 0.918918918918919
+          },
+          "allSections": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 34,
+            "total": 41,
+            "rate": 0.8292682926829268
+          }
+        }
+      },
+      "vector": {
+        "cases": 36,
+        "mrr10": 0.8472222222222222,
+        "at5": {
+          "anySection": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "sectionRecall": {
+            "hits": 34,
+            "total": 37,
+            "rate": 0.918918918918919
+          },
+          "allSections": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 33,
+            "total": 41,
+            "rate": 0.8048780487804879
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "sectionRecall": {
+            "hits": 34,
+            "total": 37,
+            "rate": 0.918918918918919
+          },
+          "allSections": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 33,
+            "total": 41,
+            "rate": 0.8048780487804879
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 36,
+        "mrr10": 0.8675925925925925,
+        "at5": {
+          "anySection": {
+            "hits": 36,
+            "total": 36,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 36,
+            "total": 37,
+            "rate": 0.972972972972973
+          },
+          "allSections": {
+            "hits": 35,
+            "total": 36,
+            "rate": 0.9722222222222222
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 38,
+            "total": 41,
+            "rate": 0.926829268292683
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 36,
+            "total": 36,
+            "rate": 1
+          },
+          "sectionRecall": {
+            "hits": 36,
+            "total": 37,
+            "rate": 0.972972972972973
+          },
+          "allSections": {
+            "hits": 35,
+            "total": 36,
+            "rate": 0.9722222222222222
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 39,
+            "total": 41,
+            "rate": 0.9512195121951219
+          }
+        }
+      },
+      "lexicalShortlist": {
+        "cases": 36,
+        "mrr10": 0.8296296296296296,
+        "at5": {
+          "anySection": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "sectionRecall": {
+            "hits": 34,
+            "total": 37,
+            "rate": 0.918918918918919
+          },
+          "allSections": {
+            "hits": 33,
+            "total": 36,
+            "rate": 0.9166666666666666
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 35,
+            "total": 41,
+            "rate": 0.8536585365853658
+          }
+        },
+        "at10": {
+          "anySection": {
+            "hits": 35,
+            "total": 36,
+            "rate": 0.9722222222222222
+          },
+          "sectionRecall": {
+            "hits": 35,
+            "total": 37,
+            "rate": 0.9459459459459459
+          },
+          "allSections": {
+            "hits": 34,
+            "total": 36,
+            "rate": 0.9444444444444444
+          },
+          "allRequiredMultiSection": {
+            "hits": 0,
+            "total": 1,
+            "rate": 0
+          },
+          "excerptRecall": {
+            "hits": 36,
+            "total": 41,
+            "rate": 0.8780487804878049
+          }
+        }
+      },
+      "completeContext": 35,
+      "misses": [
+        {
+          "id": "H09",
+          "targets": [
+            {
+              "targetIndex": 1,
+              "section": "admin_code:0-0-0-133309",
+              "kind": "section-outside-top-10",
+              "foundInContext": false
+            }
+          ]
+        },
+        {
+          "id": "H12",
+          "targets": [
+            {
+              "targetIndex": 0,
+              "section": "admin_code:0-0-0-247004",
+              "kind": "excerpt-outside-top-10",
+              "foundInContext": true
+            }
+          ]
+        }
+      ],
+      "claimsWithVerbatimCitation": 0,
+      "displayedClaims": 0,
+      "review": {
+        "reviewed": 0,
+        "correctDisposition": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "factCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "exceptionCompleteness": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "unsupportedClaims": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        },
+        "fullyCorrect": {
+          "hits": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "timing": {
+        "keyword": {
+          "count": 38,
+          "medianMs": 4.258332999999993,
+          "p95Ms": 9.202084000000013
+        },
+        "hybrid": {
+          "count": 38,
+          "medianMs": 13.897353499999781,
+          "p95Ms": 17.188333000000057
+        },
+        "embedding": {
+          "count": 38,
+          "medianMs": 3.0286459999999806,
+          "p95Ms": 4.713666999999987
+        },
+        "hybridRank": {
+          "count": 38,
+          "medianMs": 10.244520499999908,
+          "p95Ms": 13.887124999999287
+        },
+        "vectorRank": {
+          "count": 38,
+          "medianMs": 7.292166999999608,
+          "p95Ms": 8.880749999999807
+        },
+        "lexicalShortlistRank": {
+          "count": 38,
+          "medianMs": 3.9462080000000697,
+          "p95Ms": 6.8878749999998945
+        },
+        "localInference": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null
+        },
+        "firstHybridMs": null
+      }
+    }
+  }
+}

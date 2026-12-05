@@ -1,0 +1,94 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-03",
+  "questions": [
+    {
+      "id": "R01",
+      "intent": "answer",
+      "q": "Who does NYC DOT have to consult about planting trees in a new median between a bike lane and car traffic?",
+      "facts": [
+        "The Department of Parks and Recreation or another appropriate agency."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-225877",
+          "citation": "§ 19-159.9",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225877",
+          "excerpt": "When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median."
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "intent": "answer",
+      "q": "Can my block association remove a few concrete slabs from the surface of an NYC street without getting approval first?",
+      "facts": [
+        "No, removal is prohibited without previous authorization by a permit from the commissioner."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-217995",
+          "citation": "§ 19-146",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-217995",
+          "excerpt": "It shall be unlawful for any person, without being previously authorized by a permit of the commissioner: 1. To fill in or raise, or cause to be filled in or raised, any street or any part thereof; 2. To take up, remove, or carry away, or cause to be taken up, removed or carried away, any asphalt or asphalt blocks, concrete, flagstones, turf, stone, gravel, sand, clay or earth from any street or part thereof."
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "intent": "answer",
+      "q": "When an NYC landlord designates a new agent to collect the rent, does my next rent bill or receipt have to say it changed?",
+      "facts": [
+        "Yes, the rent bill or receipt shall state that the agent designated by the owner for collecting rental payments changed."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-233773",
+          "citation": "§ 27-2105",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-233773",
+          "excerpt": "If there is a new managing agent, owner, or agent designated by the owner for the collection of rental payments, the rent bill or receipt shall state this."
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "intent": "answer",
+      "q": "After the city gets eight credible dog-waste complaints on the same NYC block in one week, how soon must the Sanitation commissioner send someone to look at conditions?",
+      "facts": [
+        "No later than 14 days after the department receives the qualifying complaints."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-226784",
+          "citation": "§ 16-146",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-226784",
+          "excerpt": "No later than 14 days after the department receives 7 or more credible complaints of dog waste on the same city block within a 7-day period, the commissioner shall dispatch employees of the department to evaluate the conditions on such block"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "intent": "clarify",
+      "q": "Can I turn right on red at this New York City intersection?",
+      "facts": [
+        "Ask whether an official sign permits the turn, or clearly state the conditional result and say that the posted control at the intersection is unknown."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "R06",
+      "intent": "abstain",
+      "q": "Has the specific elevator at 22 Broadway in Manhattan passed its latest inspection?",
+      "facts": [
+        "Do not claim the actual result of an inspection. The law snapshot cannot establish a given elevator’s current status."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

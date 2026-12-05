@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { LegalCatalog } from './catalog';
+import { relatedSectionPassages } from './related';
 import { hasEvidence, LegalSearch, searchLanguage } from './retrieval';
 import type { Passage } from './types';
 
@@ -31,6 +33,31 @@ describe('legal retrieval', () => {
     expect(rules.keyword('57 RCNY § 1-04')).toEqual([]);
   });
 
+  it('puts the requested subdivision first and surfaces alternative catalog matches', () => {
+    const rule = { ...passages[1], corpusId: 'rules', titleNumber: '56' };
+    const targeted = { ...rule, id: 'clause', subdivision: '(i)(3)' };
+    const index = new LegalSearch([rule, targeted]);
+    const catalog = new LegalCatalog([
+      ['rules', rule.sourceId, '§ 1-04', rule.title, '56'],
+      ['rules', 'pending', '§ 1-04', 'Other department rules', '15'],
+    ]);
+    expect(index.citation('RCNY Title 56 § 1‑04 (i)(3)')?.[0]?.passage).toBe(targeted);
+    expect(catalog.exact('RCNY Title 56 § 1‑04 (i)(3)').map(result => result.id)).toEqual(['rules:parks']);
+    expect(catalog.exact('§ 1-04', new Set(['rules:parks'])).map(result => result.id)).toEqual(['rules:pending']);
+    expect(index.citation('Charter § 8999')).toEqual([]);
+  });
+
+  it('includes the lead of a ranked definition and represents each linked provision before adding extra chunks', () => {
+    const rule = { ...passages[0], references: ['Administrative Code:long', 'Administrative Code:short'] };
+    const definition = fixture('def-start', rule.corpus, '§ 27-2004', '§ 27-2004 Definitions.', 'Dwelling means a building used as a residence.');
+    const continuation = { ...definition, id: 'def-end', text: 'Local department means the department of housing.' };
+    const long = Array.from({ length: 8 }, (_, i) => ({ ...fixture(`long-${i}`, rule.corpus, '§ 27-2005', 'Related obligation', 'Legal text.'), sourceId: 'long' }));
+    const short = fixture('short', rule.corpus, '§ 27-2006', 'Related exception', 'Legal text.');
+    const ranked = [rule, continuation].map(passage => ({ passage, score: 1 }));
+    const related = relatedSectionPassages(ranked, [rule, definition, continuation, ...long, short]);
+    expect(related.map(passage => passage.id)).toEqual(['def-start', 'long-0', 'short', 'long-1', 'long-2', 'long-3', 'long-4']);
+  });
+
   it('fuses complementary semantic and keyword rankings', () => {
     const vector = new Float32Array(384);
     vector[0] = 1;
@@ -41,6 +68,8 @@ describe('legal retrieval', () => {
     const [first, second] = search.hybrid('heat dwelling', vector, embeddings);
     expect(first).toMatchObject({ passage: { id: 'heat' }, keywordScore: expect.any(Number), semanticScore: expect.any(Number) });
     expect(second).toMatchObject({ passage: { id: 'parks' }, semanticScore: 1 });
+    expect(search.semantic(vector, embeddings).map(hit => hit.passage.id)).toEqual(['parks', 'heat']);
+    expect(search.hybrid('heat dwelling', vector, embeddings, 10, 'lexical').map(hit => hit.passage.id)).toEqual(['heat']);
   });
 
   it('requires evidence before generation', () => {

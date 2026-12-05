@@ -48,10 +48,45 @@ Warm search timings on the Mac M4 put hybrid search at about 15 ms median and 18
 
 The same single generation case was run on Qwen2.5 with WebLLM 0.2.89, Qwen3 1.7B and Qwen3.5 2B using the same retrieved context. Qwen2.5 and Qwen3 returned checked replies. Qwen3.5 returned an invalid draft that the worker withheld. A follow-up run gave all models the same controlling provision directly and recorded raw drafts separately. A one-case comparison provides a debugging baseline and leaves the earlier model decision intact.
 
-The [versioned baseline](baseline-2026-12-03.json) records actual counts and timings. The scored run is reproducible with the [recorded worker reply](qwen25-replies-2026-12-03.json) and [engineering review](review-2026-12-03.json).
+The [versioned baseline](baseline-2026-12-03.json) records actual counts and timings. Reproduce that answer run from the B1 checkout at `a8e5f53` with the [recorded worker reply](qwen25-replies-2026-12-03.json) and [engineering review](review-2026-12-03.json). A reply exported by B1 may no longer match the context fingerprint after evidence selection changes.
 
 ```sh
 npm run evaluate:pilot -- --split=all \
   --replies=evaluation/pilot/qwen25-replies-2026-12-03.json \
   --review=evaluation/pilot/review-2026-12-03.json
 ```
+
+## B2 search comparison
+
+The same runner compares exact lookup, keyword-only search, vector-only search, full hybrid search and hybrid search restricted to the first 40 keyword candidates. The retrieval modes use the same corpus, labels, MiniLM query embedding and exact-citation route. The exact-only run returns no results for ordinary language without a citation. The exact lookup scores use citation prompts and allow a catalog reference when the full text is unavailable. The other scores use covered substantive prompts.
+
+```sh
+npm run evaluate:pilot -- --split=development --out=.cache/pilot/b2-development.json
+npm run evaluate:pilot -- --split=confirmation --out=.cache/pilot/b2-confirmation.json
+npm run evaluate:pilot -- --split=all --summary-out=.cache/pilot/b2-summary.json
+```
+
+The summary lists the missing full-text sections, missing excerpts within a section, sections outside the first ten results, and sections found with the required excerpt outside the first ten. It records whether related passages supplied the missing text. These are retrieval and context-availability checks. The release model may receive a smaller evidence window.
+
+Stage timings use the local Node benchmark. Rank-only measurements exclude query embedding and asset downloads. The lexical shortlist experiment still loads the full vector file and the same embedding model. It measures a reduction in scoring work with the existing assets. The existing [public ranking comparison](../RESULTS.md) measures the upstream regular MCP ranker separately.
+
+### Results on December 3, 2026
+
+The production configuration retained full hybrid search after reviewing development results. The final run replayed confirmation after the configuration was fixed. The retrieval scores and timings use the unchanged `2fcdf6ca58660e54` search assets. The [B2 result summary](retrieval-2026-12-03.json) includes corpus checksums, ranking scores, context misses and timings.
+
+| Cohort and method | Any section at 5 | Any section at 10 | All sections at 10 | Required excerpts at 10 | MRR@10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development exact only | 1/51 | 1/51 | 1/51 | 1/67 | 0.020 |
+| Development keyword | 45/51 | 48/51 | 47/51 | 51/67 | 0.761 |
+| Development vector | 47/51 | 49/51 | 48/51 | 53/67 | 0.841 |
+| Development lexical shortlist + vector | 48/51 | 48/51 | 47/51 | 52/67 | 0.841 |
+| Development full hybrid | 49/51 | 50/51 | 49/51 | 56/67 | 0.876 |
+| Confirmation exact only | 0/36 | 0/36 | 0/36 | 0/41 | 0.000 |
+| Confirmation keyword | 33/36 | 34/36 | 33/36 | 34/41 | 0.751 |
+| Confirmation vector | 34/36 | 34/36 | 34/36 | 33/41 | 0.847 |
+| Confirmation lexical shortlist + vector | 34/36 | 35/36 | 34/36 | 36/41 | 0.830 |
+| Confirmation full hybrid | 36/36 | 36/36 | 35/36 | 39/41 | 0.868 |
+
+All six prompts written as exact citation lookups resolved, including catalog lookups. Full hybrid led the scored ranking measures. On the confirmation split, the warm median was 13.9 ms including embedding. The rank-only median was 10.2 ms for full hybrid and 4.0 ms for the lexical shortlist. The shortlist missed one more prompt by rank ten and three more required excerpts while loading the same assets. These timings describe a Mac with Node, with browser and transfer measurements in the [device profile](retrieval-device-profile.md).
+
+Related passages improved complete development evidence from 48/51 to 49/51 by including the first chunk of an already-matched definitions section. Complete confirmation evidence stayed at 35/36. The excavation question still lacked the permit-copy provision. Development still missed the coverage subsection ranked eleventh for registration changes and the electronic-waste rule for the discarded console. All three are ranking or context misses with the required legal text present in the corpus. The separate public benchmark has a full-text coverage miss for Charter § 292 on this snapshot. These retrieval figures leave legal answer accuracy unmeasured in B2.

@@ -1,5 +1,6 @@
 import MiniSearch from 'minisearch';
-import { citations, normalizeCitation, terms } from './retrieval';
+import { citationQualifier, citations, normalizeCitation, parseCitationLookup } from './citations';
+import { terms } from './retrieval';
 import type { CatalogRecord, CatalogReference, Passage } from './types';
 
 const books = { charter: ['NYC Charter', 'NYCcharter'], admin_code: ['NYC Admin. Code', 'NYCadmin'], rules: ['Rules of the City of New York', 'NYCrules'] } as const;
@@ -15,13 +16,14 @@ export class LegalCatalog {
 
   constructor(private readonly records: CatalogRecord[]) {}
 
-  exact(query: string) {
+  exact(query: string, shown: ReadonlySet<string> = new Set()) {
     const normalized = normalizeCitation(query);
-    const keys = citations(normalized);
-    if (!keys.length && /^\d+[a-z]*(?:\.\d+)?\.?$/.test(normalized)) keys.push(normalized.replace(/\.$/, ''));
-    const book = /\brcny\b/.test(normalized) ? 'rules' : /\bcharter\b/.test(normalized) ? 'charter' : /\badmin(?:istrative)?\.? code\b/.test(normalized) ? 'admin_code' : undefined;
-    const title = normalized.match(/\b(\d+)\s+rcny\b/)?.[1];
-    return this.records.filter(([corpus, , citation, , titleNumber]) => (!book || book === corpus) && (!title || title === titleNumber) && keys.some(key => citations(citation).includes(key))).slice(0, 10).map(reference);
+    const lookup = parseCitationLookup(query);
+    const keys = lookup ? [lookup.section] : citations(normalized);
+    const { book, title } = citationQualifier(normalized);
+    return this.records.filter(([corpus, id, citation, , titleNumber]) => (!book || book === corpus)
+      && (!title || title === titleNumber) && !shown.has(`${corpus}:${id}`) && keys.some(key => citations(citation).includes(key)))
+      .slice(0, 10).map(reference);
   }
 
   titles(query: string, hits: readonly Passage[]) {

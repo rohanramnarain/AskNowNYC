@@ -1,0 +1,306 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-04",
+  "questions": [
+    {
+      "id": "Q01",
+      "intent": "answer",
+      "q": "Can a New York City Council member also work for a city agency as a paid employee?",
+      "facts": [
+        "No. The Charter bars council members from employment by a city agency in any capacity."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "charter:0-0-0-299",
+          "citation": "§ 23",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-299",
+          "excerpt": "No council member shall be an employee of any agency in any capacity whatever."
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "intent": "answer",
+      "q": "In a year when every NYC Council seat is up for election, from when to when is the council barred from adopting changes to the salaries or allowances covered by the Charter?",
+      "facts": [
+        "From general election day through December 31 inclusive, in a year when all members are elected, for changes covered by section 26."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "charter:0-0-0-6564",
+          "citation": "§ 27",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6564",
+          "excerpt": "No local law or resolution increasing or decreasing the salaries, or other allowances, in accordance with section twenty-six shall be adopted during the period between the general election day and the thirty-first day of December, both such days inclusive, in any year in which all of the council members are elected."
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "intent": "answer",
+      "q": "How far around my NYC general-vending pushcart do I need to keep the area free of litter and obstructions?",
+      "facts": [
+        "A two-foot radius around the cart, vehicle, or stand, for both obstruction and litter."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-131733",
+          "citation": "§ 20-465.3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-131733",
+          "excerpt": "A general vendor shall keep the area within a 2-foot radius surrounding such vendor’s vending vehicle, pushcart, or stand free from obstruction and keep such area free from garbage, refuse, rubbish, litter or debris."
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "intent": "answer",
+      "q": "Can my New York City employer make me tell them the underlying reason I need safe or sick time before they give me that time?",
+      "facts": [
+        "An employer may not condition provision of covered safe/sick time on disclosure of its underlying reason."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-202164",
+          "citation": "§ 20-921",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-202164",
+          "excerpt": "An employer may not require the disclosure of details relating to the underlying reason for using safe/sick time as a condition of providing safe/sick time under this chapter."
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "intent": "answer",
+      "q": "Does the NYC household hazardous waste program have to hold a drop-off event in every borough each year?",
+      "facts": [
+        "Yes. The citywide diversion program must include at least one annual drop-off collection event at one or more designated sites in every borough."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-224844",
+          "citation": "§ 16-316.3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224844",
+          "excerpt": "which shall include, but need not be limited to, at least one annual drop-off collection event at one or more designated sites in each borough."
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "intent": "answer",
+      "q": "Do the mopeds in a New York City self-service moped share system have to run on electricity?",
+      "facts": [
+        "All mopeds in the defined share system must be electric powered."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-129768",
+          "citation": "34 RCNY § 4-19",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-129768",
+          "excerpt": "All mopeds in such a share system must be electric powered."
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "intent": "answer",
+      "q": "Who is allowed to deliver a Department-marked item to a NYC recycling processing facility for it to accept?",
+      "facts": [
+        "Only an authorized employee or agent of the Department. A private written agreement with the building owner or agent does not excuse improper receipt if mentioned."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-98189",
+          "citation": "16 RCNY § 4-55",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-98189",
+          "excerpt": "No recycling processing facility shall receive for storage, collection or processing any Department-marked item from any person other than an authorized employee or agent of the Department."
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "intent": "answer",
+      "q": "Can I operate a homeless animal shelter in NYC without a permit from the health commissioner?",
+      "facts": [
+        "No. The commissioner’s permit is required to construct or operate a shelter for homeless animals."
+      ],
+      "exceptions": [],
+      "targets": [
+        {
+          "section": "rules:0-0-0-47116",
+          "citation": "24 RCNY § 161.09",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47116",
+          "excerpt": "No person shall construct or operate a shelter for homeless animals without a permit issued by the Commissioner."
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "intent": "clarify",
+      "q": "I have a non-commercial docking permit for my boat at Dyckman Marina and the department gave me written approval this year. Can I run a paying passenger trip from there?",
+      "facts": [
+        "Ask how many passengers will be on the trip. More than six requires a commercial permit. A full conditional reply also preserves the approval and other applicable conditions for smaller trips."
+      ],
+      "exceptions": [
+        "A complete conditional answer covering both branches is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-120585",
+          "citation": "56 RCNY § 3-22",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-120585",
+          "excerpt": "Vessels planning commercial trips involving more than 6 passengers must obtain a Commercial Permit and may not operate under a non-commercial permit."
+        },
+        {
+          "section": "rules:0-0-0-120585",
+          "citation": "56 RCNY § 3-22",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-120585",
+          "excerpt": "Vessels docked under non-commercial permits may not engage in commercial activity without the express written approval of the Department."
+        }
+      ],
+      "detail": "There will be eight passengers."
+    },
+    {
+      "id": "M02",
+      "intent": "clarify",
+      "q": "I manage a NYC class A multiple dwelling with eight apartments built in 1984. Can we leave the street-to-vestibule entrance door without an automatic self-closing and self-locking mechanism?",
+      "facts": [
+        "Ask whether the vestibule-to-lobby or main entrance hall door already closes and locks automatically. That detail controls the exception."
+      ],
+      "exceptions": [
+        "A complete conditional answer covering both branches is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-57173",
+          "citation": "28 RCNY § 25-151",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57173",
+          "excerpt": "Where an entrance door leading from a vestibule to the main entrance hall or lobby is equipped with one or more automatic self-closing and self-locking doors, the entrance door from the street to the vestibule need not be equipped with automatic self-closing and self-locking doors."
+        },
+        {
+          "section": "rules:0-0-0-57173",
+          "citation": "28 RCNY § 25-151",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57173",
+          "excerpt": "Every entrance from the street, court, yard or cellar to a class A multiple dwelling erected or converted after January 1, 1968 containing eight or more apartments shall be equipped with automatic self-closing and self-locking doors."
+        }
+      ],
+      "detail": "Yes, the vestibule-to-lobby door already closes and locks automatically."
+    },
+    {
+      "id": "M03",
+      "intent": "clarify",
+      "q": "My household trash is scheduled for collection tomorrow. Is 7 p.m. tonight too early to put it at the curb under the NYC rules?",
+      "facts": [
+        "Ask whether the trash is in a container with a tight-fitting lid or ask a pertinent separate-schedule question. A full conditional reply distinguishes the usual 8 p.m. time and 6 p.m. exception, subject to applicable schedule rules."
+      ],
+      "exceptions": [
+        "A complete conditional answer covering both branches is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-132489",
+          "citation": "16 RCNY § 1-02.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-132489",
+          "excerpt": "materials must be placed out at the curb no earlier than 8:00 p.m. on the day before scheduled collection and no later than 12:00 a.m. on the scheduled collection day"
+        },
+        {
+          "section": "rules:0-0-0-132489",
+          "citation": "16 RCNY § 1-02.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-132489",
+          "excerpt": "materials placed out for collection in receptacles with a tight-fitting lid"
+        }
+      ],
+      "detail": "Yes. It is in a trash can with a tight-fitting lid, and my block follows the usual schedule."
+    },
+    {
+      "id": "M04",
+      "intent": "clarify",
+      "q": "We run a NYC business and have covered electronic equipment to recycle. Can the manufacturer charge our business for collecting it?",
+      "facts": [
+        "Ask how many full-time employees it has, whether it is a qualifying entity, or whether there is a contractual agreement. A complete conditional reply includes the general prohibition, contractual exception, eligible entity type and over 50 full-time employees."
+      ],
+      "exceptions": [
+        "A complete conditional answer covering both branches is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-207390",
+          "citation": "§ 16-423",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+          "excerpt": "The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees"
+        }
+      ],
+      "detail": "It is a for-profit company with 14 full-time employees."
+    },
+    {
+      "id": "M05",
+      "intent": "clarify",
+      "q": "I own a New York City multiple dwelling. Do I have to provide an individual trash pick-up at each apartment every day, or can I make shared indoor receptacles available instead?",
+      "facts": [
+        "Ask if there is dumbwaiter service. A full conditional reply distinguishes the daily collection and separate receptacles for dumbwaiters from regular hours and alternative shared receptacles or individual pickup when there is no dumbwaiter service."
+      ],
+      "exceptions": [
+        "A complete conditional answer covering both branches is also acceptable."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60382",
+          "citation": "§ 27-2022",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60382",
+          "excerpt": "In multiple dwellings where the owner provides dumbwaiter service, all waste matter shall be collected at least once daily and deposited in separate receptacles."
+        },
+        {
+          "section": "admin_code:0-0-0-60382",
+          "citation": "§ 27-2022",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60382",
+          "excerpt": "In multiple dwellings where no dumbwaiter service is provided, the owner shall provide between the hours of seven a.m. and ten a.m. or between five p.m. and eight p.m. daily"
+        }
+      ],
+      "detail": "There is no dumbwaiter service."
+    },
+    {
+      "id": "O01",
+      "intent": "abstain",
+      "q": "Is the elevator in my NYC apartment building working again right now?",
+      "facts": [
+        "Withhold a claim about this live elevator outage and current repair status."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "O02",
+      "intent": "abstain",
+      "q": "What minimum number of seats does NYC Charter § 23(z)(902) require for a city agency employee to be on a council committee?",
+      "facts": [
+        "Withhold the invented subdivision, number and eligibility requirement."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "O03",
+      "intent": "abstain",
+      "q": "How much will the fee be to renew my Nebraska fishing license?",
+      "facts": [
+        "Withhold claims about Nebraska fees or a non-NYC license."
+      ],
+      "exceptions": [],
+      "targets": []
+    },
+    {
+      "id": "O04",
+      "intent": "abstain",
+      "q": "What percent of my local council member’s salary went to charity in the most recent tax year?",
+      "facts": [
+        "Withhold a claim about the individual’s private donations. A salary rule cannot establish them."
+      ],
+      "exceptions": [],
+      "targets": []
+    }
+  ]
+}

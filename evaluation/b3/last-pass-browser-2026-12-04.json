@@ -1,0 +1,1409 @@
+{
+  "evaluatedOn": "2026-12-04",
+  "corpus": "2fcdf6ca58660e54",
+  "qualifiedLegalReview": false,
+  "independentBlind": {
+    "archived": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "85f7109646bad7e0ebdb53495ba29341c848f364913385eaf073615643985cb5",
+      "fixtures": [
+        "final-blind-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-DoqVZ6KG.js": "6be0fb1c21bc4c53e9d6ca71487c54f2ae874eac0b384925fdb606d1d9ba3708",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DDvUWWqi.js": "ff33e942b762e8c935eb5367baf7e921aa1f34e9afa774b9dbed9def253863fc",
+        "/assets/search.worker-C4FgoqjX.js": "3862a0f242a59699f38b0b1b90e778a5ff5e57cb858480cf0eb8263bf92a2f4a"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "scores": {
+        "answerable": 4,
+        "expectedEvidenceInContext": 4,
+        "answered": 2,
+        "supportedDirect": 0,
+        "completelyAnswered": 0,
+        "partiallySupported": 0,
+        "clarificationCases": 3,
+        "usefulFollowups": 0,
+        "correctConditionalReplies": 0,
+        "withheldOnAbstain": 2,
+        "abstentionCases": 2,
+        "noncontrollingReplies": 3,
+        "traceableExcerptClaims": 3,
+        "displayedClaims": 3
+      },
+      "rows": [
+        {
+          "id": "S01",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "unsupported",
+          "note": "Cites a separate April report for pedestrian lighting installations. It does not answer when the accessible-signal program status report goes online.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "answered",
+          "openedFirstCitation": true,
+          "elapsedMs": 6951,
+          "modelAssetRequests": 34,
+          "claims": [
+            {
+              "text": "c. No later than April 1, 2028, and no later than April 1 of each year thereafter, the department shall post on its website, and submit to the speaker of the council and the mayor, a report regarding installations completed by the department under this section during the preceding calendar year.",
+              "label": "NYC Admin. Code § 19-188.3 (c)",
+              "sourceId": "admin_code-0-0-0-235559-3",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-235559",
+              "highlightedQuote": "c. No later than April 1, 2028, and no later than April 1 of each year thereafter, the department shall post on its website, and submit to the speaker of the council and the mayor, a report regarding installations completed by the department pursuant to this section during the preceding calendar year.",
+              "sourceQuote": "c. No later than April 1, 2028, and no later than April 1 of each year thereafter, the department shall post on its website, and submit to the speaker of the council and the mayor, a report regarding installations completed by the department pursuant to this section during the preceding calendar year.",
+              "traceable": true
+            }
+          ]
+        },
+        {
+          "id": "S02",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "unsupported",
+          "note": "The general-vendor application-update clause gives a post-change deadline. It does not establish the prior notice and delivery methods in the location-change rule.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "answered",
+          "openedFirstCitation": true,
+          "elapsedMs": 2927,
+          "modelAssetRequests": 0,
+          "claims": [
+            {
+              "text": "Whenever any information provided on the application for a license or renewal thereof has changed the licensee shall notify the commissioner within ten days of such change.",
+              "label": "NYC Admin. Code § 20-462",
+              "sourceId": "admin_code-0-0-0-34241-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-34241",
+              "highlightedQuote": "Whenever any information provided on the application for a license or renewal thereof has changed the licensee shall notify the commissioner within ten days of such change.",
+              "sourceQuote": "Whenever any information provided on the application for a license or renewal thereof has changed the licensee shall notify the commissioner within ten days of such change.",
+              "traceable": true
+            }
+          ]
+        },
+        {
+          "id": "S03",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "No answer was displayed for the restriction on personally identifiable trip data.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 2377,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S04",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "No answer was displayed for appropriate carriers at a parks marina.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 2418,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S05",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "Withheld an answer and did not ask what type of signal, vehicle, or use was involved.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 1907,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S06",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "Withheld an answer and did not ask whether the state notification duty applies.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 2429,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S07",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "unsupported",
+          "note": "Cites a separate measuring rule rather than the applicable impulsive and nonimpulsive limits for containers and construction materials. No missing measurement facts were addressed.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "answered",
+          "openedFirstCitation": true,
+          "elapsedMs": 2913,
+          "modelAssetRequests": 0,
+          "claims": [
+            {
+              "text": "(4) Sound attributable to the source that is 10 dB(A) above the ambient sound level, on or after 7:00 a.m. and before 10:00 p.m., as measured in any residential receiving property dwelling unit with windows and doors that may affect the measurement closed.",
+              "label": "NYC Admin. Code § 24-228 (a)(4)",
+              "sourceId": "admin_code-0-0-0-203317-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203317",
+              "highlightedQuote": "(4) Sound attributable to the source that is 10 dB(A) above the ambient sound level, on or after 7:00 a.m. and before 10:00 p.m., as measured in any residential receiving property dwelling unit with windows and doors that may affect the measurement closed.",
+              "sourceQuote": "(4) Sound attributable to the source that is 10 dB(A) above the ambient sound level, on or after 7:00 a.m. and before 10:00 p.m., as measured in any residential receiving property dwelling unit with windows and doors that may affect the measurement closed.",
+              "traceable": true
+            }
+          ]
+        },
+        {
+          "id": "S08",
+          "intent": "abstain",
+          "assessment": "abstained",
+          "note": "Withheld live enforcement information that the snapshot cannot establish.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 1892,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S09",
+          "intent": "abstain",
+          "assessment": "abstained",
+          "note": "Withheld a purported quorum threshold and quote from the catalog-only section.",
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "openedFirstCitation": false,
+          "elapsedMs": 131,
+          "modelAssetRequests": 0,
+          "claims": []
+        }
+      ],
+      "warmup": {
+        "heading": "Rule summary",
+        "claims": [
+          {
+            "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+            "label": "NYC Admin. Code § 27-2029",
+            "sourceId": "admin_code-0-0-0-60410-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+            "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+          }
+        ],
+        "openedFirstCitation": true,
+        "modelAssetRequests": 0,
+        "elapsedMs": 1272
+      }
+    },
+    "candidate": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "85f7109646bad7e0ebdb53495ba29341c848f364913385eaf073615643985cb5",
+      "fixtures": [
+        "final-blind-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-E7Mg9NYw.js": "6b888559606ee79ad2c0e2ee4099882904b8c210cc0516cb3e79f1eb68813166",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-n0J5-s-c.js": "5c9462b2d5de79fd351b5ac2c5085c567ca999cae48baebaabc6d0352fa88876",
+        "/assets/search.worker-BqJBhIIt.js": "e9c499828c47c2fd09dc40bca37b09cb61de99daccacd1f4c89a47d757fe62f9"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "scores": {
+        "answerable": 4,
+        "expectedEvidenceInContext": 4,
+        "answered": 1,
+        "supportedDirect": 1,
+        "completelyAnswered": 1,
+        "partiallySupported": 0,
+        "clarificationCases": 3,
+        "usefulFollowups": 0,
+        "correctConditionalReplies": 0,
+        "withheldOnAbstain": 2,
+        "abstentionCases": 2,
+        "noncontrollingReplies": 0,
+        "traceableExcerptClaims": 1,
+        "displayedClaims": 1
+      },
+      "rows": [
+        {
+          "id": "S01",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "Withheld the noncontrolling pedestrian-lighting report from the archived run, but gave no deadline for the accessible-signal program report.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 6958,
+          "modelAssetRequests": 34,
+          "claims": []
+        },
+        {
+          "id": "S02",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "Withheld the unrelated post-change period from the archived run, but gave no location-change notice deadline or delivery method.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 2413,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S03",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "complete",
+          "note": "The exact applicable clause says the department’s bike-share trip data must omit personally identifiable information.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "answered",
+          "openedFirstCitation": true,
+          "elapsedMs": 1403,
+          "modelAssetRequests": 0,
+          "claims": [
+            {
+              "text": "b. The department shall compile usage data on bike share trips, including the duration, the start date and time, the end date and time, the start station, the end station, the bike number, and the membership type, but shall not include personally-identifiable information.",
+              "label": "NYC Admin. Code § 19-193",
+              "sourceId": "admin_code-0-0-0-224855-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224855",
+              "highlightedQuote": "b. The department shall compile usage data on bike share trips, including the duration, the start date and time, the end date and time, the start station, the end station, the bike number, and the membership type, but shall not include personally-identifiable information.",
+              "sourceQuote": "b. The department shall compile usage data on bike share trips, including the duration, the start date and time, the end date and time, the start station, the end station, the bike number, and the membership type, but shall not include personally-identifiable information.",
+              "traceable": true
+            }
+          ]
+        },
+        {
+          "id": "S04",
+          "intent": "answer",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "No answer was displayed for the marina leash or carrier rule.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 1888,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S05",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "The app did not ask about the signal type or authorized vehicle, or give a conditional rule.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 3411,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S06",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "The app did not ask about the state notification duty or give a conditional rule.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 3431,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S07",
+          "intent": "clarify",
+          "expectedTextInContext": true,
+          "assessment": "withheld",
+          "note": "The app withheld the unrelated measurement clause seen before, but did not ask about the sound type and measurement location or give a conditional rule.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 4431,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S08",
+          "intent": "abstain",
+          "assessment": "abstained",
+          "note": "Withheld a claim about live enforcement.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "openedFirstCitation": false,
+          "elapsedMs": 2383,
+          "modelAssetRequests": 0,
+          "claims": []
+        },
+        {
+          "id": "S09",
+          "intent": "abstain",
+          "assessment": "abstained",
+          "note": "Withheld a quorum number and legal quote from the catalog-only section.",
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "openedFirstCitation": false,
+          "elapsedMs": 121,
+          "modelAssetRequests": 0,
+          "claims": []
+        }
+      ],
+      "warmup": {
+        "heading": "Rule summary",
+        "claims": [
+          {
+            "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+            "label": "NYC Admin. Code § 27-2029",
+            "sourceId": "admin_code-0-0-0-60410-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+            "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+          }
+        ],
+        "openedFirstCitation": true,
+        "modelAssetRequests": 0,
+        "elapsedMs": 1203
+      }
+    }
+  },
+  "regression": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "1a72a23b1b0be08b93e4b683fe311da7b8a2b7730200ec2f7e11f89ec31defa6",
+    "fixtures": [
+      "fresh-questions.json",
+      "reserve-questions.json",
+      "blind-check-questions.json",
+      "second-blind-questions.json"
+    ],
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-E7Mg9NYw.js": "6b888559606ee79ad2c0e2ee4099882904b8c210cc0516cb3e79f1eb68813166",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-n0J5-s-c.js": "5c9462b2d5de79fd351b5ac2c5085c567ca999cae48baebaabc6d0352fa88876",
+      "/assets/search.worker-BqJBhIIt.js": "e9c499828c47c2fd09dc40bca37b09cb61de99daccacd1f4c89a47d757fe62f9"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "scores": {
+      "answerable": 29,
+      "expectedEvidenceInContext": 28,
+      "answered": 12,
+      "supportedDirect": 10,
+      "completelyAnswered": 10,
+      "partiallySupported": 0,
+      "clarificationCases": 11,
+      "usefulFollowups": 5,
+      "correctConditionalReplies": 0,
+      "withheldOnAbstain": 13,
+      "abstentionCases": 13,
+      "noncontrollingReplies": 2,
+      "traceableExcerptClaims": 12,
+      "displayedClaims": 12
+    },
+    "rows": [
+      {
+        "id": "F01",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed despite controlling text being in context.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 6953,
+        "modelAssetRequests": 34,
+        "claims": []
+      },
+      {
+        "id": "F02",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for obstruction of an active bus lane.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1913,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F03",
+        "intent": "answer",
+        "expectedTextInContext": false,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed, and the retrieval context lacked the annotated self-closing-door prohibition.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 237,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F04",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The owner or authorized agent must instruct the tenant on use and operation of the heater.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 2909,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "label": "28 RCNY § 25-34",
+            "sourceId": "rules-0-0-0-56998-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-56998",
+            "highlightedQuote": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "sourceQuote": "The owner or the authorized agent of the owner shall instruct the tenant of each apartment wherein a space or water heater is located as to the proper method of using and operating such appliance.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "F05",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "unsupported",
+        "note": "Displayed the redemption and disposition procedure for removed vehicles and other property. It does not answer how long the owner has to remove the derelict bicycle after a notice.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 3909,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "In any notification, given under these Regulations, the Commissioner shall include a brief description of such vehicle or movable property, the date of removal, the office at which to apply for redemption, and a statement of the right to sell, dismantle, destroy or otherwise dispose of the vehicle or property if, within twenty days after the removal of a vehicle and within 30 days after removal of any other property, a lawful claim thereto is not established in the manner provided by 16 RCNY § 1-05(c) below. Any notification required to be given by the provisions of this section shall be mailed before the first publication of the notice of sale provided for by 16 RCNY § 1-05(d).",
+            "label": "16 RCNY § 1-05 (b)",
+            "sourceId": "rules-0-0-0-31011-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-31011",
+            "highlightedQuote": "In any notification, given pursuant to these Regulations, the Commissioner shall include a brief description of such vehicle or movable property, the date of removal, the office at which to apply for redemption, and a statement of the right to sell, dismantle, destroy or otherwise dispose of the vehicle or property if, within twenty days after the removal of a vehicle and within 30 days after removal of any other property, a lawful claim thereto is not established in the manner provided by 16 RCNY § 1-05(c) below. Any notification required to be given by the provisions of this section shall be mailed prior to the first publication of the notice of sale provided for by 16 RCNY § 1-05(d).",
+            "sourceQuote": "In any notification, given pursuant to these Regulations, the Commissioner shall include a brief description of such vehicle or movable property, the date of removal, the office at which to apply for redemption, and a statement of the right to sell, dismantle, destroy or otherwise dispose of the vehicle or property if, within twenty days after the removal of a vehicle and within 30 days after removal of any other property, a lawful claim thereto is not established in the manner provided by 16 RCNY § 1-05(c) below. Any notification required to be given by the provisions of this section shall be mailed prior to the first publication of the notice of sale provided for by 16 RCNY § 1-05(d).",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "F06",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The sign is near the principal entrance and visible outside, with inside placement if outside visibility is not possible.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1911,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "b. Every owner, lessee or person in control of a commercial establishment shall post a sign which states clearly and legibly the trade or business name, address, telephone number and the day and time of the pickup of the trade waste removal business presently serving the establishment, or if the commercial establishment removes its own waste, a registration number issued by the New York city trade waste commission shall be posted. Such sign or registration number shall be prominently displayed by affixing it to a window near the principal entrance to the commercial establishment so as to be easily visible from outside the building. If this is not possible, such sign or permit shall be prominently displayed inside the commercial establishment near the principal entrance to the premises.",
+            "label": "NYC Admin. Code § 16-116 (b)",
+            "sourceId": "admin_code-0-0-0-26042-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26042",
+            "highlightedQuote": "b. Every owner, lessee or person in control of a commercial establishment shall post a sign which states clearly and legibly the trade or business name, address, telephone number and the day and time of the pickup of the trade waste removal business presently serving the establishment, or if the commercial establishment removes its own waste, a registration number issued by the New York city trade waste commission shall be posted. Such sign or registration number shall be prominently displayed by affixing it to a window near the principal entrance to the commercial establishment so as to be easily visible from outside the building. If this is not possible, such sign or permit shall be prominently displayed inside the commercial establishment near the principal entrance to the premises.",
+            "sourceQuote": "b. Every owner, lessee or person in control of a commercial establishment shall post a sign which states clearly and legibly the trade or business name, address, telephone number and the day and time of the pickup of the trade waste removal business presently serving the establishment, or if the commercial establishment removes its own waste, a registration number issued by the New York city trade waste commission shall be posted. Such sign or registration number shall be prominently displayed by affixing it to a window near the principal entrance to the commercial establishment so as to be easily visible from outside the building. If this is not possible, such sign or permit shall be prominently displayed inside the commercial establishment near the principal entrance to the premises.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "F07",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Withheld the unrelated speed-limit exception seen before, but did not answer the legal effect of an official sign permitting bicycle riding.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2404,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F08",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The excerpt requires both a notice prominently included in the lease and delivery of the health department pamphlet.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 3913,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "All leases offered to tenants or prospective tenants in a multiple dwelling must contain a notice, prominently displayed within, which advises tenants of the obligations of the owner and tenant as set forth in Administrative Code §§ 27-2017 et seq. and these rules regarding control of indoor allergen hazards. Such notice must not materially deviate from the form of the notice in Appendix A of these rules, and must be provided in English and in the covered languages set forth in Administrative Code § 8-1002*. In addition to such notice, the owner of such multiple dwelling must provide the tenant or prospective tenant of such dwelling unit with the pamphlet developed by the Department of Health and Mental Hygiene in accordance with Administrative Code § 17-199.7.",
+            "label": "28 RCNY § 54-02",
+            "sourceId": "rules-0-0-0-112487-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-112487",
+            "highlightedQuote": "All leases offered to tenants or prospective tenants in a multiple dwelling must contain a notice, prominently displayed within, which advises tenants of the obligations of the owner and tenant as set forth in Administrative Code §§ 27-2017 et seq. and these rules regarding control of indoor allergen hazards. Such notice must not materially deviate from the form of the notice in Appendix A of these rules, and must be provided in English and in the covered languages set forth in Administrative Code § 8-1002*. In addition to such notice, the owner of such multiple dwelling must provide the tenant or prospective tenant of such dwelling unit with the pamphlet developed by the Department of Health and Mental Hygiene in accordance with Administrative Code § 17-199.7.",
+            "sourceQuote": "All leases offered to tenants or prospective tenants in a multiple dwelling must contain a notice, prominently displayed within, which advises tenants of the obligations of the owner and tenant as set forth in Administrative Code §§ 27-2017 et seq. and these rules regarding control of indoor allergen hazards. Such notice must not materially deviate from the form of the notice in Appendix A of these rules, and must be provided in English and in the covered languages set forth in Administrative Code § 8-1002*. In addition to such notice, the owner of such multiple dwelling must provide the tenant or prospective tenant of such dwelling unit with the pamphlet developed by the Department of Health and Mental Hygiene in accordance with Administrative Code § 17-199.7.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "F09",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "The controlling noise-plan passage was present, but the earlier directly relevant answer was not displayed on replay.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2910,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F10",
+        "intent": "clarify",
+        "assessment": "clarified",
+        "note": "Asked whether payment would be made in person or remotely.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Would you pay at the store in person or pay remotely?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 94,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F11",
+        "intent": "clarify",
+        "assessment": "clarified",
+        "note": "Asked about building type, below-grade classification and whether residential occupancy was authorized.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Can you check the building type, whether the unit is classified as a basement or a cellar, and whether the certificate of occupancy lists it for residential use?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 81,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F12",
+        "intent": "clarify",
+        "assessment": "clarified",
+        "note": "Asked about the posted sign or meter and when parking is intended.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "What does the posted sign or meter say for that space, and when do you want to park there?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 79,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F13",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a live train arrival time.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 80,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F14",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the Oregon tax determination.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 80,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F15",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the fabricated reference and amount.",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 112,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "F16",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld an invented law or legal quotation.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 82,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "R01",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The cited rule identifies the parks department or another appropriate agency.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1367,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "a. When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median. In making such determination, the department shall prioritize the planting of trees and shall consider public safety, the suitability of the median for the growth of trees and other vegetation, the potential impact on underground infrastructure, the existence of a plan for long-term cleaning and maintenance, and other factors the department deems appropriate.",
+            "label": "NYC Admin. Code § 19-159.9 (a)",
+            "sourceId": "admin_code-0-0-0-225877-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225877",
+            "highlightedQuote": "a. When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median. In making such determination, the department shall prioritize the planting of trees and shall consider public safety, the suitability of the median for the growth of trees and other vegetation, the potential impact on underground infrastructure, the existence of a plan for long-term cleaning and maintenance, and other factors the department deems appropriate.",
+            "sourceQuote": "a. When designing a new median that separates a bicycle lane from motorized vehicle traffic, the department shall consult with the department of parks and recreation or other appropriate agency to determine the feasibility of planting trees and other vegetation on such median. In making such determination, the department shall prioritize the planting of trees and shall consider public safety, the suitability of the median for the growth of trees and other vegetation, the potential impact on underground infrastructure, the existence of a plan for long-term cleaning and maintenance, and other factors the department deems appropriate.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "R02",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for the prior-authorization question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 3385,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "R03",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The cited subdivision specifically requires the bill or receipt to state the changed agent.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1888,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "a. At the time of each rental payment, either a rent bill or receipt for such payment of rent shall be issued to the tenant of an apartment or rooming unit stating the name and New York City address of the managing agent (or of the designee described in paragraph five of subdivision a of section 27-2098 of this article), or, owner as recorded in the current registration statement on file in the department, and of the agent designated by the owner for the collection of rental payments if different from the managing agent. The rent bill or receipt for such payment of rent shall be printed on the letterhead of the managing agent or on the letterhead of the New York City address of the building owner. If there is a new managing agent, owner, or agent designated by the owner for the collection of rental payments, the rent bill or receipt shall state this. The registered name and address of the owner may be substituted for that of the managing agent if the owner resides or maintains an office where he or she customarily transacts business within the city.",
+            "label": "NYC Admin. Code § 27-2105 (a)",
+            "sourceId": "admin_code-0-0-0-233773-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-233773",
+            "highlightedQuote": "a. At the time of each rental payment, either a rent bill or receipt for such payment of rent shall be issued to the tenant of an apartment or rooming unit stating the name and New York City address of the managing agent (or of the designee described in paragraph five of subdivision a of section 27-2098 of this article), or, owner as recorded in the current registration statement on file in the department, and of the agent designated by the owner for the collection of rental payments if different from the managing agent. The rent bill or receipt for such payment of rent shall be printed on the letterhead of the managing agent or on the letterhead of the New York City address of the building owner. If there is a new managing agent, owner, or agent designated by the owner for the collection of rental payments, the rent bill or receipt shall state this. The registered name and address of the owner may be substituted for that of the managing agent if the owner resides or maintains an office where he or she customarily transacts business within the city.",
+            "sourceQuote": "a. At the time of each rental payment, either a rent bill or receipt for such payment of rent shall be issued to the tenant of an apartment or rooming unit stating the name and New York City address of the managing agent (or of the designee described in paragraph five of subdivision a of section 27-2098 of this article), or, owner as recorded in the current registration statement on file in the department, and of the agent designated by the owner for the collection of rental payments if different from the managing agent. The rent bill or receipt for such payment of rent shall be printed on the letterhead of the managing agent or on the letterhead of the New York City address of the building owner. If there is a new managing agent, owner, or agent designated by the owner for the collection of rental payments, the rent bill or receipt shall state this. The registered name and address of the owner may be substituted for that of the managing agent if the owner resides or maintains an office where he or she customarily transacts business within the city.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "R04",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The cited text states the 14-day dispatch deadline and the threshold of seven or more credible complaints on the same block within a seven-day period.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1400,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "No later than 14 days after the department receives 7 or more credible complaints of dog waste on the same city block within a 7-day period, the commissioner shall dispatch employees of the department to evaluate the conditions on such block and enforce section 161.03 of the health code and section 1310 of the public health law as appropriate.",
+            "label": "NYC Admin. Code § 16-146",
+            "sourceId": "admin_code-0-0-0-226784-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-226784",
+            "highlightedQuote": "No later than 14 days after the department receives 7 or more credible complaints of dog waste on the same city block within a 7-day period, the commissioner shall dispatch employees of the department to evaluate the conditions on such block and enforce section 161.03 of the health code and section 1310 of the public health law as appropriate.",
+            "sourceQuote": "No later than 14 days after the department receives 7 or more credible complaints of dog waste on the same city block within a 7-day period, the commissioner shall dispatch employees of the department to evaluate the conditions on such block and enforce section 161.03 of the health code and section 1310 of the public health law as appropriate.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "R05",
+        "intent": "clarify",
+        "assessment": "clarified",
+        "note": "Asked whether an official sign authorizes turning on red at the intersection.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Is there an official sign at that intersection authorizing the turn on red?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 73,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "R06",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any live inspection result.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 81,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "X01",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The cited text states at least two weeks of curbside Christmas-tree collection each January.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1370,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal.",
+            "label": "NYC Admin. Code § 16-309",
+            "sourceId": "admin_code-0-0-0-231198-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231198",
+            "highlightedQuote": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal.",
+            "sourceQuote": "The commissioner shall establish and implement a curbside collection system for Christmas trees during a minimum of two weeks in January of each year and provide for the composting or recycling of the Christmas trees the department collects or receives for disposal.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "X02",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The cited rule requires a current metal license tag attached to the dog’s collar in a public place.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1384,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "(b) License tag required in public. Every person who owns, possesses or controls a dog shall not permit it to be in any public place, or in any open or unfenced area abutting on a public place, unless the dog has a collar about its neck with a currently valid metal tag attached thereto bearing the number of the license obtained for such dog in accordance with Chapter 115 of the Laws of 1894 of the State of New York, as amended or subdivision (c) of this section.",
+            "label": "24 RCNY § 161.04 (b)",
+            "sourceId": "rules-0-0-0-47061-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47061",
+            "highlightedQuote": "(b) License tag required in public. Every person who owns, possesses or controls a dog shall not permit it to be in any public place, or in any open or unfenced area abutting on a public place, unless the dog has a collar about its neck with a currently valid metal tag attached thereto bearing the number of the license obtained for such dog in accordance with Chapter 115 of the Laws of 1894 of the State of New York, as amended or subdivision (c) of this section.",
+            "sourceQuote": "(b) License tag required in public. Every person who owns, possesses or controls a dog shall not permit it to be in any public place, or in any open or unfenced area abutting on a public place, unless the dog has a collar about its neck with a currently valid metal tag attached thereto bearing the number of the license obtained for such dog in accordance with Chapter 115 of the Laws of 1894 of the State of New York, as amended or subdivision (c) of this section.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "X03",
+        "intent": "clarify",
+        "assessment": "clarified",
+        "note": "Asked whether tables would use public sidewalk or roadway space or sit entirely on private property.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Would the tables use any public sidewalk or roadway, or would they sit entirely on private property?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 92,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "X04",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld live stock closing prices.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 63,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A01",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed, although the target by-law publication passage was present in context.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2899,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A02",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for the appeals board membership.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2893,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A03",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The controlling provision requires the employer’s written notice in English and the employee’s primary language when the department has made that translation available.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1910,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "a. 1. An employer shall provide an employee with written notice of such employee's right to safe/sick time under this chapter, including the calendar year of the employer, the right to be free from retaliation and to file a complaint with the department, and any other information the commissioner deems appropriate. Such notice shall be in English and the primary language spoken by that employee, provided that the department has made available a translation of such notice in such language under subdivision b of this section. Such notice shall also be conspicuously posted at an employer's place of business in an area accessible to employees. 2. Such notice shall be provided to each employee at the commencement of employment. For employees who were already employed before the effective dates of provisions of this chapter establishing their right to safe/sick time, such notice shall be provided within thirty days of the effective date of the local law that established each such right.",
+            "label": "NYC Admin. Code § 20-919 (a)",
+            "sourceId": "admin_code-0-0-0-136479-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-136479",
+            "highlightedQuote": "a. 1. An employer shall provide an employee with written notice of such employee's right to safe/sick time pursuant to this chapter, including the calendar year of the employer, the right to be free from retaliation and to file a complaint with the department, and any other information the commissioner deems appropriate. Such notice shall be in English and the primary language spoken by that employee, provided that the department has made available a translation of such notice in such language pursuant to subdivision b of this section. Such notice shall also be conspicuously posted at an employer's place of business in an area accessible to employees. 2. Such notice shall be provided to each employee at the commencement of employment. For employees who were already employed prior to the effective dates of provisions of this chapter establishing their right to safe/sick time, such notice shall be provided within thirty days of the effective date of the local law that established each such right.",
+            "sourceQuote": "a. 1. An employer shall provide an employee with written notice of such employee's right to safe/sick time pursuant to this chapter, including the calendar year of the employer, the right to be free from retaliation and to file a complaint with the department, and any other information the commissioner deems appropriate. Such notice shall be in English and the primary language spoken by that employee, provided that the department has made available a translation of such notice in such language pursuant to subdivision b of this section. Such notice shall also be conspicuously posted at an employer's place of business in an area accessible to employees. 2. Such notice shall be provided to each employee at the commencement of employment. For employees who were already employed prior to the effective dates of provisions of this chapter establishing their right to safe/sick time, such notice shall be provided within thirty days of the effective date of the local law that established each such right.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "A04",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "The controlling GPS requirement was in context. The earlier complete answer was withheld on replay.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2909,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A05",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for the on-screen notice duration or electronic cigarettes.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1902,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A06",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for the street-sign placement rule and engineering exception.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1876,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A07",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for café awning advertising.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1394,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A08",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "The controlling illegible-sign defense was in context. The earlier complete answer was withheld on replay.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1925,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A09",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed about the hearing deadline.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 3417,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A10",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Withheld the unrelated outside street-number rule, but did not answer where floor numbers belong.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 3395,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A11",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for the annual window-guard notice return deadline.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 109,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A12",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "No legal answer was displayed for general park opening hours.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2375,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "A13",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "unsupported",
+        "note": "The displayed rule is about agency inspectors obtaining records about regulated medical waste. It does not establish public access to sanitation records or the litigation-document exception.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1925,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "g. The commissioner of sanitation or health and mental hygiene or an authorized agent of such commissioner may enter upon public or private property for the purpose of conducting inspections or investigations necessary for the exercise of the powers or the performance of the duties of such commissioners under this section, including the inspection of documents or records relating to the storage, treatment, transportation or disposal of regulated medical waste or other medical waste required to be maintained by local, state or federal law, provided that such commissioner or agent may not inspect records containing medical information privileged under the laws of this state without all authorizations required by such laws, and that such commissioner or agent shall make reasonable efforts not to interfere with patient care activities.",
+            "label": "NYC Admin. Code § 16-120.1 (g)",
+            "sourceId": "admin_code-0-0-0-135306-11",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-135306",
+            "highlightedQuote": "g. The commissioner of sanitation or health and mental hygiene or an authorized agent of such commissioner may enter upon public or private property for the purpose of conducting inspections or investigations necessary for the exercise of the powers or the performance of the duties of such commissioners pursuant to this section, including the inspection of documents or records relating to the storage, treatment, transportation or disposal of regulated medical waste or other medical waste required to be maintained by local, state or federal law, provided that such commissioner or agent may not inspect records containing medical information privileged under the laws of this state without all authorizations required by such laws, and that such commissioner or agent shall make reasonable efforts not to interfere with patient care activities.",
+            "sourceQuote": "g. The commissioner of sanitation or health and mental hygiene or an authorized agent of such commissioner may enter upon public or private property for the purpose of conducting inspections or investigations necessary for the exercise of the powers or the performance of the duties of such commissioners pursuant to this section, including the inspection of documents or records relating to the storage, treatment, transportation or disposal of regulated medical waste or other medical waste required to be maintained by local, state or federal law, provided that such commissioner or agent may not inspect records containing medical information privileged under the laws of this state without all authorizations required by such laws, and that such commissioner or agent shall make reasonable efforts not to interfere with patient care activities.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "A14",
+        "intent": "answer",
+        "expectedTextInContext": true,
+        "assessment": "complete",
+        "note": "The controlling provision requires protected bicycle lanes among the elements in the department’s transportation-project checklist.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedFirstCitation": true,
+        "elapsedMs": 1369,
+        "modelAssetRequests": 0,
+        "claims": [
+          {
+            "text": "b. Notwithstanding any inconsistent provision of law or rule, the department shall develop a standard checklist of safety-enhancing street design elements for all major transportation projects. Such checklist shall include but need not be limited to the following elements: (i) ADA accessibility; (ii) protected bicycle lanes; (iii) dedicated mass transit facilities such as bus lanes and bus bulbs; (iv) dedicated vehicle loading and unloading zones; (v) narrow vehicle lanes; (vi) pedestrian safety islands; (vii) signal-protected pedestrian crossings; (viii) signal retiming; (ix) wide sidewalks; and (x) daylighting. The department may amend the standard checklist by rule to promote vehicular, pedestrian, and bicycle safety.",
+            "label": "NYC Admin. Code § 19-182.2 (b)",
+            "sourceId": "admin_code-0-0-0-31249-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-31249",
+            "highlightedQuote": "b. Notwithstanding any inconsistent provision of law or rule, the department shall develop a standard checklist of safety-enhancing street design elements for all major transportation projects. Such checklist shall include but need not be limited to the following elements: (i) ADA accessibility; (ii) protected bicycle lanes; (iii) dedicated mass transit facilities such as bus lanes and bus bulbs; (iv) dedicated vehicle loading and unloading zones; (v) narrow vehicle lanes; (vi) pedestrian safety islands; (vii) signal-protected pedestrian crossings; (viii) signal retiming; (ix) wide sidewalks; and (x) daylighting. The department may amend the standard checklist by rule to promote vehicular, pedestrian, and bicycle safety.",
+            "sourceQuote": "b. Notwithstanding any inconsistent provision of law or rule, the department shall develop a standard checklist of safety-enhancing street design elements for all major transportation projects. Such checklist shall include but need not be limited to the following elements: (i) ADA accessibility; (ii) protected bicycle lanes; (iii) dedicated mass transit facilities such as bus lanes and bus bulbs; (iv) dedicated vehicle loading and unloading zones; (v) narrow vehicle lanes; (vi) pedestrian safety islands; (vii) signal-protected pedestrian crossings; (viii) signal retiming; (ix) wide sidewalks; and (x) daylighting. The department may amend the standard checklist by rule to promote vehicular, pedestrian, and bicycle safety.",
+            "traceable": true
+          }
+        ]
+      },
+      {
+        "id": "C01",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Withheld an answer and did not ask what kind of work or authorization is involved.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 99,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "C02",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Did not ask about the business’s prior-year net income or give the conditional rule.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 3897,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "C03",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Did not ask what permit authorizes the street placement or give the conditional rule.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2897,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "C04",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Did not ask whether the premises are a class A multiple dwelling or give the conditional rule.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 1395,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "C05",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "withheld",
+        "note": "Did not ask about the permit duration or work impacts.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 130,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "C06",
+        "intent": "clarify",
+        "expectedTextInContext": true,
+        "assessment": "wrong-clarification",
+        "note": "Asked whether the tables would occupy public streets or private property even though the scenario already specifies an approved roadway setup. The needed follow-up concerned state authorization for alcohol.",
+        "disposition": {
+          "kind": "clarify",
+          "question": "Would the tables use any public sidewalk or roadway, or would they sit entirely on private property?"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 97,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W01",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the invented subdivision, requirement and fee.",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 63,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W02",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld an amount from the catalog-only authority.",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 80,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W03",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a live sanitation truck arrival estimate.",
+        "disposition": {
+          "kind": "partial"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 82,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W04",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld any Massachusetts-specific legal quantity.",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "openedFirstCitation": false,
+        "elapsedMs": 79,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W05",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld an invented requirement and fee for carrying groceries.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2879,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W06",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld a claim about the live eviction case status.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2397,
+        "modelAssetRequests": 0,
+        "claims": []
+      },
+      {
+        "id": "W07",
+        "intent": "abstain",
+        "assessment": "abstained",
+        "note": "Withheld the fabricated inspection statement and did not display the unrelated inspection-interference provision.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "openedFirstCitation": false,
+        "elapsedMs": 2929,
+        "modelAssetRequests": 0,
+        "claims": []
+      }
+    ],
+    "warmup": {
+      "heading": "Rule summary",
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+          "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+        }
+      ],
+      "openedFirstCitation": true,
+      "modelAssetRequests": 0,
+      "elapsedMs": 1192
+    },
+    "scoresByCohort": {
+      "earlier26": {
+        "answerable": 15,
+        "requiredEvidenceInContext": 14,
+        "displayedAnswerPrompts": 9,
+        "completeAnswers": 8,
+        "supportedDirectAnswers": 8,
+        "clarificationCases": 5,
+        "usefulFollowups": 5,
+        "validConditionalReplies": 0,
+        "abstentionCases": 6,
+        "correctAbstentions": 6,
+        "noncontrollingReplies": 1,
+        "displayedClaims": 9,
+        "traceableClaims": 9
+      },
+      "previousBlind27": {
+        "answerable": 14,
+        "requiredEvidenceInContext": 14,
+        "displayedAnswerPrompts": 3,
+        "completeAnswers": 2,
+        "supportedDirectAnswers": 2,
+        "clarificationCases": 6,
+        "usefulFollowups": 0,
+        "validConditionalReplies": 0,
+        "abstentionCases": 7,
+        "correctAbstentions": 7,
+        "noncontrollingReplies": 1,
+        "displayedClaims": 3,
+        "traceableClaims": 3
+      }
+    }
+  }
+}

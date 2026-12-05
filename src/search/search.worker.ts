@@ -1,7 +1,8 @@
 import { LegalSearch, searchLanguage, type RankedPassage } from './retrieval';
 import { LegalCatalog } from './catalog';
+import { parseCitationLookup } from './citations';
 import { assessEvidence } from './evidence';
-import type { CatalogRecord, CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
+import type { AnswerDisposition, CatalogRecord, CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
 
 const scope = self as DedicatedWorkerGlobalScope;
 const base = new URL(`${import.meta.env.BASE_URL}data/`, scope.location.origin);
@@ -61,9 +62,11 @@ function getCatalog(manifest: CorpusManifest) {
   return catalogRequest.catch(() => undefined);
 }
 
-async function search(id: number, query: string) {
+async function search(id: number, query: string, saveData = false) {
   try {
     const manifest = await getManifest();
+    const lookup = parseCitationLookup(query);
+    const citationCatalog = lookup ? getCatalog(manifest) : undefined;
     searchRequest ??= loadAsset(manifest.passages).then(async (response) => {
       const passages: Passage[] = await response.json();
       if (passages.length !== manifest.passageCount) throw new Error('Corpus manifest does not match the passages.');
@@ -77,12 +80,28 @@ async function search(id: number, query: string) {
     if (id !== latestSearch) return;
     post({ type: 'metadata', metadata: manifest });
     const exact = index.citation(query);
+    if (exact && !lookup) {
+      await publish(exact.slice(0, limit), 'exact', undefined, saveData);
+      return;
+    }
     if (exact) {
-      const references = exact.length ? undefined : (await getCatalog(manifest))?.exact(query);
-      if (id === latestSearch) post({ type: 'results', id, hits: exact.slice(0, limit), done: true, mode: 'exact', evidence: exact.length > 0, references, canAnswer: false });
+      const hits = exact.slice(0, limit);
+      const shown = new Set(hits.map(({ passage }) => `${passage.corpusId}:${passage.sourceId}`));
+      const catalog = await (citationCatalog ?? (hits.length ? undefined : getCatalog(manifest)));
+      const references = catalog?.exact(query, shown);
+      const subdivision = lookup?.subdivision;
+      const ambiguous = shown.size + (references?.length ?? 0) > 1;
+      const notice = ambiguous ? 'Several laws use this citation. Choose the book or Rules title below.'
+        : subdivision && hits.length && !hits.some(({ passage }) => passage.subdivision?.toLowerCase().startsWith(subdivision))
+          ? 'This snapshot has no separate passage for that subdivision. Open the publisher’s text to read the complete section.' : undefined;
+      if (id === latestSearch) post({ type: 'results', id, hits, done: true, mode: 'exact', evidence: hits.length > 0, references, canAnswer: false, notice });
       return;
     }
     const keyword = index.keyword(query, limit);
+    if (saveData) {
+      await publish(keyword, 'keyword', 'Data Saver is on. Using keyword search and available rule summaries.', true);
+      return;
+    }
     post({ type: 'results', id, hits: keyword, done: false, mode: 'keyword', evidence: false });
 
     async function refine() {
@@ -108,11 +127,23 @@ async function search(id: number, query: string) {
       }
     }
 
-    async function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword', notice?: string) {
+    async function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword' | 'exact', notice?: string, dataSaver = false) {
       const ranked = hits.map(hit => hit.passage);
-      const { evidence, related, canAnswer } = assessEvidence(query, hits, corpusPassages);
-      const references = canAnswer ? undefined : (await getCatalog(manifest))?.titles(query, ranked);
-      if (id === latestSearch) post({ type: 'results', id, hits, done: true, mode, evidence, related, references, canAnswer, notice });
+      const assessment = assessEvidence(query, hits, corpusPassages);
+      const { evidence, related, plan } = assessment;
+      const explicitAbstention = plan?.kind === 'abstain';
+      const citationOnly = explicitAbstention && plan.allowCitationLink;
+      const eligible = assessment.canAnswer && (!dataSaver || plan?.kind === 'direct');
+      const catalog = mode === 'exact' || citationOnly || (!eligible && !explicitAbstention) ? await getCatalog(manifest) : undefined;
+      const shown = new Set(ranked.map(passage => `${passage.corpusId}:${passage.sourceId}`));
+      const references = mode === 'exact' || citationOnly ? catalog?.exact(query, explicitAbstention ? undefined : shown) : catalog?.titles(query, ranked);
+      const clarify = mode === 'exact' && !explicitAbstention && references?.length
+        ? { kind: 'clarify' as const, question: 'More than one law uses this citation. Which book or Rules title did you mean?' }
+        : plan?.kind === 'clarify' && evidence ? plan : undefined;
+      const canAnswer = eligible && !clarify;
+      const disposition: AnswerDisposition = clarify ?? { kind: canAnswer ? 'answer' : evidence ? 'partial' : 'insufficient' };
+      if (id === latestSearch) post({ type: 'results', id, hits: explicitAbstention ? [] : hits, done: true, mode: citationOnly ? 'exact' : mode,
+        evidence, related: explicitAbstention ? [] : related, references, canAnswer, notice, disposition });
     }
 
     semanticQueue = semanticQueue.then(refine);
@@ -126,6 +157,6 @@ scope.onmessage = ({ data }: MessageEvent<SearchRequest>) => {
     void getManifest().then((metadata) => post({ type: 'metadata', metadata })).catch(() => post({ type: 'metadata-error' }));
   } else {
     latestSearch = data.id;
-    void search(data.id, data.query);
+    void search(data.id, data.query, data.saveData);
   }
 };

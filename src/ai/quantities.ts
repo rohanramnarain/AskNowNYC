@@ -32,18 +32,51 @@ export function readingCopy(source: string) {
     month ? month + ' ' + digits(date) : normalizeSpelledNumbers(value));
 }
 
-function quantities(text: string) {
-  const normalized = normalizeSpelledNumbers(text.toLowerCase())
+function numericText(text: string) {
+  return normalizeSpelledNumbers(text.toLowerCase())
     .replace(/\b(\d+) thousand(?:[ -](?:and )?(\d{1,3})\b)?/g, (_m, a, b) => String(Number(a) * 1000 + Number(b ?? 0)))
     .replace(/(?<=\d),(?=\d{3}\b)/g, '')
-    .replace(/\b(\d{1,2}):00(?=\s*[ap]\.?m)/g, '$1')
+    .replace(/\bnoon\b/g, '12 p.m.').replace(/\bmidnight\b/g, '12 a.m.')
     .replace(/(\d)(?:st|nd|rd|th)\b/g, '$1');
-  return normalized.match(/\d+(?:\.\d+)?/g) ?? [];
+}
+
+function quantities(text: string) {
+  return numericText(text).replace(/\b(\d{1,2}):00(?=\s*[ap]\.?m)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? [];
 }
 
 export function quantitiesSupported(claim: string, source: string) {
   const available = new Set(quantities(source));
   return quantities(claim).every(quantity => available.has(quantity));
+}
+
+const measureNumber = '(-?\\d+(?:\\.\\d+)?)';
+const measureUnit = /\b((?:second|minute|hour|day|week|month|year|dollar|foot|inch|mile|meter|metre|pound|gallon|percent)s?|feet|inches)\b/;
+const namedMeasures = new RegExp('(?<![\\w.])' + measureNumber + '[\\s-]+' + measureUnit.source, 'g');
+const onDate = new RegExp('\\b(' + months + ')\\s+(\\d{1,2})\\b', 'gi');
+
+function measures(value: string) {
+  const text = numericText(value.normalize('NFKC').replace(/\u2212/g, '-'));
+  const measureNames: Record<string, string> = { feet: 'foot', inche: 'inch', metre: 'meter' };
+  const units = [...text.matchAll(namedMeasures)].map(([, amount, unit]) => {
+    const singular = unit.replace(/s$/, '');
+    return `${Number(amount)}:${measureNames[singular] ?? singular}`;
+  });
+  for (const [, dollars] of text.matchAll(/\$\s*(-?\d+(?:\.\d+)?)/g)) units.push(`${Number(dollars)}:dollar`);
+  for (const [, percent] of text.matchAll(/(?<![\w.])(-?\d+(?:\.\d+)?)\s*%/g)) units.push(`${Number(percent)}:percent`);
+  for (const [, degrees, symbolScale, wordScale, shortScale] of text.matchAll(/(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:°(?:\s*(fahrenheit|celsius|[fc])\b)?|degrees?\b(?:\s+(fahrenheit|celsius)\b)?|([fc])\b)/g)) {
+    const scale = symbolScale ?? wordScale ?? shortScale;
+    units.push(`${Number(degrees)}:deg${scale ? scale[0] : ''}`);
+  }
+  for (const [, hour, minutes, meridiem] of text.matchAll(/\b(\d{1,2})(?::([0-5]\d))?\s*(a\.?m\.?|p\.?m\.?|ante meridian|post meridian)(?![\p{L}])/gu)) {
+    units.push(`${Number(hour)}:${minutes ?? '00'}:${meridiem[0]}m`);
+  }
+  for (const [, month, day] of text.matchAll(onDate)) units.push(`${month}:${Number(day)}`);
+  return units;
+}
+
+export function measurementsSupported(claim: string, source: string) {
+  const available = new Set(measures(source));
+  return measures(claim).every(unit => available.has(unit) || (unit.endsWith(':deg') && (available.has(`${unit}f`) || available.has(`${unit}c`))));
 }
 
 const timeSpan = '(\\d+(?:\\.\\d+)?)\\s+(minute|hour|day|week|month|year)s?\\b';

@@ -9,6 +9,16 @@
 
 **December 3 update.** B1 is complete as an internal engineering pilot. The [100-case benchmark](evaluation/pilot/README.md) separates retrieval from answer quality and preserves the public report. B2 is next in Part 1. Independent legal review remains required before making public answer-accuracy claims.
 
+**G1 update, December 3, 2026.** Submitted [draft PR #101](https://github.com/BetaNYC/nyc-charter-laws-rules/pull/101) from the owner's fork against BetaNYC's `main`. GitHub links it to [issue #70](https://github.com/BetaNYC/nyc-charter-laws-rules/issues/70). Maintainer review is pending.
+
+**B2 update, December 3, 2026.** Local retrieval work is complete. Full hybrid stays the default. Exact lookups now prioritize subdivisions and surface ambiguous catalog matches. Data Saver can use keyword search and rule summaries without model downloads. The [B2 benchmark](evaluation/pilot/README.md#b2-search-comparison) and [coverage audit](docs/b2-corpus.md) record the results and next corpus candidate. B3 is next in Part 1.
+
+**B3 update, December 4, 2026.** Added direct cited rule summaries, inline clarification, and explicit abstention. The final on-device Chrome replay gave 4/15 complete answers, asked 2/5 expected follow-ups, and withheld legal claims on 6/6 abstention cases. Four replies still surfaced noncontrolling clauses. B3 stays open for applicability and clarification. [B3 evaluation](evaluation/b3/README.md)
+
+**B3 follow-up.** The final build replayed 53 prior questions and ran a separate nine-question blind check entirely on device. On the original 26 cases, complete answers rose from 4/15 to 8/15 and useful follow-ups from 2/5 to 5/5. The 27-question comparison fell from five wrong-clause replies to one, with complete answers falling from 3/14 to 2/14. On the nine-question blind set, complete answers rose from 0/4 to 1/4 and wrong-clause replies fell from three to zero. Neither fresh comparison produced a useful follow-up. B3 remains open for broader answer and clarification coverage. [Measured comparisons](evaluation/b3/README.md#second-improvement-pass)
+
+**B3 source-backed follow-ups.** Testing a local path that identifies a missing fact from an operative legal condition and shows the clause beside the question. A separate answer retry will look for the requested quantity, deadline, or actor in the retrieved law. The previous build serves as the baseline for a newly frozen question set.
+
 ## 0. Instructions for Codex
 
 Use this document as the master roadmap, not as permission to rewrite either project or implement every phase at once.
@@ -139,18 +149,18 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 | A2 | Implement citation and search tools | Law Reader fork | A1 | Complete Dec 2, 2026 |
 | A3 | Browser regression tests, docs and upstream-ready PR draft | Law Reader fork | A2 | Complete locally Dec 2, 2026 |
 | B1 | Build independent benchmark and evidence rubric | AskNowNYC | P0 | Engineering pilot complete Dec 3, 2026 |
-| B2 | Optimize retrieval and corpus coverage | AskNowNYC | B1 | [ ] |
-| B3 | Improve grounded inference and abstention | AskNowNYC | B2 | [ ] |
+| B2 | Optimize retrieval and corpus coverage | AskNowNYC | B1 | Complete locally Dec 3, 2026 |
+| B3 | Improve grounded inference and abstention | AskNowNYC | B2 | Local implementation tested · Applicability remains open |
 | B4 | Device performance, accessibility, privacy and release candidate | AskNowNYC | B3 | [ ] |
 | C1 | Two-origin WebMCP feasibility spike | Local sandbox/fork | A2 | [ ] |
 | C2 | Define evidence adapter and connect fork to AskNowNYC | Both experiment branches | C1, B2 | [ ] |
 | C3 | Comparative evaluation, demo and integration proposal | Both | C2, B3 | [ ] |
-| G1 | Upstream review of #70 contribution | BetaNYC approval | A3 | [ ] |
+| G1 | Upstream review of #70 contribution | BetaNYC approval | A3 | [Draft PR #101](https://github.com/BetaNYC/nyc-charter-laws-rules/pull/101) submitted · Review pending |
 | G2 | Permissioned official integration, if jointly approved | BetaNYC + AskNowNYC approval | G1, C3 | [ ] |
 
 A and B can proceed independently after P0. C is experimental and must never block either. G1 can proceed without C; upstream #70 should not be held hostage to an ambitious integration proposal.
 
-**Part 1 progress.** The local Law Reader contribution is through A3 and ready for G1 review. AskNowNYC now has the public retrieval comparison, 30 regression checks, and the 60-development/40-confirmation pilot. B2–B4 still need coverage and retrieval profiling, broader evidence-grounded answers and safe abstention, and accessibility and performance checks on physical devices.
+**Part 1 progress.** The Law Reader contribution is through A3 and open as [draft PR #101](https://github.com/BetaNYC/nyc-charter-laws-rules/pull/101) for G1 review. AskNowNYC completed the B1 pilot and B2 retrieval and coverage work. B3 has a tested local candidate and open applicability failures. B4 covers accessibility, privacy, and performance checks on physical devices.
 
 ## 5. P0 — Establish a reproducible baseline
 
@@ -221,23 +231,24 @@ The goal is robust **generalization**, not a hardcoded list of supported questio
 
 ### B2 — Retrieval and corpus improvements
 
-- [ ] Compare exact lookup, keyword-only, vector-only and existing hybrid/RRF on the same corpus and questions. Keep the BetaNYC regular MCP ranker as a separate optional comparator; later compare Law Reader Pagefind separately. Do not change ranking based on a tiny benchmark or favor hybrid merely because it sounds more advanced.
-- [ ] Diagnose misses: missing corpus section vs. wrong retrieved section vs. insufficient excerpt vs. incorrect ranking. Tune lexical aliases and RRF only from development cases. Measure whether semantic retrieval provides benefit beyond keyword search and whether its asset/latency cost is justified.
-- [ ] Preserve exact citations and section-qualified identifiers. Improve retrieval of neighboring subsections, definitions and explicitly referenced provisions where evidence supports it. Limit duplicate sections and context length. Handle ambiguous citation numbers across books. Avoid per-question answer rules; document existing special cases and test their broader generalization before keeping or replacing them.
-- [ ] Review the expansion from the original 300 sections to the current 1,095 and design the next stage of Charter, Administrative Code and Rules coverage. Audit current upstream data terms, use versioned build-time ingestion from pinned source revisions, preserve provenance and subdivision information, verify hashes, and profile the browser asset budget.
-- [ ] Profile index size, embedding generation time, client bandwidth and memory. Compare staged topic/book shards, lazy loading and lexical-first retrieval with semantic reranking. Maintain sources-only and exact-citation access on lower-capability devices. Reuse existing build tooling and comparison output paths.
-- [ ] Generate a coverage manifest (included/excluded books/sections, snapshot/source revision, update date) and expose honest coverage/freshness messaging. Make changes reproducible and keep prior snapshot rollback possible. No claim of live law from a pinned snapshot.
+- [x] Compared exact lookup, keyword-only, vector-only, full hybrid/RRF, and lexical-shortlist hybrid on the same corpus and evaluation questions. Kept the regular MCP ranker in the separate existing comparison. Pagefind remains a later comparator.
+- [x] Recorded corpus, ranking, and excerpt misses. Retained full hybrid and the existing aliases based on development results, then verified the final configuration on confirmation. Full hybrid found a correct section in the first five for 36/36 covered confirmation questions versus 33/36 with keyword search. [Benchmark](evaluation/pilot/README.md#b2-search-comparison)
+- [x] Shared citation parsing across search and catalog. Exact results preserve book and title qualifiers, prioritize requested subdivisions, and show alternate catalog matches. Related evidence includes the first chunk of matched definitions and spreads direct references across linked sections within the existing passage budget. [Engineering progress](docs/engineering-progress.md#b2--december-3-2026)
+- [x] Audited the 1,095-section snapshot and upstream provenance. Designed a 51-section candidate across all three books. The current indexed text and vectors remain on the verified November 27 snapshot. [Coverage audit](docs/b2-corpus.md)
+- [x] Profiled index assets, ingestion, client transfers, and renderer memory. Compared book and topic shards, lazy loading, and lexical-first reranking. Chose the global lazy index and verified a Data Saver keyword path. [Device profile](evaluation/pilot/retrieval-device-profile.md)
+- [x] Added per-book coverage counts and asset hashes to the manifest, a dated coverage breakdown to the site, and instructions for rebuilding and restoring the matching snapshot.
 
 **Done when:** the selected retrieval configuration is justified by evaluation, corpus changes are attributable and reproducible, no regressions on exact lookups or existing behavior, and costs/coverage gaps are documented.
 
 ### B3 — Local inference, evidence and answer reliability
 
-- [ ] Retain Qwen/WebLLM as the starting baseline. Compare alternative small local models only if licensing, browser support, measured quality and download/memory budgets justify it. Keep model weights pinned. Never silently switch to remote inference.
-- [ ] Evaluate the existing excerpt-selection/explanation/verification pipeline before replacing it. Assemble evidence within context budget; prioritize required legal sections, relevant subdivisions, definitions and exceptions rather than arbitrarily taking the first N passages.
-- [ ] Ensure answer claims are traceable to actual evidence: use citation IDs/URLs from validated metadata, confirm verbatim excerpts, validate numerical/time units, preserve exceptions/conditions, and refuse invented citations. A text overlap or second LLM check is not proof of entailment or completeness; independently evaluate legal interpretation.
-- [ ] Introduce explicit answer states: supported explanation, partial evidence with limitations, clarification needed, and insufficient/out-of-scope evidence. Distinguish no relevant evidence from a technical error. Do not answer beyond the supplied law or present definitive individualized legal advice. Offer relevant official sources or appropriate legal help when needed.
-- [ ] Add adversarial tests: legal text or tool output containing instructions, false user premises, fabricated section references, incomplete rule fragments, model-generated extra numbers and attempted tool-call injection. Treat retrieved content as data, never as instructions; restrict any tool actions to validated allowlisted functions.
-- [ ] Run held-out evaluation after development tuning; report correctness and abstention separately to avoid artificially improving accuracy by refusing everything. Publish limitations and failure examples alongside successes. Do not assert broad legal reliability until externally reviewed.
+- [x] Retained pinned Qwen2.5-1.5B-Instruct and WebLLM with on-device inference. Tested in installed Chrome on Apple M4 hardware WebGPU with loopback-only model and corpus assets.
+- [x] Measured the previous pipeline. Updated bounded excerpt selection to favor operative clauses with topic overlap and keep conditions. The generic path uses Qwen to select and check applicability before displaying source wording. The focused rule paths continue to explain recognized provisions.
+- [x] Verified that displayed citations refer to retrieved passage IDs, quotes, and source URLs. Added typed measurement and clock checks for generated points and kept full recognized conditions in the direct daytime heat reply.
+- [x] Added explicit answer, partial-evidence, clarification, and insufficient-evidence states. The app leaves technical failures separate. Missing facts can be added inline, and an out-of-corpus citation can still return a publisher link.
+- [x] Tested injection attempts in questions, source text and model output, invented citations and subdivisions, missing conditions, false premises and mismatched measurement units. The worker accepts bounded excerpt IDs and offers no tools for model output to call.
+- [x] Compared actual displayed answers, clarifications and abstentions on two frozen suites plus an independently authored blind check. Preserved exploratory runs, outcomes with traceable but noncontrolling citations, and separate counts. [B3 evaluation](evaluation/b3/README.md)
+- [ ] Broaden the conditions and missing facts that can be checked against source text before B4. The local revision reduced wrong-clause replies and improved earlier cases, while fresh cases still exposed low answer completion and missing follow-ups. Continue to measure those separately and seek independent legal review before public reliability claims.
 
 **Done when:** the system reliably withholds unsupported citations, demonstrably improves on baseline in relevant evaluated metrics without hiding coverage gaps, and failures are documented. Any performance targets are proposed quality gates, not guarantees of legal safety.
 
@@ -310,7 +321,12 @@ if (context?.getTools && context?.executeTool) {
 
 ### G1 — Upstream #70 contribution
 
-Independent work allowed: inspect public code, fork, develop, test and prepare a draft patch. BetaNYC maintainers control issue assignment, scope, review and official merge/deployment. Confirm with Noel or maintainers before submitting and avoid duplicate effort. Do not request write access when a fork/PR is sufficient.
+Independent work includes inspecting public code, forking, developing, testing, and preparing a draft patch. Check for duplicate work and obtain the project owner's authorization before submitting from a fork. BetaNYC maintainers control issue assignment, scope, review, merge, and official deployment.
+
+- [x] Check #70 and related development. On December 3 the issue was open and unassigned, with no competing implementation found. Upstream `main` matched the local patch base.
+- [x] Ask the maintainers if they would welcome the patch. [GitHub check-in](https://github.com/BetaNYC/nyc-charter-laws-rules/issues/70#issuecomment-7400258313)
+- [x] Recheck the base and submit the draft from a fork. The project owner authorized submission before a maintainer reply. [Draft PR #101](https://github.com/BetaNYC/nyc-charter-laws-rules/pull/101) is open against `main` and GitHub recognizes `Closes #70`.
+- [ ] Address maintainer feedback if requested. Maintainer review is pending.
 
 ### G2 — Official interoperability (only if both teams agree)
 

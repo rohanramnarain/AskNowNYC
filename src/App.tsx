@@ -2,25 +2,30 @@ import { Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Search, 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ConversationReply, type Answer, type SearchRun } from './ConversationReply';
 import { ExampleQuestions } from './ExampleQuestions';
+import { conditionMatchesSource } from './ai/conditional-evidence';
 import { claimMatchesSources, type GroundedClaim } from './ai/grounding';
 import { findLawLocation, lawLocationMatchesSources } from './ai/law-location';
 import { statutoryAnswer, statutoryTopic } from './ai/statutory-answers';
+import { sourceExcerptMatches } from './ai/source-answer';
 import { useLocalModel } from './ai/useLocalModel';
 import { isCitationLookup, readMode, rememberMode, type SearchMode } from './ai/search-mode';
 import { ModePicker } from './ai/SearchControls';
 import cornerPrint from './assets/corner-print.webp';
-import type { CorpusMetadata, SearchEvent } from './search/types';
+import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
 
 function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
   return (
     <>
       <p>The prototype covers selected portions of the NYC Charter, Administrative Code, and Rules of the City of New York, including housing, parks, sanitation, traffic, noise, city government, and business. The collection is a snapshot and may omit laws, amendments, definitions, or exceptions relevant to a particular question.</p>
-      {metadata && <p>{metadata.sectionCount.toLocaleString()} sections with full text, {metadata.passageCount.toLocaleString()} passages. {metadata.catalogCount?.toLocaleString()} catalog records link to the publisher. Snapshot dated {metadata.versionDate}. Index version <code>{metadata.version}</code>.</p>}
-      {metadata && <ul className="corpus-list">{metadata.corpora.map((corpus) => <li key={corpus.id}><strong>{corpus.name}</strong> · {corpus.selectedSections} sections. {corpus.currentThrough.replace(/,$/, '.')}</li>)}</ul>}
+      {metadata && <p>{metadata.sectionCount.toLocaleString()} sections with full text across {metadata.passageCount.toLocaleString()} passages. Snapshot dated {metadata.versionDate}. Index version <code>{metadata.version}</code>.</p>}
+      {metadata?.catalogCount ? <p>The separate citation catalog links to {metadata.catalogCount.toLocaleString()} sections and headings at the publisher, including entries outside the full-text selection.</p> : null}
+      {metadata && <ul className="corpus-list">{metadata.corpora.map((corpus) => <li key={corpus.id}>
+        <strong>{corpus.name}</strong> · {corpus.selectedSections.toLocaleString()}{corpus.eligibleSections === undefined ? '' : ` of ${corpus.eligibleSections.toLocaleString()}`} sections with full text. {corpus.currentThrough.replace(/,$/, '.')}
+      </li>)}</ul>}
       <p>Source data by <a href="https://github.com/BetaNYC/nyc-charter-laws-rules" target="_blank" rel="noreferrer">BetaNYC</a>, based on the city’s law publications from <a href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview" target="_blank" rel="noreferrer">American Legal Publishing</a>.</p>
       <p>BetaNYC converted the publisher’s XML and derived citations from headings. AskNowNYC independently selected and split these sections for search. The legal accuracy of AI answers is untested.</p>
-      <p><a href={`${import.meta.env.BASE_URL}data/BETANYC-DATA-SOURCES.json`} target="_blank" rel="noreferrer">Upstream provenance</a> · <a href={`${import.meta.env.BASE_URL}data/BETANYC-LICENSE.txt`} target="_blank" rel="noreferrer">Upstream MIT license</a></p>
+      <p><a href={`${import.meta.env.BASE_URL}data/BETANYC-DATA-SOURCES.json`} target="_blank" rel="noreferrer">Upstream provenance and data-use notices</a> · <a href={`${import.meta.env.BASE_URL}data/BETANYC-LICENSE.txt`} target="_blank" rel="noreferrer">Upstream software license</a></p>
     </>
   );
 }
@@ -32,9 +37,10 @@ export function App() {
   const [run, setRun] = useState<SearchRun>();
   const [mode, setMode] = useState<SearchMode>(readMode);
   const [keepModelReady, setKeepModelReady] = useState(false);
-  const ruleTopic = run && !run.lookup && mode === 'ai' && statutoryTopic(run.question);
+  const answerAllowed = !run?.disposition || run.disposition.kind === 'answer';
+  const ruleTopic = run && !run.lookup && mode === 'ai' && answerAllowed && statutoryTopic(run.question);
   const [answer, setAnswer] = useState<Answer>();
-  const sourcePassages = run?.phase === 'done' && !run.lookup && mode === 'ai'
+  const sourcePassages = run?.phase === 'done' && !run.lookup && mode === 'ai' && answerAllowed
     ? [...run.hits.map(hit => hit.passage), ...(run.related ?? [])] : undefined;
   const rule = sourcePassages && run && ruleTopic ? statutoryAnswer(run.question, sourcePassages) : undefined;
   const location = sourcePassages && run && !ruleTopic ? findLawLocation(run.question, sourcePassages) : null;
@@ -63,7 +69,8 @@ export function App() {
       setRun((current) => {
         if (current?.id !== data.id) return current;
         if (data.type === 'error') return { ...current, phase: 'error', notice: data.message };
-        return { ...current, hits: data.hits, related: data.related, references: data.references, canAnswer: data.canAnswer, phase: data.done ? 'done' : 'semantic', mode: data.mode, evidence: data.evidence, notice: data.notice };
+        return { ...current, hits: data.hits, related: data.related, references: data.references, canAnswer: data.canAnswer,
+          phase: data.done ? 'done' : 'semantic', mode: data.mode, evidence: data.evidence, notice: data.notice, disposition: data.disposition };
       });
     };
     instance.onerror = () => {
@@ -90,7 +97,7 @@ export function App() {
     const passages = [...run.hits.map(hit => hit.passage), ...(run.related ?? [])];
     const supported = (claim: GroundedClaim) => claim.kind === 'location'
       ? lawLocationMatchesSources(claim, run.question, passages)
-      : claimMatchesSources(claim, passages);
+      : claim.kind === 'excerpt' ? sourceExcerptMatches(claim, passages) : claimMatchesSources(claim, passages);
     void engine.answer(run.question, passages, (claim) => {
       if (sequence !== answerSequence.current || !supported(claim)) return;
       setAnswer((current) => current?.status === 'streaming' ? { ...current, claims: [...current.claims, claim] } : current);
@@ -99,6 +106,9 @@ export function App() {
       if (result.status === 'answered') {
         const verified = result.claims.length > 0 && result.claims.every(supported);
         setAnswer(verified ? result : { status: 'invalid', claims: [] });
+      } else if (result.status === 'clarify') {
+        setAnswer(conditionMatchesSource(result.condition, passages)
+          ? { ...result, claims: [] } : { status: 'invalid', claims: [] });
       } else setAnswer({ status: result.status, claims: [] });
     }).catch(() => {
       if (sequence === answerSequence.current) setAnswer({ status: 'error', claims: [] });
@@ -121,7 +131,10 @@ export function App() {
     const id = ++searchSequence.current;
     setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching' });
     try {
-      getWorker().postMessage({ type: 'search', id, query });
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      const request: SearchRequest = { type: 'search', id, query };
+      if (connection?.saveData) request.saveData = true;
+      getWorker().postMessage(request);
     } catch {
       setRun(current => current && { ...current, phase: 'error', notice: 'This browser could not start the search worker. Try a browser with web worker support.' });
     }
@@ -159,6 +172,8 @@ export function App() {
   const selectedMode = model.status === 'unavailable' ? 'sources' : mode;
   const aiLabel = { checking: 'Checking AI', idle: selectedMode === 'ai' ? 'Local AI' : 'Sources only', unavailable: 'AI unavailable', loading: 'Loading local AI', ready: 'AI ready', error: 'AI unavailable' }[model.status];
   const modeHelp = ruleTopic || location ? 'This reply comes directly from the legal text.'
+    : run?.disposition?.kind === 'clarify' || answer?.status === 'clarify' ? 'Add a detail to narrow down which rule applies.'
+    : run?.disposition?.kind === 'insufficient' ? 'You can edit the question or start a new one.'
     : !run?.lookup && run?.canAnswer === false ? 'Read the matching sources for this question.'
     : model.status === 'unavailable' ? model.reason + ' You can search the sources here.'
     : selectedMode === 'sources' ? 'Search the legal text without loading the AI model.'
@@ -213,6 +228,11 @@ export function App() {
                 onRetry={() => { setAnswer(undefined); retry(); }}
                 onStop={() => { ++answerSequence.current; engine?.interrupt(); setAnswer({ status: 'stopped', claims: [] }); }}
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
+                onClarify={detail => {
+                  const more = answer?.status === 'clarify' && /^(?:yes|no)[.!]?$/i.test(detail)
+                    ? `${answer.condition.question} ${detail}` : detail;
+                  search(`${run.question}\n${more}`);
+                }}
               /> : <p className="citation-hint">Know the citation? Try <button type="button" onClick={() => search('§ 27-2029')}>§ 27-2029</button></p>}
             </div>
           </div>

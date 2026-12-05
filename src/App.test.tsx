@@ -94,6 +94,8 @@ it('identifies the two local models in About', async () => {
 
 it('opens and closes the coverage text inside the collection section', async () => {
   await mount();
+  const metadata: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+  await act(() => worker.onmessage?.({ data: { type: 'metadata', metadata } }));
   const toggle = host.querySelector<HTMLButtonElement>('.coverage-toggle')!;
   const details = host.querySelector<HTMLElement>('#' + toggle.getAttribute('aria-controls'))!;
   expect(details.hidden).toBe(true);
@@ -103,6 +105,8 @@ it('opens and closes the coverage text inside the collection section', async () 
   expect(details.hidden).toBe(false);
   expect(details.closest('aside')).toBe(toggle.closest('aside'));
   expect(details.querySelector('a')?.textContent).toBe('BetaNYC');
+  expect(details.textContent).toContain('62 of 768 sections with full text');
+  expect(details.textContent).toContain('sections and headings at the publisher');
   expect(host.querySelector('dialog[open]')).toBeNull();
 
   await act(() => toggle.click());
@@ -126,6 +130,55 @@ function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });
 }
 
+it('passes device Data Saver to the worker without changing the selected mode', async () => {
+  await mount();
+  Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
+  try {
+    await ask('Can my landlord increase the rent?');
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: 'Can my landlord increase the rent?', saveData: true });
+    expect(host.querySelector<HTMLInputElement>('input[value="ai"]')?.checked).toBe(true);
+  } finally {
+    Reflect.deleteProperty(navigator, 'connection');
+  }
+});
+
+it('asks for a missing detail in the reply and searches again with only the current question', async () => {
+  await mount();
+  await ask('Can the city issue a ticket for idling my car for two minutes?');
+  await act(() => worker.onmessage?.({ data: {
+    type: 'results', id: 1, hits: [], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
+    disposition: { kind: 'clarify', question: 'Was the vehicle next to a school, inside or next to a city park, or somewhere else?' },
+  } }));
+  expect(host.querySelector('#reply-title')?.textContent).toBe('One more detail');
+  expect(createLocalAI).not.toHaveBeenCalled();
+  const detail = host.querySelector<HTMLInputElement>('#clarification-detail')!;
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(detail, 'Next to a school.');
+    detail.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(() => detail.form?.requestSubmit());
+  expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: 'Can the city issue a ticket for idling my car for two minutes?\nNext to a school.' });
+  expect(host.querySelector('.clarification-card')).toBeNull();
+});
+
+it('distinguishes a partial source search from an abstention and leaves both out of model generation', async () => {
+  await mount();
+  await ask('What can I do?');
+  await act(() => worker.onmessage?.({ data: {
+    type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
+    disposition: { kind: 'partial' },
+  } }));
+  expect(host.querySelector('.inline-note')?.textContent).toContain('couldn’t verify a direct answer');
+  expect(host.querySelector('.source-card')).toBeTruthy();
+  await act(() => worker.onmessage?.({ data: {
+    type: 'results', id: 1, hits: [], done: true, mode: 'hybrid', evidence: false, canAnswer: false,
+    disposition: { kind: 'insufficient' },
+  } }));
+  expect(host.querySelector('.inline-note')?.textContent).toContain('don’t have enough evidence');
+  expect(host.querySelector('.source-card')).toBeNull();
+  expect(createLocalAI).not.toHaveBeenCalled();
+});
+
 function pendingModel() {
   let resolve!: (value: LocalAI) => void;
   const waiting = new Promise<LocalAI>(done => { resolve = done; });
@@ -134,6 +187,37 @@ function pendingModel() {
 }
 
 describe('local AI in the search flow', () => {
+  it('verifies the cited condition before showing a follow-up and highlights the original clause', async () => {
+    const text = 'An owner may operate the facility only if the building has automatic sprinkler protection.';
+    const law = { ...passage, text };
+    const condition = { sourceId: law.id, quote: text, condition: 'the building has automatic sprinkler protection',
+      question: 'Does the building have automatic sprinkler protection?' };
+    vi.mocked(createLocalAI).mockResolvedValue(engine);
+    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition });
+    await mount();
+    const original = 'Can I operate the facility in my building?';
+    await ask(original);
+    await act(() => publish(1, [law]));
+    expect(host.querySelector('.clarification-card')?.textContent).toContain(condition.question);
+    expect(host.querySelector('.answer-point')).toBeNull();
+    await act(() => host.querySelector<HTMLButtonElement>('.clarification-card .citation-button')!.click());
+    expect(host.querySelector('.source-card')?.hasAttribute('open')).toBe(true);
+    expect(host.querySelector('mark')?.textContent).toBe(text);
+
+    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Yes.');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(() => input.form?.requestSubmit());
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: `${original}\n${condition.question} Yes.` });
+
+    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition: { ...condition, sourceId: 'invented' } });
+    await act(() => publish(2, [law]));
+    expect(host.querySelector('.clarification-card')).toBeNull();
+    expect(host.querySelector('.answer-card')?.textContent).toContain('couldn’t verify');
+  });
+
   it('starts once for the newest eligible search and shows model progress with the sources', async () => {
     const ready = pendingModel();
     await mount();

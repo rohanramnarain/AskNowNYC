@@ -8,11 +8,23 @@ The November 27 snapshot has **1,095 sections with full text** and **5,630 passa
 
 The snow-clearing and window-guard summaries now come directly from the applicable clauses. The snow summary preserves the overnight pause and the frontage and frozen-pavement exceptions. The window-guard summary preserves the duty to honor a written request and the fire escape and required-exit exceptions. Off-leash hours, overnight apartment heat, park idling, and sidewalk shed permits and renewals also use source-backed summaries. A changed or missing clause withholds its summary. The reply can still show source text and publisher links.
 
+## December 3 retrieval update
+
+Exact citations now bring the requested subdivision to the top when it is separately indexed. When the same number refers to several laws, the reply shows the matching indexed sections and relevant publisher links. The collection panel reports full-text coverage by book. The November 27 snapshot has full text for 1,095 of the 16,694 text-bearing sections in the source indexes. See the [coverage audit and next expansion candidate](docs/b2-corpus.md).
+
+The default remains hybrid search. When the browser reports that Data Saver is on, AskNowNYC uses the keyword index and available rule summaries without starting model downloads for that question. Exact citations use the local catalog and passages without loading the semantic model or building the keyword index. [Device profile](evaluation/pilot/retrieval-device-profile.md)
+
+## December 4 answer update
+
+The reply can ask for a fact that changes which rule applies, such as where a vehicle was idling. Adding that detail runs a fresh search for the current question. When the evidence falls short, the reply can still show relevant sources or say there is too little evidence to answer. A legal citation outside the full-text selection can still lead to the publisher.
+
+Known rules with verified summaries lead with the answer and put a clickable citation beside it. In the general answer path, AskNowNYC ranks the operative clauses and uses Qwen to check the words that answer the question. The reply preserves the selected clause's subjects, requirements, conditions, and exceptions. When you flag a fact you do not know, the app can ask about it if a retrieved rule makes that fact relevant. A clause can be genuine and still be incomplete or inapplicable to a particular situation. The [B3 evaluation](evaluation/b3/README.md) records answer, clarification, and abstention outcomes separately from retrieval.
+
 ## Architecture and privacy
 
 - A local Node ingestion script checks source checksums and uses the publisher-derived subdivision structure to split legal text. Each passage retains its book, citation, source identifier, publisher link, and snapshot date. The build preserves available cross-references, provenance, and upstream license notices. These notices are available through **Sources & coverage** on the site and accompany the generated files in `public/data`.
 - The search worker matches exact citations and ranks text with MiniSearch and MiniLM. It combines the keyword and semantic results with reciprocal rank fusion. It can include additional text from a matched subdivision and direct cross-references that are present in the full-text index. The build and browser use the same pinned MiniLM model, mean pooling, and normalized embeddings. The browser falls back to keyword search if embeddings cannot load.
-- The reply uses a source-backed rule or law location where supported. A limited set of question types can use **Qwen2.5-1.5B-Instruct**, with 4-bit weights through WebLLM in a separate worker. The model uses up to 4,096 tokens and gets only the material needed for one question. The worker checks claims against their excerpts, and the interface verifies source identifiers and quoted text before showing citations. Searches outside the supported answer paths show sources. A skipped or failed check can withhold the explanation even when the correct law was retrieved.
+- The reply uses a source-backed rule summary, a citation lookup, or a request for a missing fact where appropriate. **Qwen2.5-1.5B-Instruct** runs in a separate WebLLM worker with 4-bit weights and a 4,096-token context. It selects short passages and can write a plain-English explanation for narrowly supported rules. General replies use the selected source wording with limited wording substitutions. The interface verifies every displayed citation against retrieved text. A skipped or failed check can withhold a reply even when search found the correct law.
 - **Search laws** starts the model automatically when a matching question and source support local generation. The first model load downloads about 900 MB and needs HTTPS or localhost, WebGPU, and 16-bit shader support. You can select **Sources only** to read the text. **New question** clears the previous reply and returns focus to the input. A loaded model can serve the next question with fresh context.
 - Search, rule summaries, and model inference run on the device. Hosting and model repositories serve public files. The browser caches those assets for reuse. The app has no accounts, analytics, question logs, hosted inference, or database. Questions are held in browser memory. Clicking a publisher link opens that external page.
 
@@ -38,7 +50,7 @@ npm run evaluate -- --write
 npm run build
 ```
 
-Ingestion fetches pinned legal data and model assets, verifies the source files, computes embeddings locally, and writes the versioned passage text, vectors, citation catalog, and manifest. Source and embedding assets are cached in `.cache/`. Set `ASKNOWNYC_UPSTREAM_CACHE` and `ASKNOWNYC_MODEL_CACHE` to reuse downloaded inputs. Set `ASKNOWNYC_DATA_DIR` to build into a separate output directory. Refresh the benchmark report after changing the corpus or ranking implementation.
+Ingestion fetches pinned legal data and model assets, verifies the source files, computes embeddings locally, and writes the versioned passage text, vectors, citation catalog, and manifest. Source and embedding assets are cached in `.cache/`. Set `ASKNOWNYC_UPSTREAM_CACHE` and `ASKNOWNYC_MODEL_CACHE` to reuse downloaded inputs. Set `ASKNOWNYC_DATA_DIR` to build into a separate output directory. The manifest records asset checksums and is activated after the asset files are complete. See the [rebuild and rollback steps](docs/b2-corpus.md#rebuild-and-roll-back). Refresh the benchmark report after changing the corpus or ranking implementation.
 
 ## Evaluation
 
@@ -46,7 +58,10 @@ Ingestion fetches pinned legal data and model assets, verifies the source files,
 npm test
 npm run evaluate
 npm run evaluate:new
+npm run evaluate:pilot -- --split=all
 ```
+
+The [100-question engineering pilot](evaluation/pilot/README.md) compares exact citation lookup, keyword-only search, vector-only search, full hybrid, and lexical-shortlist reranking. The runner uses cached MiniLM files with network access disabled. The pilot keeps evidence retrieval and answer quality as separate measurements.
 
 The [public retrieval comparison](https://asknownyc.web.app/search-performance/) uses the original annotated questions and the same indexed legal text across search methods. The December 1 run found all 14 in-scope targets in the top five with hybrid search. The report gives the ranked citations, denominators, and coverage gaps.
 

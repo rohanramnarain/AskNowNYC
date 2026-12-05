@@ -1,4 +1,7 @@
 import type { EvidencePassage, GroundedAnswer, GroundedClaim } from './grounding';
+import type { ConditionOption } from './conditional-evidence';
+
+export type LocalReply = GroundedAnswer | { status: 'clarify'; condition: ConditionOption };
 
 export interface ModelProgress {
   progress: number;
@@ -15,5 +18,5 @@ export type AIEvent =
   | { type: 'progress'; report: ModelProgress }
   | { type: 'ready' }
   | { type: 'claim'; id: number; claim: GroundedClaim }
-  | { type: 'answer'; id: number; answer: GroundedAnswer }
+  | { type: 'answer'; id: number; answer: LocalReply }
   | { type: 'error'; id?: number; message: string };

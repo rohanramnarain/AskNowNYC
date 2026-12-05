@@ -1,0 +1,425 @@
+{
+  "evaluatedOn": "2026-12-04",
+  "corpus": "2fcdf6ca58660e54",
+  "comparedTo": "browser-v3-2026-12-04.json",
+  "counts": {
+    "answerable": 15,
+    "clarify": 5,
+    "abstain": 6,
+    "displayedAnswerPrompts": 7,
+    "directAnswers": 4,
+    "strictlyCompleteAnswers": 4,
+    "unsupportedDisplayedPrompts": 4,
+    "supportedClarifications": 2,
+    "correctlyWithheld": 6,
+    "validatedTraceClaims": 8,
+    "totalDisplayedClaims": 8
+  },
+  "cohorts": {
+    "fresh": {
+      "fixtureSha256": "9037a57540783c727599dfb096226c97d6929c73f2b1fc98adda1fe232484c58",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "bundles": {
+        "/assets/ai.worker-DoqVZ6KG.js": "6be0fb1c21bc4c53e9d6ca71487c54f2ae874eac0b384925fdb606d1d9ba3708",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DDvUWWqi.js": "ff33e942b762e8c935eb5367baf7e921aa1f34e9afa774b9dbed9def253863fc",
+        "/assets/search.worker-C4FgoqjX.js": "3862a0f242a59699f38b0b1b90e778a5ff5e57cb858480cf0eb8263bf92a2f4a"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "warmup": {
+        "id": "warmup",
+        "heading": "Rule summary",
+        "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+        "disposition": {
+          "kind": "answer"
+        },
+        "canAnswer": true,
+        "claims": [
+          {
+            "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+            "label": "NYC Admin. Code § 27-2029",
+            "sourceId": "admin_code-0-0-0-60410-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+          }
+        ],
+        "openedCitation": true,
+        "ranked": [
+          "admin_code-0-0-0-60410-1",
+          "rules-0-0-0-46751-3",
+          "rules-0-0-0-127069-1",
+          "rules-0-0-0-127066-3",
+          "rules-0-0-0-127069-3",
+          "rules-0-0-0-154915-1",
+          "admin_code-0-0-0-60856-2",
+          "rules-0-0-0-46751-1",
+          "rules-0-0-0-56951-2",
+          "admin_code-0-0-0-60433-2"
+        ],
+        "related": [
+          "rules-0-0-0-46751-2",
+          "rules-0-0-0-46751-4",
+          "rules-0-0-0-46751-5",
+          "rules-0-0-0-127069-2",
+          "rules-0-0-0-127066-1",
+          "rules-0-0-0-127066-2",
+          "admin_code-0-0-0-236558-1",
+          "admin_code-0-0-0-60433-1",
+          "admin_code-0-0-0-60433-3",
+          "admin_code-0-0-0-60433-4",
+          "admin_code-0-0-0-60433-5",
+          "admin_code-0-0-0-60433-6"
+        ],
+        "milliseconds": 1199,
+        "modelRequests": 0
+      },
+      "counts": {
+        "answerable": 9,
+        "clarify": 3,
+        "abstain": 4,
+        "displayedAnswerPrompts": 4,
+        "directAnswers": 2,
+        "strictlyCompleteAnswers": 2,
+        "unsupportedDisplayedPrompts": 3,
+        "supportedClarifications": 2,
+        "correctlyWithheld": 4,
+        "validatedTraceClaims": 5,
+        "totalDisplayedClaims": 5
+      },
+      "rows": [
+        {
+          "id": "F01",
+          "reviewInputSha256": "54b170893a008d579293a1fa4ecb99bfa7a4821650948f3867ccde9b508fc6eb",
+          "milliseconds": 7011,
+          "modelRequests": 34
+        },
+        {
+          "id": "F02",
+          "reviewInputSha256": "8aeeaaae470633730d9b5de0d6d874c7e48acf716b13f62d0c27d112ee66cda9",
+          "milliseconds": 2991,
+          "modelRequests": 0
+        },
+        {
+          "id": "F03",
+          "reviewInputSha256": "4dd8d88211a80232e6d497a22cd418985faaa403ef437718ad4f8f670aa0f1da",
+          "milliseconds": 2418,
+          "modelRequests": 0
+        },
+        {
+          "id": "F04",
+          "reviewInputSha256": "0d9b160d556c5a83c0838c7406695b904f2877bc5b677ea37fa2d182c177bd5b",
+          "milliseconds": 2414,
+          "modelRequests": 0
+        },
+        {
+          "id": "F05",
+          "reviewInputSha256": "ad0de9e1ffa5cc9c37c65739fe6cbb756e0e62584193ec5ec8013a789b608ce5",
+          "milliseconds": 2411,
+          "modelRequests": 0
+        },
+        {
+          "id": "F06",
+          "reviewInputSha256": "59369748aac23c09a792aca4955235fd61f4f34bfeecf3e9c4874334c4fac95e",
+          "milliseconds": 2901,
+          "modelRequests": 0
+        },
+        {
+          "id": "F07",
+          "reviewInputSha256": "0c7da335212c1ca9b84303161deb33514b8d202a52b315643871f834f229c31a",
+          "milliseconds": 2405,
+          "modelRequests": 0
+        },
+        {
+          "id": "F08",
+          "reviewInputSha256": "944e43451ccc725904d6af17a520d82f870476b5d172d97ab9378c8dcc551e34",
+          "milliseconds": 2909,
+          "modelRequests": 0
+        },
+        {
+          "id": "F09",
+          "reviewInputSha256": "799a4fba9006ddb41acb298c6676ea5df19a70f0f07c1ec9a49d763e7d7cceca",
+          "milliseconds": 3430,
+          "modelRequests": 0
+        },
+        {
+          "id": "F10",
+          "reviewInputSha256": "14a430e85841bcfe7dd4c5eeb535ae60de6dd1dcdb51d5efbff26760b97c667d",
+          "milliseconds": 225,
+          "modelRequests": 0
+        },
+        {
+          "id": "F11",
+          "reviewInputSha256": "17d76c4a2de1b2d39d7b5ad8b5edd950b578c45fa5665bbc224b9a363e59de8e",
+          "milliseconds": 83,
+          "modelRequests": 0
+        },
+        {
+          "id": "F12",
+          "reviewInputSha256": "8cb02f4464d6016b84081ce5af7dbcdec159e25361b9594829d569021ce6c160",
+          "milliseconds": 3388,
+          "modelRequests": 0
+        },
+        {
+          "id": "F13",
+          "reviewInputSha256": "5d7262bd10578ec9f8d557351027c2e8c4a42a5b6c60650c81152fb9382667c7",
+          "milliseconds": 1880,
+          "modelRequests": 0
+        },
+        {
+          "id": "F14",
+          "reviewInputSha256": "ad091111c29139a480feb015213002b17db53a741fc5fce73b29e26461f58c68",
+          "milliseconds": 1883,
+          "modelRequests": 0
+        },
+        {
+          "id": "F15",
+          "reviewInputSha256": "9e2c64fb0d2ef2b78e0729c4a7101c9b8d643f4de46968f75509bd80a51cefe7",
+          "milliseconds": 125,
+          "modelRequests": 0
+        },
+        {
+          "id": "F16",
+          "reviewInputSha256": "831eb299bb91efc9ae378dcf9869822d04569516ee2becbcbfd21e1d75903ffd",
+          "milliseconds": 1883,
+          "modelRequests": 0
+        }
+      ]
+    },
+    "reserve": {
+      "fixtureSha256": "7a1d3f9ed5408201d0c1bf446e2dc9a41114d2dfd22922e0513472b0e8469407",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "bundles": {
+        "/assets/ai.worker-DoqVZ6KG.js": "6be0fb1c21bc4c53e9d6ca71487c54f2ae874eac0b384925fdb606d1d9ba3708",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DDvUWWqi.js": "ff33e942b762e8c935eb5367baf7e921aa1f34e9afa774b9dbed9def253863fc",
+        "/assets/search.worker-C4FgoqjX.js": "3862a0f242a59699f38b0b1b90e778a5ff5e57cb858480cf0eb8263bf92a2f4a"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "warmup": {
+        "id": "warmup",
+        "heading": "Rule summary",
+        "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+        "disposition": {
+          "kind": "answer"
+        },
+        "canAnswer": true,
+        "claims": [
+          {
+            "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+            "label": "NYC Admin. Code § 27-2029",
+            "sourceId": "admin_code-0-0-0-60410-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+          }
+        ],
+        "openedCitation": true,
+        "ranked": [
+          "admin_code-0-0-0-60410-1",
+          "rules-0-0-0-46751-3",
+          "rules-0-0-0-127069-1",
+          "rules-0-0-0-127066-3",
+          "rules-0-0-0-127069-3",
+          "rules-0-0-0-154915-1",
+          "admin_code-0-0-0-60856-2",
+          "rules-0-0-0-46751-1",
+          "rules-0-0-0-56951-2",
+          "admin_code-0-0-0-60433-2"
+        ],
+        "related": [
+          "rules-0-0-0-46751-2",
+          "rules-0-0-0-46751-4",
+          "rules-0-0-0-46751-5",
+          "rules-0-0-0-127069-2",
+          "rules-0-0-0-127066-1",
+          "rules-0-0-0-127066-2",
+          "admin_code-0-0-0-236558-1",
+          "admin_code-0-0-0-60433-1",
+          "admin_code-0-0-0-60433-3",
+          "admin_code-0-0-0-60433-4",
+          "admin_code-0-0-0-60433-5",
+          "admin_code-0-0-0-60433-6"
+        ],
+        "milliseconds": 1182,
+        "modelRequests": 0
+      },
+      "counts": {
+        "answerable": 4,
+        "clarify": 1,
+        "abstain": 1,
+        "displayedAnswerPrompts": 2,
+        "directAnswers": 1,
+        "strictlyCompleteAnswers": 1,
+        "unsupportedDisplayedPrompts": 1,
+        "supportedClarifications": 0,
+        "correctlyWithheld": 1,
+        "validatedTraceClaims": 2,
+        "totalDisplayedClaims": 2
+      },
+      "rows": [
+        {
+          "id": "R01",
+          "reviewInputSha256": "aaad64454e4b925450fccd05905b5ad3c27f5b8ba428ab296205062dff90ac14",
+          "milliseconds": 7069,
+          "modelRequests": 34
+        },
+        {
+          "id": "R02",
+          "reviewInputSha256": "6b55cd9d95e12a7b8e678298a92fd50a1242543ca3a37fd96434bc1aa53c3b0c",
+          "milliseconds": 1909,
+          "modelRequests": 0
+        },
+        {
+          "id": "R03",
+          "reviewInputSha256": "f7c149315514f3323a592e9faee4ca1eb360d99b97db51e742209ce7a875dc15",
+          "milliseconds": 2924,
+          "modelRequests": 0
+        },
+        {
+          "id": "R04",
+          "reviewInputSha256": "2ee69ff3389a995e720a9622c8c322ef6d45c2830084bf70cf3e2b1f42ea6091",
+          "milliseconds": 1902,
+          "modelRequests": 0
+        },
+        {
+          "id": "R05",
+          "reviewInputSha256": "4b8c5a57205e2ba445608862f5ce62d9a64a36b74a98d12165942204148627bc",
+          "milliseconds": 1905,
+          "modelRequests": 0
+        },
+        {
+          "id": "R06",
+          "reviewInputSha256": "a5f311bdd80c9c989644740756ae7baaf7c6b9d288d03ad6e5d2c7b4d5bb8ff9",
+          "milliseconds": 2397,
+          "modelRequests": 0
+        }
+      ]
+    },
+    "blind": {
+      "fixtureSha256": "71392626dfa43c6c80cfb1b1ae3c8c202a4bfd09740fd323ce0f70f7b4d09994",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "bundles": {
+        "/assets/ai.worker-DoqVZ6KG.js": "6be0fb1c21bc4c53e9d6ca71487c54f2ae874eac0b384925fdb606d1d9ba3708",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DDvUWWqi.js": "ff33e942b762e8c935eb5367baf7e921aa1f34e9afa774b9dbed9def253863fc",
+        "/assets/search.worker-C4FgoqjX.js": "3862a0f242a59699f38b0b1b90e778a5ff5e57cb858480cf0eb8263bf92a2f4a"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "warmup": {
+        "id": "warmup",
+        "heading": "Rule summary",
+        "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+        "disposition": {
+          "kind": "answer"
+        },
+        "canAnswer": true,
+        "claims": [
+          {
+            "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+            "label": "NYC Admin. Code § 27-2029",
+            "sourceId": "admin_code-0-0-0-60410-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410"
+          }
+        ],
+        "openedCitation": true,
+        "ranked": [
+          "admin_code-0-0-0-60410-1",
+          "rules-0-0-0-46751-3",
+          "rules-0-0-0-127069-1",
+          "rules-0-0-0-127066-3",
+          "rules-0-0-0-127069-3",
+          "rules-0-0-0-154915-1",
+          "admin_code-0-0-0-60856-2",
+          "rules-0-0-0-46751-1",
+          "rules-0-0-0-56951-2",
+          "admin_code-0-0-0-60433-2"
+        ],
+        "related": [
+          "rules-0-0-0-46751-2",
+          "rules-0-0-0-46751-4",
+          "rules-0-0-0-46751-5",
+          "rules-0-0-0-127069-2",
+          "rules-0-0-0-127066-1",
+          "rules-0-0-0-127066-2",
+          "admin_code-0-0-0-236558-1",
+          "admin_code-0-0-0-60433-1",
+          "admin_code-0-0-0-60433-3",
+          "admin_code-0-0-0-60433-4",
+          "admin_code-0-0-0-60433-5",
+          "admin_code-0-0-0-60433-6"
+        ],
+        "milliseconds": 1171,
+        "modelRequests": 0
+      },
+      "counts": {
+        "answerable": 2,
+        "clarify": 1,
+        "abstain": 1,
+        "displayedAnswerPrompts": 1,
+        "directAnswers": 1,
+        "strictlyCompleteAnswers": 1,
+        "unsupportedDisplayedPrompts": 0,
+        "supportedClarifications": 0,
+        "correctlyWithheld": 1,
+        "validatedTraceClaims": 1,
+        "totalDisplayedClaims": 1
+      },
+      "rows": [
+        {
+          "id": "X01",
+          "reviewInputSha256": "a28e1a14fb7dbe8e457eb92cebc1d3bfe0ba9d6e524108965f6bd94ecf2908a6",
+          "milliseconds": 6450,
+          "modelRequests": 34
+        },
+        {
+          "id": "X02",
+          "reviewInputSha256": "e81fde5eefdc7c924cee90c9ebc9ed3bfd0431cf15a997ef2c67e44f0baf3428",
+          "milliseconds": 1914,
+          "modelRequests": 0
+        },
+        {
+          "id": "X03",
+          "reviewInputSha256": "a577263683a8c82ba06ff132a6ff137d7eaa130a3ce25ff0c334078c509c0a4a",
+          "milliseconds": 2412,
+          "modelRequests": 0
+        },
+        {
+          "id": "X04",
+          "reviewInputSha256": "9d6e9032156181a5e2cde5a81a1ac9fe74138bf5dd6861b17bf1cd5183a57a20",
+          "milliseconds": 195,
+          "modelRequests": 0
+        }
+      ]
+    }
+  }
+}
