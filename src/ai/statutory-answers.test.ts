@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CorpusManifest, Passage } from '../search/types';
+import { passageCitationSubdivision } from '../search/passage-citation';
 import { planAnswer } from './answer-plan';
 import { statutoryAnswer } from './statutory-answers';
 
@@ -11,12 +12,91 @@ const snow = passages.filter(p => p.citation === '§ 16-123' && p.corpusId === '
 const window = passages.filter(p => p.citation === '§ 27-2043.1' && p.corpusId === 'admin_code');
 const parks = passages.filter(p => p.corpusId === 'rules' && p.titleNumber === '56' && ['§ 1-04', '§ 1-05'].includes(p.citation));
 const heat = passages.filter(p => p.corpusId === 'admin_code' && p.citation === '§ 27-2029');
+const driveway = passages.filter(p => p.corpusId === 'admin_code' && p.citation === '§ 19-169');
+const parkingFacility = passages.filter(p => p.corpusId === 'admin_code' && p.citation === '§ 19-169.1');
 const snowQuestion = 'How soon after a snowstorm do I have to shovel the sidewalk outside my building?';
 const windowQuestion = 'I have no children. Does my landlord have to put in window guards if I ask in writing?';
 const parkQuestion = 'What are the off-leash hours for dogs in designated NYC parks?';
 const heatQuestion = 'It is midnight and 57°F outside in January. Can my apartment be 60°F if the building has central heat?';
+const drivewayQuestion = 'An unoccupied car is blocking the entrance to the private driveway at the two-family home I own. Can a licensed towing company remove it if I sign the authorization?';
 
 describe('source-backed rule summaries', () => {
+  it.each([
+    ['Must a bookstore accept a fifty-dollar bill at the cash register?', 'can refuse a $50 bill'],
+    ['Can a food store refuse a $20 bill at checkout?', 'falls outside the denomination exception'],
+  ])('checks the bill against the denomination exception for %s', (question, expected) => {
+    const cash = passages.filter(passage => passage.citation === '§ 20-840');
+    const result = statutoryAnswer(question, cash);
+    if (result?.status !== 'answered') throw new Error('Expected the cash-denomination rule');
+    expect(result.claims[0].text).toContain(expected);
+    expect(cash.find(passage => passage.id === result.claims[0].sourceId)?.subdivision).toBe('(b)');
+    expect(statutoryAnswer(question, cash.filter(passage => passage.subdivision !== '(b)'))).toEqual({ status: 'insufficient' });
+  });
+
+  it('keeps public drinking at a permitted event separate from a blanket permission', () => {
+    const drinking = passages.filter(passage => passage.citation === '§ 10-125');
+    const known = 'Can I drink beer at a permitted block party on a public street?';
+    const uncertain = 'Can I drink beer at this block party if the organizers got a permit for it?';
+    const direct = statutoryAnswer(known, drinking);
+    const conditional = statutoryAnswer(uncertain, drinking);
+    expect(direct?.status === 'answered' && direct.claims[0].text).toMatch(/prohibition does not apply.*with a permit.*conditions of the permit/);
+    expect(conditional?.status === 'answered' && conditional.claims[0].text).toMatch(/generally prohibits.*exception.*if a permit was obtained/);
+    expect(statutoryAnswer('Can I sell beer at a permitted block party?', drinking)).toBeUndefined();
+    expect(statutoryAnswer(known, drinking.filter(passage => passage.subdivision !== '(b)'))).toEqual({ status: 'insufficient' });
+  });
+
+  it('takes the detector replacement deadline from the notice clause and cites the precise paragraph', () => {
+    const detectors = passages.filter(passage => passage.citation === '§ 27-2045');
+    const question = 'How soon must my landlord replace a defective carbon monoxide alarm in my Class A apartment?';
+    const result = statutoryAnswer(question, detectors);
+    if (result?.status !== 'answered') throw new Error('Expected the defective detector rule');
+    const [claim] = result.claims;
+    expect(claim.text).toMatch(/30 calendar days from receiving written notice.*manufacturing defect.*within one year.*occupant wasn’t at fault/);
+    const source = detectors.find(passage => passage.id === claim.sourceId)!;
+    expect(passageCitationSubdivision(source)).toBe('(b)');
+    expect(passageCitationSubdivision(source, claim.quote)).toBe('(b)(4)');
+    expect(passageCitationSubdivision(source, source.text)).toBe('(b)');
+    expect(statutoryAnswer(question.replace('Class A', 'Class B'), detectors)).toEqual({ status: 'insufficient' });
+    expect(statutoryAnswer(question, [source])).toEqual({ status: 'insufficient' });
+  });
+
+  it('gives the private-driveway notice requirement before the separate signed authorization rule', () => {
+    const result = statutoryAnswer(drivewayQuestion, [...parkingFacility, ...driveway]);
+    if (result?.status !== 'answered') throw new Error('Expected a covered driveway rule');
+    expect(result.claims.map(claim => driveway.find(p => p.id === claim.sourceId)?.subdivision)).toEqual(['(a)', '(c)']);
+    expect(result.claims[0].text).toMatch(/authorized to issue parking violations must issue and attach a notice.*parked in front of a private driveway.*blocks entry or exit.*owner or lessee.*two or fewer dwelling units.*licensed tow operator/);
+    expect(result.claims[1].text).toMatch(/signed written authorization.*vehicle must be unoccupied/i);
+    for (const { sourceId, quote } of result.claims) expect(driveway.find(p => p.id === sourceId)?.text).toContain(quote);
+  });
+
+  it.each([
+    'No person authorized to issue parking violations has issued or attached a notice.',
+    'No parking ticket was issued.',
+    'The parking violation notice was not attached.',
+  ])('gives a scoped no when the notice condition failed, as in %s', detail => {
+    const ruling = planAnswer(`${detail} ${drivewayQuestion}`, driveway.filter(p => p.subdivision === '(a)'));
+    expect(ruling).toMatchObject({
+      kind: 'direct',
+      answer: {
+        status: 'answered',
+        claims: [{
+          sourceId: driveway.find(p => p.subdivision === '(a)')!.id,
+          text: expect.stringMatching(/^No under NYC’s private-driveway towing rule if no authorized person issued and attached a parking violation notice/),
+        }],
+      },
+    });
+  });
+
+  it('withholds the driveway rule when the governing clause is unavailable or the location is different', () => {
+    expect(statutoryAnswer(drivewayQuestion, [...parkingFacility, ...driveway.filter(p => p.subdivision !== '(a)')]))
+      .toEqual({ status: 'insufficient' });
+    const notAffixed = driveway.map(p => ({ ...p, text: p.text.replace('and affixed it', 'or affixed it') }));
+    expect(statutoryAnswer(drivewayQuestion, notAffixed)).toEqual({ status: 'insufficient' });
+    expect(statutoryAnswer('Can I tow an unattended car blocking the private driveway to a paid parking garage?', driveway)).toBeUndefined();
+    expect(statutoryAnswer('Can I tow a car at my building’s parking facility before a notice is attached?', driveway)).toBeUndefined();
+    expect(statutoryAnswer('Can I tow a car parked outside my private driveway if it isn’t blocking the exit?', driveway)).toBeUndefined();
+  });
+
   it('cites the snow deadline, overnight pause, and statutory exceptions', () => {
     const result = statutoryAnswer(snowQuestion, snow);
     expect(result?.status).toBe('answered');
@@ -74,18 +154,33 @@ describe('source-backed rule summaries', () => {
     const result = planAnswer(question, parks);
     expect(result?.kind).toBe('direct');
     if (result?.kind !== 'direct' || result.answer.status !== 'answered') throw new Error('Expected a rule summary');
-    const [claim] = result.answer.claims;
+    const [claim, exclusions] = result.answer.claims;
     expect(claim.text).toMatch(/^In designated NYC park areas, dogs may go off leash from opening until 9 a\.m\. and from 9 p\.m\. until closing/);
     expect(claim.text).toMatch(/unless.*licensed.*tag.*rabies.*owner’s control/);
     const source = parks.find(passage => passage.id === claim.sourceId);
     expect(source).toMatchObject({ citation: '§ 1-04', titleNumber: '56', subdivision: '(i)(3)' });
     expect(source?.text).toContain(claim.quote);
+    expect(exclusions.text).toMatch(/playgrounds.*Parks Commissioner’s permission/);
+    expect(source?.text).toContain(exclusions.quote);
+  });
+
+  it('applies the dog-specific rule and leads with any named park exclusion', () => {
+    const cat = statutoryAnswer('What hours can I let my cat off leash in NYC parks?', parks);
+    expect(cat).toEqual({ status: 'insufficient' });
+    const playground = statutoryAnswer('Can I let my dog off leash in the playground at a NYC park at 8 a.m.?', parks);
+    expect(playground?.status).toBe('answered');
+    if (playground?.status !== 'answered') return;
+    expect(playground.claims).toHaveLength(1);
+    const [claim] = playground.claims;
+    expect(claim.text).toContain('do not let dogs enter playgrounds');
+    expect(claim.quote).toContain('shall not at any time enter any playground');
+    expect(parks.find(({ id }) => id === claim.sourceId)).toMatchObject({ citation: '§ 1-04', titleNumber: '56', subdivision: '(i)(3)' });
   });
 
   it.each([
     [heatQuestion, '60°F indoors is below the 62°F overnight minimum'],
     ['My NYC apartment is 60 degrees at 2 am in January. Is that allowed?', '60°F indoors is below the 62°F overnight minimum'],
-    ['It’s 60°F inside my apartment at midnight and 58°F outdoors. Is that legal?', '60°F indoors is below the 62°F overnight minimum'],
+    ['It’s 60°F inside my apartment at midnight and 58°F outdoors. Is that legal?', 'If it’s during heat season and central heat is required, 60°F indoors is below the 62°F overnight minimum'],
     ['At 3 a.m. in December my apartment is 63°F. Does that meet the city rule?', '63°F indoors meets the 62°F overnight minimum'],
     ['In winter, what minimum temperature must my apartment have at night?', 'At least 62°F indoors overnight'],
     ['Does the landlord still have to heat my apartment overnight if it’s 57°F outside?', 'At least 62°F indoors overnight'],
@@ -102,9 +197,25 @@ describe('source-backed rule summaries', () => {
     expect(source?.text).toContain(claim.quote);
   });
 
-  it('keeps a summer apartment reading outside the heat-season rule', () => {
-    const result = statutoryAnswer('My apartment is 60°F at midnight in July. Does the winter rule apply?', heat);
-    expect(result?.status === 'answered' && result.claims[0].text).toContain('July falls outside that period');
+  it.each([
+    'My apartment is 60°F at midnight in July. Does the winter rule apply?',
+    'The apartment is 60°F at midnight on July 5. Is that lawful?',
+    'July 5 at midnight, my apartment was 60°F. Was that enough?',
+  ])('keeps summer readings outside the heat-season rule in "%s"', question => {
+    const result = statutoryAnswer(question, heat);
+    expect(result?.status === 'answered' && result.claims[0].text).toMatch(/^July falls outside NYC’s heat season/);
+  });
+
+  it('uses the legal time window over colloquial nighttime in a temperature question', () => {
+    const result = statutoryAnswer('My apartment was 60°F last night at 9 p.m. in January. It was 50°F outside. Was that warm enough?', heat);
+    expect(result?.status === 'answered' && result.claims[0].text).toMatch(/this daytime rule calls for at least 68°F indoors/);
+  });
+
+  it.each([
+    'Do I have to put window guards on my one-family home?',
+    'Can I require a window guard in writing for a two-unit building?',
+  ])('does not apply a multiple-dwelling window-guard rule to "%s"', question => {
+    expect(statutoryAnswer(question, window)).toEqual({ status: 'insufficient' });
   });
 
   it.each([

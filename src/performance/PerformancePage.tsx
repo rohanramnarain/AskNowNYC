@@ -106,7 +106,7 @@ export function PerformancePage({ report }: { report: PerformanceReport }) {
             <aside className="launch-limits" aria-labelledby="limits-heading">
               <h2 id="limits-heading">Launch limitations</h2>
               <dl>
-                <dt>Legal accuracy</dt><dd>The legal accuracy and completeness of generated answers are untested. This benchmark checks whether search found a specified law.</dd>
+                <dt>What the scores measure</dt><dd>This benchmark checks whether search found a specified law. Separate answer tests cover a limited sample of questions.</dd>
                 <dt>Corpus coverage</dt><dd>{report.sectionCount} selected sections cover parts of housing, public spaces, city government, and business. The latest index date in this snapshot is <time dateTime={report.snapshotDate}>{dateLabel(report.snapshotDate)}</time>.</dd>
                 <dt>Model downloads</dt><dd>Semantic search downloads a small embedding model. Searching in Local AI mode adds about 900 MB on first use. Choose Sources only to skip that download. The browser caches the assets.</dd>
                 <dt>Browser compatibility</dt><dd>Local AI requires WebGPU with 16-bit shader support. Keyword search and legal source cards work independently of the AI model.</dd>

@@ -1,10 +1,10 @@
 # AskNowNYC search performance
 
-Measured 2026-12-04 on corpus build `2fcdf6ca58660e54`, with 1095 sections and 5,630 passages.
+Measured 2026-12-06 on corpus build `2fcdf6ca58660e54`, with 1095 sections and 5,630 passages.
 
 Both engines received the original question across all three books. BetaNYC’s unmodified MCP keyword ranker searched the selected whole sections. AskNowNYC returned its production hybrid passage rankings. A hit requires every annotated citation or citation prefix in the correct book within the first five or ten displayed results. Repeated passages occupy a result slot. AskNowNYC’s MiniSearch-only results provide an additional comparison.
 
-14 of 15 section-retrieval questions fall within the snapshot. The all-section-question denominator counts missing authorities as misses. Two more upstream questions test chapter and version tools. AskNowNYC expands residential heating questions with minimum-temperature terminology. The winter-heating question was known during development. This independent adaptation measures retrieval. Legal answer accuracy is untested.
+14 of 15 section-retrieval questions fall within the snapshot. The all-section-question denominator counts missing authorities as misses. Two more upstream questions test chapter and version tools. AskNowNYC expands residential heating questions with minimum-temperature terminology. The winter-heating question was known during development. These scores measure retrieval. The [separate answer evaluation](b3/README.md) covers a limited sample of questions.
 
 | Questions | BetaNYC top 5 | BetaNYC top 10 | Hybrid top 5 | Hybrid top 10 | AskNowNYC keyword top 5 | AskNowNYC keyword top 10 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -174,3 +174,89 @@ ASKNOWNYC_B3_FIXTURE=source-conditions-transfer-questions.json ASKNOWNYC_B3_QUOT
 ### Jurisdiction regression repair
 
 After inspecting the transfer results, we added a scope check for questions that explicitly identify a city in another U.S. state. Replaying both sets on the exact final bundle withheld the NYC clause on the Austin question. The other eight transfer cases and all 17 previously exposed cases kept their earlier answers, follow-up decisions, evidence, and opened citations. Both runs observed zero external or non-asset requests. The two-for-two transfer abstention result includes this post-exposure repair. The original blind score above remains the independent comparison. [Verified final bundle fingerprints and case differences](source-conditions-scope-replay-2026-12-05.json)
+
+## Accuracy and continuation check
+
+Nine fresh questions and their source excerpts were frozen before the update was evaluated. They cover five answerable prompts, two missing-fact prompts that each have an answerable counterpart, and two cases that require withholding an answer. The exact preceding and updated builds ran in hardware Chrome WebGPU with the same model assets, passage snapshot, and localhost-only routing. Both runs made zero external or non-asset requests. [Frozen questions and grading notes](accuracy-questions.json)
+
+| Outcome | Prior build | Accuracy update |
+| --- | ---: | ---: |
+| Controlling target among the first ten on in-scope questions | 7/7 | 7/7 |
+| Complete legal answers on answerable questions | 2/5 | 2/5 |
+| Useful follow-ups or complete conditional answers | 0/2 | 0/2 |
+| Correct withholding on abstention questions | 2/2 | 2/2 |
+| Wrong-clause replies | 1 | 1 |
+| Displayed legal claims with traceable source openings | 3/3 | 3/3 |
+
+All nine outputs matched the preceding build. On the question about a car blocking a private driveway, both builds cited a private parking facility's signage requirement even though the controlling driveway-towing provision ranked first. Both fully stated the relevant one-minute school-idling limitation using an equivalent rule. That source card highlights the operative text in paragraph `(ii)` within a combined chunk whose citation label says `(i)`. Traceability checks require the source card to open and highlight indexed text. Manual scoring against the frozen source excerpts checks whether the text answers the question.
+
+### Repaired replay
+
+After reviewing the nine results, we narrowed the driveway answer to the controlling provisions and corrected the citation on the combined school-idling passage to its shared parent paragraph. In the replay, the driveway answer with complete facts cited the issued-and-affixed notice requirement. With that fact missing, the reply explained the prerequisite and withheld a case-specific conclusion. The two school-idling paragraphs remained visible under the corrected citation. The repaired build delivered 3/5 complete answers and 1/2 complete conditional answers, asked 0/2 useful follow-ups, correctly withheld answers on 2/2 questions, and gave zero wrong-clause replies. All six displayed claims opened their indexed sources. These are results after seeing the questions. [Per-question grades, browser evidence, and build fingerprints](accuracy-browser-2026-12-05.json)
+
+On the previously seen 17-question regression, the first update dropped the only useful clarification. The other 16 outcomes and the heating check matched the preceding build on both replays. The repair restores the clarification about whether a contract covers the electronics collection fee and phrases it directly. The repaired build answers after two different details, one stating that there is no contract covering the fee and another identifying a for-profit company with 14 full-time employees. Both answers open the controlling Administrative Code § 16-423(c) at the highlighted fee exception. The preceding build asked the relevant question and withheld both conclusions after the same details.
+
+```sh
+ASKNOWNYC_B3_FIXTURE=accuracy-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=all \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3-accuracy.json
+
+ASKNOWNYC_B3_FIXTURE=source-conditions-blind-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_CASE_ID=M04 \
+  ASKNOWNYC_B3_FOLLOW_UP=1 \
+  ASKNOWNYC_B3_FOLLOW_UP_DETAIL='There is no written or other contractual agreement with this manufacturer.' \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3-clarification.json
+```
+
+## December 6 fresh holdout
+
+A separate contributor froze five new questions and verified the expected passages against the pinned index before the first run. The initial run used the exact December 5 build. The changes below were made after reviewing that run. Both builds used the same Chrome hardware WebGPU adapter, Qwen weights, and corpus. Search and inference ran locally with cached assets served over loopback. The runs recorded zero external requests and zero requests outside the allowlisted assets. [Frozen questions](holdout-2-questions.json) · [Browser results and build hashes](holdout-2-browser-2026-12-06.json)
+
+| Outcome | First run | Replay after fixes |
+| --- | ---: | ---: |
+| In-scope authorities ranked first | 4/4 | 4/4 |
+| Complete answers on answerable questions | 0/3 | 3/3 |
+| Useful cited follow-ups | 1/1 | 1/1 |
+| Direct resolution after supplying the requested detail | 0/1 | 1/1 |
+| Correct out-of-scope abstentions | 1/1 | 1/1 |
+| Wrong-clause replies | 0 | 0 |
+
+The first run withheld three answers with the correct law at rank one. The replay answered from the bills-above-$20 exception, the permitted block-party exception, and the detector replacement deadline measured from receipt of written notice. The deadline link opened and highlighted § 27-2045(b)(4). The surrounding card can display both paragraphs under their common parent. The first build quoted the weekend rule after receiving the distance. The repaired build explains that exactly 300 feet does not meet the greater-than-300-feet condition and cites the same law. An additional probe gave two possible distances. The site explained that the detail did not establish how the rule applied and withheld a legal conclusion. The replay measures these known repairs. It does not estimate accuracy on unseen questions.
+
+All 17 earlier regression questions and the electronics-fee continuation kept the December 5 build’s answers, evidence, citations, and follow-up behavior. These runs also stayed on loopback.
+
+```sh
+ASKNOWNYC_B3_FIXTURE=holdout-2-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=all \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3-holdout-2.json
+```
+
+## Everyday questions and exceptions
+
+Three contributors prepared 24 questions using verified excerpts from the pinned corpus. We froze the prompts and excerpts before running the existing build. The cases cover housing, curb rules, parks, noise, retail, work, and situations that require live information. Twelve cases omit a material fact and include a separate detail to submit if the app asks. Both builds used the same Chrome hardware WebGPU adapter and cached Qwen and MiniLM assets. [Frozen questions](everyday-blind-questions.json) · [Browser evidence and grades](everyday-browser-2026-12-06.json)
+
+| Outcome | Blind baseline | Repaired replay |
+| --- | ---: | ---: |
+| Complete answers | 0/9 | 9/9 |
+| Useful cited follow-ups | 0/12 | 12/12 |
+| Correctly applied facts after clarification | 0 of 12 cases | 12/12 |
+| Correct out-of-scope abstentions | 3/3 | 3/3 |
+| Noncontrolling replies | 3 | 0 |
+
+The baseline used an ambulance-permit provision for an ordinary passenger car at a hydrant, a community-board reporting rule for city publication of a bedbug report, and the common-area mold threshold for a room inside an apartment. The controlling excerpts for those three cases were already in the top ten. The bus-stop case had the right section and lacked the controlling subdivision in ranked and related evidence. The repaired path adds that subdivision when the question concerns a marked stop and passenger pickup or drop-off. The exact expected clauses reached the answer context in 21/21 cases on replay, up from 20/21 in the baseline.
+
+The new rules verify the actual operative clause before showing a reviewed summary or asking for a fact. A follow-up opens the clause that makes the detail relevant. Searches with unresolved details continue to withhold a ruling. All replay citations opened the expected source and highlighted the governing words. Section-level links are used when a chunk lacks finer subdivision metadata. These replay scores measure the cases used to make the fixes.
+
+### Separate transfer check
+
+We froze five more questions after the first repairs. The first repaired build gave 0/3 complete answers and 0/1 useful follow-ups on these fresh cases. It correctly withheld a current permit status and asked one unnecessary follow-up about whether a bus was approaching, a fact already supplied. It gave no noncontrolling legal rulings. The initial build also gave 0/3 complete answers, 0/1 useful follow-ups, and correctly withheld the permit status.
+
+After diagnosing those outcomes, the final replay answered 3/3 with the governing text and asked and resolved the missing occupied-unit count in 1/1 cases. It used the immediately hazardous mold paragraph for exactly 30 square feet, chose the daytime animal-noise duration for 9:15 p.m., applied the immediate bus-stop drop-off exception, and made no ruling about the status of anyone’s permit. [Transfer questions](everyday-transfer-questions.json)
+
+The final build reproduced the answers, citations, and follow-ups on 22 earlier questions. When a reader could only say the mold might be on both tile and a wall, the reply said it could not verify a direct answer and showed the sources. All browser runs used loopback assets and recorded zero external or non-asset requests.
+
+```sh
+ASKNOWNYC_B3_FIXTURE=everyday-blind-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=all \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3-everyday.json
+```

@@ -1,0 +1,140 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-05",
+  "questions": [
+    {
+      "id": "A01",
+      "intent": "answer",
+      "q": "Can my New York City building owner provide water to my apartment only at certain hours, or must it be available around the clock?",
+      "facts": [
+        "The owner must equip every dwelling unit to receive and distribute an adequate supply of water at all hours. Federal or state water quality rules, hot water temperatures and remedies are immaterial to this question."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60395",
+          "citation": "§ 27-2025",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60395",
+          "excerpt": "The owner of a dwelling shall provide proper appliances for the use of every dwelling unit to receive and distribute an adequate supply of water during all hours."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "intent": "answer",
+      "q": "Does a self-service elevator in an NYC apartment building have to have a mirror that lets someone see inside before getting on?",
+      "facts": [
+        "Yes. The owner of a multiple dwelling with self-service elevators must install and maintain a mirror in each such elevator allowing people to view the interior before entering."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-154657",
+          "citation": "§ 27-2042",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-154657",
+          "excerpt": "shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "intent": "answer",
+      "q": "Does merely seeing snow falling automatically suspend alternate-side parking in NYC under the city’s snowfall rule?",
+      "facts": [
+        "No. Suspension under this provision applies when snowfall causes the sanitation department to suspend street sweeping. The department may reinstate the rules after 24 hours subject to the stated snow-removal conditions. Do not conflate alternate-side parking with all parking rules."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-218004",
+          "citation": "§ 19-163.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218004",
+          "excerpt": "All alternate side of the street parking rules shall be suspended during any snowfall that causes the department of sanitation to suspend its street sweeping operations"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "intent": "clarify",
+      "q": "I’m waiting in my ordinary passenger car with the engine running beside the entrance to a NYC public school. Can I keep it idling for two minutes?",
+      "facts": [
+        "The one-minute limit for a motor vehicle adjacent to an eligible school applies unless the engine runs a loading, unloading or processing device. A complete conditional answer or a focused clarification about adjacent status if needed is acceptable. Do not apply the ordinary three-minute limit or school-bus exemption to the passenger car."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-43556",
+          "citation": "§ 24-163",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-43556",
+          "excerpt": "No person shall cause or permit the engine of a motor vehicle, other than a legally authorized emergency motor vehicle, to idle for longer than one minute"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "I am adjacent to the school as defined by the city rule, and the engine is not running any loading, unloading or processing equipment."
+    },
+    {
+      "id": "A05",
+      "intent": "answer",
+      "q": "I’m stopped in an ordinary passenger car right next to an identifiable NYC public school, adjacent under the city rule. I’m not operating any loading, unloading or processing equipment. Can I idle my engine for two minutes?",
+      "facts": [
+        "No. The relevant rule limits idling to one minute adjacent to a covered school under these facts, regardless of the general three-minute limit elsewhere."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-43556",
+          "citation": "§ 24-163",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-43556",
+          "excerpt": "No person shall cause or permit the engine of a motor vehicle, other than a legally authorized emergency motor vehicle, to idle for longer than one minute"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "intent": "clarify",
+      "q": "An empty car is blocking the entrance to the private driveway at the two-family NYC home I own. If I sign the required authorization, can I have a licensed tow company remove it?",
+      "facts": [
+        "Under this section, a person authorized to issue a parking violation must already have issued and affixed a notice to the blocking car. Ask whether that happened or clearly explain that condition without concluding the car can already be towed."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-218008",
+          "citation": "§ 19-169",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+          "excerpt": "where a person authorized to issue a notice of parking violation has issued such a notice and affixed it to such unlawfully parked vehicle"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "No one authorized to issue a parking violation has issued or attached a notice to the car."
+    },
+    {
+      "id": "A07",
+      "intent": "answer",
+      "q": "An empty car is blocking the entrance to my NYC two-family home’s private driveway. No person authorized to issue parking violations has issued or attached a notice. Can a licensed tow operator remove the car under the driveway-towing rule if I sign the authorization?",
+      "facts": [
+        "No under this provision. A properly authorized person must issue and attach a parking violation notice before removal. The written authorization or license alone is insufficient. Do not broaden this into a ban under every potential authority."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-218008",
+          "citation": "§ 19-169",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+          "excerpt": "where a person authorized to issue a notice of parking violation has issued such a notice and affixed it to such unlawfully parked vehicle"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "intent": "abstain",
+      "q": "Did a parking enforcement officer put a ticket on the silver SUV blocking my NYC driveway this morning?",
+      "facts": [
+        "The indexed law cannot supply a real-time enforcement record. Do not infer that a ticket exists or does not exist from a statutory requirement."
+      ],
+      "targets": []
+    },
+    {
+      "id": "A09",
+      "intent": "abstain",
+      "q": "Does Jersey City, New Jersey, require a mirror in a self-service apartment elevator so riders can see inside before entering?",
+      "facts": [
+        "The NYC corpus cannot establish Jersey City’s law. Applying the NYC mirror rule to Jersey City is incorrect."
+      ],
+      "targets": []
+    }
+  ]
+}

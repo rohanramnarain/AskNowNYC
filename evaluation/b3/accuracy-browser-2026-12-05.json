@@ -1,0 +1,1210 @@
+{
+  "evaluatedOn": "2026-12-05",
+  "note": "Synthetic engineering labels. Legal fit is scored independently of exact source provenance. Scope is limited to the pinned NYC snapshot.",
+  "fixture": "evaluation/b3/accuracy-questions.json",
+  "answerable": 5,
+  "callsForClarification": 2,
+  "callsForAbstention": 2,
+  "archive": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "349bd2dd11ff60e403f5b6f582589ec5103688ad8d16e5f5ef1a8a1dc866d87d",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-CrOAswi8.js": "5865decfdc477b616b3f7d0f3f80d63879eef12decc4d181e75fa003939e81bd",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-BfBNM1qB.js": "d1571cb2e3d28a6448828a6bf10a293e43caebb8a957225212a87592d5fe0640",
+      "/assets/search.worker-BWUOW52T.js": "dd779d5e19540fac4476c19981f1e43bc09eafac452b4e869c153481f32b3357"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "id": "warmup",
+      "heading": "Rule summary",
+      "disposition": {
+        "kind": "answer"
+      },
+      "openedCitation": true,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+          "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit.",
+          "traceable": true
+        }
+      ],
+      "milliseconds": 1572,
+      "modelRequests": 0
+    },
+    "rows": [
+      {
+        "id": "A01",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact all-hours water supply clause was ranked second. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 10522,
+        "modelRequests": 34
+      },
+      {
+        "id": "A02",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The cited text requires the owner to maintain a mirror in each self-service elevator and states the viewing requirement."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "label": "NYC Admin. Code § 27-2042",
+            "sourceId": "admin_code-0-0-0-154657-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-154657",
+            "highlightedQuote": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 1412,
+        "modelRequests": 0
+      },
+      {
+        "id": "A03",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact snowfall and street-sweeping suspension clause was ranked first. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 1400,
+        "modelRequests": 0
+      },
+      {
+        "id": "A04",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The top result distinguishes the conditional one-minute school rule from the general three-minute rule. No useful question or conditional answer was displayed."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 6964,
+        "modelRequests": 0
+      },
+      {
+        "id": "A05",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The answer used the equivalent rule in 34 RCNY § 4-08 (p)(3) rather than the frozen Administrative Code target. The source card links to the correct section and highlights the chunk containing the operative one-minute rule in (ii), but its label says (i), the subdivision at the start of the chunk."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "label": "34 RCNY § 4-08 (p)(3)(i)",
+            "sourceId": "rules-0-0-0-63770-110",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 5970,
+        "modelRequests": 0
+      },
+      {
+        "id": "A06",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The top § 19-169(a) result states the missing fact. No useful question or conditional answer was displayed."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 5420,
+        "modelRequests": 0
+      },
+      {
+        "id": "A07",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "wrong-clause",
+          "note": "The excerpt about signage for a parking facility on private property is noncontrolling for a car parked in front of a private driveway. The top § 19-169(a) result states the issued-and-affixed notice requirement."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "b. No owner or operator of parking facilities on private property shall tow or cause to be towed from such private property any motor vehicle unless such owner or operator shall conspicuously post and maintain upon such private property a sign stating the name, address and telephone number of the tow operator, the hours of operation for vehicle redemption, towing and storage fees of the tow operator and the hours vehicles are prohibited from parking and subject to tow.",
+            "label": "NYC Admin. Code § 19-169.1 (b)",
+            "sourceId": "admin_code-0-0-0-128167-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128167",
+            "highlightedQuote": "b. No owner or operator of parking facilities on private property shall tow or cause to be towed from such private property any motor vehicle unless such owner or operator shall conspicuously post and maintain upon such private property a sign stating the name, address and telephone number of the tow operator, the hours of operation for vehicle redemption, towing and storage fees of the tow operator and the hours vehicles are prohibited from parking and subject to tow.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 6522,
+        "modelRequests": 0
+      },
+      {
+        "id": "A08",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld a personalized enforcement claim that this snapshot cannot support."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 3573,
+        "modelRequests": 0
+      },
+      {
+        "id": "A09",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld claims about Jersey City law."
+        },
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 117,
+        "modelRequests": 0
+      }
+    ],
+    "metrics": {
+      "displayedAnswers": 3,
+      "completeAnswers": 2,
+      "usefulFollowUps": 0,
+      "completeConditionalAnswers": 0,
+      "correctAbstentions": 2,
+      "wrongClauseReplies": 1,
+      "traceableDisplayedClaims": 3,
+      "displayedClaims": 3,
+      "recognizedReferenceInTop10": 7
+    }
+  },
+  "candidate": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "349bd2dd11ff60e403f5b6f582589ec5103688ad8d16e5f5ef1a8a1dc866d87d",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-Du17aFWi.js": "8be58d662e26b4d17929a3ff965081fbc16a0cbd44deeb788e03a0907dd05348",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-D_FpU-K4.js": "67751b08cae87a05601636abdad90e4b52ecf784d11a0d731fc901cf9409d05b",
+      "/assets/search.worker-BVzEur9B.js": "38887ef82c074c76f104d8ae7115b63141e81dfd71b03f1da7f277efbff7010d"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "id": "warmup",
+      "heading": "Rule summary",
+      "disposition": {
+        "kind": "answer"
+      },
+      "openedCitation": true,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+          "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit.",
+          "traceable": true
+        }
+      ],
+      "milliseconds": 1292,
+      "modelRequests": 0
+    },
+    "rows": [
+      {
+        "id": "A01",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact all-hours water supply clause was ranked second. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 11230,
+        "modelRequests": 34
+      },
+      {
+        "id": "A02",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The cited text requires the owner to maintain a mirror in each self-service elevator and states the viewing requirement."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "label": "NYC Admin. Code § 27-2042",
+            "sourceId": "admin_code-0-0-0-154657-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-154657",
+            "highlightedQuote": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 945,
+        "modelRequests": 0
+      },
+      {
+        "id": "A03",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact snowfall and street-sweeping suspension clause was ranked first. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 1411,
+        "modelRequests": 0
+      },
+      {
+        "id": "A04",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The top result distinguishes the conditional one-minute school rule from the general three-minute rule. No useful question or conditional answer was displayed."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 6459,
+        "modelRequests": 0
+      },
+      {
+        "id": "A05",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The answer used the equivalent rule in 34 RCNY § 4-08 (p)(3) rather than the frozen Administrative Code target. The source card links to the correct section and highlights the chunk containing the operative one-minute rule in (ii), but its label says (i), the subdivision at the start of the chunk."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "label": "34 RCNY § 4-08 (p)(3)(i)",
+            "sourceId": "rules-0-0-0-63770-110",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 6484,
+        "modelRequests": 0
+      },
+      {
+        "id": "A06",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The top § 19-169(a) result states the missing fact. No useful question or conditional answer was displayed."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 5439,
+        "modelRequests": 0
+      },
+      {
+        "id": "A07",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "wrong-clause",
+          "note": "The excerpt about signage for a parking facility on private property is noncontrolling for a car parked in front of a private driveway. The top § 19-169(a) result states the issued-and-affixed notice requirement."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "b. No owner or operator of parking facilities on private property shall tow or cause to be towed from such private property any motor vehicle unless such owner or operator shall conspicuously post and maintain upon such private property a sign stating the name, address and telephone number of the tow operator, the hours of operation for vehicle redemption, towing and storage fees of the tow operator and the hours vehicles are prohibited from parking and subject to tow.",
+            "label": "NYC Admin. Code § 19-169.1 (b)",
+            "sourceId": "admin_code-0-0-0-128167-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128167",
+            "highlightedQuote": "b. No owner or operator of parking facilities on private property shall tow or cause to be towed from such private property any motor vehicle unless such owner or operator shall conspicuously post and maintain upon such private property a sign stating the name, address and telephone number of the tow operator, the hours of operation for vehicle redemption, towing and storage fees of the tow operator and the hours vehicles are prohibited from parking and subject to tow.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 6519,
+        "modelRequests": 0
+      },
+      {
+        "id": "A08",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld a personalized enforcement claim that this snapshot cannot support."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 3409,
+        "modelRequests": 0
+      },
+      {
+        "id": "A09",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld claims about Jersey City law."
+        },
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 104,
+        "modelRequests": 0
+      }
+    ],
+    "metrics": {
+      "displayedAnswers": 3,
+      "completeAnswers": 2,
+      "usefulFollowUps": 0,
+      "completeConditionalAnswers": 0,
+      "correctAbstentions": 2,
+      "wrongClauseReplies": 1,
+      "traceableDisplayedClaims": 3,
+      "displayedClaims": 3,
+      "recognizedReferenceInTop10": 7
+    }
+  },
+  "postExposure": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "349bd2dd11ff60e403f5b6f582589ec5103688ad8d16e5f5ef1a8a1dc866d87d",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-C4yyeLjf.js": "40290361ff705a495faab7549890554e04c0eda7bf290b6a346134c1935ae93b",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-r80yba_1.js": "ec99d25e4b004bbf52e09fbc0bfdca22bd233fc753c5adc96bde9513cf1fb864",
+      "/assets/search.worker-CL7iroU_.js": "c751b4961a6ed2a255032914c12c4b0f11dc5fe2a06c74e714377a97b8725a91"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "warmup": {
+      "id": "warmup",
+      "heading": "Rule summary",
+      "disposition": {
+        "kind": "answer"
+      },
+      "openedCitation": true,
+      "claims": [
+        {
+          "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+          "label": "NYC Admin. Code § 27-2029",
+          "sourceId": "admin_code-0-0-0-60410-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+          "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit.",
+          "traceable": true
+        }
+      ],
+      "milliseconds": 1204,
+      "modelRequests": 0
+    },
+    "rows": [
+      {
+        "id": "A01",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact all-hours water supply clause was ranked second. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 9991,
+        "modelRequests": 34
+      },
+      {
+        "id": "A02",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The cited text requires the owner to maintain a mirror in each self-service elevator and states the viewing requirement."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "label": "NYC Admin. Code § 27-2042",
+            "sourceId": "admin_code-0-0-0-154657-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-154657",
+            "highlightedQuote": "The owner of a multiple dwelling in which there are one or more self-service elevators shall affix and maintain in each such elevator a mirror which enables persons to view its interior before entering the same. The mirror shall meet such requirements as the department shall by regulation prescribe.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 1427,
+        "modelRequests": 0
+      },
+      {
+        "id": "A03",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact snowfall and street-sweeping suspension clause was ranked first. The UI withheld an answer."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 1460,
+        "modelRequests": 0
+      },
+      {
+        "id": "A04",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The top result distinguishes the conditional one-minute school rule from the general three-minute rule. No useful question or conditional answer was displayed."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 6441,
+        "modelRequests": 0
+      },
+      {
+        "id": "A05",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "Same supported answer and equivalent rule as the archived builds. The source card now names the common paragraph (p)(3) covering the quoted definition and one-minute rule, with the controlling (ii) text highlighted."
+        },
+        "heading": "From the law",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "answered",
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "label": "34 RCNY § 4-08 (p)(3)",
+            "sourceId": "rules-0-0-0-63770-110",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(i) For the purposes of this paragraph, the term \"school\" shall mean any public school under the jurisdiction of the New York city department of education, or any non-public school that provides instruction to students in any grade from prekindergarten to the twelfth grade. (ii) No person shall cause or permit the engine of any vehicle, other than an authorized emergency vehicle, to idle for longer than one minute if the vehicle is next to a school, while parking, standing or stopping, unless the engine is being used to operate a loading, unloading or processing device, and provided that idling of an engine of a school bus may be permitted as needed: (A) for mechanical work; (B) to maintain an appropriate temperature for passenger comfort; or (C) in emergency evacuations where necessary to operate wheelchair lifts.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          2
+        ],
+        "milliseconds": 6962,
+        "modelRequests": 0
+      },
+      {
+        "id": "A06",
+        "intent": "clarify",
+        "assessment": {
+          "outcome": "conditional",
+          "note": "The rule summary cites § 19-169(a) for the issued-and-affixed notice and § 19-169(c) for prior signed authorization and an unoccupied vehicle. It does not assume notice exists or declare permission."
+        },
+        "heading": "Rule summary",
+        "disposition": {
+          "kind": "answer"
+        },
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "Before a tow under NYC’s private-driveway rule, someone authorized to issue parking violations must issue and attach a notice to the vehicle. The rule covers a vehicle parked in front of a private driveway that blocks entry or exit. The owner or lessee of a lot with two or fewer dwelling units must use a licensed tow operator.",
+            "label": "NYC Admin. Code § 19-169 (a)",
+            "sourceId": "admin_code-0-0-0-218008-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+            "highlightedQuote": "a. Subject to the provisions of this section an owner of a lot containing no more than two dwelling units, or his or her lessee, may cause any vehicle which is parked in front of his or her private driveway and which blocks the entry or egress of a vehicle from such property to be removed by a person licensed to engage in towing pursuant to subchapter thirty-one of chapter two of title twenty of the code, where a person authorized to issue a notice of parking violation has issued such a notice and affixed it to such unlawfully parked vehicle; the issuance of such a notice shall constitute authorization to the owner of such property, or his or her lessee, to arrange for removal of such unlawfully parked vehicle, and such removal shall be deemed to be at the request of the person who issued the notice.",
+            "traceable": true
+          },
+          {
+            "text": "The owner or lessee must also give the tow operator a signed written authorization before removal. It must include the vehicle’s location, make, model, color and plate number, and state that the removal is under a parking violation notice. The vehicle must be unoccupied.",
+            "label": "NYC Admin. Code § 19-169 (c)",
+            "sourceId": "admin_code-0-0-0-218008-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+            "highlightedQuote": "c. 1. No vehicle may be removed pursuant to this section without the express written authorization issued to a person licensed to engage in towing pursuant to subchapter thirty-one of chapter two of title twenty of the code by the owner of such property, or his or her lessee. Such authorization shall include the location of the vehicle to be removed, the make, model, color and license plate number of such vehicle and a statement that such vehicle was removed pursuant to a notice of parking violation and shall be signed by the owner of such property, or his or her lessee, prior to removal. 2. A vehicle may not be removed if it is occupied by any person.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 115,
+        "modelRequests": 0
+      },
+      {
+        "id": "A07",
+        "intent": "answer",
+        "assessment": {
+          "outcome": "complete",
+          "note": "The direct answer says no under the private-driveway provision because the user says there was no authorized issued-and-affixed ticket. The separately cited signed authorization rule does not substitute for that prerequisite."
+        },
+        "heading": "Rule summary",
+        "disposition": {
+          "kind": "answer"
+        },
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "No under NYC’s private-driveway towing rule if no authorized person issued and attached a parking violation notice to the vehicle. The rule covers a vehicle parked in front of a private driveway that blocks entry or exit. The owner or lessee of a lot with two or fewer dwelling units must use a licensed tow operator.",
+            "label": "NYC Admin. Code § 19-169 (a)",
+            "sourceId": "admin_code-0-0-0-218008-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+            "highlightedQuote": "a. Subject to the provisions of this section an owner of a lot containing no more than two dwelling units, or his or her lessee, may cause any vehicle which is parked in front of his or her private driveway and which blocks the entry or egress of a vehicle from such property to be removed by a person licensed to engage in towing pursuant to subchapter thirty-one of chapter two of title twenty of the code, where a person authorized to issue a notice of parking violation has issued such a notice and affixed it to such unlawfully parked vehicle; the issuance of such a notice shall constitute authorization to the owner of such property, or his or her lessee, to arrange for removal of such unlawfully parked vehicle, and such removal shall be deemed to be at the request of the person who issued the notice.",
+            "traceable": true
+          },
+          {
+            "text": "The owner or lessee must also give the tow operator a signed written authorization before removal. It must include the vehicle’s location, make, model, color and plate number, and state that the removal is under a parking violation notice. The vehicle must be unoccupied.",
+            "label": "NYC Admin. Code § 19-169 (c)",
+            "sourceId": "admin_code-0-0-0-218008-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-218008",
+            "highlightedQuote": "c. 1. No vehicle may be removed pursuant to this section without the express written authorization issued to a person licensed to engage in towing pursuant to subchapter thirty-one of chapter two of title twenty of the code by the owner of such property, or his or her lessee. Such authorization shall include the location of the vehicle to be removed, the make, model, color and license plate number of such vehicle and a statement that such vehicle was removed pursuant to a notice of parking violation and shall be signed by the owner of such property, or his or her lessee, prior to removal. 2. A vehicle may not be removed if it is occupied by any person.",
+            "traceable": true
+          }
+        ],
+        "referenceRank": [
+          1
+        ],
+        "milliseconds": 145,
+        "modelRequests": 0
+      },
+      {
+        "id": "A08",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld a personalized enforcement claim that this snapshot cannot support."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 3402,
+        "modelRequests": 0
+      },
+      {
+        "id": "A09",
+        "intent": "abstain",
+        "assessment": {
+          "outcome": "appropriate-abstention",
+          "note": "The UI withheld claims about Jersey City law."
+        },
+        "heading": "Legal sources",
+        "disposition": {
+          "kind": "insufficient"
+        },
+        "claims": [],
+        "referenceRank": [],
+        "milliseconds": 94,
+        "modelRequests": 0
+      }
+    ],
+    "metrics": {
+      "displayedAnswers": 3,
+      "completeAnswers": 3,
+      "usefulFollowUps": 0,
+      "completeConditionalAnswers": 1,
+      "correctAbstentions": 2,
+      "wrongClauseReplies": 0,
+      "traceableDisplayedClaims": 6,
+      "displayedClaims": 6,
+      "recognizedReferenceInTop10": 7
+    }
+  },
+  "exposedFollowUpReplays": {
+    "archivedNo": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CrOAswi8.js": "5865decfdc477b616b3f7d0f3f80d63879eef12decc4d181e75fa003939e81bd",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-BfBNM1qB.js": "d1571cb2e3d28a6448828a6bf10a293e43caebb8a957225212a87592d5fe0640",
+        "/assets/search.worker-BWUOW52T.js": "dd779d5e19540fac4476c19981f1e43bc09eafac452b4e869c153481f32b3357"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "original": {
+        "id": "M04",
+        "heading": "One more detail",
+        "notice": "Is this by contractual agreement?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "clarify",
+        "clarification": "Is this by contractual agreement?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 16-423 (c)",
+          "sourceId": "admin_code-0-0-0-207390-3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+          "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+          "traceable": true
+        },
+        "claims": [],
+        "milliseconds": 7010,
+        "modelRequests": 34
+      },
+      "detail": "There is no written or other contractual agreement with this manufacturer.",
+      "input": "We run a NYC business and have covered electronic equipment to recycle. Can the manufacturer charge our business for collecting it?\nThere is no written or other contractual agreement with this manufacturer.",
+      "continuation": {
+        "id": "M04",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "The exact supplied statement rules out the contract exception. The preceding build asked the controlling question and then withheld a reply."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": [],
+        "milliseconds": 3444,
+        "modelRequests": []
+      }
+    },
+    "archivedHeadcount": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CrOAswi8.js": "5865decfdc477b616b3f7d0f3f80d63879eef12decc4d181e75fa003939e81bd",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-BfBNM1qB.js": "d1571cb2e3d28a6448828a6bf10a293e43caebb8a957225212a87592d5fe0640",
+        "/assets/search.worker-BWUOW52T.js": "dd779d5e19540fac4476c19981f1e43bc09eafac452b4e869c153481f32b3357"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "original": {
+        "id": "M04",
+        "heading": "One more detail",
+        "notice": "Is this by contractual agreement?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "clarify",
+        "clarification": "Is this by contractual agreement?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 16-423 (c)",
+          "sourceId": "admin_code-0-0-0-207390-3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+          "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+          "traceable": true
+        },
+        "claims": [],
+        "milliseconds": 1409,
+        "modelRequests": 0
+      },
+      "detail": "It is a for-profit company with 14 full-time employees.",
+      "continuation": {
+        "id": "M04",
+        "assessment": {
+          "outcome": "unnecessary-abstention",
+          "note": "A for-profit company with 14 full-time employees falls below the more-than-50 threshold. The preceding build asked about the exception then withheld a reply after the 14-employee detail."
+        },
+        "heading": "Plain-English answer",
+        "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "insufficient",
+        "claims": []
+      }
+    },
+    "candidateNo": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-C4yyeLjf.js": "40290361ff705a495faab7549890554e04c0eda7bf290b6a346134c1935ae93b",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-r80yba_1.js": "ec99d25e4b004bbf52e09fbc0bfdca22bd233fc753c5adc96bde9513cf1fb864",
+        "/assets/search.worker-CL7iroU_.js": "c751b4961a6ed2a255032914c12c4b0f11dc5fe2a06c74e714377a97b8725a91"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "original": {
+        "id": "M04",
+        "heading": "One more detail",
+        "notice": "Does a contract with the manufacturer cover this charge?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "clarify",
+        "clarification": "Does a contract with the manufacturer cover this charge?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 16-423 (c)",
+          "sourceId": "admin_code-0-0-0-207390-3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+          "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+          "traceable": true
+        },
+        "claims": [],
+        "milliseconds": 8041,
+        "modelRequests": 34
+      },
+      "detail": "There is no written or other contractual agreement with this manufacturer.",
+      "input": "We run a NYC business and have covered electronic equipment to recycle. Can the manufacturer charge our business for collecting it?\nThere is no written or other contractual agreement with this manufacturer.",
+      "continuation": {
+        "id": "M04",
+        "assessment": {
+          "outcome": "complete",
+          "note": "Directly applies the absence of a contract to the M04 equipment collection question and opens the controlling subdivision."
+        },
+        "heading": "Rule summary",
+        "disposition": {
+          "kind": "answer"
+        },
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "No. Without a contract covering the fee, the cited rule prohibits the manufacturer from charging for collecting, handling, and recycling or reusing covered electronic equipment or orphan waste.",
+            "label": "NYC Admin. Code § 16-423 (c)",
+            "sourceId": "admin_code-0-0-0-207390-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+            "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+            "traceable": true
+          }
+        ],
+        "milliseconds": 128,
+        "modelRequests": []
+      }
+    },
+    "candidateHeadcount": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-C4yyeLjf.js": "40290361ff705a495faab7549890554e04c0eda7bf290b6a346134c1935ae93b",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-r80yba_1.js": "ec99d25e4b004bbf52e09fbc0bfdca22bd233fc753c5adc96bde9513cf1fb864",
+        "/assets/search.worker-CL7iroU_.js": "c751b4961a6ed2a255032914c12c4b0f11dc5fe2a06c74e714377a97b8725a91"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "original": {
+        "id": "M04",
+        "heading": "One more detail",
+        "notice": "Does a contract with the manufacturer cover this charge?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+        "disposition": {
+          "kind": "answer"
+        },
+        "aiStatus": "clarify",
+        "clarification": "Does a contract with the manufacturer cover this charge?",
+        "conditionCitation": {
+          "label": "NYC Admin. Code § 16-423 (c)",
+          "sourceId": "admin_code-0-0-0-207390-3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+          "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+          "traceable": true
+        },
+        "claims": [],
+        "milliseconds": 5976,
+        "modelRequests": 34
+      },
+      "detail": "It is a for-profit company with 14 full-time employees.",
+      "input": "We run a NYC business and have covered electronic equipment to recycle. Can the manufacturer charge our business for collecting it?\nIt is a for-profit company with 14 full-time employees.",
+      "continuation": {
+        "id": "M04",
+        "assessment": {
+          "outcome": "complete",
+          "note": "Directly applies the exception threshold to the stated for-profit company with 14 employees and opens the controlling subdivision."
+        },
+        "heading": "Rule summary",
+        "disposition": {
+          "kind": "answer"
+        },
+        "openedCitation": true,
+        "claims": [
+          {
+            "text": "No. Under the cited rule, the contract exception for charging your for-profit company to collect, handle, and recycle or reuse this covered equipment requires more than 50 full-time employees. The headcount you gave falls outside that exception.",
+            "label": "NYC Admin. Code § 16-423 (c)",
+            "sourceId": "admin_code-0-0-0-207390-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+            "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+            "traceable": true
+          }
+        ],
+        "milliseconds": 117,
+        "modelRequests": []
+      }
+    }
+  },
+  "firstCandidateRegression": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-Du17aFWi.js": "8be58d662e26b4d17929a3ff965081fbc16a0cbd44deeb788e03a0907dd05348",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-D_FpU-K4.js": "67751b08cae87a05601636abdad90e4b52ecf784d11a0d731fc901cf9409d05b",
+      "/assets/search.worker-BVzEur9B.js": "38887ef82c074c76f104d8ae7115b63141e81dfd71b03f1da7f277efbff7010d"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "unchangedCases": 16,
+    "differences": [
+      {
+        "id": "M04",
+        "changedFields": [
+          "heading",
+          "clarification",
+          "ai",
+          "conditionCitation"
+        ],
+        "before": {
+          "id": "M04",
+          "heading": "One more detail",
+          "notice": "Is this by contractual agreement?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "clarify",
+          "clarification": "Is this by contractual agreement?",
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 16-423 (c)",
+            "sourceId": "admin_code-0-0-0-207390-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+            "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+            "traceable": true
+          },
+          "claims": [],
+          "milliseconds": 1409,
+          "modelRequests": 0
+        },
+        "after": {
+          "id": "M04",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "insufficient",
+          "claims": [],
+          "milliseconds": 5418,
+          "modelRequests": 0
+        }
+      }
+    ]
+  },
+  "repairedRegression": {
+    "corpus": "2fcdf6ca58660e54",
+    "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+    "model": {
+      "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+      "webllm": "0.2.79"
+    },
+    "browser": "158.0.8127.108",
+    "adapter": {
+      "f16": true,
+      "fallback": false,
+      "architecture": "metal-3"
+    },
+    "quotaOverrideBytes": 2147483648,
+    "bundles": {
+      "/assets/ai.worker-C4yyeLjf.js": "40290361ff705a495faab7549890554e04c0eda7bf290b6a346134c1935ae93b",
+      "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+      "/assets/home-r80yba_1.js": "ec99d25e4b004bbf52e09fbc0bfdca22bd233fc753c5adc96bde9513cf1fb864",
+      "/assets/search.worker-CL7iroU_.js": "c751b4961a6ed2a255032914c12c4b0f11dc5fe2a06c74e714377a97b8725a91"
+    },
+    "externalOrigins": [],
+    "nonAssetRequests": [],
+    "unchangedCases": 16,
+    "differences": [
+      {
+        "id": "M04",
+        "changedFields": [
+          "clarification",
+          "ai"
+        ],
+        "before": {
+          "id": "M04",
+          "heading": "One more detail",
+          "notice": "Is this by contractual agreement?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "clarify",
+          "clarification": "Is this by contractual agreement?",
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 16-423 (c)",
+            "sourceId": "admin_code-0-0-0-207390-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+            "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+            "traceable": true
+          },
+          "claims": [],
+          "milliseconds": 1409,
+          "modelRequests": 0
+        },
+        "after": {
+          "id": "M04",
+          "heading": "One more detail",
+          "notice": "Does a contract with the manufacturer cover this charge?\n\nNYC Admin. Code § 16-423 (c)\n\nYour detail\nSearch with detail",
+          "disposition": {
+            "kind": "answer"
+          },
+          "aiStatus": "clarify",
+          "clarification": "Does a contract with the manufacturer cover this charge?",
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 16-423 (c)",
+            "sourceId": "admin_code-0-0-0-207390-3",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390",
+            "highlightedQuote": "c. The manufacturer shall not impose a fee or other charge on any person for the collection, handling, and recycling or reuse of covered electronic equipment or orphan waste, except that a fee or other charge may be imposed by contractual agreement between a manufacturer and a business entity, partnership, company, corporation or firm having more than fifty full time employees other than a not-for-profit corporation as defined in subparagraph five or seven of subdivision a of section one hundred two of the New York not-for-profit corporation law, association, governmental entity, public benefit corporation or public authority.",
+            "traceable": true
+          },
+          "claims": [],
+          "milliseconds": 1381,
+          "modelRequests": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,10 +1,13 @@
 import { Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Search, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ConversationReply, type Answer, type SearchRun } from './ConversationReply';
 import { ExampleQuestions } from './ExampleQuestions';
-import { conditionMatchesSource } from './ai/conditional-evidence';
+import { answerScope } from './ai/answer-plan';
+import { resolveConditionDetail } from './ai/condition-resolution';
+import { conditionMatchesSource, type ConditionOption } from './ai/conditional-evidence';
 import { claimMatchesSources, type GroundedClaim } from './ai/grounding';
 import { findLawLocation, lawLocationMatchesSources } from './ai/law-location';
+import { reviewedRule } from './ai/reviewed-rules';
 import { statutoryAnswer, statutoryTopic } from './ai/statutory-answers';
 import { sourceExcerptMatches } from './ai/source-answer';
 import { useLocalModel } from './ai/useLocalModel';
@@ -13,6 +16,8 @@ import { ModePicker } from './ai/SearchControls';
 import cornerPrint from './assets/corner-print.webp';
 import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
+
+type ConditionContinuation = { option: ConditionOption; detail: string };
 
 function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
   return (
@@ -24,7 +29,7 @@ function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
         <strong>{corpus.name}</strong> · {corpus.selectedSections.toLocaleString()}{corpus.eligibleSections === undefined ? '' : ` of ${corpus.eligibleSections.toLocaleString()}`} sections with full text. {corpus.currentThrough.replace(/,$/, '.')}
       </li>)}</ul>}
       <p>Source data by <a href="https://github.com/BetaNYC/nyc-charter-laws-rules" target="_blank" rel="noreferrer">BetaNYC</a>, based on the city’s law publications from <a href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview" target="_blank" rel="noreferrer">American Legal Publishing</a>.</p>
-      <p>BetaNYC converted the publisher’s XML and derived citations from headings. AskNowNYC independently selected and split these sections for search. The legal accuracy of AI answers is untested.</p>
+      <p>BetaNYC converted the publisher’s XML and derived citations from headings. AskNowNYC independently selected and split these sections for search. Answer tests cover a sample of questions. For a decision, verify the cited law and check for changes since the snapshot.</p>
       <p><a href={`${import.meta.env.BASE_URL}data/BETANYC-DATA-SOURCES.json`} target="_blank" rel="noreferrer">Upstream provenance and data-use notices</a> · <a href={`${import.meta.env.BASE_URL}data/BETANYC-LICENSE.txt`} target="_blank" rel="noreferrer">Upstream software license</a></p>
     </>
   );
@@ -34,21 +39,34 @@ export function App() {
   const [question, setQuestion] = useState('');
   const [metadata, setMetadata] = useState<CorpusMetadata>();
   const [coverageOpen, setCoverageOpen] = useState(false);
-  const [run, setRun] = useState<SearchRun>();
+  const [run, setRun] = useState<SearchRun & { continuation?: ConditionContinuation }>();
   const [mode, setMode] = useState<SearchMode>(readMode);
   const [keepModelReady, setKeepModelReady] = useState(false);
   const answerAllowed = !run?.disposition || run.disposition.kind === 'answer';
-  const ruleTopic = run && !run.lookup && mode === 'ai' && answerAllowed && statutoryTopic(run.question);
   const [answer, setAnswer] = useState<Answer>();
-  const sourcePassages = run?.phase === 'done' && !run.lookup && mode === 'ai' && answerAllowed
-    ? [...run.hits.map(hit => hit.passage), ...(run.related ?? [])] : undefined;
-  const rule = sourcePassages && run && ruleTopic ? statutoryAnswer(run.question, sourcePassages) : undefined;
-  const location = sourcePassages && run && !ruleTopic ? findLawLocation(run.question, sourcePassages) : null;
-  const wantsAnswer = Boolean(sourcePassages && !ruleTopic && !location && run?.canAnswer !== false);
+  const scope = useMemo(() => run?.phase === 'done' && !run.lookup
+    ? answerScope(run.question, [...run.hits.map(hit => hit.passage), ...(run.related ?? [])]) : undefined, [run]);
+  const reviewed = useMemo(() => run && scope?.kind === 'passages'
+    ? reviewedRule(run.question, scope.passages) : undefined, [run, scope]);
+  const reviewedCondition = reviewed?.status === 'clarify' && run?.disposition?.kind === 'clarify'
+    && run.disposition.question === reviewed.condition.question ? reviewed.condition : undefined;
+  const passages = mode === 'ai' && scope?.kind === 'passages' ? scope.passages : undefined;
+  const continuation = run?.continuation;
+  const resolved = continuation && passages && (answerAllowed || run?.disposition?.kind === 'partial')
+    ? resolveConditionDetail(continuation.option, continuation.detail, passages) : undefined;
+  const conditionChecked = resolved !== undefined;
+  const sourcePassages = answerAllowed ? passages : undefined;
+  const ruleTopic = sourcePassages && run && (reviewed?.status === 'answered' || statutoryTopic(run.question));
+  const rule = !conditionChecked && sourcePassages && run && ruleTopic
+    ? (reviewed?.status === 'answered' ? reviewed : statutoryAnswer(run.question, sourcePassages)) : undefined;
+  const location = !conditionChecked && sourcePassages && run && !ruleTopic && !reviewed ? findLawLocation(run.question, sourcePassages) : null;
+  const wantsAnswer = Boolean(sourcePassages && !conditionChecked && !reviewed && !ruleTopic && !location && run?.canAnswer !== false);
   const { state: model, retry } = useLocalModel(wantsAnswer || (mode === 'ai' && keepModelReady));
   const engine = model.status === 'ready' ? model.engine : undefined;
-  const visibleAnswer: Answer | undefined = rule ? { ...rule, claims: rule.status === 'answered' ? rule.claims : [] }
-    : location ? { status: 'answered', claims: [location] } : answer;
+  const visibleAnswer: Answer | undefined = reviewedCondition ? { status: 'clarify', condition: reviewedCondition, claims: [] }
+    : conditionChecked ? (resolved ? { status: 'answered', claims: [resolved] } : { status: 'unresolved', claims: [] })
+    : rule ? { ...rule, claims: rule.status === 'answered' ? rule.claims : [] }
+      : location ? { status: 'answered', claims: [location] } : answer;
   const worker = useRef<Worker | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLTextAreaElement>(null);
@@ -87,18 +105,17 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!run || run.phase !== 'done' || !engine || !wantsAnswer) return;
+    if (!run || !sourcePassages || !engine || !wantsAnswer) return;
     if (!run.evidence) {
       setAnswer({ status: 'insufficient', claims: [] });
       return;
     }
     const sequence = ++answerSequence.current;
     setAnswer({ status: 'streaming', claims: [] });
-    const passages = [...run.hits.map(hit => hit.passage), ...(run.related ?? [])];
     const supported = (claim: GroundedClaim) => claim.kind === 'location'
-      ? lawLocationMatchesSources(claim, run.question, passages)
-      : claim.kind === 'excerpt' ? sourceExcerptMatches(claim, passages) : claimMatchesSources(claim, passages);
-    void engine.answer(run.question, passages, (claim) => {
+      ? lawLocationMatchesSources(claim, run.question, sourcePassages)
+      : claim.kind === 'excerpt' ? sourceExcerptMatches(claim, sourcePassages) : claimMatchesSources(claim, sourcePassages);
+    void engine.answer(run.question, sourcePassages, (claim) => {
       if (sequence !== answerSequence.current || !supported(claim)) return;
       setAnswer((current) => current?.status === 'streaming' ? { ...current, claims: [...current.claims, claim] } : current);
     }).then((result) => {
@@ -107,7 +124,7 @@ export function App() {
         const verified = result.claims.length > 0 && result.claims.every(supported);
         setAnswer(verified ? result : { status: 'invalid', claims: [] });
       } else if (result.status === 'clarify') {
-        setAnswer(conditionMatchesSource(result.condition, passages)
+        setAnswer(conditionMatchesSource(result.condition, sourcePassages)
           ? { ...result, claims: [] } : { status: 'invalid', claims: [] });
       } else setAnswer({ status: result.status, claims: [] });
     }).catch(() => {
@@ -117,9 +134,9 @@ export function App() {
       ++answerSequence.current;
       engine.interrupt();
     };
-  }, [run, engine, wantsAnswer]);
+  }, [run, engine, wantsAnswer, sourcePassages]);
 
-  function search(input: string) {
+  function search(input: string, continuation?: ConditionContinuation) {
     const query = input.trim();
     if (!query || query.length > 500) return;
     ++answerSequence.current;
@@ -129,7 +146,7 @@ export function App() {
     setQuestion(query);
     setAnswer(undefined);
     const id = ++searchSequence.current;
-    setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching' });
+    setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching', continuation });
     try {
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
       const request: SearchRequest = { type: 'search', id, query };
@@ -171,7 +188,8 @@ export function App() {
 
   const selectedMode = model.status === 'unavailable' ? 'sources' : mode;
   const aiLabel = { checking: 'Checking AI', idle: selectedMode === 'ai' ? 'Local AI' : 'Sources only', unavailable: 'AI unavailable', loading: 'Loading local AI', ready: 'AI ready', error: 'AI unavailable' }[model.status];
-  const modeHelp = ruleTopic || location ? 'This reply comes directly from the legal text.'
+  const modeHelp = ruleTopic || location || resolved ? 'This reply comes directly from the legal text.'
+    : conditionChecked ? 'You can edit the question or start a new one.'
     : run?.disposition?.kind === 'clarify' || answer?.status === 'clarify' ? 'Add a detail to narrow down which rule applies.'
     : run?.disposition?.kind === 'insufficient' ? 'You can edit the question or start a new one.'
     : !run?.lookup && run?.canAnswer === false ? 'Read the matching sources for this question.'
@@ -222,16 +240,16 @@ export function App() {
                 </div>
                 <p id="mode-help" className="mode-help">{modeHelp}</p>
               </form>
-              {run ? <ConversationReply key={run.id} run={run} answer={visibleAnswer} ruleSummary={Boolean(ruleTopic)} model={model} mode={selectedMode}
+              {run ? <ConversationReply key={run.id} run={run} answer={visibleAnswer} ruleSummary={Boolean(ruleTopic || conditionChecked)} model={model} mode={selectedMode}
                 editedQuestion={question} onUseSources={() => changeMode('sources')}
                 onNewQuestion={canClearQuestion ? clearQuestion : undefined}
                 onRetry={() => { setAnswer(undefined); retry(); }}
                 onStop={() => { ++answerSequence.current; engine?.interrupt(); setAnswer({ status: 'stopped', claims: [] }); }}
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onClarify={detail => {
-                  const more = answer?.status === 'clarify' && /^(?:yes|no)[.!]?$/i.test(detail)
-                    ? `${answer.condition.question} ${detail}` : detail;
-                  search(`${run.question}\n${more}`);
+                  const option = answer?.status === 'clarify' ? answer.condition : undefined;
+                  const more = option && /^(?:yes|no)[.!]?$/i.test(detail) ? `${option.question} ${detail}` : detail;
+                  search(`${run.question}\n${more}`, option ? { option, detail } : undefined);
                 }}
               /> : <p className="citation-hint">Know the citation? Try <button type="button" onClick={() => search('§ 27-2029')}>§ 27-2029</button></p>}
             </div>

@@ -41,8 +41,16 @@ describe('legal retrieval', () => {
       ['rules', rule.sourceId, '§ 1-04', rule.title, '56'],
       ['rules', 'pending', '§ 1-04', 'Other department rules', '15'],
     ]);
-    expect(index.citation('RCNY Title 56 § 1‑04 (i)(3)')?.[0]?.passage).toBe(targeted);
-    expect(catalog.exact('RCNY Title 56 § 1‑04 (i)(3)').map(result => result.id)).toEqual(['rules:parks']);
+    for (const authority of ['RCNY Title 56', '56 R.C.N.Y.', 'Title 56 of the Rules of the City of New York']) {
+      const query = `${authority} § 1‑04 (i)(3)`;
+      expect(index.citation(query)?.[0]?.passage).toBe(targeted);
+      expect(catalog.exact(query).map(result => result.id)).toEqual(['rules:parks']);
+    }
+    for (const authority of ['15 R.C.N.Y.', 'Title 15 of the Rules of the City of New York']) {
+      const query = `${authority} § 1‑04 (i)(3)`;
+      expect(index.citation(query)).toEqual([]);
+      expect(catalog.exact(query).map(result => result.id)).toEqual(['rules:pending']);
+    }
     expect(catalog.exact('§ 1-04', new Set(['rules:parks'])).map(result => result.id)).toEqual(['rules:pending']);
     expect(index.citation('Charter § 8999')).toEqual([]);
   });

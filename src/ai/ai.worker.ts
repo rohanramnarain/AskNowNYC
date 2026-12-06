@@ -15,7 +15,7 @@ import {
 } from './grounding';
 import type { EvidencePassage, Excerpt } from './grounding';
 import type { AIEvent, AIRequest } from './protocol';
-import { planAnswer } from './answer-plan';
+import { answerScope, planScopedAnswer } from './answer-plan';
 import { makeConditionPrompt, makeConditionReview, resolveCondition } from './conditional-evidence';
 import { sourceExcerptAnswer } from './source-answer';
 
@@ -63,7 +63,7 @@ async function initialize() {
   }
 }
 
-async function selectEvidence(engine: MLCEngine, id: number, plan: Extract<NonNullable<ReturnType<typeof planAnswer>>, { kind: 'selection' | 'excerpts' }>) {
+async function selectEvidence(engine: MLCEngine, id: number, plan: Extract<NonNullable<ReturnType<typeof planScopedAnswer>>, { kind: 'selection' | 'excerpts' }>) {
   if (plan.kind === 'excerpts') return { status: 'selected' as const, excerpts: plan.excerpts };
   const { prompt } = plan;
   const reply = await withGrammar(id, prompt.grammar, grammar => engine.chat.completions.create({
@@ -90,7 +90,7 @@ function publishAnswer(id: number, claims: GroundedClaim[]) {
   send({ type: 'answer', id, answer: { status: 'answered', claims } });
 }
 
-type SelectionPlan = Extract<NonNullable<ReturnType<typeof planAnswer>>, { kind: 'selection' }>;
+type SelectionPlan = Extract<NonNullable<ReturnType<typeof planScopedAnswer>>, { kind: 'selection' }>;
 const insufficientSource = { status: 'insufficient' } as const;
 
 async function missingCondition(model: MLCEngine, id: number, question: string, prompt: ReturnType<typeof makeConditionPrompt>) {
@@ -162,16 +162,22 @@ async function checkedSourceExcerpts(model: MLCEngine, id: number, question: str
 }
 
 async function answer(request: Extract<AIRequest, { type: 'answer' }>) {
-  const { id, question, passages } = request;
+  const { id, question } = request;
   if (!engine || activeId !== id) return;
 
   try {
-    const plan = planAnswer(question, passages);
+    const scope = answerScope(question, request.passages);
+    if (scope.kind !== 'passages') {
+      send({ type: 'answer', id, answer: { status: 'insufficient' } });
+      return;
+    }
+    const passages = scope.passages;
+    const plan = planScopedAnswer(question, passages);
     if (!plan || plan.kind === 'direct') {
       send({ type: 'answer', id, answer: plan?.answer ?? { status: 'insufficient' } });
       return;
     }
-    if (plan.kind === 'clarify' || plan.kind === 'abstain') {
+    if (plan.kind === 'clarify') {
       send({ type: 'answer', id, answer: { status: 'insufficient' } });
       return;
     }

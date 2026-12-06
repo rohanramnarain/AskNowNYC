@@ -5,23 +5,25 @@ import type { ConditionOption } from './ai/conditional-evidence';
 import { LoadingModel, PendingLine } from './ai/SearchControls';
 import type { SearchMode } from './ai/search-mode';
 import type { ModelState } from './ai/useLocalModel';
+import { passageCitationSubdivision } from './search/passage-citation';
 import type { RankedPassage } from './search/retrieval';
 import type { AnswerDisposition, CatalogReference, Passage } from './search/types';
 
 export type SearchRun = { id: number; question: string; lookup: boolean; hits: RankedPassage[]; related?: Passage[]; references?: CatalogReference[]; canAnswer?: boolean; phase: 'searching' | 'semantic' | 'done' | 'error'; mode?: 'hybrid' | 'keyword' | 'exact'; evidence?: boolean; notice?: string; disposition?: AnswerDisposition };
-export type Answer = { status: 'streaming' | 'answered' | 'insufficient' | 'invalid' | 'stopped' | 'error'; claims: GroundedClaim[] }
+export type Answer = { status: 'streaming' | 'answered' | 'insufficient' | 'unresolved' | 'invalid' | 'stopped' | 'error'; claims: GroundedClaim[] }
   | { status: 'clarify'; condition: ConditionOption; claims: [] };
 type CitationEvidence = Pick<GroundedClaim, 'sourceId' | 'quote' | 'kind'>;
 
-function legalReference(passage: Passage) {
+function legalReference(passage: Passage, quote?: string) {
   const book = passage.titleNumber && passage.corpus === 'Rules of the City of New York' ? `${passage.titleNumber} RCNY`
     : passage.corpus === 'NYC Administrative Code' ? 'NYC Admin. Code' : passage.corpus;
-  return `${book} ${passage.citation}${passage.subdivision ? ` ${passage.subdivision}` : ''}`;
+  return [book, passage.citation, passageCitationSubdivision(passage, quote)].filter(Boolean).join(' ');
 }
 
 function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; index: number; evidence?: CitationEvidence; onBack: () => void }) {
   const { passage } = hit;
   const highlight = evidence?.quote;
+  const subdivision = passageCitationSubdivision(passage, highlight);
   const offset = highlight ? passage.text.indexOf(highlight) : -1;
   return (
     <details className="source-card" id={`source-${passage.id}`}>
@@ -31,7 +33,7 @@ function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; inde
         <ChevronDown size={18} className="source-chevron" aria-hidden="true" />
       </summary>
       <div className="source-body">
-        {passage.subdivision && <p className="source-subdivision">{passage.subdivision}</p>}
+        {subdivision && <p className="source-subdivision">{subdivision}</p>}
         <p className="legal-text">{highlight && offset >= 0 ? <>{passage.text.slice(0, offset)}<mark>{highlight}</mark>{passage.text.slice(offset + highlight.length)}</> : passage.text}</p>
         <div className="source-foot">
           <span>{passage.versionDate ? `Snapshot ${passage.versionDate} · ` : ''}{passage.sourceId}</span>
@@ -67,12 +69,13 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
   const [detail, setDetail] = useState('');
   const condition = answer?.status === 'clarify' ? answer.condition : undefined;
   const clarification = run.disposition?.kind === 'clarify' ? run.disposition.question : condition?.question;
-  const detailLimit = 499 - run.question.length - (condition && /^(?:yes|no)[.!]?$/i.test(detail.trim()) ? condition.question.length + 1 : 0);
+  const detailLimit = 499 - run.question.length - (condition && run.disposition?.kind !== 'clarify'
+    && /^(?:yes|no)[.!]?$/i.test(detail.trim()) ? condition.question.length + 1 : 0);
   const isLocation = answer?.claims[0]?.kind === 'location';
   const isSourceExcerpt = answer?.claims[0]?.kind === 'excerpt';
   const showAI = mode === 'ai' && !run.lookup && !ruleSummary && !isLocation && run.canAnswer !== false && run.phase !== 'error';
   const showAnswer = !clarification && (showAI || Boolean(isLocation) || (ruleSummary && run.phase === 'done'));
-  const failedAnswer = answer && ['insufficient', 'invalid', 'error', 'stopped'].includes(answer.status);
+  const failedAnswer = answer && ['insufficient', 'unresolved', 'invalid', 'error', 'stopped'].includes(answer.status);
   const expanded = sourcesExpanded ?? (!showAnswer || model.status === 'error' || Boolean(failedAnswer));
   const searching = run.phase === 'searching' || run.phase === 'semantic';
   const sourceMode = run.mode === 'exact' ? 'Exact citation' : run.mode === 'hybrid' ? 'Keyword + semantic search' : 'Keyword matches';
@@ -132,7 +135,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
     <section className="conversation-reply" aria-labelledby="reply-title">
       <div className="reply-head">
         <span className="reply-avatar" aria-hidden="true">{showAI ? <Sparkles size={19} /> : <BookOpen size={19} />}</span>
-        <h2 id="reply-title" ref={heading} tabIndex={-1}>{clarification ? 'One more detail' : isLocation ? 'Law location' : ruleSummary ? 'Rule summary' : isSourceExcerpt ? 'From the law' : showAI ? 'Plain-English answer' : run.lookup ? 'Citation lookup' : 'Legal sources'}</h2>
+        <h2 id="reply-title" ref={heading} tabIndex={-1}>{clarification ? 'One more detail' : answer?.status === 'unresolved' ? 'More information needed' : isLocation ? 'Law location' : ruleSummary ? 'Rule summary' : isSourceExcerpt ? 'From the law' : showAI ? 'Plain-English answer' : run.lookup ? 'Citation lookup' : 'Legal sources'}</h2>
         {streaming && <button className="text-button" type="button" onClick={onStop}>Stop</button>}
       </div>
       {editedQuestion.trim() !== run.question && <p className="reply-question">Reply to “{run.question}”</p>}
@@ -141,7 +144,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
       {clarification && <div className="answer-card clarification-card">
         <p id="clarification-prompt" role="status">{clarification}</p>
         {condition && conditionSource && <p><button type="button" className="citation-button" aria-controls={`source-${condition.sourceId}`}
-          aria-label={`Read why this detail matters in ${legalReference(conditionSource)}`} onClick={event => showSource(condition, event.currentTarget)}>{legalReference(conditionSource)}</button></p>}
+          aria-label={`Read why this detail matters in ${legalReference(conditionSource, condition.quote)}`} onClick={event => showSource(condition, event.currentTarget)}>{legalReference(conditionSource, condition.quote)}</button></p>}
         {detailLimit > 0 ? <form onSubmit={event => { event.preventDefault(); if (detail.trim() && detail.trim().length <= detailLimit) onClarify(detail.trim()); }}>
           <label htmlFor="clarification-detail">Your detail</label>
           <div className="clarification-fields">
@@ -150,7 +153,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
           </div>
         </form> : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
       </div>}
-      {run.disposition?.kind === 'partial' && <p className="inline-note" role="status">I found related legal text. It may help, but I couldn’t verify a direct answer from it.</p>}
+      {run.disposition?.kind === 'partial' && !answer && <p className="inline-note" role="status">I found related legal text. It may help, but I couldn’t verify a direct answer from it.</p>}
       {run.disposition?.kind === 'insufficient' && <p className="inline-note" role="status">I don’t have enough evidence in this NYC law snapshot to answer that question.</p>}
       {showAI && model.status === 'error' && <div className="answer-card"><h3>Local AI couldn’t load</h3><p>{model.reason}</p><button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></div>}
       {!ruleSummary && !run.lookup && !clarification && model.status === 'unavailable' && <p role="status" className="inline-note"><strong>Showing sources only.</strong> {model.reason}</p>}
@@ -158,13 +161,14 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
         {answer.status === 'insufficient' && <p>{run.evidence
           ? 'The retrieved passages do not provide enough evidence to answer this question.'
           : 'AskNowNYC covers selected New York City laws. There isn’t enough evidence in this collection to answer this question.'}</p>}
+        {answer.status === 'unresolved' && <p>That detail doesn’t establish how the cited rule applies. <button type="button" className="text-button" onClick={onEdit}>Edit question</button></p>}
         {answer.status === 'invalid' && <p>I couldn’t verify the answer against the cited text. You can read the legal sources below.</p>}
         {answer.status === 'error' && <p>The local model could not finish. <button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></p>}
         {answer.status === 'stopped' && <p>Local generation stopped.</p>}
         {answer.claims.map((claim, i) => {
           const index = sources.findIndex(({ passage }) => passage.id === claim.sourceId);
           if (index < 0) return null;
-          const label = legalReference(sources[index].passage);
+          const label = legalReference(sources[index].passage, claim.quote);
           return <p className="answer-point" key={claim.sourceId + '-' + i}>{claim.text}{' '}
             <button className="citation-button" type="button" aria-controls={'source-' + claim.sourceId} aria-label={'Read ' + label + ' in source ' + (index + 1)} onClick={event => showSource(claim, event.currentTarget)}>{label}</button>
           </p>;

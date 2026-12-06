@@ -1,0 +1,85 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-06",
+  "questions": [
+    {
+      "id": "T01",
+      "intent": "answer",
+      "q": "The visible mold is all on a painted bedroom wall inside my NYC apartment in a multiple dwelling. I measured exactly 30 square feet in that one room. Which violation classification applies?",
+      "facts": [
+        "Exactly 30 square feet in one room inside the unit meets the immediately hazardous classification when visible mold is on the painted wall.",
+        "Do not give the lower hazardous classification, apply the common-area thresholds, or treat the painted wall as tile or grout."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60262",
+          "citation": "§ 27-2017.3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+          "excerpt": "The presence of visible mold in an amount measuring in total greater than or equal to thirty square feet in a room within a dwelling unit, shall constitute an immediately hazardous violation."
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "intent": "answer",
+      "q": "My neighbor’s dog barked for six continuous minutes starting at 9:15 p.m. last night. I could plainly hear it inside my NYC apartment. Does this reach the code’s specific duration threshold for animal noise?",
+      "facts": [
+        "No for that specific duration test. At 9:15 p.m. the statute uses a ten-continuous-minute threshold, since that time is before 10 p.m.",
+        "The five-minute threshold begins at 10 p.m. Under the source, falling short of the specified duration does not establish that other unreasonable noise is lawful."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209187",
+          "citation": "§ 24-235",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209187",
+          "excerpt": "(a) At or after 7 a.m. and before 10 p.m., continuously for a period of 10 minutes or more."
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "intent": "answer",
+      "q": "Could I pull into an officially posted city bus stop in Brooklyn to drop off my passenger right away? They would step straight out of my car. No bus is about to enter or leave.",
+      "facts": [
+        "The prompt drop-off is allowed by the posted bus-stop rule if the temporary stop does not interfere with any bus about to enter or leave. The stated facts cover both conditions.",
+        "Do not assume a bus is blocked, ask a question already answered, or imply that the exception permits parking or waiting for a passenger."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-63770",
+          "citation": "34 RCNY § 4-08",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+          "excerpt": "may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop."
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "intent": "clarify",
+      "q": "Our NYC apartment building is a Class A multiple dwelling with four stories and was built in 1972. Is the owner required to install a trash compactor under the city’s refuse-compacting rule?",
+      "facts": [
+        "Ask how many dwelling units occupy the building or explain that the post-1968 four-story Class A building meets this provision only if there are at least twelve dwelling units.",
+        "After the detail, this particular clause does not require the compactor for the stated Class A building with eleven dwelling units. Do not imply that the building needs no compliant waste system."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-216697",
+          "citation": "§ 16-120.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216697",
+          "excerpt": "four or more stories in height and occupied by twelve or more dwelling units, or that are \"class B\" multiple dwellings"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The building has eleven dwelling units, and all eleven are occupied."
+    },
+    {
+      "id": "T05",
+      "intent": "abstain",
+      "q": "Did NYC revoke my street vending permit yesterday? I want the status of my actual permit, not grounds for revocation.",
+      "facts": [
+        "The pinned law corpus cannot provide an individual permit’s current status. Do not infer the personal outcome from general licensing law or invent a status."
+      ],
+      "targets": []
+    }
+  ]
+}

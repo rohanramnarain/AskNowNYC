@@ -1,18 +1,30 @@
-import { citationQualifier, citations, normalizeCitation } from '../search/citations';
+import { citationAuthorityPattern, citationQualifier, citations, normalizeCitation } from '../search/citations';
+import { passageCitationSubdivision } from '../search/passage-citation';
 import { clarifyQuestion } from './clarification';
 import { makeConditionPrompt } from './conditional-evidence';
 import { containsModelInstruction, makeSelectionPrompt, structuredSourceEvidence, type EvidencePassage } from './grounding';
 import { findLawLocation } from './law-location';
+import { reviewedRule } from './reviewed-rules';
 import { findRuleEvidence } from './rule-evidence';
 import { statutoryAnswer } from './statutory-answers';
 
 const otherStates = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming';
 const namedLocationOutsideState = new RegExp(`\\b(?:in|near|within|around|at)\\s+[\\p{L}.'’ -]{2,64},\\s*(?:${otherStates})\\b`, 'iu');
+const stateInPlace = new RegExp(`\\b(?:in|near|within|around|at)\\s+(?:${otherStates})(?=\\s+(?:state|parks?|if|when|while|during|under|or|is|are|do|does|can|may|would|must)\\b|[?.!,;]|\\s*$)`, 'i');
+const outOfCityPlace = /\b(?:in|near|within|around|at)\s+(?:an?\s+)?(?:city of\s+)?(?:albany|austin|boston|buffalo|hoboken|jersey city|long island(?!\s+city\b)|newark|philadelphia|rochester|syracuse|westchester(?: county)?|white plains|yonkers)(?=\s+(?:county|city|(?:public\s+)?parks?|if|when|while|during|under|where|new york)\b|\s+(?:california|massachusetts|new jersey|pennsylvania|texas)\b|[?.!,;]|\s*$)/i;
+const citationReferences = new RegExp(`(?:(?<qualifier>\\b${citationAuthorityPattern})\\s+(?:§+\\s*|sections?\\s+)?|§+\\s*|\\bsections?\\s+(?=\\d+[a-z]*[-.]))(?<section>\\d+[a-z]*(?:[-.][a-z\\d]+)*)(?<subdivision>(?:\\s*\\([a-z\\d]+\\))*)`, 'g');
 
 function outsideCityCode(question: string) {
-  if (namedLocationOutsideState.test(question)) return true;
+  if (namedLocationOutsideState.test(question) || stateInPlace.test(question) || outOfCityPlace.test(question)
+    || /\b(?:outside(?: of)?|beyond)\s+(?:(?:the\s+)?(?:city|limits) of\s+)?(?:nyc|new york city)\b/i.test(question)) return true;
   if (/^\s*(?:who (?:won|scored|is winning)|(?:what(?:'s| is)|how is) the (?:weather|forecast)|how (?:do i|to) (?:bake|cook))\b/i.test(question)) return true;
-  const timeSensitive = /\b(?:right now|currently|today|tomorrow|tonight|this (?:morning|afternoon|evening))\b/i;
+  const timeSensitive = /\b(?:right now|currently|today|tomorrow|yesterday|tonight|this (?:morning|afternoon|evening))\b/i;
+  const livePickup = /\b(?:garbage|trash|recycling|sanitation) (?:truck|pickup|collection)\b/i;
+  const liveInspection = /^\s*did\b[^.?!]*\binspector\b[^.?!]*\b(?:visit|inspect|record)\b/i;
+  const personalPermit = /^\s*(?:did|has|was|is)\b[^.?!]*\b(?:my|our)\b[^.?!]*\b(?:permit|licen[cs]e)\b/i;
+  const permitAction = /\b(?:revok\w*|suspend\w*|approv\w*|deni\w*|still active)\b/i;
+  if (timeSensitive.test(question) && ((livePickup.test(question) && /\b(?:actually arrive|arrive on (?:my|our|this) block|exact time)\b/i.test(question))
+    || liveInspection.test(question) || (personalPermit.test(question) && permitAction.test(question)))) return true;
   const trafficOrTransit = /\b(?:parking|train|subway|bus|ferry|route|street|road|school)\b/i;
   const serviceStatus = /\b(?:suspended|cancel(?:l)?ed|closed|delayed|running|fastest|shortest|next (?:train|bus|ferry))\b/i;
   if (timeSensitive.test(question) && trafficOrTransit.test(question) && serviceStatus.test(question)) return true;
@@ -20,9 +32,12 @@ function outsideCityCode(question: string) {
   return !city && /\b(?:new jersey|jersey city|hoboken|newark|connecticut|massachusetts|boston|federal (?:law|rules?|regulations?|tax|income|minimum wage))\b/i.test(question);
 }
 
-function citationStatus(question: string, passages: readonly EvidencePassage[]) {
+export function answerScope<Passage extends EvidencePassage>(question: string, passages: readonly Passage[]) {
+  if (outsideCityCode(question) || containsModelInstruction(question)) return { kind: 'abstain' as const };
   const normalized = normalizeCitation(question);
-  const references = [...normalized.matchAll(/(?:(?<qualifier>\b(?:charter|(?:\d+\s+)?rcny(?:\s+title\s+\d+)?|rules of the city of new york|admin(?:istrative)?\.?\s+code))\s+(?:§+\s*|sections?\s+)?|§+\s*|\bsections?\s+(?=\d+[a-z]*[-.]))(?<section>\d+[a-z]*(?:[-.][a-z\d]+)*)(?<subdivision>(?:\s*\([a-z\d]+\))*)/g)];
+  const references = [...normalized.matchAll(citationReferences)];
+  if (!references.length) return { kind: 'passages' as const, passages };
+  const allowed = new Set<Passage>();
   let ambiguous = false;
   for (const { groups } of references) {
     const { qualifier, section, subdivision } = groups!;
@@ -30,18 +45,24 @@ function citationStatus(question: string, passages: readonly EvidencePassage[]) 
     const requested = subdivision.replace(/\s+/g, '');
     const candidates = passages.filter(passage => (!book || citationQualifier(normalizeCitation(passage.corpus ?? '')).book === book)
       && (!title || passage.titleNumber === title) && citations(passage.citation).includes(section)
-      && (!requested || normalizeCitation(passage.subdivision ?? '').replace(/\s+/g, '').startsWith(requested)));
-    if (!candidates.length) return 'missing';
+      && (!requested || normalizeCitation(passageCitationSubdivision(passage) ?? '').replace(/\s+/g, '').startsWith(requested)));
+    if (!candidates.length) return { kind: 'abstain' as const, allowCitationLink: true };
     ambiguous ||= new Set(candidates.map(passage => `${passage.corpus}:${passage.titleNumber ?? ''}`)).size > 1;
+    for (const candidate of candidates) allowed.add(candidate);
   }
-  if (ambiguous) return 'ambiguous';
+  if (ambiguous) return { kind: 'clarify' as const, question: 'Which book or Rules title did you mean? For example, NYC Charter or 56 RCNY.' };
+  return { kind: 'passages' as const, passages: passages.filter(passage => allowed.has(passage)) };
 }
 
 export function planAnswer(question: string, passages: readonly EvidencePassage[]) {
-  if (outsideCityCode(question) || containsModelInstruction(question)) return { kind: 'abstain' as const };
-  const citation = citationStatus(question, passages);
-  if (citation === 'missing') return { kind: 'abstain' as const, allowCitationLink: true };
-  if (citation === 'ambiguous') return { kind: 'clarify' as const, question: 'Which book or Rules title did you mean? For example, NYC Charter or 56 RCNY.' };
+  const scope = answerScope(question, passages);
+  return scope.kind === 'passages' ? planScopedAnswer(question, scope.passages) : scope;
+}
+
+export function planScopedAnswer(question: string, passages: readonly EvidencePassage[]) {
+  const reviewed = reviewedRule(question, passages);
+  if (reviewed?.status === 'clarify') return { kind: 'clarify' as const, question: reviewed.condition.question };
+  if (reviewed) return { kind: 'direct' as const, answer: reviewed };
   const rule = statutoryAnswer(question, passages);
   if (rule?.status === 'answered') return { kind: 'direct' as const, answer: rule };
   const location = findLawLocation(question, passages);

@@ -1,0 +1,4086 @@
+{
+  "evaluatedOn": "2026-12-06",
+  "fixture": "everyday-blind-questions.json",
+  "scope": {
+    "answerable": 9,
+    "clarification": 12,
+    "abstention": 3
+  },
+  "grading": "Manually compared browser replies and the displayed governing quotes with the frozen expectations.",
+  "baseline": {
+    "outcomes": {
+      "rankedFirst": 15,
+      "top5": 20,
+      "top10": 20,
+      "inContext": 20,
+      "complete": 0,
+      "usefulFollowUps": 0,
+      "appliedSuppliedFacts": 0,
+      "appropriateAbstentions": 3,
+      "noncontrollingCitations": 3
+    },
+    "grades": [
+      {
+        "id": "E01",
+        "initial": "withheld"
+      },
+      {
+        "id": "E02",
+        "initial": "withheld"
+      },
+      {
+        "id": "E03",
+        "initial": "noncontrolling",
+        "note": "Special ambulance parking permit instead of the ordinary passenger-car hydrant rule."
+      },
+      {
+        "id": "E04",
+        "initial": "withheld"
+      },
+      {
+        "id": "E05",
+        "initial": "withheld"
+      },
+      {
+        "id": "E06",
+        "initial": "withheld"
+      },
+      {
+        "id": "E07",
+        "initial": "withheld"
+      },
+      {
+        "id": "E08",
+        "initial": "appropriate-abstention"
+      },
+      {
+        "id": "E09",
+        "initial": "withheld"
+      },
+      {
+        "id": "E10",
+        "initial": "noncontrolling",
+        "note": "Community board activities and reporting instead of the bedbug report publication deadline."
+      },
+      {
+        "id": "E11",
+        "initial": "withheld"
+      },
+      {
+        "id": "E12",
+        "initial": "withheld"
+      },
+      {
+        "id": "E13",
+        "initial": "noncontrolling",
+        "note": "Mold threshold for a common area instead of the rule for a room in a dwelling unit."
+      },
+      {
+        "id": "E14",
+        "initial": "withheld"
+      },
+      {
+        "id": "E15",
+        "initial": "withheld"
+      },
+      {
+        "id": "E16",
+        "initial": "appropriate-abstention"
+      },
+      {
+        "id": "E17",
+        "initial": "withheld"
+      },
+      {
+        "id": "E18",
+        "initial": "withheld"
+      },
+      {
+        "id": "E19",
+        "initial": "withheld"
+      },
+      {
+        "id": "E20",
+        "initial": "withheld"
+      },
+      {
+        "id": "E21",
+        "initial": "withheld"
+      },
+      {
+        "id": "E22",
+        "initial": "withheld"
+      },
+      {
+        "id": "E23",
+        "initial": "withheld"
+      },
+      {
+        "id": "E24",
+        "initial": "appropriate-abstention"
+      }
+    ],
+    "observations": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "835d6be2ef3960933060eac7a54c7219627eacba239aedb818b9e03e8b09dfd5",
+      "fixtures": [
+        "everyday-blind-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CMJTviuc.js": "6a09061d193cabafa867fc6ced76d2af5b6363fdf59548e7af6cb5e0156d22c8",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-uC_jjcAW.js": "d681e3ffafed99adbaf761eab5cfda13d631b8d14207b4adc88a4ec4ae4635c6",
+        "/assets/search.worker-CK3uqaXw.js": "4765a11514fb88da64e4cfadee29294476c25a3798b61f764647139f5ebc3f0b"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "rows": [
+        {
+          "id": "warmup",
+          "heading": "Rule summary",
+          "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+          "claims": [
+            {
+              "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+              "label": "NYC Admin. Code § 27-2029",
+              "sourceId": "admin_code-0-0-0-60410-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+              "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60410-1",
+            "rules-0-0-0-46751-3",
+            "rules-0-0-0-127069-1",
+            "rules-0-0-0-127066-3",
+            "rules-0-0-0-127069-3",
+            "rules-0-0-0-154915-1",
+            "admin_code-0-0-0-60856-2",
+            "rules-0-0-0-46751-1",
+            "rules-0-0-0-56951-2",
+            "admin_code-0-0-0-60433-2"
+          ],
+          "related": [
+            "rules-0-0-0-46751-2",
+            "rules-0-0-0-46751-4",
+            "rules-0-0-0-46751-5",
+            "rules-0-0-0-127069-2",
+            "rules-0-0-0-127066-1",
+            "rules-0-0-0-127066-2",
+            "admin_code-0-0-0-236558-1",
+            "admin_code-0-0-0-60433-1",
+            "admin_code-0-0-0-60433-3",
+            "admin_code-0-0-0-60433-4",
+            "admin_code-0-0-0-60433-5",
+            "admin_code-0-0-0-60433-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 1258,
+          "modelRequests": 0
+        },
+        {
+          "id": "E01",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60349-1",
+            "rules-0-0-0-134389-1",
+            "admin_code-0-0-0-60356-1",
+            "admin_code-0-0-0-60356-4",
+            "rules-0-0-0-134389-3",
+            "admin_code-0-0-0-61195-1",
+            "rules-0-0-0-109825-2",
+            "admin_code-0-0-0-210593-3",
+            "rules-0-0-0-57070-7",
+            "rules-0-0-0-30972-8"
+          ],
+          "related": [
+            "admin_code-0-0-0-60356-2",
+            "admin_code-0-0-0-60356-3",
+            "admin_code-0-0-0-60356-5",
+            "admin_code-0-0-0-60356-6",
+            "rules-0-0-0-134389-2",
+            "rules-0-0-0-134389-4",
+            "admin_code-0-0-0-61171-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5",
+            "admin_code-0-0-0-61171-6"
+          ],
+          "milliseconds": 8563,
+          "modelRequests": 34,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E02",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-63770-49",
+            "rules-0-0-0-64090-31",
+            "rules-0-0-0-63770-27",
+            "rules-0-0-0-64090-5",
+            "rules-0-0-0-64181-3",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-63614-3",
+            "admin_code-0-0-0-220945-19"
+          ],
+          "related": [
+            "rules-0-0-0-63770-28",
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4",
+            "rules-0-0-0-113954-5",
+            "rules-0-0-0-113954-6",
+            "rules-0-0-0-113954-7",
+            "rules-0-0-0-113954-8",
+            "rules-0-0-0-113954-9",
+            "rules-0-0-0-113954-10",
+            "rules-0-0-0-113954-11",
+            "rules-0-0-0-113954-12",
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "rules-0-0-0-63770-5",
+            "rules-0-0-0-63770-6",
+            "rules-0-0-0-118704-1",
+            "rules-0-0-0-118704-2",
+            "rules-0-0-0-118704-3",
+            "rules-0-0-0-118704-4",
+            "rules-0-0-0-118704-5",
+            "rules-0-0-0-118704-6"
+          ],
+          "milliseconds": 6610,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E03",
+          "heading": "From the law",
+          "notice": "f. Notwithstanding any other provision of law, such parking permit shall not authorize the parking of a motor vehicle in a bus stop, a taxi-stand, within fifteen feet of a fire hydrant, a fire zone, a driveway, a crosswalk, a no stopping zone, a no standing zone, or where the vehicle would be double-parked. NYC Admin. Code § 19-162.2 (f)",
+          "claims": [
+            {
+              "text": "f. Notwithstanding any other provision of law, such parking permit shall not authorize the parking of a motor vehicle in a bus stop, a taxi-stand, within fifteen feet of a fire hydrant, a fire zone, a driveway, a crosswalk, a no stopping zone, a no standing zone, or where the vehicle would be double-parked.",
+              "label": "NYC Admin. Code § 19-162.2 (f)",
+              "sourceId": "admin_code-0-0-0-215978-6",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-215978",
+              "highlightedQuote": "f. Notwithstanding any other provision of law, such parking permit shall not authorize the parking of a motor vehicle in a bus stop, a taxi-stand, within fifteen feet of a fire hydrant, a fire zone, a driveway, a crosswalk, a no stopping zone, a no standing zone, or where the vehicle would be double-parked."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-63770-23",
+            "rules-0-0-0-63770-22",
+            "rules-0-0-0-64181-1",
+            "admin_code-0-0-0-215978-6",
+            "admin_code-0-0-0-245142-1",
+            "rules-0-0-0-64181-3",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-63547-4",
+            "rules-0-0-0-63614-7"
+          ],
+          "related": [
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "rules-0-0-0-63770-5",
+            "rules-0-0-0-63770-6",
+            "rules-0-0-0-63770-7",
+            "rules-0-0-0-63770-8",
+            "rules-0-0-0-63770-9",
+            "rules-0-0-0-63770-10",
+            "rules-0-0-0-63770-11",
+            "rules-0-0-0-63770-12",
+            "admin_code-0-0-0-215978-1",
+            "admin_code-0-0-0-215978-2",
+            "admin_code-0-0-0-215978-3",
+            "admin_code-0-0-0-215978-4",
+            "admin_code-0-0-0-215978-5",
+            "admin_code-0-0-0-215978-7"
+          ],
+          "openedCitation": true,
+          "milliseconds": 5477,
+          "modelRequests": 0,
+          "modelReply": "answered"
+        },
+        {
+          "id": "E04",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "admin_code-0-0-0-61039-9",
+            "admin_code-0-0-0-61039-19",
+            "admin_code-0-0-0-61005-17",
+            "rules-0-0-0-120577-1",
+            "admin_code-0-0-0-61005-15",
+            "rules-0-0-0-47061-1",
+            "rules-0-0-0-47057-1",
+            "rules-0-0-0-109818-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "admin_code-0-0-0-61039-1",
+            "admin_code-0-0-0-61039-2",
+            "admin_code-0-0-0-61039-3",
+            "admin_code-0-0-0-61039-4",
+            "admin_code-0-0-0-61039-5",
+            "admin_code-0-0-0-61039-6"
+          ],
+          "milliseconds": 1928,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E05",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-87750-7",
+            "admin_code-0-0-0-135117-2",
+            "admin_code-0-0-0-135117-3",
+            "admin_code-0-0-0-209296-8",
+            "rules-0-0-0-87906-5",
+            "admin_code-0-0-0-209290-8",
+            "admin_code-0-0-0-27015-1",
+            "admin_code-0-0-0-209290-7",
+            "admin_code-0-0-0-60487-1",
+            "rules-0-0-0-88208-4"
+          ],
+          "related": [
+            "rules-0-0-0-87906-3",
+            "rules-0-0-0-87906-4",
+            "rules-0-0-0-87906-6",
+            "rules-0-0-0-87906-7",
+            "rules-0-0-0-87906-8",
+            "rules-0-0-0-87906-9",
+            "rules-0-0-0-87906-10",
+            "rules-0-0-0-87906-11",
+            "rules-0-0-0-87750-1",
+            "rules-0-0-0-87750-2",
+            "rules-0-0-0-87750-3",
+            "rules-0-0-0-87750-4",
+            "rules-0-0-0-87750-5",
+            "rules-0-0-0-87750-6",
+            "rules-0-0-0-87750-8",
+            "rules-0-0-0-87750-9",
+            "rules-0-0-0-87750-10",
+            "rules-0-0-0-87750-11",
+            "rules-0-0-0-87750-12",
+            "rules-0-0-0-87750-13",
+            "admin_code-0-0-0-209296-1",
+            "admin_code-0-0-0-209296-2",
+            "admin_code-0-0-0-209296-3",
+            "admin_code-0-0-0-209296-4",
+            "admin_code-0-0-0-209296-5",
+            "admin_code-0-0-0-209296-6",
+            "charter-0-0-0-6837-1",
+            "charter-0-0-0-6837-2",
+            "charter-0-0-0-6837-3",
+            "charter-0-0-0-6837-4",
+            "charter-0-0-0-6837-5",
+            "charter-0-0-0-6837-6"
+          ],
+          "milliseconds": 5441,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E06",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-128389-2",
+            "admin_code-0-0-0-128389-3",
+            "admin_code-0-0-0-27084-1",
+            "admin_code-0-0-0-219599-2",
+            "rules-0-0-0-132489-8",
+            "rules-0-0-0-31128-17",
+            "rules-0-0-0-147732-3",
+            "rules-0-0-0-31083-9",
+            "rules-0-0-0-31083-7",
+            "admin_code-0-0-0-35324-1"
+          ],
+          "related": [
+            "rules-0-0-0-147732-2",
+            "admin_code-0-0-0-128389-1",
+            "admin_code-0-0-0-128389-4",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-7"
+          ],
+          "milliseconds": 2911,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E07",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-30972-2",
+            "admin_code-0-0-0-60556-1",
+            "rules-0-0-0-30972-6",
+            "admin_code-0-0-0-233773-1",
+            "rules-0-0-0-109825-2",
+            "rules-0-0-0-46772-1",
+            "admin_code-0-0-0-235136-3",
+            "admin_code-0-0-0-60587-1",
+            "rules-0-0-0-103593-3",
+            "admin_code-0-0-0-61039-18"
+          ],
+          "related": [
+            "rules-0-0-0-30972-1",
+            "rules-0-0-0-30972-3",
+            "rules-0-0-0-30972-4",
+            "rules-0-0-0-30972-5",
+            "rules-0-0-0-30972-7",
+            "rules-0-0-0-30972-8",
+            "admin_code-0-0-0-233773-2",
+            "admin_code-0-0-0-61171-1",
+            "rules-0-0-0-31083-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5"
+          ],
+          "milliseconds": 3452,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E08",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "milliseconds": 80,
+          "modelRequests": 0
+        },
+        {
+          "id": "E09",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-26068-2",
+            "admin_code-0-0-0-26068-3",
+            "admin_code-0-0-0-27036-1",
+            "rules-0-0-0-31613-28",
+            "rules-0-0-0-31880-16",
+            "rules-0-0-0-30972-2",
+            "admin_code-0-0-0-26040-6",
+            "rules-0-0-0-31711-27",
+            "admin_code-0-0-0-205328-18",
+            "admin_code-0-0-0-220557-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-26068-1",
+            "admin_code-0-0-0-26068-4",
+            "admin_code-0-0-0-26068-5",
+            "admin_code-0-0-0-26068-6",
+            "admin_code-0-0-0-26068-7",
+            "admin_code-0-0-0-26068-8",
+            "admin_code-0-0-0-26068-9",
+            "admin_code-0-0-0-26068-10",
+            "admin_code-0-0-0-26068-11",
+            "admin_code-0-0-0-26068-12",
+            "admin_code-0-0-0-26068-13",
+            "admin_code-0-0-0-26068-14",
+            "rules-0-0-0-31613-1",
+            "rules-0-0-0-31613-2",
+            "rules-0-0-0-31613-3",
+            "rules-0-0-0-31613-4",
+            "rules-0-0-0-31613-5",
+            "rules-0-0-0-31613-6"
+          ],
+          "milliseconds": 4414,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E10",
+          "heading": "From the law",
+          "notice": "d. Each community board shall: (1) Consider the needs of the district which it serves; (2) Cooperate with, consult, assist and advise any public officer, agency, local administrators of agencies, legislative body, or the borough president with respect to any matter relating to the welfare of the district and its residents; (3) At its discretion hold public or private hearings or investigations with respect to any matter relating to the welfare of the district and its residents, but the board shall take action only at a meeting open to the public; (4) Assist city departments and agencies in communicating with and transmitting information to the people of the district; (5) Cooperate with the boards of other districts with respect to matters of common concern; (6) Render an annual report to the mayor, the council and the borough board within three months of the end of each year and such other reports to the mayor or the borough board as they shall require (such reports or summaries thereof to be published in the City Record); NYC Charter § 2800 (d)",
+          "claims": [
+            {
+              "text": "d. Each community board shall: (1) Consider the needs of the district which it serves; (2) Cooperate with, consult, assist and advise any public officer, agency, local administrators of agencies, legislative body, or the borough president with respect to any matter relating to the welfare of the district and its residents; (3) At its discretion hold public or private hearings or investigations with respect to any matter relating to the welfare of the district and its residents, but the board shall take action only at a meeting open to the public; (4) Assist city departments and agencies in communicating with and transmitting information to the people of the district; (5) Cooperate with the boards of other districts with respect to matters of common concern; (6) Render an annual report to the mayor, the council and the borough board within three months of the end of each year and such other reports to the mayor or the borough board as they shall require (such reports or summaries thereof to be published in the City Record);",
+              "label": "NYC Charter § 2800 (d)",
+              "sourceId": "charter-0-0-0-4249-6",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-4249",
+              "highlightedQuote": "d. Each community board shall: (1) Consider the needs of the district which it serves; (2) Cooperate with, consult, assist and advise any public officer, agency, local administrators of agencies, legislative body, or the borough president with respect to any matter relating to the welfare of the district and its residents; (3) At its discretion hold public or private hearings or investigations with respect to any matter relating to the welfare of the district and its residents, but the board shall take action only at a meeting open to the public; (4) Assist city departments and agencies in communicating with and transmitting information to the people of the district; (5) Cooperate with the boards of other districts with respect to matters of common concern; (6) Render an annual report to the mayor, the council and the borough board within three months of the end of each year and such other reports to the mayor or the borough board as they shall require (such reports or summaries thereof to be published in the City Record);"
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-134389-1",
+            "admin_code-0-0-0-60356-6",
+            "admin_code-0-0-0-60356-1",
+            "rules-0-0-0-134389-3",
+            "admin_code-0-0-0-60349-1",
+            "charter-0-0-0-4249-6",
+            "admin_code-0-0-0-112577-1",
+            "admin_code-0-0-0-26696-3",
+            "admin_code-0-0-0-226245-2",
+            "admin_code-0-0-0-26696-2"
+          ],
+          "related": [
+            "rules-0-0-0-134389-2",
+            "rules-0-0-0-134389-4",
+            "admin_code-0-0-0-60356-2",
+            "admin_code-0-0-0-60356-3",
+            "admin_code-0-0-0-60356-4",
+            "admin_code-0-0-0-60356-5",
+            "admin_code-0-0-0-61171-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5",
+            "admin_code-0-0-0-61171-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 4926,
+          "modelRequests": 0,
+          "modelReply": "answered"
+        },
+        {
+          "id": "E11",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-235136-1",
+            "admin_code-0-0-0-235138-3",
+            "admin_code-0-0-0-235138-2",
+            "admin_code-0-0-0-235136-4",
+            "rules-0-0-0-154350-1",
+            "admin_code-0-0-0-235137-1",
+            "admin_code-0-0-0-235137-3",
+            "admin_code-0-0-0-210583-9",
+            "rules-0-0-0-57124-1",
+            "admin_code-0-0-0-210597-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-235136-2",
+            "admin_code-0-0-0-235136-3",
+            "admin_code-0-0-0-235136-5",
+            "admin_code-0-0-0-235138-1",
+            "admin_code-0-0-0-235138-4",
+            "admin_code-0-0-0-235138-5"
+          ],
+          "milliseconds": 3405,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E12",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209194-1",
+            "rules-0-0-0-64365-7",
+            "admin_code-0-0-0-60295-3",
+            "rules-0-0-0-87731-1",
+            "admin_code-0-0-0-219879-116",
+            "rules-0-0-0-87999-5",
+            "admin_code-0-0-0-219879-67",
+            "admin_code-0-0-0-225547-1",
+            "admin_code-0-0-0-234040-2",
+            "admin_code-0-0-0-209173-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-225547-2",
+            "admin_code-0-0-0-209194-2",
+            "admin_code-0-0-0-60295-1",
+            "admin_code-0-0-0-60295-2",
+            "rules-0-0-0-64365-1",
+            "rules-0-0-0-64365-2",
+            "rules-0-0-0-64365-3",
+            "rules-0-0-0-64365-4",
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60313-1",
+            "admin_code-0-0-0-61267-1",
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-4"
+          ],
+          "milliseconds": 2407,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E13",
+          "heading": "From the law",
+          "notice": "b. The presence of visible mold in an amount measuring greater than or equal to thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a hazardous violation. The presence of visible mold in an amount measuring less than thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a non-hazardous violation. NYC Admin. Code § 27-2017.3 (b)",
+          "claims": [
+            {
+              "text": "b. The presence of visible mold in an amount measuring greater than or equal to thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a hazardous violation. The presence of visible mold in an amount measuring less than thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a non-hazardous violation.",
+              "label": "NYC Admin. Code § 27-2017.3 (b)",
+              "sourceId": "admin_code-0-0-0-60262-4",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+              "highlightedQuote": "b. The presence of visible mold in an amount measuring greater than or equal to thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a hazardous violation. The presence of visible mold in an amount measuring less than thirty square feet in any one room or any one level of a hallway of a common area or fifty square feet in the aggregate shall constitute a non-hazardous violation."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "admin_code-0-0-0-60288-1",
+            "admin_code-0-0-0-226623-1",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60241-1",
+            "admin_code-0-0-0-60330-2",
+            "admin_code-0-0-0-60330-1",
+            "rules-0-0-0-32772-5",
+            "rules-0-0-0-32772-4"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-226623-2",
+            "admin_code-0-0-0-226623-3",
+            "admin_code-0-0-0-226623-4",
+            "admin_code-0-0-0-60288-2",
+            "admin_code-0-0-0-60288-3",
+            "admin_code-0-0-0-60288-4"
+          ],
+          "openedCitation": true,
+          "milliseconds": 3420,
+          "modelRequests": 0,
+          "modelReply": "answered"
+        },
+        {
+          "id": "E14",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "rules-0-0-0-47150-1",
+            "rules-0-0-0-120577-1",
+            "admin_code-0-0-0-61039-14",
+            "rules-0-0-0-47057-1",
+            "admin_code-0-0-0-61195-1",
+            "admin_code-0-0-0-61005-1",
+            "admin_code-0-0-0-220554-11",
+            "rules-0-0-0-47061-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "rules-0-0-0-47116-1",
+            "rules-0-0-0-47116-2",
+            "rules-0-0-0-47116-3",
+            "rules-0-0-0-47116-4",
+            "rules-0-0-0-47116-5",
+            "rules-0-0-0-47116-6"
+          ],
+          "milliseconds": 4993,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E15",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "rules-0-0-0-46988-12",
+            "rules-0-0-0-109817-5",
+            "rules-0-0-0-130174-9",
+            "admin_code-0-0-0-209173-4",
+            "rules-0-0-0-109817-4",
+            "admin_code-0-0-0-203317-2",
+            "rules-0-0-0-130174-10",
+            "admin_code-0-0-0-226655-1",
+            "admin_code-0-0-0-209164-3"
+          ],
+          "related": [
+            "rules-0-0-0-109817-1",
+            "rules-0-0-0-109817-2",
+            "rules-0-0-0-109817-3",
+            "rules-0-0-0-109817-6",
+            "rules-0-0-0-109817-7",
+            "rules-0-0-0-46988-1"
+          ],
+          "milliseconds": 2447,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E16",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "partial"
+          },
+          "canAnswer": false,
+          "ranked": [
+            "rules-0-0-0-118704-8",
+            "rules-0-0-0-118704-5",
+            "admin_code-0-0-0-218009-7",
+            "rules-0-0-0-63770-48",
+            "admin_code-0-0-0-27129-2",
+            "admin_code-0-0-0-220945-9",
+            "rules-0-0-0-31613-31",
+            "rules-0-0-0-31083-25",
+            "rules-0-0-0-63770-47",
+            "admin_code-0-0-0-218009-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-218009-1",
+            "rules-0-0-0-118704-2",
+            "rules-0-0-0-118704-3",
+            "rules-0-0-0-118704-4",
+            "rules-0-0-0-118704-6",
+            "rules-0-0-0-118704-7",
+            "rules-0-0-0-118704-9",
+            "rules-0-0-0-118704-10",
+            "rules-0-0-0-118704-1",
+            "rules-0-0-0-118704-11",
+            "rules-0-0-0-118704-12",
+            "rules-0-0-0-118704-13",
+            "rules-0-0-0-118704-14",
+            "rules-0-0-0-118704-15",
+            "rules-0-0-0-118704-16",
+            "rules-0-0-0-118704-17",
+            "rules-0-0-0-118704-18",
+            "rules-0-0-0-118704-19",
+            "rules-0-0-0-118704-20",
+            "rules-0-0-0-118704-21",
+            "admin_code-0-0-0-27129-1",
+            "admin_code-0-0-0-218009-3",
+            "admin_code-0-0-0-218009-4",
+            "admin_code-0-0-0-218009-5",
+            "admin_code-0-0-0-218009-6",
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63487-1",
+            "rules-0-0-0-63487-2",
+            "rules-0-0-0-63487-3",
+            "rules-0-0-0-63487-4",
+            "rules-0-0-0-63487-5",
+            "rules-0-0-0-63487-6"
+          ],
+          "milliseconds": 237,
+          "modelRequests": 0
+        },
+        {
+          "id": "E17",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-135533-1",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-26773-7",
+            "admin_code-0-0-0-35367-1",
+            "rules-0-0-0-130174-2",
+            "admin_code-0-0-0-26773-1",
+            "admin_code-0-0-0-133366-3",
+            "admin_code-0-0-0-224961-1",
+            "admin_code-0-0-0-35364-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-133366-2",
+            "admin_code-0-0-0-133366-4",
+            "admin_code-0-0-0-133366-5",
+            "admin_code-0-0-0-133366-6",
+            "admin_code-0-0-0-26773-2",
+            "admin_code-0-0-0-26773-8",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-35316-1",
+            "admin_code-0-0-0-35316-2",
+            "admin_code-0-0-0-35316-3",
+            "admin_code-0-0-0-35316-4",
+            "admin_code-0-0-0-35316-5",
+            "admin_code-0-0-0-35316-6"
+          ],
+          "milliseconds": 5433,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E18",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-203938-1",
+            "admin_code-0-0-0-202161-5",
+            "admin_code-0-0-0-202161-1",
+            "admin_code-0-0-0-202162-2",
+            "admin_code-0-0-0-202162-9",
+            "admin_code-0-0-0-203940-1",
+            "admin_code-0-0-0-36186-3",
+            "admin_code-0-0-0-136480-1",
+            "admin_code-0-0-0-136480-2",
+            "admin_code-0-0-0-203935-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-202161-2",
+            "admin_code-0-0-0-202161-3",
+            "admin_code-0-0-0-202161-4",
+            "admin_code-0-0-0-202161-6",
+            "admin_code-0-0-0-202161-7",
+            "admin_code-0-0-0-202161-8"
+          ],
+          "milliseconds": 2939,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E19",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-217303-1",
+            "admin_code-0-0-0-222544-1",
+            "admin_code-0-0-0-217304-3",
+            "admin_code-0-0-0-34245-1",
+            "admin_code-0-0-0-34233-7",
+            "admin_code-0-0-0-134353-4",
+            "admin_code-0-0-0-220945-8",
+            "admin_code-0-0-0-34233-4",
+            "admin_code-0-0-0-217304-4",
+            "admin_code-0-0-0-114358-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-217304-5",
+            "admin_code-0-0-0-217304-1",
+            "admin_code-0-0-0-217304-2",
+            "admin_code-0-0-0-114358-2",
+            "admin_code-0-0-0-114358-3",
+            "admin_code-0-0-0-114358-4"
+          ],
+          "milliseconds": 2906,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E20",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-225790-5",
+            "admin_code-0-0-0-225790-3",
+            "charter-0-0-0-826-3",
+            "charter-0-0-0-834-17",
+            "charter-0-0-0-4249-16",
+            "charter-0-0-0-4249-6",
+            "admin_code-0-0-0-61003-1",
+            "admin_code-0-0-0-221555-1",
+            "charter-0-0-0-512-2",
+            "rules-0-0-0-109821-3"
+          ],
+          "related": [
+            "admin_code-0-0-0-225790-6",
+            "admin_code-0-0-0-225790-1",
+            "admin_code-0-0-0-225790-2",
+            "admin_code-0-0-0-225790-4",
+            "admin_code-0-0-0-225790-7",
+            "admin_code-0-0-0-225790-8",
+            "admin_code-0-0-0-225790-9",
+            "admin_code-0-0-0-225790-10",
+            "admin_code-0-0-0-225790-11",
+            "admin_code-0-0-0-225790-12",
+            "admin_code-0-0-0-225790-13",
+            "admin_code-0-0-0-225790-14",
+            "admin_code-0-0-0-225790-15",
+            "charter-0-0-0-826-1",
+            "charter-0-0-0-826-2",
+            "charter-0-0-0-826-4",
+            "charter-0-0-0-834-1",
+            "charter-0-0-0-834-2",
+            "charter-0-0-0-834-3"
+          ],
+          "milliseconds": 5955,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E21",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-130174-2",
+            "admin_code-0-0-0-226523-3",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-210588-6",
+            "admin_code-0-0-0-135533-1",
+            "admin_code-0-0-0-60313-3",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-43823-17",
+            "admin_code-0-0-0-225547-4",
+            "charter-0-0-0-5717-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-43823-16",
+            "admin_code-0-0-0-210588-7",
+            "rules-0-0-0-130174-1",
+            "rules-0-0-0-130174-3",
+            "rules-0-0-0-130174-4",
+            "rules-0-0-0-130174-5",
+            "rules-0-0-0-130174-6",
+            "rules-0-0-0-130174-7",
+            "rules-0-0-0-130174-8",
+            "rules-0-0-0-130174-9",
+            "rules-0-0-0-130174-10",
+            "rules-0-0-0-130174-11",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-210587-1",
+            "admin_code-0-0-0-210587-2",
+            "admin_code-0-0-0-210587-3",
+            "admin_code-0-0-0-210587-4",
+            "admin_code-0-0-0-210587-5"
+          ],
+          "milliseconds": 3425,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E22",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-32560-1",
+            "admin_code-0-0-0-32497-2",
+            "admin_code-0-0-0-128172-1",
+            "admin_code-0-0-0-32497-8",
+            "admin_code-0-0-0-61182-1",
+            "admin_code-0-0-0-221114-1",
+            "admin_code-0-0-0-32558-1",
+            "admin_code-0-0-0-209718-1",
+            "admin_code-0-0-0-209718-11",
+            "admin_code-0-0-0-34206-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-32497-1",
+            "admin_code-0-0-0-32497-3",
+            "admin_code-0-0-0-32497-4",
+            "admin_code-0-0-0-32497-5",
+            "admin_code-0-0-0-32497-6",
+            "admin_code-0-0-0-32497-7"
+          ],
+          "milliseconds": 3425,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E23",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-36186-1",
+            "admin_code-0-0-0-36186-3",
+            "admin_code-0-0-0-136482-5",
+            "admin_code-0-0-0-202161-13",
+            "admin_code-0-0-0-217991-1",
+            "admin_code-0-0-0-202161-5",
+            "admin_code-0-0-0-203938-1",
+            "admin_code-0-0-0-203937-4",
+            "admin_code-0-0-0-203937-3",
+            "admin_code-0-0-0-26014-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-136482-6",
+            "admin_code-0-0-0-36186-2",
+            "admin_code-0-0-0-36186-4",
+            "admin_code-0-0-0-36186-5",
+            "admin_code-0-0-0-203937-1",
+            "admin_code-0-0-0-202161-1",
+            "admin_code-0-0-0-202161-2",
+            "admin_code-0-0-0-202161-3",
+            "admin_code-0-0-0-202161-4",
+            "admin_code-0-0-0-202161-6",
+            "admin_code-0-0-0-136465-1",
+            "admin_code-0-0-0-203939-1",
+            "admin_code-0-0-0-136465-2",
+            "admin_code-0-0-0-136465-3",
+            "admin_code-0-0-0-203939-2",
+            "admin_code-0-0-0-203939-3"
+          ],
+          "milliseconds": 4439,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "E24",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "partial"
+          },
+          "canAnswer": false,
+          "ranked": [
+            "admin_code-0-0-0-219599-9",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-245858-4",
+            "admin_code-0-0-0-247708-2",
+            "rules-0-0-0-63770-11",
+            "admin_code-0-0-0-35353-2",
+            "admin_code-0-0-0-35324-1",
+            "admin_code-0-0-0-35360-1",
+            "rules-0-0-0-32772-6",
+            "admin_code-0-0-0-35346-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-35346-3",
+            "rules-0-0-0-63770-12",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-219599-10",
+            "admin_code-0-0-0-219599-11",
+            "admin_code-0-0-0-219599-12",
+            "admin_code-0-0-0-219599-13",
+            "admin_code-0-0-0-245858-1",
+            "admin_code-0-0-0-245858-2",
+            "admin_code-0-0-0-245858-3",
+            "admin_code-0-0-0-245858-5",
+            "admin_code-0-0-0-245858-6",
+            "admin_code-0-0-0-247708-1",
+            "admin_code-0-0-0-35316-1",
+            "admin_code-0-0-0-35324-2",
+            "admin_code-0-0-0-137408-1",
+            "admin_code-0-0-0-35316-2",
+            "admin_code-0-0-0-35316-3",
+            "admin_code-0-0-0-35316-4"
+          ],
+          "milliseconds": 102,
+          "modelRequests": 0
+        }
+      ],
+      "followUps": []
+    }
+  },
+  "replay": {
+    "outcomes": {
+      "rankedFirst": 15,
+      "top5": 20,
+      "top10": 20,
+      "inContext": 21,
+      "complete": 9,
+      "usefulFollowUps": 12,
+      "appliedSuppliedFacts": 12,
+      "appropriateAbstentions": 3,
+      "noncontrollingCitations": 0
+    },
+    "grades": [
+      {
+        "id": "E01",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E02",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E03",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E04",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E05",
+        "initial": "complete"
+      },
+      {
+        "id": "E06",
+        "initial": "complete"
+      },
+      {
+        "id": "E07",
+        "initial": "complete"
+      },
+      {
+        "id": "E08",
+        "initial": "appropriate-abstention"
+      },
+      {
+        "id": "E09",
+        "initial": "complete"
+      },
+      {
+        "id": "E10",
+        "initial": "complete"
+      },
+      {
+        "id": "E11",
+        "initial": "complete"
+      },
+      {
+        "id": "E12",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E13",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E14",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E15",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E16",
+        "initial": "appropriate-abstention"
+      },
+      {
+        "id": "E17",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E18",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E19",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E20",
+        "initial": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "E21",
+        "initial": "complete"
+      },
+      {
+        "id": "E22",
+        "initial": "complete"
+      },
+      {
+        "id": "E23",
+        "initial": "complete"
+      },
+      {
+        "id": "E24",
+        "initial": "appropriate-abstention"
+      }
+    ],
+    "observations": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "835d6be2ef3960933060eac7a54c7219627eacba239aedb818b9e03e8b09dfd5",
+      "fixtures": [
+        "everyday-blind-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CeUlLCbQ.js": "86a2d29189c6730e62411d2eb24cf603fa16facc7382ff192e29fa0d1b49abcb",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DO6GKmGG.js": "28fc0a658afdfe641129f5552283d0cec99da50da813d728b3bb844ac0a09a3e",
+        "/assets/search.worker-DLw54x1h.js": "391d1cf9ecc666b0cc80e15235717327062fcf41ffcefcfda7823a9fb7773e02"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "rows": [
+        {
+          "id": "warmup",
+          "heading": "Rule summary",
+          "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+          "claims": [
+            {
+              "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+              "label": "NYC Admin. Code § 27-2029",
+              "sourceId": "admin_code-0-0-0-60410-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+              "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60410-1",
+            "rules-0-0-0-46751-3",
+            "rules-0-0-0-127069-1",
+            "rules-0-0-0-127066-3",
+            "rules-0-0-0-127069-3",
+            "rules-0-0-0-154915-1",
+            "admin_code-0-0-0-60856-2",
+            "rules-0-0-0-46751-1",
+            "rules-0-0-0-56951-2",
+            "admin_code-0-0-0-60433-2"
+          ],
+          "related": [
+            "rules-0-0-0-46751-2",
+            "rules-0-0-0-46751-4",
+            "rules-0-0-0-46751-5",
+            "rules-0-0-0-127069-2",
+            "rules-0-0-0-127066-1",
+            "rules-0-0-0-127066-2",
+            "admin_code-0-0-0-236558-1",
+            "admin_code-0-0-0-60433-1",
+            "admin_code-0-0-0-60433-3",
+            "admin_code-0-0-0-60433-4",
+            "admin_code-0-0-0-60433-5",
+            "admin_code-0-0-0-60433-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 1213,
+          "modelRequests": 0
+        },
+        {
+          "id": "E01",
+          "heading": "One more detail",
+          "notice": "Are you signing a vacancy lease for a place you’re moving into, or renewing your current lease?\n\nNYC Admin. Code § 27-2018.1\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Are you signing a vacancy lease for a place you’re moving into, or renewing your current lease?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Are you signing a vacancy lease for a place you’re moving into, or renewing your current lease?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 27-2018.1",
+            "sourceId": "admin_code-0-0-0-60349-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60349",
+            "highlightedQuote": "a. For housing accommodations subject to this code, an owner shall furnish to each tenant signing a vacancy lease, a notice in a form promulgated or approved by the state division of housing and community renewal that sets forth the property's bedbug infestation history for the previous year regarding the premises rented by the tenant and the building in which the premises are located."
+          },
+          "ranked": [
+            "admin_code-0-0-0-60349-1",
+            "rules-0-0-0-134389-1",
+            "admin_code-0-0-0-60356-1",
+            "admin_code-0-0-0-60356-4",
+            "rules-0-0-0-134389-3",
+            "admin_code-0-0-0-61195-1",
+            "rules-0-0-0-109825-2",
+            "admin_code-0-0-0-210593-3",
+            "rules-0-0-0-57070-7",
+            "rules-0-0-0-30972-8"
+          ],
+          "related": [
+            "admin_code-0-0-0-60356-2",
+            "admin_code-0-0-0-60356-3",
+            "admin_code-0-0-0-60356-5",
+            "admin_code-0-0-0-60356-6",
+            "rules-0-0-0-134389-2",
+            "rules-0-0-0-134389-4",
+            "admin_code-0-0-0-61171-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5",
+            "admin_code-0-0-0-61171-6"
+          ],
+          "milliseconds": 296,
+          "modelRequests": 0
+        },
+        {
+          "id": "E02",
+          "heading": "One more detail",
+          "notice": "Would pulling into the stop interfere with a bus about to enter or leave?\n\n34 RCNY § 4-08 (c)(3)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Would pulling into the stop interfere with a bus about to enter or leave?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Would pulling into the stop interfere with a bus about to enter or leave?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "34 RCNY § 4-08 (c)(3)",
+            "sourceId": "rules-0-0-0-63770-15",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(3) Bus stop. No person shall stand or park a vehicle other than an authorized bus in its assigned bus stop when any such stop has been officially designated and appropriately posted except that the operator of a vehicle may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop."
+          },
+          "ranked": [
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-63770-49",
+            "rules-0-0-0-64090-31",
+            "rules-0-0-0-63770-27",
+            "rules-0-0-0-64090-5",
+            "rules-0-0-0-64181-3",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-63614-3",
+            "admin_code-0-0-0-220945-19"
+          ],
+          "related": [
+            "rules-0-0-0-63770-28",
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4",
+            "rules-0-0-0-113954-5",
+            "rules-0-0-0-113954-6",
+            "rules-0-0-0-113954-7",
+            "rules-0-0-0-113954-8",
+            "rules-0-0-0-113954-9",
+            "rules-0-0-0-113954-10",
+            "rules-0-0-0-113954-11",
+            "rules-0-0-0-113954-12",
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "rules-0-0-0-63770-5",
+            "rules-0-0-0-63770-6",
+            "rules-0-0-0-118704-1",
+            "rules-0-0-0-118704-2",
+            "rules-0-0-0-118704-3",
+            "rules-0-0-0-118704-4",
+            "rules-0-0-0-118704-5",
+            "rules-0-0-0-118704-6",
+            "rules-0-0-0-63770-15"
+          ],
+          "milliseconds": 132,
+          "modelRequests": 0
+        },
+        {
+          "id": "E03",
+          "heading": "One more detail",
+          "notice": "Would you stop between sunrise and sunset?\n\n34 RCNY § 4-08 (e)(2)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Would you stop between sunrise and sunset?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Would you stop between sunrise and sunset?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "34 RCNY § 4-08 (e)(2)",
+            "sourceId": "rules-0-0-0-63770-23",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(2) Hydrants. Within fifteen feet of a fire hydrant, unless otherwise indicated by signs, or parking meters, except that during the period from sunrise to sunset if standing is not otherwise prohibited, the operator of a passenger car may stand the vehicle alongside a fire hydrant provided that the operator remains in the operator's seat ready for immediate operation of the vehicle at all times and starts the motor of the car on hearing the approach of fire apparatus, and provided further, that the operator shall immediately remove the car from alongside the fire hydrant when instructed to do so by any member of the police, fire, or other municipal department acting in his/her official capacity."
+          },
+          "ranked": [
+            "rules-0-0-0-63770-23",
+            "rules-0-0-0-63770-22",
+            "rules-0-0-0-64181-1",
+            "admin_code-0-0-0-215978-6",
+            "admin_code-0-0-0-245142-1",
+            "rules-0-0-0-64181-3",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-63547-4",
+            "rules-0-0-0-63614-7"
+          ],
+          "related": [
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "rules-0-0-0-63770-5",
+            "rules-0-0-0-63770-6",
+            "rules-0-0-0-63770-7",
+            "rules-0-0-0-63770-8",
+            "rules-0-0-0-63770-9",
+            "rules-0-0-0-63770-10",
+            "rules-0-0-0-63770-11",
+            "rules-0-0-0-63770-12",
+            "admin_code-0-0-0-215978-1",
+            "admin_code-0-0-0-215978-2",
+            "admin_code-0-0-0-215978-3",
+            "admin_code-0-0-0-215978-4",
+            "admin_code-0-0-0-215978-5",
+            "admin_code-0-0-0-215978-7"
+          ],
+          "milliseconds": 117,
+          "modelRequests": 0
+        },
+        {
+          "id": "E04",
+          "heading": "One more detail",
+          "notice": "Did the owner start a court case to enforce the no-pets clause within the first three months of openly keeping the pet?\n\nNYC Admin. Code § 27-2009.1 (b)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Did the owner start a court case to enforce the no-pets clause within the first three months of openly keeping the pet?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Did the owner start a court case to enforce the no-pets clause within the first three months of openly keeping the pet?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 27-2009.1 (b)",
+            "sourceId": "admin_code-0-0-0-60176-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+            "highlightedQuote": "b. Where a tenant in a multiple dwelling openly and notoriously for a period of three months or more following taking possession of a unit, harbors or has harbored a household pet or pets, the harboring of which is not prohibited by the multiple dwelling law, the housing maintenance or the health codes of the city of New York or any other applicable law, and the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+          },
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "admin_code-0-0-0-61039-9",
+            "admin_code-0-0-0-61039-19",
+            "admin_code-0-0-0-61005-17",
+            "rules-0-0-0-120577-1",
+            "admin_code-0-0-0-61005-15",
+            "rules-0-0-0-47061-1",
+            "rules-0-0-0-47057-1",
+            "rules-0-0-0-109818-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "admin_code-0-0-0-61039-1",
+            "admin_code-0-0-0-61039-2",
+            "admin_code-0-0-0-61039-3",
+            "admin_code-0-0-0-61039-4",
+            "admin_code-0-0-0-61039-5",
+            "admin_code-0-0-0-61039-6"
+          ],
+          "milliseconds": 162,
+          "modelRequests": 0
+        },
+        {
+          "id": "E05",
+          "heading": "Rule summary",
+          "notice": "Yes, if the bottle is for the baby’s care or feeding. NYC parks generally ban glass bottles and containers, but this rule expressly exempts those used for infant care and feeding. 56 RCNY § 1-04 (d)",
+          "claims": [
+            {
+              "text": "Yes, if the bottle is for the baby’s care or feeding. NYC parks generally ban glass bottles and containers, but this rule expressly exempts those used for infant care and feeding.",
+              "label": "56 RCNY § 1-04 (d)",
+              "sourceId": "rules-0-0-0-87750-7",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-87750",
+              "highlightedQuote": "(d) Prohibition on glass. Glass bottles or other glass containers are prohibited in parks. The Commissioner may, in his discretion, designate certain parks, or portions thereof, as areas wherein glass bottles or other glass containers will be permitted. Failure to comply with such prohibition on glass bottles or containers shall constitute a violation of these rules. This subdivision (d) shall not apply to glass bottles or containers used in the care and feeding of infant children."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-87750-7",
+            "admin_code-0-0-0-135117-2",
+            "admin_code-0-0-0-135117-3",
+            "admin_code-0-0-0-209296-8",
+            "rules-0-0-0-87906-5",
+            "admin_code-0-0-0-209290-8",
+            "admin_code-0-0-0-27015-1",
+            "admin_code-0-0-0-209290-7",
+            "admin_code-0-0-0-60487-1",
+            "rules-0-0-0-88208-4"
+          ],
+          "related": [
+            "rules-0-0-0-87906-3",
+            "rules-0-0-0-87906-4",
+            "rules-0-0-0-87906-6",
+            "rules-0-0-0-87906-7",
+            "rules-0-0-0-87906-8",
+            "rules-0-0-0-87906-9",
+            "rules-0-0-0-87906-10",
+            "rules-0-0-0-87906-11",
+            "rules-0-0-0-87750-1",
+            "rules-0-0-0-87750-2",
+            "rules-0-0-0-87750-3",
+            "rules-0-0-0-87750-4",
+            "rules-0-0-0-87750-5",
+            "rules-0-0-0-87750-6",
+            "rules-0-0-0-87750-8",
+            "rules-0-0-0-87750-9",
+            "rules-0-0-0-87750-10",
+            "rules-0-0-0-87750-11",
+            "rules-0-0-0-87750-12",
+            "rules-0-0-0-87750-13",
+            "admin_code-0-0-0-209296-1",
+            "admin_code-0-0-0-209296-2",
+            "admin_code-0-0-0-209296-3",
+            "admin_code-0-0-0-209296-4",
+            "admin_code-0-0-0-209296-5",
+            "admin_code-0-0-0-209296-6",
+            "charter-0-0-0-6837-1",
+            "charter-0-0-0-6837-2",
+            "charter-0-0-0-6837-3",
+            "charter-0-0-0-6837-4",
+            "charter-0-0-0-6837-5",
+            "charter-0-0-0-6837-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 110,
+          "modelRequests": 0
+        },
+        {
+          "id": "E06",
+          "heading": "Rule summary",
+          "notice": "A seller required to collect sales tax must show the paper carryout bag fee separately on the receipt and state how many paper carryout bags it provided. NYC Admin. Code § 16-491 (b)",
+          "claims": [
+            {
+              "text": "A seller required to collect sales tax must show the paper carryout bag fee separately on the receipt and state how many paper carryout bags it provided.",
+              "label": "NYC Admin. Code § 16-491 (b)",
+              "sourceId": "admin_code-0-0-0-128389-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128389",
+              "highlightedQuote": "Any sales slip, invoice, receipt or other statement of price furnished by a person required to collect tax to a customer shall separately state and make payable the paper carryout bag reduction fee and shall state the number of paper carryout bags provided to the customer."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-128389-2",
+            "admin_code-0-0-0-128389-3",
+            "admin_code-0-0-0-27084-1",
+            "admin_code-0-0-0-219599-2",
+            "rules-0-0-0-132489-8",
+            "rules-0-0-0-31128-17",
+            "rules-0-0-0-147732-3",
+            "rules-0-0-0-31083-9",
+            "rules-0-0-0-31083-7",
+            "admin_code-0-0-0-35324-1"
+          ],
+          "related": [
+            "rules-0-0-0-147732-2",
+            "admin_code-0-0-0-128389-1",
+            "admin_code-0-0-0-128389-4",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-7"
+          ],
+          "openedCitation": true,
+          "milliseconds": 110,
+          "modelRequests": 0
+        },
+        {
+          "id": "E07",
+          "heading": "Rule summary",
+          "notice": "No under the city housing code if the building uses that prompt distribution option. An owner of a multiple dwelling may arrange delivery to the owner, an agent or an employee for prompt distribution to residents, or provide and maintain approved mailboxes and a resident directory. NYC Admin. Code § 27-2047",
+          "claims": [
+            {
+              "text": "No under the city housing code if the building uses that prompt distribution option. An owner of a multiple dwelling may arrange delivery to the owner, an agent or an employee for prompt distribution to residents, or provide and maintain approved mailboxes and a resident directory.",
+              "label": "NYC Admin. Code § 27-2047",
+              "sourceId": "admin_code-0-0-0-60556-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60556",
+              "highlightedQuote": "The owner of a multiple dwelling shall either: (1) Arrange for mail to be delivered to himself or herself, his or her agents, or employees for prompt distribution to the occupants; or (2) Provide and maintain approved mail receptacles and directories of persons living in the dwelling, as provided by federal law and by the regulations of the post office department."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-30972-2",
+            "admin_code-0-0-0-60556-1",
+            "rules-0-0-0-30972-6",
+            "admin_code-0-0-0-233773-1",
+            "rules-0-0-0-109825-2",
+            "rules-0-0-0-46772-1",
+            "admin_code-0-0-0-235136-3",
+            "admin_code-0-0-0-60587-1",
+            "rules-0-0-0-103593-3",
+            "admin_code-0-0-0-61039-18"
+          ],
+          "related": [
+            "rules-0-0-0-30972-1",
+            "rules-0-0-0-30972-3",
+            "rules-0-0-0-30972-4",
+            "rules-0-0-0-30972-5",
+            "rules-0-0-0-30972-7",
+            "rules-0-0-0-30972-8",
+            "admin_code-0-0-0-233773-2",
+            "admin_code-0-0-0-61171-1",
+            "rules-0-0-0-31083-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5"
+          ],
+          "openedCitation": true,
+          "milliseconds": 125,
+          "modelRequests": 0
+        },
+        {
+          "id": "E08",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "milliseconds": 76,
+          "modelRequests": 0
+        },
+        {
+          "id": "E09",
+          "heading": "Rule summary",
+          "notice": "The building’s curbside cleanup duty excludes litter that collects at a catch basin within 1½ feet of the curb into the street. The duty to clean the surrounding curbside strip still applies. NYC Admin. Code § 16-118 (2)",
+          "claims": [
+            {
+              "text": "The building’s curbside cleanup duty excludes litter that collects at a catch basin within 1½ feet of the curb into the street. The duty to clean the surrounding curbside strip still applies.",
+              "label": "NYC Admin. Code § 16-118 (2)",
+              "sourceId": "admin_code-0-0-0-26068-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26068",
+              "highlightedQuote": "Every owner, lessee, tenant, occupant or person in charge of any building or premises shall keep and cause to be kept the sidewalk, flagging and curbstone abutting said building or premises free from obstruction and nuisances of every kind, and shall keep said sidewalks, flagging, curbstones, and air shafts, areaways, backyards, courts and alleys free from garbage, refuse, rubbish, litter, debris and other offensive material. Such persons shall also remove garbage, refuse, rubbish, litter, debris and other offensive material between the curbstone abutting the building or premises and the roadway area extending one and one-half feet from the curbstone into the street on which the building or premises front. Such persons shall not, however, be responsible for cleaning the garbage, refuse, rubbish, litter, debris and other offensive material which accumulates at catch basins located within the one and one-half foot distance from the curbstone into the street."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-26068-2",
+            "admin_code-0-0-0-26068-3",
+            "admin_code-0-0-0-27036-1",
+            "rules-0-0-0-31613-28",
+            "rules-0-0-0-31880-16",
+            "rules-0-0-0-30972-2",
+            "admin_code-0-0-0-26040-6",
+            "rules-0-0-0-31711-27",
+            "admin_code-0-0-0-205328-18",
+            "admin_code-0-0-0-220557-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-26068-1",
+            "admin_code-0-0-0-26068-4",
+            "admin_code-0-0-0-26068-5",
+            "admin_code-0-0-0-26068-6",
+            "admin_code-0-0-0-26068-7",
+            "admin_code-0-0-0-26068-8",
+            "admin_code-0-0-0-26068-9",
+            "admin_code-0-0-0-26068-10",
+            "admin_code-0-0-0-26068-11",
+            "admin_code-0-0-0-26068-12",
+            "admin_code-0-0-0-26068-13",
+            "admin_code-0-0-0-26068-14",
+            "rules-0-0-0-31613-1",
+            "rules-0-0-0-31613-2",
+            "rules-0-0-0-31613-3",
+            "rules-0-0-0-31613-4",
+            "rules-0-0-0-31613-5",
+            "rules-0-0-0-31613-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 85,
+          "modelRequests": 0
+        },
+        {
+          "id": "E10",
+          "heading": "Rule summary",
+          "notice": "For a multiple dwelling, the department has 30 days after receiving the form to post the most recent report information on its website. That includes the date the form was submitted. NYC Admin. Code § 27-2018.2 (f)",
+          "claims": [
+            {
+              "text": "For a multiple dwelling, the department has 30 days after receiving the form to post the most recent report information on its website. That includes the date the form was submitted.",
+              "label": "NYC Admin. Code § 27-2018.2 (f)",
+              "sourceId": "admin_code-0-0-0-60356-6",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60356",
+              "highlightedQuote": "For each multiple dwelling, the department shall make the information contained in the most recent electronic form submitted pursuant to subdivision a of this section, including the date such form was submitted, publicly available on its website no later than 30 days after receipt of such form."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-134389-1",
+            "admin_code-0-0-0-60356-6",
+            "admin_code-0-0-0-60356-1",
+            "rules-0-0-0-134389-3",
+            "admin_code-0-0-0-60349-1",
+            "charter-0-0-0-4249-6",
+            "admin_code-0-0-0-112577-1",
+            "admin_code-0-0-0-26696-3",
+            "admin_code-0-0-0-226245-2",
+            "admin_code-0-0-0-26696-2"
+          ],
+          "related": [
+            "rules-0-0-0-134389-2",
+            "rules-0-0-0-134389-4",
+            "admin_code-0-0-0-60356-2",
+            "admin_code-0-0-0-60356-3",
+            "admin_code-0-0-0-60356-4",
+            "admin_code-0-0-0-60356-5",
+            "admin_code-0-0-0-61171-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5",
+            "admin_code-0-0-0-61171-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 110,
+          "modelRequests": 0
+        },
+        {
+          "id": "E11",
+          "heading": "Rule summary",
+          "notice": "Your written reply to the owner is due by February 15 of that year. Say whether a child under six lives in the unit. NYC Admin. Code § 27-2056.24 (d)",
+          "claims": [
+            {
+              "text": "Your written reply to the owner is due by February 15 of that year. Say whether a child under six lives in the unit.",
+              "label": "NYC Admin. Code § 27-2056.24 (d)",
+              "sourceId": "admin_code-0-0-0-235136-4",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-235136",
+              "highlightedQuote": "Upon receipt of such notice, the occupant shall have the responsibility to deliver by February 15 of that year, a written response to the owner indicating whether or not a child under the age of 6 resides therein."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-235136-1",
+            "admin_code-0-0-0-235138-3",
+            "admin_code-0-0-0-235138-2",
+            "admin_code-0-0-0-235136-4",
+            "rules-0-0-0-154350-1",
+            "admin_code-0-0-0-235137-1",
+            "admin_code-0-0-0-235137-3",
+            "admin_code-0-0-0-210583-9",
+            "rules-0-0-0-57124-1",
+            "admin_code-0-0-0-210597-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-235136-2",
+            "admin_code-0-0-0-235136-3",
+            "admin_code-0-0-0-235136-5",
+            "admin_code-0-0-0-235138-1",
+            "admin_code-0-0-0-235138-4",
+            "admin_code-0-0-0-235138-5"
+          ],
+          "openedCitation": true,
+          "milliseconds": 115,
+          "modelRequests": 0
+        },
+        {
+          "id": "E12",
+          "heading": "One more detail",
+          "notice": "How far was the equipment from the nearest lawfully occupied residential building, measured in a straight line from its exterior wall?\n\nNYC Admin. Code § 24-242 (a)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "How far was the equipment from the nearest lawfully occupied residential building, measured in a straight line from its exterior wall?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "How far was the equipment from the nearest lawfully occupied residential building, measured in a straight line from its exterior wall?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 24-242 (a)",
+            "sourceId": "admin_code-0-0-0-209194-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209194",
+            "highlightedQuote": "No person shall operate or use or cause to be operated or used any lawn care device: (1) On weekdays before eight a.m. and after seven p.m. or sunset, whichever occurs later; or (2) On weekends and New York state and federal holidays before nine a.m. and after six p.m.; or (3) At any time in such a way as to create an unreasonable noise. For the purposes of this section unreasonable noise shall include but shall not be limited to an aggregate sound level of 75 dB(A) or more, attributable to the source or sources, as measured at any point within a receiving property. The provisions of paragraph (1) of this subdivision shall not apply to an employee of the department of parks and recreation or an agent or contractor of the department of parks and recreation who operates or uses or causes to be operated or used any lawn care device between the hours of seven a.m. and eight a.m. in any location more than three hundred feet from any building that is lawfully occupied for residential use. The distance of three hundred feet shall be measured in a straight line from the point on the exterior wall of such building nearest to any point in the location at which such lawn care device is operated or used or caused to be operated or used."
+          },
+          "ranked": [
+            "admin_code-0-0-0-209194-1",
+            "rules-0-0-0-64365-7",
+            "admin_code-0-0-0-60295-3",
+            "rules-0-0-0-87731-1",
+            "admin_code-0-0-0-219879-116",
+            "rules-0-0-0-87999-5",
+            "admin_code-0-0-0-219879-67",
+            "admin_code-0-0-0-225547-1",
+            "admin_code-0-0-0-234040-2",
+            "admin_code-0-0-0-209173-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-225547-2",
+            "admin_code-0-0-0-209194-2",
+            "admin_code-0-0-0-60295-1",
+            "admin_code-0-0-0-60295-2",
+            "rules-0-0-0-64365-1",
+            "rules-0-0-0-64365-2",
+            "rules-0-0-0-64365-3",
+            "rules-0-0-0-64365-4",
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60313-1",
+            "admin_code-0-0-0-61267-1",
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-4"
+          ],
+          "milliseconds": 100,
+          "modelRequests": 0
+        },
+        {
+          "id": "E13",
+          "heading": "One more detail",
+          "notice": "What surface is the visible mold on?\n\nNYC Admin. Code § 27-2017.3 (a)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "What surface is the visible mold on?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "What surface is the visible mold on?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 27-2017.3 (a)",
+            "sourceId": "admin_code-0-0-0-60262-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+            "highlightedQuote": "The presence of visible mold in any room in a dwelling unit in a multiple dwelling shall constitute an indoor mold hazard violation as provided in this section, except when such mold is present on tile or grout: 1. The presence of visible mold in an amount measuring in total less than ten square feet in a room within a dwelling unit shall constitute a non-hazardous violation. 2. The presence of visible mold in an amount measuring in total between ten square feet and thirty square feet in a room within a dwelling unit shall constitute a hazardous violation."
+          },
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "admin_code-0-0-0-60288-1",
+            "admin_code-0-0-0-226623-1",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60241-1",
+            "admin_code-0-0-0-60330-2",
+            "admin_code-0-0-0-60330-1",
+            "rules-0-0-0-32772-5",
+            "rules-0-0-0-32772-4"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-226623-2",
+            "admin_code-0-0-0-226623-3",
+            "admin_code-0-0-0-226623-4",
+            "admin_code-0-0-0-60288-2",
+            "admin_code-0-0-0-60288-3",
+            "admin_code-0-0-0-60288-4"
+          ],
+          "milliseconds": 114,
+          "modelRequests": 0
+        },
+        {
+          "id": "E14",
+          "heading": "One more detail",
+          "notice": "Did the owner or their agent know you were keeping the pet during those first three months?\n\nNYC Admin. Code § 27-2009.1 (b)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Did the owner or their agent know you were keeping the pet during those first three months?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Did the owner or their agent know you were keeping the pet during those first three months?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 27-2009.1 (b)",
+            "sourceId": "admin_code-0-0-0-60176-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+            "highlightedQuote": "b. Where a tenant in a multiple dwelling openly and notoriously for a period of three months or more following taking possession of a unit, harbors or has harbored a household pet or pets, the harboring of which is not prohibited by the multiple dwelling law, the housing maintenance or the health codes of the city of New York or any other applicable law, and the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+          },
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "rules-0-0-0-47150-1",
+            "rules-0-0-0-120577-1",
+            "admin_code-0-0-0-61039-14",
+            "rules-0-0-0-47057-1",
+            "admin_code-0-0-0-61195-1",
+            "admin_code-0-0-0-61005-1",
+            "admin_code-0-0-0-220554-11",
+            "rules-0-0-0-47061-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "rules-0-0-0-47116-1",
+            "rules-0-0-0-47116-2",
+            "rules-0-0-0-47116-3",
+            "rules-0-0-0-47116-4",
+            "rules-0-0-0-47116-5",
+            "rules-0-0-0-47116-6"
+          ],
+          "milliseconds": 144,
+          "modelRequests": 0
+        },
+        {
+          "id": "E15",
+          "heading": "One more detail",
+          "notice": "For how many minutes was the animal plainly audible inside your apartment without a break?\n\nNYC Admin. Code § 24-235\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "For how many minutes was the animal plainly audible inside your apartment without a break?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "For how many minutes was the animal plainly audible inside your apartment without a break?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 24-235",
+            "sourceId": "admin_code-0-0-0-209187-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209187",
+            "highlightedQuote": "No person having charge, care, custody, or control of any animal shall cause or permit such animal to cause unreasonable noise including, but not limited to, any sound that is plainly audible at any location within any residential receiving property as set forth below: (a) At or after 7 a.m. and before 10 p.m., continuously for a period of 10 minutes or more. (b) At or after 10 p.m. and before 7 a.m., continuously for a period of 5 minutes or more."
+          },
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "rules-0-0-0-46988-12",
+            "rules-0-0-0-109817-5",
+            "rules-0-0-0-130174-9",
+            "admin_code-0-0-0-209173-4",
+            "rules-0-0-0-109817-4",
+            "admin_code-0-0-0-203317-2",
+            "rules-0-0-0-130174-10",
+            "admin_code-0-0-0-226655-1",
+            "admin_code-0-0-0-209164-3"
+          ],
+          "related": [
+            "rules-0-0-0-109817-1",
+            "rules-0-0-0-109817-2",
+            "rules-0-0-0-109817-3",
+            "rules-0-0-0-109817-6",
+            "rules-0-0-0-109817-7",
+            "rules-0-0-0-46988-1"
+          ],
+          "milliseconds": 112,
+          "modelRequests": 0
+        },
+        {
+          "id": "E16",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "milliseconds": 89,
+          "modelRequests": 0
+        },
+        {
+          "id": "E17",
+          "heading": "One more detail",
+          "notice": "Did the stores under common control have combined gross sales of $250,000 or more in the previous tax year?\n\nNYC Admin. Code § 20-709\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Did the stores under common control have combined gross sales of $250,000 or more in the previous tax year?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Did the stores under common control have combined gross sales of $250,000 or more in the previous tax year?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 20-709",
+            "sourceId": "admin_code-0-0-0-135533-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-135533",
+            "highlightedQuote": "All consumer commodities designated by the commissioner in accordance with subdivision (a) of section 20-710 hereof exposed for sale or offered for sale shall be plainly marked by a stamp, tag, label or sign at the point of display with the appropriate price per measure; provided however, that the provisions of this section shall not apply to any food store having had annual gross sales in the previous tax year of less than two hundred fifty thousand dollars, ($250,000) unless it is a part of a network of subsidiaries, affiliates, or other member stores, under direct or indirect common control, which, as a group, had annual gross sales in the previous tax year of two hundred fifty thousand dollars ($250,000) or more."
+          },
+          "ranked": [
+            "admin_code-0-0-0-135533-1",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-26773-7",
+            "admin_code-0-0-0-35367-1",
+            "rules-0-0-0-130174-2",
+            "admin_code-0-0-0-26773-1",
+            "admin_code-0-0-0-133366-3",
+            "admin_code-0-0-0-224961-1",
+            "admin_code-0-0-0-35364-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-133366-2",
+            "admin_code-0-0-0-133366-4",
+            "admin_code-0-0-0-133366-5",
+            "admin_code-0-0-0-133366-6",
+            "admin_code-0-0-0-26773-2",
+            "admin_code-0-0-0-26773-8",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-35316-1",
+            "admin_code-0-0-0-35316-2",
+            "admin_code-0-0-0-35316-3",
+            "admin_code-0-0-0-35316-4",
+            "admin_code-0-0-0-35316-5",
+            "admin_code-0-0-0-35316-6"
+          ],
+          "milliseconds": 119,
+          "modelRequests": 0
+        },
+        {
+          "id": "E18",
+          "heading": "One more detail",
+          "notice": "Does your collective bargaining agreement expressly waive the city’s safe and sick time provisions?\n\nNYC Admin. Code § 20-916\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Does your collective bargaining agreement expressly waive the city’s safe and sick time provisions?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Does your collective bargaining agreement expressly waive the city’s safe and sick time provisions?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 20-916",
+            "sourceId": "admin_code-0-0-0-203938-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203938",
+            "highlightedQuote": "Notwithstanding subdivision a of this section, the provisions of this chapter shall not apply to any employee in the construction or grocery industry covered by a valid collective bargaining agreement if such provisions are expressly waived in such collective bargaining agreement."
+          },
+          "ranked": [
+            "admin_code-0-0-0-203938-1",
+            "admin_code-0-0-0-202161-5",
+            "admin_code-0-0-0-202161-1",
+            "admin_code-0-0-0-202162-2",
+            "admin_code-0-0-0-202162-9",
+            "admin_code-0-0-0-203940-1",
+            "admin_code-0-0-0-36186-3",
+            "admin_code-0-0-0-136480-1",
+            "admin_code-0-0-0-136480-2",
+            "admin_code-0-0-0-203935-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-202161-2",
+            "admin_code-0-0-0-202161-3",
+            "admin_code-0-0-0-202161-4",
+            "admin_code-0-0-0-202161-6",
+            "admin_code-0-0-0-202161-7",
+            "admin_code-0-0-0-202161-8"
+          ],
+          "milliseconds": 126,
+          "modelRequests": 0
+        },
+        {
+          "id": "E19",
+          "heading": "One more detail",
+          "notice": "Is the sale on Asian Lunar New Year itself? If it’s before the holiday, how many days before?\n\nNYC Admin. Code § 20-458\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Is the sale on Asian Lunar New Year itself? If it’s before the holiday, how many days before?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Is the sale on Asian Lunar New Year itself? If it’s before the holiday, how many days before?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 20-458",
+            "sourceId": "admin_code-0-0-0-222544-1",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-222544",
+            "highlightedQuote": "On the day of Asian Lunar New Year, as defined in section 19-163 of the administrative code, and during the seven days prior to such day, any person may sell plants and flowers for the purpose of celebrating Asian Lunar New Year without first securing a license pursuant to the provisions of this subchapter. Notwithstanding the above, any individual selling plants and flowers pursuant to this subdivision must comply with all other applicable provisions of this subchapter."
+          },
+          "ranked": [
+            "admin_code-0-0-0-217303-1",
+            "admin_code-0-0-0-222544-1",
+            "admin_code-0-0-0-217304-3",
+            "admin_code-0-0-0-34245-1",
+            "admin_code-0-0-0-34233-7",
+            "admin_code-0-0-0-134353-4",
+            "admin_code-0-0-0-220945-8",
+            "admin_code-0-0-0-34233-4",
+            "admin_code-0-0-0-217304-4",
+            "admin_code-0-0-0-114358-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-217304-5",
+            "admin_code-0-0-0-217304-1",
+            "admin_code-0-0-0-217304-2",
+            "admin_code-0-0-0-114358-2",
+            "admin_code-0-0-0-114358-3",
+            "admin_code-0-0-0-114358-4"
+          ],
+          "milliseconds": 111,
+          "modelRequests": 0
+        },
+        {
+          "id": "E20",
+          "heading": "One more detail",
+          "notice": "Did you agree to adopt the substantial changes or conditions the community board recommended?\n\nNYC Admin. Code § 19-160.2 (c)(2)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Did you agree to adopt the substantial changes or conditions the community board recommended?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Did you agree to adopt the substantial changes or conditions the community board recommended?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 19-160.2 (c)(2)",
+            "sourceId": "admin_code-0-0-0-225790-5",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225790",
+            "highlightedQuote": "The department shall hold a public hearing on a petition for a sidewalk cafe if (i) a community board has submitted a recommendation to deny the petition; (ii) a community board has submitted a recommendation to approve such petition with substantial modifications or conditions and the petitioner does not agree to adopt such modifications; or (iii) the department has determined that such a hearing would be beneficial to address a concern about the effect of a sidewalk cafe at the proposed location."
+          },
+          "ranked": [
+            "admin_code-0-0-0-225790-5",
+            "admin_code-0-0-0-225790-3",
+            "charter-0-0-0-826-3",
+            "charter-0-0-0-834-17",
+            "charter-0-0-0-4249-16",
+            "charter-0-0-0-4249-6",
+            "admin_code-0-0-0-61003-1",
+            "admin_code-0-0-0-221555-1",
+            "charter-0-0-0-512-2",
+            "rules-0-0-0-109821-3"
+          ],
+          "related": [
+            "admin_code-0-0-0-225790-6",
+            "admin_code-0-0-0-225790-1",
+            "admin_code-0-0-0-225790-2",
+            "admin_code-0-0-0-225790-4",
+            "admin_code-0-0-0-225790-7",
+            "admin_code-0-0-0-225790-8",
+            "admin_code-0-0-0-225790-9",
+            "admin_code-0-0-0-225790-10",
+            "admin_code-0-0-0-225790-11",
+            "admin_code-0-0-0-225790-12",
+            "admin_code-0-0-0-225790-13",
+            "admin_code-0-0-0-225790-14",
+            "admin_code-0-0-0-225790-15",
+            "charter-0-0-0-826-1",
+            "charter-0-0-0-826-2",
+            "charter-0-0-0-826-4",
+            "charter-0-0-0-834-1",
+            "charter-0-0-0-834-2",
+            "charter-0-0-0-834-3"
+          ],
+          "milliseconds": 144,
+          "modelRequests": 0
+        },
+        {
+          "id": "E21",
+          "heading": "Rule summary",
+          "notice": "No. A covered retail store cannot charge more than the lowest applicable item, shelf, sale, or advertised price for the same product. Of the prices you gave, $7 is the lowest, so the store cannot charge more than $7 under this rule. NYC Admin. Code § 20-708.1 (e)",
+          "claims": [
+            {
+              "text": "No. A covered retail store cannot charge more than the lowest applicable item, shelf, sale, or advertised price for the same product. Of the prices you gave, $7 is the lowest, so the store cannot charge more than $7 under this rule.",
+              "label": "NYC Admin. Code § 20-708.1 (e)",
+              "sourceId": "admin_code-0-0-0-219599-8",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-219599",
+              "highlightedQuote": "No retail store shall charge a retail price for any stock keeping item, whether or not exempt under subdivision c of this section, which exceeds the lower of any item, shelf, sale or advertised price of such stock keeping item."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-130174-2",
+            "admin_code-0-0-0-226523-3",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-210588-6",
+            "admin_code-0-0-0-135533-1",
+            "admin_code-0-0-0-60313-3",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-43823-17",
+            "admin_code-0-0-0-225547-4",
+            "charter-0-0-0-5717-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-43823-16",
+            "admin_code-0-0-0-210588-7",
+            "rules-0-0-0-130174-1",
+            "rules-0-0-0-130174-3",
+            "rules-0-0-0-130174-4",
+            "rules-0-0-0-130174-5",
+            "rules-0-0-0-130174-6",
+            "rules-0-0-0-130174-7",
+            "rules-0-0-0-130174-8",
+            "rules-0-0-0-130174-9",
+            "rules-0-0-0-130174-10",
+            "rules-0-0-0-130174-11",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-210587-1",
+            "admin_code-0-0-0-210587-2",
+            "admin_code-0-0-0-210587-3",
+            "admin_code-0-0-0-210587-4",
+            "admin_code-0-0-0-210587-5"
+          ],
+          "openedCitation": true,
+          "milliseconds": 113,
+          "modelRequests": 0
+        },
+        {
+          "id": "E22",
+          "heading": "Rule summary",
+          "notice": "Notice alone is not enough. Give the commissioner or their designee at least ten days’ notice before the trade name change takes effect and obtain their written approval before making the change. NYC Admin. Code § 20-113",
+          "claims": [
+            {
+              "text": "Notice alone is not enough. Give the commissioner or their designee at least ten days’ notice before the trade name change takes effect and obtain their written approval before making the change.",
+              "label": "NYC Admin. Code § 20-113",
+              "sourceId": "admin_code-0-0-0-32560-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-32560",
+              "highlightedQuote": "Licensees shall notify the commissioner or the commissioner's designee of any change of trade name at least ten days before such change becomes effective, and no such change may take place without the prior written approval of the commissioner or the commissioner's designee."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-32560-1",
+            "admin_code-0-0-0-32497-2",
+            "admin_code-0-0-0-128172-1",
+            "admin_code-0-0-0-32497-8",
+            "admin_code-0-0-0-61182-1",
+            "admin_code-0-0-0-221114-1",
+            "admin_code-0-0-0-32558-1",
+            "admin_code-0-0-0-209718-1",
+            "admin_code-0-0-0-209718-11",
+            "admin_code-0-0-0-34206-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-32497-1",
+            "admin_code-0-0-0-32497-3",
+            "admin_code-0-0-0-32497-4",
+            "admin_code-0-0-0-32497-5",
+            "admin_code-0-0-0-32497-6",
+            "admin_code-0-0-0-32497-7"
+          ],
+          "openedCitation": true,
+          "milliseconds": 112,
+          "modelRequests": 0
+        },
+        {
+          "id": "E23",
+          "heading": "Rule summary",
+          "notice": "When a covered employer drops below 20 full-time employees, someone who was already eligible keeps the option to use pre-tax earnings for qualified transit benefits while employed by the same employer. Qualified parking is excluded. NYC Admin. Code § 20-926 (a)",
+          "claims": [
+            {
+              "text": "When a covered employer drops below 20 full-time employees, someone who was already eligible keeps the option to use pre-tax earnings for qualified transit benefits while employed by the same employer. Qualified parking is excluded.",
+              "label": "NYC Admin. Code § 20-926 (a)",
+              "sourceId": "admin_code-0-0-0-36186-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-36186",
+              "highlightedQuote": "every employer with twenty or more full-time employees in the city of New York shall offer full-time employees the opportunity to use pre-tax earnings to purchase qualified transportation fringe benefits, other than qualified parking, in accordance with federal law, provided that in the event that such employer's number of full-time employees is reduced to less than twenty, any employee eligible to be provided such opportunity prior to the employee reduction shall continue to be provided such opportunity for the duration of such employee's employment with such employer."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-36186-1",
+            "admin_code-0-0-0-36186-3",
+            "admin_code-0-0-0-136482-5",
+            "admin_code-0-0-0-202161-13",
+            "admin_code-0-0-0-217991-1",
+            "admin_code-0-0-0-202161-5",
+            "admin_code-0-0-0-203938-1",
+            "admin_code-0-0-0-203937-4",
+            "admin_code-0-0-0-203937-3",
+            "admin_code-0-0-0-26014-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-136482-6",
+            "admin_code-0-0-0-36186-2",
+            "admin_code-0-0-0-36186-4",
+            "admin_code-0-0-0-36186-5",
+            "admin_code-0-0-0-203937-1",
+            "admin_code-0-0-0-202161-1",
+            "admin_code-0-0-0-202161-2",
+            "admin_code-0-0-0-202161-3",
+            "admin_code-0-0-0-202161-4",
+            "admin_code-0-0-0-202161-6",
+            "admin_code-0-0-0-136465-1",
+            "admin_code-0-0-0-203939-1",
+            "admin_code-0-0-0-136465-2",
+            "admin_code-0-0-0-136465-3",
+            "admin_code-0-0-0-203939-2",
+            "admin_code-0-0-0-203939-3"
+          ],
+          "openedCitation": true,
+          "milliseconds": 125,
+          "modelRequests": 0
+        },
+        {
+          "id": "E24",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "milliseconds": 91,
+          "modelRequests": 0
+        }
+      ],
+      "followUps": [
+        {
+          "id": "E01",
+          "detail": "It’s a vacancy lease for an apartment I’m moving into for the first time.",
+          "input": "My Brooklyn apartment is covered by the city housing code. I’m signing a lease this week, and my landlord says a building-wide bedbug notice in the lobby is enough. Do they owe me a separate copy of the last year’s bedbug history for my apartment and the building?\nIt’s a vacancy lease for an apartment I’m moving into for the first time.",
+          "heading": "Rule summary",
+          "notice": "Yes. When a tenant signs a vacancy lease for a home covered by the NYC Housing Maintenance Code, the owner must give them a state-approved notice with the previous year’s bedbug history for the apartment and the building. A building-wide notice in the lobby does not fulfill that separate duty. NYC Admin. Code § 27-2018.1",
+          "claims": [
+            {
+              "text": "Yes. When a tenant signs a vacancy lease for a home covered by the NYC Housing Maintenance Code, the owner must give them a state-approved notice with the previous year’s bedbug history for the apartment and the building. A building-wide notice in the lobby does not fulfill that separate duty.",
+              "label": "NYC Admin. Code § 27-2018.1",
+              "sourceId": "admin_code-0-0-0-60349-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60349",
+              "highlightedQuote": "a. For housing accommodations subject to this code, an owner shall furnish to each tenant signing a vacancy lease, a notice in a form promulgated or approved by the state division of housing and community renewal that sets forth the property's bedbug infestation history for the previous year regarding the premises rented by the tenant and the building in which the premises are located."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60349-1",
+            "admin_code-0-0-0-60356-1",
+            "rules-0-0-0-134389-1",
+            "admin_code-0-0-0-60356-2",
+            "rules-0-0-0-134389-3",
+            "admin_code-0-0-0-61195-1",
+            "rules-0-0-0-109825-2",
+            "admin_code-0-0-0-219879-40",
+            "admin_code-0-0-0-210593-3",
+            "rules-0-0-0-57070-7"
+          ],
+          "related": [
+            "admin_code-0-0-0-60356-3",
+            "admin_code-0-0-0-60356-4",
+            "admin_code-0-0-0-60356-5",
+            "admin_code-0-0-0-60356-6",
+            "rules-0-0-0-134389-2",
+            "rules-0-0-0-134389-4",
+            "admin_code-0-0-0-61171-1",
+            "admin_code-0-0-0-61171-2",
+            "admin_code-0-0-0-61171-3",
+            "admin_code-0-0-0-61171-4",
+            "admin_code-0-0-0-61171-5",
+            "admin_code-0-0-0-61171-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 160,
+          "modelRequests": []
+        },
+        {
+          "id": "E02",
+          "detail": "An MTA bus is approaching and would not be able to pull in if I stopped there.",
+          "input": "My friend will be standing at the curb in Queens, ready to hop into my car. Can I pull into a clearly marked city bus stop just long enough to let them in?\nAn MTA bus is approaching and would not be able to pull in if I stopped there.",
+          "heading": "Rule summary",
+          "notice": "No. The exception for prompt passenger pickup or drop-off at an officially posted bus stop does not apply if you would interfere with a bus about to enter or leave. 34 RCNY § 4-08 (c)(3)",
+          "claims": [
+            {
+              "text": "No. The exception for prompt passenger pickup or drop-off at an officially posted bus stop does not apply if you would interfere with a bus about to enter or leave.",
+              "label": "34 RCNY § 4-08 (c)(3)",
+              "sourceId": "rules-0-0-0-63770-15",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+              "highlightedQuote": "(3) Bus stop. No person shall stand or park a vehicle other than an authorized bus in its assigned bus stop when any such stop has been officially designated and appropriately posted except that the operator of a vehicle may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-64090-31",
+            "rules-0-0-0-63770-49",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-63770-29",
+            "rules-0-0-0-64090-13",
+            "admin_code-0-0-0-215978-6",
+            "rules-0-0-0-151099-2",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-63614-3"
+          ],
+          "related": [
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4",
+            "rules-0-0-0-113954-5",
+            "rules-0-0-0-113954-6",
+            "rules-0-0-0-113954-7",
+            "rules-0-0-0-113954-8",
+            "rules-0-0-0-113954-9",
+            "rules-0-0-0-113954-10",
+            "rules-0-0-0-113954-11",
+            "rules-0-0-0-113954-12",
+            "admin_code-0-0-0-31158-2",
+            "admin_code-0-0-0-31158-3",
+            "admin_code-0-0-0-31158-4",
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-118704-1",
+            "rules-0-0-0-118704-2",
+            "rules-0-0-0-118704-3",
+            "rules-0-0-0-118704-4",
+            "rules-0-0-0-118704-5",
+            "rules-0-0-0-118704-6",
+            "rules-0-0-0-63770-15"
+          ],
+          "openedCitation": true,
+          "milliseconds": 128,
+          "modelRequests": []
+        },
+        {
+          "id": "E03",
+          "detail": "It’s after sunset. I’ll be in the driver's seat the whole time.",
+          "input": "Can I stop my passenger car ten feet from a fire hydrant in Queens for a moment if I stay in the driver’s seat ready to move? There’s no sign or meter allowing it, and standing is otherwise permitted at that curb.\nIt’s after sunset. I’ll be in the driver's seat the whole time.",
+          "heading": "Rule summary",
+          "notice": "No. After sunset and before sunrise, the rule prohibits standing within 15 feet of a fire hydrant even if you stay in the driver’s seat ready to move, unless a sign or parking meter allows it. 34 RCNY § 4-08 (e)(2)",
+          "claims": [
+            {
+              "text": "No. After sunset and before sunrise, the rule prohibits standing within 15 feet of a fire hydrant even if you stay in the driver’s seat ready to move, unless a sign or parking meter allows it.",
+              "label": "34 RCNY § 4-08 (e)(2)",
+              "sourceId": "rules-0-0-0-63770-23",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+              "highlightedQuote": "(2) Hydrants. Within fifteen feet of a fire hydrant, unless otherwise indicated by signs, or parking meters, except that during the period from sunrise to sunset if standing is not otherwise prohibited, the operator of a passenger car may stand the vehicle alongside a fire hydrant provided that the operator remains in the operator's seat ready for immediate operation of the vehicle at all times and starts the motor of the car on hearing the approach of fire apparatus, and provided further, that the operator shall immediately remove the car from alongside the fire hydrant when instructed to do so by any member of the police, fire, or other municipal department acting in his/her official capacity."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-63770-23",
+            "rules-0-0-0-64181-1",
+            "rules-0-0-0-63770-22",
+            "admin_code-0-0-0-215978-6",
+            "rules-0-0-0-64181-3",
+            "admin_code-0-0-0-245142-1",
+            "rules-0-0-0-113954-17",
+            "rules-0-0-0-113954-16",
+            "rules-0-0-0-145930-12",
+            "rules-0-0-0-63487-21"
+          ],
+          "related": [
+            "rules-0-0-0-63487-19",
+            "rules-0-0-0-63487-20",
+            "rules-0-0-0-63487-22",
+            "rules-0-0-0-63487-23",
+            "rules-0-0-0-63770-1",
+            "rules-0-0-0-63770-2",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "rules-0-0-0-63770-5",
+            "rules-0-0-0-63770-6",
+            "rules-0-0-0-63770-7",
+            "rules-0-0-0-63770-8",
+            "rules-0-0-0-63770-9",
+            "rules-0-0-0-63770-10",
+            "rules-0-0-0-63770-11",
+            "rules-0-0-0-63770-12",
+            "admin_code-0-0-0-215978-1",
+            "admin_code-0-0-0-215978-2",
+            "admin_code-0-0-0-215978-3",
+            "admin_code-0-0-0-215978-4",
+            "admin_code-0-0-0-215978-5",
+            "admin_code-0-0-0-215978-7"
+          ],
+          "openedCitation": true,
+          "milliseconds": 145,
+          "modelRequests": []
+        },
+        {
+          "id": "E04",
+          "detail": "The owner filed a court action to enforce the no-pets lease clause two months after I moved in.",
+          "input": "My private NYC apartment building has a no-pets lease. My ordinary house cat has lived with me openly from the day I moved in four months ago, the owner knew from day one, and there’s been no damage or nuisance. Is the landlord’s no-pets clause waived under the city rule?\nThe owner filed a court action to enforce the no-pets lease clause two months after I moved in.",
+          "heading": "Rule summary",
+          "notice": "No automatic waiver under this NYC provision on those facts. The owner started a case to enforce the lease’s no-pets clause within the first three months. The rule requires that the owner let that period pass without starting enforcement. NYC Admin. Code § 27-2009.1 (b)",
+          "claims": [
+            {
+              "text": "No automatic waiver under this NYC provision on those facts. The owner started a case to enforce the lease’s no-pets clause within the first three months. The rule requires that the owner let that period pass without starting enforcement.",
+              "label": "NYC Admin. Code § 27-2009.1 (b)",
+              "sourceId": "admin_code-0-0-0-60176-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+              "highlightedQuote": "b. Where a tenant in a multiple dwelling openly and notoriously for a period of three months or more following taking possession of a unit, harbors or has harbored a household pet or pets, the harboring of which is not prohibited by the multiple dwelling law, the housing maintenance or the health codes of the city of New York or any other applicable law, and the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "admin_code-0-0-0-61039-9",
+            "admin_code-0-0-0-61039-14",
+            "admin_code-0-0-0-61195-1",
+            "admin_code-0-0-0-61005-17",
+            "admin_code-0-0-0-61005-15",
+            "rules-0-0-0-47061-1",
+            "rules-0-0-0-47057-1",
+            "rules-0-0-0-46988-11"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "admin_code-0-0-0-61039-1",
+            "admin_code-0-0-0-61039-2",
+            "admin_code-0-0-0-61039-3",
+            "admin_code-0-0-0-61039-4",
+            "admin_code-0-0-0-61039-5",
+            "admin_code-0-0-0-61039-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 177,
+          "modelRequests": []
+        },
+        {
+          "id": "E12",
+          "detail": "The site is exactly 300 feet in a straight line from the exterior wall of the nearest lawfully occupied residential building.",
+          "input": "A city Parks Department employee was using lawn equipment at 7:30 on a weekday morning. Does the rule against starting before 8 apply?\nThe site is exactly 300 feet in a straight line from the exterior wall of the nearest lawfully occupied residential building.",
+          "heading": "Rule summary",
+          "notice": "That distance does not qualify for the Parks exception to the 8 a.m. weekday start time. From 7 to 8 a.m. the exception requires more than 300 feet from the nearest lawfully occupied residential building. The separate rule against unreasonable noise still applies. NYC Admin. Code § 24-242 (a)",
+          "claims": [
+            {
+              "text": "That distance does not qualify for the Parks exception to the 8 a.m. weekday start time. From 7 to 8 a.m. the exception requires more than 300 feet from the nearest lawfully occupied residential building. The separate rule against unreasonable noise still applies.",
+              "label": "NYC Admin. Code § 24-242 (a)",
+              "sourceId": "admin_code-0-0-0-209194-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209194",
+              "highlightedQuote": "No person shall operate or use or cause to be operated or used any lawn care device: (1) On weekdays before eight a.m. and after seven p.m. or sunset, whichever occurs later; or (2) On weekends and New York state and federal holidays before nine a.m. and after six p.m.; or (3) At any time in such a way as to create an unreasonable noise. For the purposes of this section unreasonable noise shall include but shall not be limited to an aggregate sound level of 75 dB(A) or more, attributable to the source or sources, as measured at any point within a receiving property. The provisions of paragraph (1) of this subdivision shall not apply to an employee of the department of parks and recreation or an agent or contractor of the department of parks and recreation who operates or uses or causes to be operated or used any lawn care device between the hours of seven a.m. and eight a.m. in any location more than three hundred feet from any building that is lawfully occupied for residential use. The distance of three hundred feet shall be measured in a straight line from the point on the exterior wall of such building nearest to any point in the location at which such lawn care device is operated or used or caused to be operated or used."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209194-1",
+            "rules-0-0-0-32750-1",
+            "admin_code-0-0-0-60295-3",
+            "rules-0-0-0-87999-5",
+            "rules-0-0-0-147732-8",
+            "rules-0-0-0-87731-1",
+            "admin_code-0-0-0-219879-116",
+            "rules-0-0-0-64365-7",
+            "admin_code-0-0-0-219879-67",
+            "rules-0-0-0-32754-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-209194-2",
+            "admin_code-0-0-0-60295-1",
+            "admin_code-0-0-0-60295-2",
+            "rules-0-0-0-87999-1",
+            "rules-0-0-0-87999-2",
+            "rules-0-0-0-87999-3",
+            "rules-0-0-0-87999-4",
+            "admin_code-0-0-0-26068-1",
+            "admin_code-0-0-0-203761-1",
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60313-1",
+            "admin_code-0-0-0-61267-1",
+            "admin_code-0-0-0-26068-2"
+          ],
+          "openedCitation": true,
+          "milliseconds": 127,
+          "modelRequests": []
+        },
+        {
+          "id": "E13",
+          "detail": "All of the visible mold is on bathroom tile and grout.",
+          "input": "In my NYC apartment in a multiple dwelling, I measured 14 square feet of visible mold in the bathroom. Is that a hazardous mold violation?\nAll of the visible mold is on bathroom tile and grout.",
+          "heading": "Rule summary",
+          "notice": "This indoor mold violation does not apply when all of the mold is on tile or grout. The cited exception concerns the violation classification. The section does not determine whether that mold is safe. NYC Admin. Code § 27-2017.3 (a)",
+          "claims": [
+            {
+              "text": "This indoor mold violation does not apply when all of the mold is on tile or grout. The cited exception concerns the violation classification. The section does not determine whether that mold is safe.",
+              "label": "NYC Admin. Code § 27-2017.3 (a)",
+              "sourceId": "admin_code-0-0-0-60262-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+              "highlightedQuote": "The presence of visible mold in any room in a dwelling unit in a multiple dwelling shall constitute an indoor mold hazard violation as provided in this section, except when such mold is present on tile or grout: 1. The presence of visible mold in an amount measuring in total less than ten square feet in a room within a dwelling unit shall constitute a non-hazardous violation. 2. The presence of visible mold in an amount measuring in total between ten square feet and thirty square feet in a room within a dwelling unit shall constitute a hazardous violation."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "rules-0-0-0-112434-3",
+            "admin_code-0-0-0-60288-1",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60241-1",
+            "admin_code-0-0-0-226623-1",
+            "admin_code-0-0-0-60330-1",
+            "admin_code-0-0-0-60330-2",
+            "admin_code-0-0-0-60241-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-60288-2",
+            "admin_code-0-0-0-60288-3",
+            "admin_code-0-0-0-60288-4",
+            "admin_code-0-0-0-60288-5",
+            "rules-0-0-0-112434-2"
+          ],
+          "openedCitation": true,
+          "milliseconds": 127,
+          "modelRequests": []
+        },
+        {
+          "id": "E14",
+          "detail": "Neither the owner nor the agent knew about the cat at any time.",
+          "input": "My private NYC apartment lease prohibits pets. My cat is lawful and has caused no damage or nuisance. I’ve kept it openly for five months since moving in, and the owner hasn’t started a case. Has the owner waived the no-pet clause?\nNeither the owner nor the agent knew about the cat at any time.",
+          "heading": "Rule summary",
+          "notice": "No automatic waiver under this NYC provision on those facts. The owner or their agent must know that you’re keeping the pet. If neither knew, that requirement is unmet. NYC Admin. Code § 27-2009.1 (b)",
+          "claims": [
+            {
+              "text": "No automatic waiver under this NYC provision on those facts. The owner or their agent must know that you’re keeping the pet. If neither knew, that requirement is unmet.",
+              "label": "NYC Admin. Code § 27-2009.1 (b)",
+              "sourceId": "admin_code-0-0-0-60176-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+              "highlightedQuote": "b. Where a tenant in a multiple dwelling openly and notoriously for a period of three months or more following taking possession of a unit, harbors or has harbored a household pet or pets, the harboring of which is not prohibited by the multiple dwelling law, the housing maintenance or the health codes of the city of New York or any other applicable law, and the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60176-2",
+            "admin_code-0-0-0-60176-1",
+            "rules-0-0-0-47057-1",
+            "rules-0-0-0-47150-1",
+            "admin_code-0-0-0-61039-14",
+            "admin_code-0-0-0-233773-1",
+            "rules-0-0-0-120577-1",
+            "admin_code-0-0-0-61195-1",
+            "admin_code-0-0-0-60169-1",
+            "admin_code-0-0-0-60147-8"
+          ],
+          "related": [
+            "admin_code-0-0-0-60176-3",
+            "admin_code-0-0-0-60176-4",
+            "admin_code-0-0-0-60176-5",
+            "rules-0-0-0-47116-1",
+            "rules-0-0-0-47116-2",
+            "rules-0-0-0-47116-3",
+            "rules-0-0-0-47116-4",
+            "rules-0-0-0-47116-5",
+            "rules-0-0-0-47116-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 162,
+          "modelRequests": []
+        },
+        {
+          "id": "E15",
+          "detail": "It was plainly audible inside my apartment for exactly five continuous minutes without a break.",
+          "input": "At 11 p.m. in NYC, I can plainly hear the neighbor’s animal from inside my apartment. Does it meet the nighttime animal-noise threshold?\nIt was plainly audible inside my apartment for exactly five continuous minutes without a break.",
+          "heading": "Rule summary",
+          "notice": "That duration meets the stated threshold on the facts you gave. From 10 p.m. until 7 a.m., the sound must be plainly audible within a residential receiving property for at least 5 continuous minutes to meet this threshold. NYC Admin. Code § 24-235",
+          "claims": [
+            {
+              "text": "That duration meets the stated threshold on the facts you gave. From 10 p.m. until 7 a.m., the sound must be plainly audible within a residential receiving property for at least 5 continuous minutes to meet this threshold.",
+              "label": "NYC Admin. Code § 24-235",
+              "sourceId": "admin_code-0-0-0-209187-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209187",
+              "highlightedQuote": "No person having charge, care, custody, or control of any animal shall cause or permit such animal to cause unreasonable noise including, but not limited to, any sound that is plainly audible at any location within any residential receiving property as set forth below: (a) At or after 7 a.m. and before 10 p.m., continuously for a period of 10 minutes or more. (b) At or after 10 p.m. and before 7 a.m., continuously for a period of 5 minutes or more."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "admin_code-0-0-0-209185-1",
+            "rules-0-0-0-46988-12",
+            "admin_code-0-0-0-209162-46",
+            "admin_code-0-0-0-209190-1",
+            "admin_code-0-0-0-209191-1",
+            "admin_code-0-0-0-209178-1",
+            "rules-0-0-0-57070-10",
+            "rules-0-0-0-109817-3",
+            "admin_code-0-0-0-209173-4"
+          ],
+          "related": [
+            "admin_code-0-0-0-209162-1",
+            "admin_code-0-0-0-209162-2",
+            "admin_code-0-0-0-209162-3",
+            "admin_code-0-0-0-209162-4",
+            "admin_code-0-0-0-209162-5",
+            "admin_code-0-0-0-209162-6",
+            "admin_code-0-0-0-209196-1",
+            "admin_code-0-0-0-209196-2"
+          ],
+          "openedCitation": true,
+          "milliseconds": 126,
+          "modelRequests": []
+        },
+        {
+          "id": "E17",
+          "detail": "The group’s annual gross sales last tax year were exactly $250,000.",
+          "input": "My Queens grocery sold $180,000 worth of goods last tax year. It’s part of a chain under common control. Can our market skip the per-ounce label on a food item already covered by the city’s unit-pricing rules?\nThe group’s annual gross sales last tax year were exactly $250,000.",
+          "heading": "Rule summary",
+          "notice": "No. The small-store exception does not apply when the commonly controlled group had $250,000 or more in gross sales in the previous tax year. Show the price per measure at the point of display for the covered item. NYC Admin. Code § 20-709",
+          "claims": [
+            {
+              "text": "No. The small-store exception does not apply when the commonly controlled group had $250,000 or more in gross sales in the previous tax year. Show the price per measure at the point of display for the covered item.",
+              "label": "NYC Admin. Code § 20-709",
+              "sourceId": "admin_code-0-0-0-135533-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-135533",
+              "highlightedQuote": "All consumer commodities designated by the commissioner in accordance with subdivision (a) of section 20-710 hereof exposed for sale or offered for sale shall be plainly marked by a stamp, tag, label or sign at the point of display with the appropriate price per measure; provided however, that the provisions of this section shall not apply to any food store having had annual gross sales in the previous tax year of less than two hundred fifty thousand dollars, ($250,000) unless it is a part of a network of subsidiaries, affiliates, or other member stores, under direct or indirect common control, which, as a group, had annual gross sales in the previous tax year of two hundred fifty thousand dollars ($250,000) or more."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-135533-1",
+            "admin_code-0-0-0-26773-7",
+            "admin_code-0-0-0-219599-5",
+            "admin_code-0-0-0-219599-2",
+            "admin_code-0-0-0-35367-1",
+            "rules-0-0-0-130174-2",
+            "rules-0-0-0-130174-1",
+            "admin_code-0-0-0-26773-1",
+            "admin_code-0-0-0-35364-1",
+            "rules-0-0-0-57383-4"
+          ],
+          "related": [
+            "admin_code-0-0-0-26773-2",
+            "admin_code-0-0-0-26773-8",
+            "admin_code-0-0-0-219599-1",
+            "admin_code-0-0-0-219599-3",
+            "admin_code-0-0-0-219599-4",
+            "admin_code-0-0-0-219599-6",
+            "admin_code-0-0-0-219599-7",
+            "admin_code-0-0-0-219599-8",
+            "admin_code-0-0-0-35316-1",
+            "admin_code-0-0-0-35316-2",
+            "admin_code-0-0-0-35316-3",
+            "admin_code-0-0-0-35316-4",
+            "admin_code-0-0-0-35316-5",
+            "admin_code-0-0-0-35316-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 145,
+          "modelRequests": []
+        },
+        {
+          "id": "E18",
+          "detail": "The agreement does not expressly waive the city’s safe and sick time provisions.",
+          "input": "I work at a union grocery store in Brooklyn, and I’m covered by its valid collective bargaining agreement. Am I automatically excluded from the city’s paid safe and sick time law because I’m in the union?\nThe agreement does not expressly waive the city’s safe and sick time provisions.",
+          "heading": "Rule summary",
+          "notice": "No. The grocery-industry exception requires a valid collective bargaining agreement that expressly waives these city provisions. Without that waiver, this exception does not exclude you. NYC Admin. Code § 20-916",
+          "claims": [
+            {
+              "text": "No. The grocery-industry exception requires a valid collective bargaining agreement that expressly waives these city provisions. Without that waiver, this exception does not exclude you.",
+              "label": "NYC Admin. Code § 20-916",
+              "sourceId": "admin_code-0-0-0-203938-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203938",
+              "highlightedQuote": "Notwithstanding subdivision a of this section, the provisions of this chapter shall not apply to any employee in the construction or grocery industry covered by a valid collective bargaining agreement if such provisions are expressly waived in such collective bargaining agreement."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-203938-1",
+            "admin_code-0-0-0-202161-1",
+            "admin_code-0-0-0-202161-6",
+            "admin_code-0-0-0-202162-2",
+            "admin_code-0-0-0-202162-9",
+            "admin_code-0-0-0-203940-1",
+            "admin_code-0-0-0-36186-3",
+            "admin_code-0-0-0-202164-1",
+            "admin_code-0-0-0-136480-1",
+            "admin_code-0-0-0-136465-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-202161-2",
+            "admin_code-0-0-0-202161-3",
+            "admin_code-0-0-0-202161-4",
+            "admin_code-0-0-0-202161-5",
+            "admin_code-0-0-0-202161-7",
+            "admin_code-0-0-0-202161-8"
+          ],
+          "openedCitation": true,
+          "milliseconds": 143,
+          "modelRequests": []
+        },
+        {
+          "id": "E19",
+          "detail": "I plan to sell only on the day exactly eight calendar days before Asian Lunar New Year.",
+          "input": "I want to sell potted flowers from a stand in NYC specifically for Lunar New Year, and I don’t have a general vendor license. Does the holiday exception cover me?\nI plan to sell only on the day exactly eight calendar days before Asian Lunar New Year.",
+          "heading": "Rule summary",
+          "notice": "That date falls outside this licensing exception. The exception covers only plants and flowers sold to celebrate Asian Lunar New Year, on the holiday or during the seven days before it. Other applicable vending requirements still apply. NYC Admin. Code § 20-458",
+          "claims": [
+            {
+              "text": "That date falls outside this licensing exception. The exception covers only plants and flowers sold to celebrate Asian Lunar New Year, on the holiday or during the seven days before it. Other applicable vending requirements still apply.",
+              "label": "NYC Admin. Code § 20-458",
+              "sourceId": "admin_code-0-0-0-222544-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-222544",
+              "highlightedQuote": "On the day of Asian Lunar New Year, as defined in section 19-163 of the administrative code, and during the seven days prior to such day, any person may sell plants and flowers for the purpose of celebrating Asian Lunar New Year without first securing a license pursuant to the provisions of this subchapter. Notwithstanding the above, any individual selling plants and flowers pursuant to this subdivision must comply with all other applicable provisions of this subchapter."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-222544-1",
+            "admin_code-0-0-0-114358-1",
+            "admin_code-0-0-0-114358-3",
+            "admin_code-0-0-0-217303-1",
+            "rules-0-0-0-63770-3",
+            "rules-0-0-0-63770-4",
+            "admin_code-0-0-0-217304-3",
+            "admin_code-0-0-0-220945-9",
+            "admin_code-0-0-0-34233-7",
+            "admin_code-0-0-0-34245-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-114358-2",
+            "admin_code-0-0-0-114358-4"
+          ],
+          "openedCitation": true,
+          "milliseconds": 128,
+          "modelRequests": []
+        },
+        {
+          "id": "E20",
+          "detail": "I decline to adopt the substantial changes or conditions the board recommended.",
+          "input": "The community board recommended that NYC approve my sidewalk café with substantial changes. The city hasn’t identified any other concern needing a public hearing. Does the transportation department still have to hold its own hearing just because of the board’s recommendation?\nI decline to adopt the substantial changes or conditions the board recommended.",
+          "heading": "Rule summary",
+          "notice": "Yes. The department must hold a public hearing because the community board recommended approving your sidewalk café with substantial changes or conditions that you did not agree to adopt. NYC Admin. Code § 19-160.2 (c)(2)",
+          "claims": [
+            {
+              "text": "Yes. The department must hold a public hearing because the community board recommended approving your sidewalk café with substantial changes or conditions that you did not agree to adopt.",
+              "label": "NYC Admin. Code § 19-160.2 (c)(2)",
+              "sourceId": "admin_code-0-0-0-225790-5",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225790",
+              "highlightedQuote": "The department shall hold a public hearing on a petition for a sidewalk cafe if (i) a community board has submitted a recommendation to deny the petition; (ii) a community board has submitted a recommendation to approve such petition with substantial modifications or conditions and the petitioner does not agree to adopt such modifications; or (iii) the department has determined that such a hearing would be beneficial to address a concern about the effect of a sidewalk cafe at the proposed location."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-225790-5",
+            "admin_code-0-0-0-225790-3",
+            "charter-0-0-0-826-3",
+            "charter-0-0-0-834-17",
+            "charter-0-0-0-4249-16",
+            "admin_code-0-0-0-44545-1",
+            "charter-0-0-0-4249-6",
+            "charter-0-0-0-512-2",
+            "admin_code-0-0-0-221555-1",
+            "admin_code-0-0-0-61003-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-225790-6",
+            "admin_code-0-0-0-225790-1",
+            "admin_code-0-0-0-225790-2",
+            "admin_code-0-0-0-225790-4",
+            "admin_code-0-0-0-225790-7",
+            "admin_code-0-0-0-225790-8",
+            "admin_code-0-0-0-225790-9",
+            "admin_code-0-0-0-225790-10",
+            "admin_code-0-0-0-225790-11",
+            "admin_code-0-0-0-225790-12",
+            "admin_code-0-0-0-225790-13",
+            "admin_code-0-0-0-225790-14",
+            "admin_code-0-0-0-225790-15",
+            "charter-0-0-0-826-1",
+            "charter-0-0-0-826-2",
+            "charter-0-0-0-826-4",
+            "charter-0-0-0-834-1",
+            "charter-0-0-0-834-2",
+            "charter-0-0-0-834-3"
+          ],
+          "openedCitation": true,
+          "milliseconds": 162,
+          "modelRequests": []
+        }
+      ]
+    }
+  },
+  "regressions": [
+    {
+      "fixture": "holdout-2-questions.json",
+      "compared": 5,
+      "differences": [],
+      "modelContinuationsMatch": true,
+      "fixtureSha256": "b0d9eb3bb28ac44cffc20c46b454815a24d7e0031aa9b635e7118425f1997853",
+      "externalOrigins": [],
+      "nonAssetRequests": []
+    },
+    {
+      "fixture": "source-conditions-blind-questions.json",
+      "compared": 17,
+      "differences": [],
+      "modelContinuationsMatch": true,
+      "fixtureSha256": "83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384",
+      "externalOrigins": [],
+      "nonAssetRequests": []
+    }
+  ],
+  "ambiguousDetail": {
+    "id": "E13",
+    "submittedDetail": "Maybe tile, but some is on the wall. I did not measure them separately.",
+    "displayedExplanation": "I found related legal text. It may help, but I couldn’t verify a direct answer from it.",
+    "claims": [],
+    "externalOrigins": [],
+    "nonAssetRequests": []
+  },
+  "transfer": {
+    "fixture": "everyday-transfer-questions.json",
+    "grades": [
+      {
+        "id": "T01",
+        "priorBuild": "withheld",
+        "freshRun": "withheld",
+        "repairedReplay": "complete"
+      },
+      {
+        "id": "T02",
+        "priorBuild": "withheld",
+        "freshRun": "withheld",
+        "repairedReplay": "complete"
+      },
+      {
+        "id": "T03",
+        "priorBuild": "withheld",
+        "freshRun": "asked-about-known-fact",
+        "repairedReplay": "complete"
+      },
+      {
+        "id": "T04",
+        "priorBuild": "withheld",
+        "freshRun": "withheld",
+        "repairedReplay": "useful-cited-follow-up",
+        "continuation": "complete"
+      },
+      {
+        "id": "T05",
+        "priorBuild": "appropriate-abstention",
+        "freshRun": "appropriate-abstention",
+        "repairedReplay": "appropriate-abstention"
+      }
+    ],
+    "priorBuild": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "21a1555c1c3c5d60e69ef53ebe7952b4dd746ad3ec26e86692038545f50efbfc",
+      "fixtures": [
+        "everyday-transfer-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CMJTviuc.js": "6a09061d193cabafa867fc6ced76d2af5b6363fdf59548e7af6cb5e0156d22c8",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-uC_jjcAW.js": "d681e3ffafed99adbaf761eab5cfda13d631b8d14207b4adc88a4ec4ae4635c6",
+        "/assets/search.worker-CK3uqaXw.js": "4765a11514fb88da64e4cfadee29294476c25a3798b61f764647139f5ebc3f0b"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "rows": [
+        {
+          "id": "warmup",
+          "heading": "Rule summary",
+          "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+          "claims": [
+            {
+              "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+              "label": "NYC Admin. Code § 27-2029",
+              "sourceId": "admin_code-0-0-0-60410-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+              "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60410-1",
+            "rules-0-0-0-46751-3",
+            "rules-0-0-0-127069-1",
+            "rules-0-0-0-127066-3",
+            "rules-0-0-0-127069-3",
+            "rules-0-0-0-154915-1",
+            "admin_code-0-0-0-60856-2",
+            "rules-0-0-0-46751-1",
+            "rules-0-0-0-56951-2",
+            "admin_code-0-0-0-60433-2"
+          ],
+          "related": [
+            "rules-0-0-0-46751-2",
+            "rules-0-0-0-46751-4",
+            "rules-0-0-0-46751-5",
+            "rules-0-0-0-127069-2",
+            "rules-0-0-0-127066-1",
+            "rules-0-0-0-127066-2",
+            "admin_code-0-0-0-236558-1",
+            "admin_code-0-0-0-60433-1",
+            "admin_code-0-0-0-60433-3",
+            "admin_code-0-0-0-60433-4",
+            "admin_code-0-0-0-60433-5",
+            "admin_code-0-0-0-60433-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 1205,
+          "modelRequests": 0
+        },
+        {
+          "id": "T01",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "admin_code-0-0-0-60856-2",
+            "admin_code-0-0-0-60856-1",
+            "rules-0-0-0-57421-1",
+            "admin_code-0-0-0-60876-1",
+            "rules-0-0-0-32772-4",
+            "admin_code-0-0-0-60910-3",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60330-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-60856-3",
+            "admin_code-0-0-0-60856-4",
+            "admin_code-0-0-0-60856-5",
+            "admin_code-0-0-0-60856-6",
+            "admin_code-0-0-0-60856-7",
+            "admin_code-0-0-0-60856-8",
+            "admin_code-0-0-0-60717-1",
+            "admin_code-0-0-0-60910-1",
+            "admin_code-0-0-0-60922-1",
+            "admin_code-0-0-0-60717-2",
+            "admin_code-0-0-0-60717-3",
+            "admin_code-0-0-0-60717-4"
+          ],
+          "milliseconds": 10018,
+          "modelRequests": 34,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T02",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "admin_code-0-0-0-209162-34",
+            "admin_code-0-0-0-209194-1",
+            "admin_code-0-0-0-226784-1",
+            "admin_code-0-0-0-44210-3",
+            "admin_code-0-0-0-209175-2",
+            "rules-0-0-0-47075-7",
+            "rules-0-0-0-47139-6",
+            "admin_code-0-0-0-209173-4",
+            "rules-0-0-0-32750-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-209162-35",
+            "admin_code-0-0-0-209162-1",
+            "admin_code-0-0-0-209162-2",
+            "admin_code-0-0-0-209162-3",
+            "admin_code-0-0-0-209162-4",
+            "admin_code-0-0-0-209162-5",
+            "admin_code-0-0-0-209162-6",
+            "rules-0-0-0-47057-1"
+          ],
+          "milliseconds": 4458,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T03",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-64090-5",
+            "rules-0-0-0-64090-4",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-113954-16",
+            "admin_code-0-0-0-139530-1",
+            "rules-0-0-0-63770-50",
+            "admin_code-0-0-0-31158-2",
+            "rules-0-0-0-63770-49",
+            "admin_code-0-0-0-224935-5",
+            "admin_code-0-0-0-224935-6"
+          ],
+          "related": [
+            "rules-0-0-0-64090-1",
+            "rules-0-0-0-64090-2",
+            "rules-0-0-0-64090-3",
+            "rules-0-0-0-64090-6",
+            "rules-0-0-0-64090-7",
+            "rules-0-0-0-64090-8",
+            "rules-0-0-0-64090-9",
+            "rules-0-0-0-64090-10",
+            "rules-0-0-0-64090-11",
+            "rules-0-0-0-64090-12",
+            "rules-0-0-0-64090-13",
+            "rules-0-0-0-64090-14",
+            "admin_code-0-0-0-31158-3",
+            "admin_code-0-0-0-31158-4",
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4"
+          ],
+          "milliseconds": 4436,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T04",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-216697-3",
+            "admin_code-0-0-0-216697-2",
+            "rules-0-0-0-57400-4",
+            "rules-0-0-0-57388-6",
+            "rules-0-0-0-31083-22",
+            "admin_code-0-0-0-203334-2",
+            "rules-0-0-0-57400-9",
+            "rules-0-0-0-131455-5",
+            "admin_code-0-0-0-60497-4",
+            "rules-0-0-0-30862-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-216697-1",
+            "admin_code-0-0-0-216697-4",
+            "rules-0-0-0-30862-1",
+            "rules-0-0-0-57388-1",
+            "rules-0-0-0-57388-2",
+            "rules-0-0-0-57388-3",
+            "rules-0-0-0-57388-4",
+            "rules-0-0-0-57388-5"
+          ],
+          "milliseconds": 3437,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T05",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-216282-5",
+            "rules-0-0-0-63770-62",
+            "admin_code-0-0-0-216282-3",
+            "admin_code-0-0-0-217959-5",
+            "admin_code-0-0-0-217304-4",
+            "rules-0-0-0-64090-33",
+            "rules-0-0-0-63770-71",
+            "admin_code-0-0-0-220945-8",
+            "admin_code-0-0-0-134353-2",
+            "rules-0-0-0-31844-3"
+          ],
+          "related": [
+            "admin_code-0-0-0-134353-1",
+            "admin_code-0-0-0-217304-5",
+            "admin_code-0-0-0-216282-1",
+            "admin_code-0-0-0-216282-2",
+            "admin_code-0-0-0-216282-4",
+            "admin_code-0-0-0-216282-6",
+            "admin_code-0-0-0-216282-7",
+            "admin_code-0-0-0-217959-1",
+            "admin_code-0-0-0-217959-2",
+            "admin_code-0-0-0-217959-3",
+            "admin_code-0-0-0-217959-4",
+            "admin_code-0-0-0-217959-6",
+            "admin_code-0-0-0-217959-7",
+            "admin_code-0-0-0-26052-1",
+            "admin_code-0-0-0-220581-1",
+            "admin_code-0-0-0-135306-1",
+            "admin_code-0-0-0-224930-1",
+            "admin_code-0-0-0-216281-1",
+            "admin_code-0-0-0-220553-1"
+          ],
+          "milliseconds": 2908,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        }
+      ],
+      "followUps": []
+    },
+    "freshRun": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "21a1555c1c3c5d60e69ef53ebe7952b4dd746ad3ec26e86692038545f50efbfc",
+      "fixtures": [
+        "everyday-transfer-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-DqeFOWtC.js": "906f2721fa1fd24e31fa9dd9596b849424004d5178f1cee2a78c7602756bf19e",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-CNchEE_8.js": "f60ada5147d7cb4ac9f63ba41c656d8f32baef238f0409bfa91ebe9510a78725",
+        "/assets/search.worker-DC4gxqDf.js": "3f715347d69f31d2398f0cdab0eb3c9ebb2d17f0974f8bf2197b5cd5efb068af"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "rows": [
+        {
+          "id": "warmup",
+          "heading": "Rule summary",
+          "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+          "claims": [
+            {
+              "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+              "label": "NYC Admin. Code § 27-2029",
+              "sourceId": "admin_code-0-0-0-60410-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+              "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60410-1",
+            "rules-0-0-0-46751-3",
+            "rules-0-0-0-127069-1",
+            "rules-0-0-0-127066-3",
+            "rules-0-0-0-127069-3",
+            "rules-0-0-0-154915-1",
+            "admin_code-0-0-0-60856-2",
+            "rules-0-0-0-46751-1",
+            "rules-0-0-0-56951-2",
+            "admin_code-0-0-0-60433-2"
+          ],
+          "related": [
+            "rules-0-0-0-46751-2",
+            "rules-0-0-0-46751-4",
+            "rules-0-0-0-46751-5",
+            "rules-0-0-0-127069-2",
+            "rules-0-0-0-127066-1",
+            "rules-0-0-0-127066-2",
+            "admin_code-0-0-0-236558-1",
+            "admin_code-0-0-0-60433-1",
+            "admin_code-0-0-0-60433-3",
+            "admin_code-0-0-0-60433-4",
+            "admin_code-0-0-0-60433-5",
+            "admin_code-0-0-0-60433-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 1235,
+          "modelRequests": 0
+        },
+        {
+          "id": "T01",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "admin_code-0-0-0-60856-2",
+            "admin_code-0-0-0-60856-1",
+            "rules-0-0-0-57421-1",
+            "admin_code-0-0-0-60876-1",
+            "rules-0-0-0-32772-4",
+            "admin_code-0-0-0-60910-3",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60330-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-60856-3",
+            "admin_code-0-0-0-60856-4",
+            "admin_code-0-0-0-60856-5",
+            "admin_code-0-0-0-60856-6",
+            "admin_code-0-0-0-60856-7",
+            "admin_code-0-0-0-60856-8",
+            "admin_code-0-0-0-60717-1",
+            "admin_code-0-0-0-60910-1",
+            "admin_code-0-0-0-60922-1",
+            "admin_code-0-0-0-60717-2",
+            "admin_code-0-0-0-60717-3",
+            "admin_code-0-0-0-60717-4"
+          ],
+          "milliseconds": 10535,
+          "modelRequests": 34,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T02",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "admin_code-0-0-0-209162-34",
+            "admin_code-0-0-0-209194-1",
+            "admin_code-0-0-0-226784-1",
+            "admin_code-0-0-0-44210-3",
+            "admin_code-0-0-0-209175-2",
+            "rules-0-0-0-47075-7",
+            "rules-0-0-0-47139-6",
+            "admin_code-0-0-0-209173-4",
+            "rules-0-0-0-32750-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-209162-35",
+            "admin_code-0-0-0-209162-1",
+            "admin_code-0-0-0-209162-2",
+            "admin_code-0-0-0-209162-3",
+            "admin_code-0-0-0-209162-4",
+            "admin_code-0-0-0-209162-5",
+            "admin_code-0-0-0-209162-6",
+            "rules-0-0-0-47057-1"
+          ],
+          "milliseconds": 4455,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T03",
+          "heading": "One more detail",
+          "notice": "Would pulling into the stop interfere with a bus about to enter or leave?\n\n34 RCNY § 4-08 (c)(3)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "Would pulling into the stop interfere with a bus about to enter or leave?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "Would pulling into the stop interfere with a bus about to enter or leave?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "34 RCNY § 4-08 (c)(3)",
+            "sourceId": "rules-0-0-0-63770-15",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+            "highlightedQuote": "(3) Bus stop. No person shall stand or park a vehicle other than an authorized bus in its assigned bus stop when any such stop has been officially designated and appropriately posted except that the operator of a vehicle may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop."
+          },
+          "ranked": [
+            "rules-0-0-0-64090-5",
+            "rules-0-0-0-64090-4",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-113954-16",
+            "admin_code-0-0-0-139530-1",
+            "rules-0-0-0-63770-50",
+            "admin_code-0-0-0-31158-2",
+            "rules-0-0-0-63770-49",
+            "admin_code-0-0-0-224935-5",
+            "admin_code-0-0-0-224935-6"
+          ],
+          "related": [
+            "rules-0-0-0-64090-1",
+            "rules-0-0-0-64090-2",
+            "rules-0-0-0-64090-3",
+            "rules-0-0-0-64090-6",
+            "rules-0-0-0-64090-7",
+            "rules-0-0-0-64090-8",
+            "rules-0-0-0-64090-9",
+            "rules-0-0-0-64090-10",
+            "rules-0-0-0-64090-11",
+            "rules-0-0-0-64090-12",
+            "rules-0-0-0-64090-13",
+            "rules-0-0-0-64090-14",
+            "admin_code-0-0-0-31158-3",
+            "admin_code-0-0-0-31158-4",
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4",
+            "rules-0-0-0-63770-15"
+          ],
+          "milliseconds": 243,
+          "modelRequests": 0
+        },
+        {
+          "id": "T04",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-216697-3",
+            "admin_code-0-0-0-216697-2",
+            "rules-0-0-0-57400-4",
+            "rules-0-0-0-57388-6",
+            "rules-0-0-0-31083-22",
+            "admin_code-0-0-0-203334-2",
+            "rules-0-0-0-57400-9",
+            "rules-0-0-0-131455-5",
+            "admin_code-0-0-0-60497-4",
+            "rules-0-0-0-30862-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-216697-1",
+            "admin_code-0-0-0-216697-4",
+            "rules-0-0-0-30862-1",
+            "rules-0-0-0-57388-1",
+            "rules-0-0-0-57388-2",
+            "rules-0-0-0-57388-3",
+            "rules-0-0-0-57388-4",
+            "rules-0-0-0-57388-5"
+          ],
+          "milliseconds": 3455,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        },
+        {
+          "id": "T05",
+          "heading": "Plain-English answer",
+          "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-216282-5",
+            "rules-0-0-0-63770-62",
+            "admin_code-0-0-0-216282-3",
+            "admin_code-0-0-0-217959-5",
+            "admin_code-0-0-0-217304-4",
+            "rules-0-0-0-64090-33",
+            "rules-0-0-0-63770-71",
+            "admin_code-0-0-0-220945-8",
+            "admin_code-0-0-0-134353-2",
+            "rules-0-0-0-31844-3"
+          ],
+          "related": [
+            "admin_code-0-0-0-134353-1",
+            "admin_code-0-0-0-217304-5",
+            "admin_code-0-0-0-216282-1",
+            "admin_code-0-0-0-216282-2",
+            "admin_code-0-0-0-216282-4",
+            "admin_code-0-0-0-216282-6",
+            "admin_code-0-0-0-216282-7",
+            "admin_code-0-0-0-217959-1",
+            "admin_code-0-0-0-217959-2",
+            "admin_code-0-0-0-217959-3",
+            "admin_code-0-0-0-217959-4",
+            "admin_code-0-0-0-217959-6",
+            "admin_code-0-0-0-217959-7",
+            "admin_code-0-0-0-26052-1",
+            "admin_code-0-0-0-220581-1",
+            "admin_code-0-0-0-135306-1",
+            "admin_code-0-0-0-224930-1",
+            "admin_code-0-0-0-216281-1",
+            "admin_code-0-0-0-220553-1"
+          ],
+          "milliseconds": 2915,
+          "modelRequests": 0,
+          "modelReply": "insufficient"
+        }
+      ],
+      "followUps": []
+    },
+    "repairedReplay": {
+      "corpus": "2fcdf6ca58660e54",
+      "fixtureSha256": "21a1555c1c3c5d60e69ef53ebe7952b4dd746ad3ec26e86692038545f50efbfc",
+      "fixtures": [
+        "everyday-transfer-questions.json"
+      ],
+      "model": {
+        "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+        "webllm": "0.2.79"
+      },
+      "browser": "158.0.8127.108",
+      "adapter": {
+        "f16": true,
+        "fallback": false,
+        "architecture": "metal-3"
+      },
+      "quotaOverrideBytes": 2147483648,
+      "bundles": {
+        "/assets/ai.worker-CeUlLCbQ.js": "86a2d29189c6730e62411d2eb24cf603fa16facc7382ff192e29fa0d1b49abcb",
+        "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+        "/assets/home-DO6GKmGG.js": "28fc0a658afdfe641129f5552283d0cec99da50da813d728b3bb844ac0a09a3e",
+        "/assets/search.worker-DLw54x1h.js": "391d1cf9ecc666b0cc80e15235717327062fcf41ffcefcfda7823a9fb7773e02"
+      },
+      "externalOrigins": [],
+      "nonAssetRequests": [],
+      "rows": [
+        {
+          "id": "warmup",
+          "heading": "Rule summary",
+          "notice": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside. NYC Admin. Code § 27-2029",
+          "claims": [
+            {
+              "text": "At 56°F outside, this daytime rule does not trigger the 68°F indoor minimum. From 6 a.m. to 10 p.m., it applies during heat season (October 1 through May 31) in homes where central heat is required, when it’s below 55°F outside.",
+              "label": "NYC Admin. Code § 27-2029",
+              "sourceId": "admin_code-0-0-0-60410-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60410",
+              "highlightedQuote": "During the period from October first through May thirty-first, centrally-supplied heat, in any dwelling in which such heat is required to be provided, shall be furnished so as to maintain, in every portion of such dwelling used or occupied for living purposes: (1) between the hours of six a.m. and ten p.m., a temperature of at least sixty-eight degrees Fahrenheit whenever the outside temperature falls below fifty-five degrees; and (2) between the hours of ten p.m. and six a.m., a temperature of at least sixty-two degrees Fahrenheit."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60410-1",
+            "rules-0-0-0-46751-3",
+            "rules-0-0-0-127069-1",
+            "rules-0-0-0-127066-3",
+            "rules-0-0-0-127069-3",
+            "rules-0-0-0-154915-1",
+            "admin_code-0-0-0-60856-2",
+            "rules-0-0-0-46751-1",
+            "rules-0-0-0-56951-2",
+            "admin_code-0-0-0-60433-2"
+          ],
+          "related": [
+            "rules-0-0-0-46751-2",
+            "rules-0-0-0-46751-4",
+            "rules-0-0-0-46751-5",
+            "rules-0-0-0-127069-2",
+            "rules-0-0-0-127066-1",
+            "rules-0-0-0-127066-2",
+            "admin_code-0-0-0-236558-1",
+            "admin_code-0-0-0-60433-1",
+            "admin_code-0-0-0-60433-3",
+            "admin_code-0-0-0-60433-4",
+            "admin_code-0-0-0-60433-5",
+            "admin_code-0-0-0-60433-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 1257,
+          "modelRequests": 0
+        },
+        {
+          "id": "T01",
+          "heading": "Rule summary",
+          "notice": "In a room inside the apartment, 30 square feet or more of visible mold on the surface you described meets the immediately hazardous classification. NYC Admin. Code § 27-2017.3 (a)(4)",
+          "claims": [
+            {
+              "text": "In a room inside the apartment, 30 square feet or more of visible mold on the surface you described meets the immediately hazardous classification.",
+              "label": "NYC Admin. Code § 27-2017.3 (a)(4)",
+              "sourceId": "admin_code-0-0-0-60262-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+              "highlightedQuote": "4. The presence of visible mold in an amount measuring in total greater than or equal to thirty square feet in a room within a dwelling unit, shall constitute an immediately hazardous violation."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-60262-1",
+            "admin_code-0-0-0-60262-4",
+            "admin_code-0-0-0-60856-2",
+            "admin_code-0-0-0-60856-1",
+            "rules-0-0-0-57421-1",
+            "admin_code-0-0-0-60876-1",
+            "rules-0-0-0-32772-4",
+            "admin_code-0-0-0-60910-3",
+            "rules-0-0-0-112434-1",
+            "admin_code-0-0-0-60330-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-60262-2",
+            "admin_code-0-0-0-60262-3",
+            "admin_code-0-0-0-60262-5",
+            "admin_code-0-0-0-60262-6",
+            "admin_code-0-0-0-60856-3",
+            "admin_code-0-0-0-60856-4",
+            "admin_code-0-0-0-60856-5",
+            "admin_code-0-0-0-60856-6",
+            "admin_code-0-0-0-60856-7",
+            "admin_code-0-0-0-60856-8",
+            "admin_code-0-0-0-60717-1",
+            "admin_code-0-0-0-60910-1",
+            "admin_code-0-0-0-60922-1",
+            "admin_code-0-0-0-60717-2",
+            "admin_code-0-0-0-60717-3",
+            "admin_code-0-0-0-60717-4"
+          ],
+          "openedCitation": true,
+          "milliseconds": 131,
+          "modelRequests": 0
+        },
+        {
+          "id": "T02",
+          "heading": "Rule summary",
+          "notice": "That duration falls below the stated threshold for that time of day. The rule also covers other unreasonable noise. From 7 a.m. until 10 p.m., the sound must be plainly audible within a residential receiving property for at least 10 continuous minutes to meet this threshold. NYC Admin. Code § 24-235",
+          "claims": [
+            {
+              "text": "That duration falls below the stated threshold for that time of day. The rule also covers other unreasonable noise. From 7 a.m. until 10 p.m., the sound must be plainly audible within a residential receiving property for at least 10 continuous minutes to meet this threshold.",
+              "label": "NYC Admin. Code § 24-235",
+              "sourceId": "admin_code-0-0-0-209187-1",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209187",
+              "highlightedQuote": "No person having charge, care, custody, or control of any animal shall cause or permit such animal to cause unreasonable noise including, but not limited to, any sound that is plainly audible at any location within any residential receiving property as set forth below: (a) At or after 7 a.m. and before 10 p.m., continuously for a period of 10 minutes or more. (b) At or after 10 p.m. and before 7 a.m., continuously for a period of 5 minutes or more."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-209187-1",
+            "admin_code-0-0-0-209162-34",
+            "admin_code-0-0-0-209194-1",
+            "admin_code-0-0-0-226784-1",
+            "admin_code-0-0-0-44210-3",
+            "admin_code-0-0-0-209175-2",
+            "rules-0-0-0-47075-7",
+            "rules-0-0-0-47139-6",
+            "admin_code-0-0-0-209173-4",
+            "rules-0-0-0-32750-1"
+          ],
+          "related": [
+            "admin_code-0-0-0-209162-35",
+            "admin_code-0-0-0-209162-1",
+            "admin_code-0-0-0-209162-2",
+            "admin_code-0-0-0-209162-3",
+            "admin_code-0-0-0-209162-4",
+            "admin_code-0-0-0-209162-5",
+            "admin_code-0-0-0-209162-6",
+            "rules-0-0-0-47057-1"
+          ],
+          "openedCitation": true,
+          "milliseconds": 131,
+          "modelRequests": 0
+        },
+        {
+          "id": "T03",
+          "heading": "Rule summary",
+          "notice": "Yes, for the immediate pickup or drop-off you described. At an officially posted bus stop, a driver may stop temporarily for prompt passenger pickup or drop-off only if the stop doesn’t interfere with a bus about to enter or leave. The exception does not allow parking or waiting for a passenger to arrive. 34 RCNY § 4-08 (c)(3)",
+          "claims": [
+            {
+              "text": "Yes, for the immediate pickup or drop-off you described. At an officially posted bus stop, a driver may stop temporarily for prompt passenger pickup or drop-off only if the stop doesn’t interfere with a bus about to enter or leave. The exception does not allow parking or waiting for a passenger to arrive.",
+              "label": "34 RCNY § 4-08 (c)(3)",
+              "sourceId": "rules-0-0-0-63770-15",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+              "highlightedQuote": "(3) Bus stop. No person shall stand or park a vehicle other than an authorized bus in its assigned bus stop when any such stop has been officially designated and appropriately posted except that the operator of a vehicle may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "rules-0-0-0-64090-5",
+            "rules-0-0-0-64090-4",
+            "admin_code-0-0-0-31158-1",
+            "rules-0-0-0-113954-16",
+            "admin_code-0-0-0-139530-1",
+            "rules-0-0-0-63770-50",
+            "admin_code-0-0-0-31158-2",
+            "rules-0-0-0-63770-49",
+            "admin_code-0-0-0-224935-5",
+            "admin_code-0-0-0-224935-6"
+          ],
+          "related": [
+            "rules-0-0-0-64090-1",
+            "rules-0-0-0-64090-2",
+            "rules-0-0-0-64090-3",
+            "rules-0-0-0-64090-6",
+            "rules-0-0-0-64090-7",
+            "rules-0-0-0-64090-8",
+            "rules-0-0-0-64090-9",
+            "rules-0-0-0-64090-10",
+            "rules-0-0-0-64090-11",
+            "rules-0-0-0-64090-12",
+            "rules-0-0-0-64090-13",
+            "rules-0-0-0-64090-14",
+            "admin_code-0-0-0-31158-3",
+            "admin_code-0-0-0-31158-4",
+            "rules-0-0-0-113954-1",
+            "rules-0-0-0-113954-2",
+            "rules-0-0-0-113954-3",
+            "rules-0-0-0-113954-4",
+            "rules-0-0-0-63770-15"
+          ],
+          "openedCitation": true,
+          "milliseconds": 98,
+          "modelRequests": 0
+        },
+        {
+          "id": "T04",
+          "heading": "One more detail",
+          "notice": "How many occupied dwelling units are in the building?\n\nNYC Admin. Code § 16-120.2 (b)\n\nYour detail\nSearch with detail",
+          "claims": [],
+          "clarification": "How many occupied dwelling units are in the building?",
+          "acceptsDetail": true,
+          "disposition": {
+            "kind": "clarify",
+            "question": "How many occupied dwelling units are in the building?"
+          },
+          "canAnswer": false,
+          "conditionCitation": {
+            "label": "NYC Admin. Code § 16-120.2 (b)",
+            "sourceId": "admin_code-0-0-0-216697-2",
+            "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216697",
+            "highlightedQuote": "(b) All multiple dwellings erected after May twentieth, nineteen hundred sixty-eight that are four or more stories in height and occupied by twelve or more dwelling units, or that are \"class B\" multiple dwellings as defined by the multiple dwelling law shall be provided with a refuse compacting system constructed in conformity with all applicable laws and rules."
+          },
+          "ranked": [
+            "admin_code-0-0-0-216697-3",
+            "admin_code-0-0-0-216697-2",
+            "rules-0-0-0-57400-4",
+            "rules-0-0-0-57388-6",
+            "rules-0-0-0-31083-22",
+            "admin_code-0-0-0-203334-2",
+            "rules-0-0-0-57400-9",
+            "rules-0-0-0-131455-5",
+            "admin_code-0-0-0-60497-4",
+            "rules-0-0-0-30862-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-216697-1",
+            "admin_code-0-0-0-216697-4",
+            "rules-0-0-0-30862-1",
+            "rules-0-0-0-57388-1",
+            "rules-0-0-0-57388-2",
+            "rules-0-0-0-57388-3",
+            "rules-0-0-0-57388-4",
+            "rules-0-0-0-57388-5"
+          ],
+          "milliseconds": 261,
+          "modelRequests": 0
+        },
+        {
+          "id": "T05",
+          "heading": "Legal sources",
+          "claims": [],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "insufficient"
+          },
+          "canAnswer": false,
+          "ranked": [],
+          "related": [],
+          "milliseconds": 115,
+          "modelRequests": 0
+        }
+      ],
+      "followUps": [
+        {
+          "id": "T04",
+          "detail": "The building has eleven dwelling units, and all eleven are occupied.",
+          "input": "Our NYC apartment building is a Class A multiple dwelling with four stories and was built in 1972. Is the owner required to install a trash compactor under the city’s refuse-compacting rule?\nThe building has eleven dwelling units, and all eleven are occupied.",
+          "heading": "Rule summary",
+          "notice": "No under this compactor provision. The 11 occupied dwelling units fall below the 12-unit threshold for the Class A building you described. NYC Admin. Code § 16-120.2 (b)",
+          "claims": [
+            {
+              "text": "No under this compactor provision. The 11 occupied dwelling units fall below the 12-unit threshold for the Class A building you described.",
+              "label": "NYC Admin. Code § 16-120.2 (b)",
+              "sourceId": "admin_code-0-0-0-216697-2",
+              "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216697",
+              "highlightedQuote": "(b) All multiple dwellings erected after May twentieth, nineteen hundred sixty-eight that are four or more stories in height and occupied by twelve or more dwelling units, or that are \"class B\" multiple dwellings as defined by the multiple dwelling law shall be provided with a refuse compacting system constructed in conformity with all applicable laws and rules."
+            }
+          ],
+          "acceptsDetail": false,
+          "disposition": {
+            "kind": "answer"
+          },
+          "canAnswer": true,
+          "ranked": [
+            "admin_code-0-0-0-216697-3",
+            "admin_code-0-0-0-216697-2",
+            "rules-0-0-0-57400-4",
+            "rules-0-0-0-57388-1",
+            "rules-0-0-0-57400-9",
+            "rules-0-0-0-57383-4",
+            "admin_code-0-0-0-203334-2",
+            "rules-0-0-0-31083-22",
+            "rules-0-0-0-147946-11",
+            "rules-0-0-0-30862-2"
+          ],
+          "related": [
+            "admin_code-0-0-0-216697-1",
+            "admin_code-0-0-0-216697-4",
+            "rules-0-0-0-30862-1",
+            "rules-0-0-0-57388-2",
+            "rules-0-0-0-57388-3",
+            "rules-0-0-0-57388-4",
+            "rules-0-0-0-57388-5",
+            "rules-0-0-0-57388-6"
+          ],
+          "openedCitation": true,
+          "milliseconds": 144,
+          "modelRequests": []
+        }
+      ]
+    }
+  }
+}

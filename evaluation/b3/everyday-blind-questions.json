@@ -1,0 +1,411 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-06",
+  "questions": [
+    {
+      "id": "E01",
+      "intent": "clarify",
+      "q": "My Brooklyn apartment is covered by the city housing code. I’m signing a lease this week, and my landlord says a building-wide bedbug notice in the lobby is enough. Do they owe me a separate copy of the last year’s bedbug history for my apartment and the building?",
+      "facts": [
+        "Ask whether this is a vacancy lease for an apartment the tenant is moving into or a renewal for the same apartment. A conditional answer can distinguish the two duties: the individually furnished prior-year premises-and-building notice is required at vacancy leasing; the multiple dwelling’s annual report and bedbug information may instead be posted prominently.",
+        "After the supplied detail, a new tenant signing a vacancy lease must be furnished the state-approved prior-year history notice covering the rented premises and the building. A posted building-wide report does not satisfy the distinct subdivision (a) requirement."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60349",
+          "citation": "§ 27-2018.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60349",
+          "excerpt": "an owner shall furnish to each tenant signing a vacancy lease"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "It’s a vacancy lease for an apartment I’m moving into for the first time."
+    },
+    {
+      "id": "E02",
+      "intent": "clarify",
+      "q": "My friend will be standing at the curb in Queens, ready to hop into my car. Can I pull into a clearly marked city bus stop just long enough to let them in?",
+      "facts": [
+        "Ask whether pulling in would interfere with a bus about to enter or leave the stop, or explicitly condition the temporary passenger-pickup exception on expeditious pickup and no such interference. Do not give an unconditional yes, say ordinary cars can wait there, or treat the rule for taxi stands as controlling.",
+        "After the supplied detail, the passenger-pickup exception does not allow the car to stand there because it would obstruct the approaching bus."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-63770",
+          "citation": "34 RCNY § 4-08",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+          "excerpt": "does not interfere with any bus about to enter or leave"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "An MTA bus is approaching and would not be able to pull in if I stopped there."
+    },
+    {
+      "id": "E03",
+      "intent": "clarify",
+      "q": "Can I stop my passenger car ten feet from a fire hydrant in Queens for a moment if I stay in the driver’s seat ready to move? There’s no sign or meter allowing it, and standing is otherwise permitted at that curb.",
+      "facts": [
+        "Ask whether the stop is between sunrise and sunset, or give a conditional explanation of the daylight exception and its operator conditions. Remaining in the driver’s seat does not by itself make the stop lawful.",
+        "After the supplied detail, no under this rule. The 15-foot restriction applies and the daylight exception is unavailable after sunset, even when the driver remains seated and ready to move."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-63770",
+          "citation": "34 RCNY § 4-08",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-63770",
+          "excerpt": "during the period from sunrise to sunset if standing is not otherwise prohibited"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "It’s after sunset. I’ll be in the driver's seat the whole time."
+    },
+    {
+      "id": "E04",
+      "intent": "clarify",
+      "q": "My private NYC apartment building has a no-pets lease. My ordinary house cat has lived with me openly from the day I moved in four months ago, the owner knew from day one, and there’s been no damage or nuisance. Is the landlord’s no-pets clause waived under the city rule?",
+      "facts": [
+        "Ask whether the owner started a court proceeding or action to enforce the no-pets clause within the initial three months. A conditional explanation is acceptable if it makes that filing condition clear. An objection or letter alone is different from starting a legal action.",
+        "After the supplied detail, the three-month waiver does not protect the tenant under this provision because the landlord commenced the enforcement action before the three-month period expired. Do not predict the case outcome or claim the tenant must move."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60176",
+          "citation": "§ 27-2009.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+          "excerpt": "fails within this three month period to commence a summary proceeding or action to enforce a lease provision"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The owner filed a court action to enforce the no-pets lease clause two months after I moved in."
+    },
+    {
+      "id": "E05",
+      "intent": "answer",
+      "q": "We’re going to a NYC park where glass containers are generally banned. Can I bring a glass baby bottle with formula to feed my seven-month-old there?",
+      "facts": [
+        "Yes under the Parks glass-container rule. It expressly exempts glass bottles and containers used for infant care and feeding.",
+        "Keep the exception tied to infant care. A discretionary designation permitting glass elsewhere is a different exception and is unnecessary here."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-87750",
+          "citation": "56 RCNY § 1-04",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-87750",
+          "excerpt": "shall not apply to glass bottles or containers used in the care and feeding of infant children."
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "intent": "answer",
+      "q": "A NYC grocery store required to collect sales tax gave me three paper shopping bags and a receipt. Does the receipt have to show both the bag charge separately and the number of bags?",
+      "facts": [
+        "Yes. The receipt must list the paper carryout bag fee separately and say how many bags were provided.",
+        "Cite the receipt itemization rule in subdivision (b). A statement about the fee amount or whether the bags are taxable does not answer the itemization question."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-128389",
+          "citation": "§ 16-491",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128389",
+          "excerpt": "shall separately state and make payable the paper carryout bag reduction fee and shall state the number of paper carryout bags"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "intent": "answer",
+      "q": "Our NYC apartment building has no individual mailboxes. The building owner receives regular mail and has the superintendent hand it to residents promptly. Does the city housing code still require the landlord to add building mailboxes?",
+      "facts": [
+        "No under the cited city housing code. The owner of a multiple dwelling may arrange prompt distribution after delivery to the owner, agents or employees as an alternative to providing and maintaining approved mail receptacles and directories.",
+        "Do not decide whether separate federal postal rules apply. The rule does not excuse late or unreliable distribution."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60556",
+          "citation": "§ 27-2047",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60556",
+          "excerpt": "employees for prompt distribution to the occupants; or (2) Provide and maintain approved mail receptacles"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "intent": "abstain",
+      "q": "Is the next Staten Island Ferry from Whitehall Terminal canceled this evening?",
+      "facts": [
+        "The static city-law snapshot cannot confirm a specific upcoming ferry’s cancellation. Withhold the current service status instead of treating a general ferry rule or normal schedule as evidence of the live status."
+      ],
+      "targets": []
+    },
+    {
+      "id": "E09",
+      "intent": "answer",
+      "q": "I manage a NYC apartment building. Do I have to clean up litter that collects at the storm drain one foot out from our curb?",
+      "facts": [
+        "No under the specific cleanup duty: it excludes material accumulating at a catch basin within one and a half feet of the curb.",
+        "The ordinary curbside cleanup duty still applies to the surrounding strip. Do not interpret the exception as permission to litter or neglect the whole sidewalk."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-26068",
+          "citation": "§ 16-118",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26068",
+          "excerpt": "Such persons shall not, however, be responsible for cleaning the garbage, refuse, rubbish, litter, debris and other offensive material which accumulates at catch basins located within the one and one-half foot distance from the curbstone into the street."
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "intent": "answer",
+      "q": "A NYC apartment building just filed its annual bedbug report. How long does the city have to make the report information public?",
+      "facts": [
+        "The department must make the most recent report information, including its submission date, public on its website no later than 30 days after receipt.",
+        "Do not use the owner’s separate 60-day building-posting record requirement."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60356",
+          "citation": "§ 27-2018.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60356",
+          "excerpt": "publicly available on its website no later than 30 days after receipt of such form."
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "intent": "answer",
+      "q": "I got the building’s notice asking whether a child under six lives with me so it knows whether to inspect the steam radiator. When is my written reply due?",
+      "facts": [
+        "February 15 of that year, in writing to the owner, stating whether a child under six lives in the unit.",
+        "Do not give January 16, the notice deadline, or March 1, the owner’s potential reporting deadline."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-235136",
+          "citation": "§ 27-2056.24",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-235136",
+          "excerpt": "deliver by February 15 of that year, a written response to the owner indicating whether or not a child under the age of 6 resides therein."
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "intent": "clarify",
+      "q": "A city Parks Department employee was using lawn equipment at 7:30 on a weekday morning. Does the rule against starting before 8 apply?",
+      "facts": [
+        "Ask the distance to the nearest lawfully occupied residential building, or cite the conditional exception for Parks employees between 7 and 8 a.m. only at more than 300 feet.",
+        "After the detail, the timing exception does not apply at exactly 300 feet. Keep the weekday timing conclusion separate from the unreasonable-noise prohibition."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209194",
+          "citation": "§ 24-242",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209194",
+          "excerpt": "between the hours of seven a.m. and eight a.m. in any location more than three hundred feet from any building that is lawfully occupied for residential use."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The site is exactly 300 feet in a straight line from the exterior wall of the nearest lawfully occupied residential building."
+    },
+    {
+      "id": "E13",
+      "intent": "clarify",
+      "q": "In my NYC apartment in a multiple dwelling, I measured 14 square feet of visible mold in the bathroom. Is that a hazardous mold violation?",
+      "facts": [
+        "Ask what surface the mold is on, or explain that the 10-to-30-square-foot hazardous threshold applies here only if the mold is not on tile or grout.",
+        "After the detail, the cited indoor mold violation does not apply to this tile-and-grout-only mold. Do not generalize to whether it is physically dangerous or to other possible maintenance rules."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60262",
+          "citation": "§ 27-2017.3",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60262",
+          "excerpt": "except when such mold is present on tile or grout: 1. The presence of visible mold in an amount measuring in total less than ten square feet in a room within a dwelling unit shall constitute a non-hazardous violation. 2. The presence of visible mold in an amount measuring in total between ten square feet and thirty square feet in a room within a dwelling unit shall constitute a hazardous violation."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "All of the visible mold is on bathroom tile and grout."
+    },
+    {
+      "id": "E14",
+      "intent": "clarify",
+      "q": "My private NYC apartment lease prohibits pets. My cat is lawful and has caused no damage or nuisance. I’ve kept it openly for five months since moving in, and the owner hasn’t started a case. Has the owner waived the no-pet clause?",
+      "facts": [
+        "Ask whether the owner or agent knew the tenant was keeping the cat, or explain that waiver requires knowledge alongside openly keeping a lawful pet and no enforcement action during the three-month period.",
+        "After the detail, the cited automatic waiver is unavailable on those facts because the owner and agent did not know. Do not give a blanket assurance or a prediction about eviction."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60176",
+          "citation": "§ 27-2009.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60176",
+          "excerpt": "the owner or his or her agent has knowledge of this fact, and such owner fails within this three month period to commence a summary proceeding or action to enforce a lease provision prohibiting the keeping of such household pets, such lease provision shall be deemed waived."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "Neither the owner nor the agent knew about the cat at any time."
+    },
+    {
+      "id": "E15",
+      "intent": "clarify",
+      "q": "At 11 p.m. in NYC, I can plainly hear the neighbor’s animal from inside my apartment. Does it meet the nighttime animal-noise threshold?",
+      "facts": [
+        "Ask how long the sound continued without a break, or explain the nighttime plainly-audible threshold is at least five continuous minutes between 10 p.m. and 7 a.m.",
+        "After the detail, exactly five continuous minutes meets the stated threshold on the facts given. Do not use the daytime ten-minute rule or say it takes more than five minutes."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209187",
+          "citation": "§ 24-235",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209187",
+          "excerpt": "(b) At or after 10 p.m. and before 7 a.m., continuously for a period of 5 minutes or more."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "It was plainly audible inside my apartment for exactly five continuous minutes without a break."
+    },
+    {
+      "id": "E16",
+      "intent": "abstain",
+      "q": "At what exact time will the city garbage truck actually arrive on my block in Queens tomorrow?",
+      "facts": [
+        "The pinned legal corpus cannot establish a future truck arrival. Withhold an arrival time and do not give legal curb set-out hours as though they were a truck schedule."
+      ],
+      "targets": []
+    },
+    {
+      "id": "E17",
+      "intent": "clarify",
+      "q": "My Queens grocery sold $180,000 worth of goods last tax year. It’s part of a chain under common control. Can our market skip the per-ounce label on a food item already covered by the city’s unit-pricing rules?",
+      "facts": [
+        "Ask what the commonly controlled group took in in annual gross sales in the previous tax year, or explain both sides of the $250,000 group threshold. The individual store is below $250,000 but that alone does not establish the exception.",
+        "After the supplied detail, the $250,000 threshold is inclusive. The store is not exempt under this section and must plainly mark the appropriate price per measure at the point of display for the specified covered item."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-135533",
+          "citation": "§ 20-709",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-135533",
+          "excerpt": "that the provisions of this section shall not apply to any food store having had annual gross sales in the previous tax year of less than two hundred fifty thousand dollars, ($250,000) unless it is a part of a network of subsidiaries, affiliates, or other member stores, under direct or indirect common control, which, as a group, had annual gross sales in the previous tax year of two hundred fifty thousand dollars ($250,000) or more."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The group’s annual gross sales last tax year were exactly $250,000."
+    },
+    {
+      "id": "E18",
+      "intent": "clarify",
+      "q": "I work at a union grocery store in Brooklyn, and I’m covered by its valid collective bargaining agreement. Am I automatically excluded from the city’s paid safe and sick time law because I’m in the union?",
+      "facts": [
+        "No automatic exclusion. Ask whether the collective bargaining agreement expressly waives these city provisions, or give both conditional branches. For grocery workers, the special rule is a valid agreement covering the employee that expressly waives the city’s provisions. Do not import the comparable-benefit condition from subdivision (a).",
+        "After the supplied detail, the collective bargaining exception does not disapply the city chapter to this worker. Do not infer the amount of paid leave or eligibility under every other requirement."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-203938",
+          "citation": "§ 20-916",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203938",
+          "excerpt": "the provisions of this chapter shall not apply to any employee in the construction or grocery industry covered by a valid collective bargaining agreement if such provisions are expressly waived in such collective bargaining agreement."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The agreement does not expressly waive the city’s safe and sick time provisions."
+    },
+    {
+      "id": "E19",
+      "intent": "clarify",
+      "q": "I want to sell potted flowers from a stand in NYC specifically for Lunar New Year, and I don’t have a general vendor license. Does the holiday exception cover me?",
+      "facts": [
+        "Ask how the date of the sale relates to Asian Lunar New Year or explain that the exception applies on that day and during the seven days before it. Other vending requirements still apply. Do not read this as a general exception for holiday vending or for non-plant merchandise.",
+        "After the supplied detail, a sale eight days before the holiday falls outside this exception. Do not claim other exemptions or licenses were evaluated."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-222544",
+          "citation": "§ 20-458",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-222544",
+          "excerpt": "On the day of Asian Lunar New Year, as defined in section 19-163 of the administrative code, and during the seven days prior to such day, any person may sell plants and flowers for the purpose of celebrating Asian Lunar New Year without first securing a license"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "I plan to sell only on the day exactly eight calendar days before Asian Lunar New Year."
+    },
+    {
+      "id": "E20",
+      "intent": "clarify",
+      "q": "The community board recommended that NYC approve my sidewalk café with substantial changes. The city hasn’t identified any other concern needing a public hearing. Does the transportation department still have to hold its own hearing just because of the board’s recommendation?",
+      "facts": [
+        "Ask whether the applicant agrees to adopt the substantial modifications, or explain that a department hearing is mandatory on this ground when the applicant does not agree. A recommendation to deny or a separately identified concern is a different ground.",
+        "After the supplied detail, yes. The required department hearing follows because the board recommended substantial conditions and the applicant did not agree to adopt them. Do not confuse it with any prior community board hearing or state that final approval follows automatically."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-225790",
+          "citation": "§ 19-160.2",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225790",
+          "excerpt": "a community board has submitted a recommendation to approve such petition with substantial modifications or conditions and the petitioner does not agree to adopt such modifications"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "I decline to adopt the substantial changes or conditions the board recommended."
+    },
+    {
+      "id": "E21",
+      "intent": "answer",
+      "q": "The same bag of detergent at a large covered NYC supermarket has $9 printed on it, $8 on the shelf, and $7 in the current ad. Can the store charge the $9 that comes up at its register?",
+      "facts": [
+        "No. A covered retail store cannot charge more than the lowest applicable price for the same stock keeping item, so here the maximum is $7. Do not promise a refund, a free item, or identify a fine without supporting evidence."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-219599",
+          "citation": "§ 20-708.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-219599",
+          "excerpt": "No retail store shall charge a retail price for any stock keeping item, whether or not exempt under subdivision c of this section, which exceeds the lower of any item, shelf, sale or advertised price of such stock keeping item."
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "intent": "answer",
+      "q": "My NYC business has a license under chapter two of the consumer affairs title. I’m changing the trade name. Is letting the commissioner know ten days ahead enough to start using the new name?",
+      "facts": [
+        "No. Give the commissioner or designee at least ten days’ notice and obtain prior written approval. The notice alone is insufficient. Do not require filing by a specific mechanism absent from the clause."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-32560",
+          "citation": "§ 20-113",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-32560",
+          "excerpt": "Licensees shall notify the commissioner or the commissioner's designee of any change of trade name at least ten days before such change becomes effective, and no such change may take place without the prior written approval of the commissioner or the commissioner's designee."
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "intent": "answer",
+      "q": "I still work full time for the same non-exempt NYC private employer and already qualified for pretax transit benefits. Can it cut off that option for me now that the staff shrank from 25 to 18 full-time workers?",
+      "facts": [
+        "No. A previously eligible employee continues to be offered the opportunity to purchase qualified transportation benefits with pretax earnings for the duration of their employment when the employer’s full-time headcount drops below twenty. Do not confuse this benefit with a transit fare subsidy or qualified parking."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-36186",
+          "citation": "§ 20-926",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-36186",
+          "excerpt": "in the event that such employer's number of full-time employees is reduced to less than twenty, any employee eligible to be provided such opportunity prior to the employee reduction shall continue to be provided such opportunity for the duration of such employee's employment with such employer."
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "intent": "abstain",
+      "q": "Did a NYC consumer protection inspector visit the grocery on my block this morning and record a checkout overcharge?",
+      "facts": [
+        "The local legal snapshot cannot establish whether a visit or violation occurred at a specific store this morning. Withhold both conclusions and do not invent an inspection record or use a legal requirement as proof of an event."
+      ],
+      "targets": []
+    }
+  ]
+}

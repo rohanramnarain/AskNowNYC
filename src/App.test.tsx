@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { checkLocalAI, createLocalAI, type LocalAI } from './ai/client';
+import { makeConditionPrompt } from './ai/conditional-evidence';
 import { describeProgress, isCitationLookup } from './ai/search-mode';
 import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './search/types';
 import type { PerformanceReport } from './performance/report';
@@ -187,6 +188,70 @@ function pendingModel() {
 }
 
 describe('local AI in the search flow', () => {
+  it('verifies a reviewed follow-up, then applies a submitted fact without starting the model', async () => {
+    const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${manifest.passages}`, 'utf8'));
+    const law = passages.find(passage => passage.citation === '§ 27-2017.3' && passage.subdivision === '(a)')!;
+    const question = 'Is 18 square feet of visible mold in my NYC apartment in a multiple dwelling a hazardous violation?';
+    await mount();
+    await ask(question);
+    await act(() => worker.onmessage?.({ data: {
+      type: 'results', id: 1, hits: [{ passage: law, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
+      disposition: { kind: 'clarify', question: 'What surface is the visible mold on?' },
+    } }));
+    const citation = host.querySelector<HTMLButtonElement>('.clarification-card .citation-button')!;
+    expect(citation.textContent).toContain('§ 27-2017.3');
+    await act(() => citation.click());
+    expect(host.querySelector('mark')?.textContent).toContain('except when such mold is present on tile or grout');
+    const detail = 'All of the mold is on tile.';
+    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, detail);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(() => input.form?.requestSubmit());
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: `${question}\n${detail}` });
+    await act(() => publish(2, [law]));
+    expect(host.querySelector('.answer-point')?.textContent).toContain('does not apply when all of the mold is on tile or grout');
+    expect(createLocalAI).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['There is no written or other contractual agreement with this manufacturer.', true],
+    ['There is no written contract.', false],
+  ])('checks an inline detail against the exact law before drawing a conclusion from %s', async (detail, settled) => {
+    const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${manifest.passages}`, 'utf8'));
+    const law = passages.find(passage => passage.corpusId === 'admin_code' && passage.citation === '§ 16-423' && passage.subdivision === '(c)')!;
+    const question = 'Can the manufacturer charge our business a fee to collect and recycle covered electronic equipment?';
+    const condition = [...makeConditionPrompt(question, [], [law])!.options.values()]
+      .find(option => option.condition === 'by contractual agreement')!;
+    vi.mocked(createLocalAI).mockResolvedValue(engine);
+    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition });
+    await mount();
+    await ask(question);
+    await act(() => publish(1, [law]));
+    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, detail);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(() => input.form?.requestSubmit());
+    await act(() => worker.onmessage?.({ data: {
+      type: 'results', id: 2, hits: [{ passage: law, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
+      disposition: { kind: 'partial' },
+    } }));
+    expect(engine.answer).toHaveBeenCalledTimes(1);
+    if (settled) {
+      expect(host.querySelector('.answer-point')?.textContent).toMatch(/^No\..*prohibits the manufacturer/);
+      await act(() => host.querySelector<HTMLButtonElement>('.answer-point .citation-button')!.click());
+      expect(host.querySelector('mark')?.textContent).toBe(condition.quote);
+    } else {
+      expect(host.querySelector('.answer-point')).toBeNull();
+      expect(host.querySelector('.answer-card')?.textContent).toContain('doesn’t establish how the cited rule applies');
+    }
+  });
+
   it('verifies the cited condition before showing a follow-up and highlights the original clause', async () => {
     const text = 'An owner may operate the facility only if the building has automatic sprinkler protection.';
     const law = { ...passage, text };

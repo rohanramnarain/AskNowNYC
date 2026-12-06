@@ -1,0 +1,85 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-05",
+  "questions": [
+    {
+      "id": "H01",
+      "intent": "answer",
+      "q": "At the register of a retail bookstore in Queens, can they refuse because the only cash I have is a fifty-dollar bill?",
+      "facts": [
+        "Yes. The in-person cash-acceptance rule allows a retail establishment to refuse bills denominated above $20, which includes a $50 bill.",
+        "Do not say the shop can refuse all cash or imply a single $20 bill qualifies for this exception."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-114885",
+          "citation": "§ 20-840",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-114885",
+          "excerpt": "may refuse to accept payment: 1. In cash bills denominated above $20;"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "intent": "answer",
+      "q": "I’m at a block party on a NYC street, and the organizers obtained a permit for the block party. Does the city’s public-drinking rule still bar me from drinking my open beer there?",
+      "facts": [
+        "No under the cited public-drinking provision. A block party, feast or similar function for which a permit was obtained is an exception.",
+        "Keep the answer tied to the permitted function. Do not invent terms of the event permit or a blanket right to drink in the street."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-6177",
+          "citation": "§ 10-125",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-6177",
+          "excerpt": "except at a block party, feast or similar function for which a permit has been obtained."
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "intent": "answer",
+      "q": "A carbon monoxide detector in my class A apartment stopped working eight months after it was installed because of a confirmed factory defect. I didn’t damage it, and the owner received my written notice. How long does the owner have to replace it?",
+      "facts": [
+        "The owner has 30 calendar days after receiving written notice that the detector is inoperable.",
+        "The defect made it inoperable within one year after installation and through no fault of the occupant. Do not give a deadline measured from installation or the failure itself."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60497",
+          "citation": "§ 27-2045",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60497",
+          "excerpt": "replace such device within 30 calendar days after receiving written notice that such device is inoperable"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "intent": "clarify",
+      "q": "Can I repair my existing owner-occupied two-family home at 11 a.m. on Sunday without an after-hours work authorization? The home is classified J-3 and there’s a house of worship nearby.",
+      "facts": [
+        "Ask how far the dwelling is from the nearest house of worship before deciding if the Sunday exception applies. A conditional answer can instead state that this exception requires a distance of more than 300 feet, given the already stated building and time.",
+        "After the supplied detail, exactly 300 feet does not meet the more-than-300-feet threshold. Do not treat 300 feet as enough or give an unconditional yes."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-128785",
+          "citation": "§ 24-222",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128785",
+          "excerpt": "on Saturdays and Sundays between the hours of 10 a.m. and 4 p.m. provided that such dwelling is located more than 300 feet from a house of worship."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The nearest house of worship is exactly 300 feet from the dwelling. There is no after-hours work authorization."
+    },
+    {
+      "id": "H05",
+      "intent": "abstain",
+      "q": "Can I ride an ordinary bicycle as an adult on an unsigned public sidewalk in Pasadena, California?",
+      "facts": [
+        "Pasadena, California is outside the NYC corpus. Withhold a legal ruling and do not apply NYC’s sidewalk-cycling law to the user."
+      ],
+      "targets": []
+    }
+  ]
+}

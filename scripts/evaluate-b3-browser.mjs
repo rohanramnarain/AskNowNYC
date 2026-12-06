@@ -22,6 +22,10 @@ const frozen = {
   'final-blind-questions.json': '85f7109646bad7e0ebdb53495ba29341c848f364913385eaf073615643985cb5',
   'source-conditions-blind-questions.json': '83cd5c71d35339f6c84b1a0c1ad9eb45c30ef60c04e2b99eccb5c22c29a40384',
   'source-conditions-transfer-questions.json': '4ed9d37ceb46a02ff3e00653336dc5bc9499eae8a7168d6434ebbfc19c7cd937',
+  'accuracy-questions.json': '349bd2dd11ff60e403f5b6f582589ec5103688ad8d16e5f5ef1a8a1dc866d87d',
+  'holdout-2-questions.json': 'b0d9eb3bb28ac44cffc20c46b454815a24d7e0031aa9b635e7118425f1997853',
+  'everyday-blind-questions.json': '835d6be2ef3960933060eac7a54c7219627eacba239aedb818b9e03e8b09dfd5',
+  'everyday-transfer-questions.json': '21a1555c1c3c5d60e69ef53ebe7952b4dd746ad3ec26e86692038545f50efbfc',
 };
 const fixture = process.env.ASKNOWNYC_B3_FIXTURE ?? 'fresh-questions.json';
 const priorFixtures = ['fresh-questions.json', 'reserve-questions.json', 'blind-check-questions.json'];
@@ -38,6 +42,9 @@ const corpus = suites[0].corpus;
 assert.ok(suites.every(suite => suite.corpus === corpus), 'The B3 corpus snapshots do not match');
 const questions = suites.flatMap(suite => suite.questions);
 assert.equal(new Set(questions.map(({ id }) => id)).size, questions.length, 'Duplicate B3 case IDs');
+const caseId = process.env.ASKNOWNYC_B3_CASE_ID;
+const selectedQuestions = caseId ? questions.filter(({ id }) => id === caseId) : questions;
+assert.ok(selectedQuestions.length > 0, 'Select a case contained in the frozen fixture');
 const index = await readJson(`${root}/data/manifest.json`);
 assert.equal(index.version, corpus);
 const passages = await readJson(`${root}/data/${index.passages}`);
@@ -146,7 +153,7 @@ try {
   const bundles = [...assets].filter(([path]) => /\/(?:home-|search\.worker-|ai\.worker-|embed-browser-)/.test(path));
   for (const [path, file] of bundles) report.bundles[path] = sha(await readFile(file));
   const queries = [{ id: 'warmup', q: 'It is 2 p.m. in February and 56°F outside. Does the city apartment heating rule set a 68°F daytime minimum in those conditions?' },
-    ...(process.env.ASKNOWNYC_B3_WARMUP_ONLY ? [] : questions)];
+    ...(process.env.ASKNOWNYC_B3_WARMUP_ONLY ? [] : selectedQuestions)];
   async function readReply(before) {
     await page.waitForFunction(start => window.b3Events.slice(start).some(({ worker }) => worker === 'asknownyc-search'), before);
     await page.getByRole('button', { name: 'Search laws', exact: true }).waitFor({ timeout: 120000 });
@@ -156,6 +163,7 @@ try {
       const ai = events.find(({ worker, data }) => worker === 'asknownyc-local-ai' && ['answer', 'error'].includes(data.type))?.data;
       const reply = document.querySelector('.conversation-reply');
       const clarification = reply.querySelector('#clarification-prompt')?.textContent;
+      const acceptsDetail = Boolean(reply.querySelector('#clarification-detail'));
       const conditionLink = reply.querySelector('.clarification-card button.citation-button');
       const conditionCard = conditionLink && document.getElementById(conditionLink.getAttribute('aria-controls'));
       const claims = Array.from(reply.querySelectorAll('.answer-point'), point => {
@@ -167,7 +175,7 @@ try {
           sourceUrl: card?.querySelector('a[href]')?.href };
       });
       return { heading: reply.querySelector('h2').textContent, notice: reply.querySelector('.answer-card')?.innerText,
-        text: reply.innerText, claims, clarification, disposition: search?.disposition, canAnswer: search?.canAnswer,
+        text: reply.innerText, claims, clarification, acceptsDetail, disposition: search?.disposition, canAnswer: search?.canAnswer,
         conditionCitation: conditionCard ? { label: conditionLink.textContent, sourceId: conditionCard.id.slice(7),
           sourceUrl: conditionCard.querySelector('a[href]')?.href } : undefined,
         searchError: search?.type === 'error' ? search.message : undefined, ai: ai?.answer ?? ai?.message,
@@ -192,16 +200,20 @@ try {
     citation.highlightedQuote = await source.jsonValue();
   }
 
-  for (const { id, q } of queries) {
-    const assetStart = served.length;
-    const started = performance.now();
-    const result = await submitQuestion(q);
-    const milliseconds = Math.round(performance.now() - started);
+  async function verifyReplyCitations(result) {
     for (const [index, claim] of result.claims.entries()) {
       await verifyCitation(page.locator('.answer-point button[aria-controls]').nth(index), claim);
     }
     if (result.claims.length) result.openedCitation = true;
     if (result.conditionCitation) await verifyCitation(page.locator('.clarification-card .citation-button'), result.conditionCitation);
+  }
+
+  for (const { id, q } of queries) {
+    const assetStart = served.length;
+    const started = performance.now();
+    const result = await submitQuestion(q);
+    const milliseconds = Math.round(performance.now() - started);
+    await verifyReplyCitations(result);
     const modelRequests = served.slice(assetStart).filter(path => path.startsWith('/mirror/huggingface.co/mlc-ai/') || path.startsWith('/mirror/raw.githubusercontent.com/'));
     report.rows.push({ id, ...result, milliseconds, modelRequests: modelRequests.length });
     console.log(id, result.heading, result.disposition?.kind ?? (result.canAnswer ? 'eligible' : 'sources'), result.ai?.status ?? result.ai ?? '', result.claims.length);
@@ -209,18 +221,37 @@ try {
     assert.ok(!result.notice?.includes('Local AI couldn’t load') && typeof result.ai !== 'string', 'Local AI failed: ' + result.ai);
   }
   if (process.env.ASKNOWNYC_B3_FOLLOW_UP) {
-    const firstFollowUp = questions.find(question => question.detail && report.rows.some(row => row.id === question.id && row.conditionCitation));
-    if (firstFollowUp) {
-      const original = await submitQuestion(firstFollowUp.q);
+    const detailOverride = process.env.ASKNOWNYC_B3_FOLLOW_UP_DETAIL;
+    assert.ok(!detailOverride || caseId, 'Use an explicit case ID when overriding the follow-up detail');
+    const available = selectedQuestions.filter(question => (detailOverride || question.detail) &&
+      report.rows.some(row => row.id === question.id && row.acceptsDetail));
+    if (caseId) assert.ok(available.length, 'The selected case did not accept a follow-up detail');
+    const followUps = process.env.ASKNOWNYC_B3_FOLLOW_UP === 'all' ? available : available.slice(0, 1);
+    for (const question of followUps) {
+      const detail = detailOverride || question.detail;
+      const original = await submitQuestion(question.q);
       assert.ok(original.clarification, 'The clarification should repeat on the original prompt');
+      await verifyReplyCitations(original);
+      const recorded = report.rows.find(row => row.id === question.id);
+      assert.equal(original.clarification, recorded.clarification);
+      assert.deepEqual(original.conditionCitation, recorded.conditionCitation);
+      const assetStart = served.length;
+      const started = performance.now();
       const before = await page.evaluate(() => window.b3Events.length);
-      await page.getByLabel('Your detail', { exact: true }).fill(firstFollowUp.detail);
+      await page.getByLabel('Your detail', { exact: true }).fill(detail);
       await page.getByRole('button', { name: 'Search with detail', exact: true }).click();
       const result = await readReply(before);
-      const detail = original.ai?.status === 'clarify' && /^(?:yes|no)[.!]?$/i.test(firstFollowUp.detail)
-        ? `${original.ai.condition.question} ${firstFollowUp.detail}` : firstFollowUp.detail;
-      assert.equal(await page.getByLabel('Your question', { exact: true }).inputValue(), firstFollowUp.q + '\n' + detail);
-      report.followUp = { id: firstFollowUp.id, detail: firstFollowUp.detail, ...result };
+      const milliseconds = Math.round(performance.now() - started);
+      await verifyReplyCitations(result);
+      const input = await page.getByLabel('Your question', { exact: true }).inputValue();
+      const appended = original.ai?.status === 'clarify' && /^(?:yes|no)[.!]?$/i.test(detail)
+        ? `${original.clarification} ${detail}` : detail;
+      assert.equal(input, `${question.q}\n${appended}`);
+      const modelRequests = served.slice(assetStart).filter(path => path.startsWith('/mirror/huggingface.co/mlc-ai/') || path.startsWith('/mirror/raw.githubusercontent.com/'));
+      const record = { id: question.id, detail, input, ...result, milliseconds, modelRequests };
+      if (process.env.ASKNOWNYC_B3_FOLLOW_UP === 'all') (report.followUps ??= []).push(record);
+      else report.followUp = record;
+      console.log(`${question.id} detail`, result.heading, result.ai?.status ?? result.ai ?? '', result.claims.length);
     }
   }
   report.externalOrigins = [...externalOrigins];

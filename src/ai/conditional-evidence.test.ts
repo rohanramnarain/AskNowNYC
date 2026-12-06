@@ -53,6 +53,7 @@ describe('legal condition prompts', () => {
     const collection = { id: 'collection', citation: '§ 99-107', text: 'A manufacturer may not charge a fee for collection of covered equipment except by contractual agreement.' };
     const prompt = makeConditionPrompt('Can the manufacturer charge us a fee for collection of our covered equipment?', [], [sales, collection]);
     expect([...prompt!.options.values()].map(option => option.sourceId)).toEqual(['collection']);
+    expect(resolveCondition('C1', prompt!)?.question).toBe('Is this by contractual agreement?');
   });
 
   it('keeps exact state-law references in the source only and ignores injected instructions', () => {
