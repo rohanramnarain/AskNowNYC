@@ -1,6 +1,6 @@
 // These short fixtures exercise source handling, including an enumerated schedule with different triggers.
 import { describe, expect, it } from 'vitest';
-import { answerProofMatches, claimMatchesSources, containsModelInstruction, makePointPrompts, makeReviewPrompt, makeSelectionPrompt, MAX_OUTPUT_TOKENS, MODEL_CONTEXT_TOKENS, resolvePoint, selectedExcerpts, structuredSourceEvidence, type EvidencePassage } from './grounding';
+import { answerProofMatches, claimMatchesSources, containsModelInstruction, independentEvidence, makePointPrompts, makeReviewPrompt, makeSelectionPrompt, MAX_OUTPUT_TOKENS, MODEL_CONTEXT_TOKENS, resolvePoint, selectedExcerpts, structuredSourceEvidence, type EvidencePassage } from './grounding';
 import { measurementsSupported, quantitiesSupported, readingCopy } from './quantities';
 import { findRuleEvidence } from './rule-evidence';
 
@@ -21,6 +21,13 @@ it('requires a copied answer with the requested kind of fact in the controlling 
 });
 
 describe('structured evidence retry', () => {
+  it('reserves an independent slot for the leading operative passage and keeps its exception', () => {
+    const correct = { id: 'estimate', citation: '§ 5', text: 'A contractor shall provide an estimate before repairs, except that an estimate may be waived by a signed statement.' };
+    const neighbor = { id: 'inspection', citation: '§ 6', text: 'A contractor shall provide an inspection before claiming the repairs are complete.' };
+    expect(independentEvidence('Can my contractor skip giving me an estimate before repairs?', [correct, neighbor])[0])
+      .toEqual({ sourceId: correct.id, quote: correct.text });
+  });
+
   it('prioritizes a prohibition about the requested actor and activity', () => {
     const exact = { id: 'officer', citation: '§ 8', title: 'Municipal board service', text: 'No municipal board member shall also serve as a paid employee of an agency.' };
     const different = { id: 'secretary', citation: '§ 9', title: 'Municipal board records', text: 'No municipal board secretary shall disclose a paid employee’s confidential agency records.' };

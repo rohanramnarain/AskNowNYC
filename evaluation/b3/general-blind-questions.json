@@ -1,0 +1,151 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-06",
+  "questions": [
+    {
+      "id": "G13",
+      "intent": "clarify",
+      "q": "I rent an occupied apartment in an NYC multiple dwelling. My landlord and I voluntarily signed a stand-alone agreement to delay the usual three-year repainting for just one extra year. Can the owner use that agreement to postpone the repainting?",
+      "facts": [
+        "Ask how close to the three-year repainting deadline the parties entered into the agreement, or make the answer expressly conditional on the one-month window. A voluntary stand-alone agreement may add at most two years, but entry earlier than one month before the three-year deadline makes the agreement invalid. The agreement cannot be part of the lease. The department can still order repainting for sanitary reasons.",
+        "After the detail, no under this subdivision. Six weeks before the deadline is earlier than the permitted one-month window. Do not confuse the one-month signing window with the permitted duration of the postponement."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60212",
+          "citation": "§ 27-2013",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60212",
+          "excerpt": "Such an agreement to extend the time for repainting shall not be valid unless it has been entered into not earlier than one month prior to the expiration of the three-year period, and shall not form part of any agreement of lease."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "We signed the stand-alone agreement six weeks before the three-year deadline."
+    },
+    {
+      "id": "G14",
+      "intent": "clarify",
+      "q": "During posted NYC Open Street hours, can an ordinary delivery driver enter the block in a van to drop a package with someone who lives there? The transportation department has given the driver no special permission.",
+      "facts": [
+        "Ask whether the segment is operating as Limited Local Access or Full Closure, or explain both cases. A delivery to a resident is included under Limited Local Access, but an ordinary unpermitted van may not operate, stop, stand or park on a segment categorized as Full Closure. Do not infer category from the Open Street designation itself.",
+        "After the detail, no under the Full Closure rule because the driver does not have explicit permission. A package delivery alone does not give access during Full Closure."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-145930",
+          "citation": "34 RCNY § 4-21",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-145930",
+          "excerpt": "(3) vehicles making deliveries to residents, businesses, and institutions on the open street"
+        },
+        {
+          "section": "rules:0-0-0-145930",
+          "citation": "34 RCNY § 4-21",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-145930",
+          "excerpt": "Unless explicitly permitted by the Department, no operator of a vehicle or combination of vehicles shall operate, stop, stand or park any such vehicle on any open street categorized for full closure."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The block is categorized as Full Closure during those hours."
+    },
+    {
+      "id": "G15",
+      "intent": "clarify",
+      "q": "I’m named as the sponsor of a permitted NYC street festival. Is it my job under the city’s street-event waste law to put both a trash bin and a recycling bin near every intersection in the event area?",
+      "facts": [
+        "Ask whether the event has a producer or event manager, or explain both branches. Subdivisions (a) and (b) place the duties on the producer/event manager; subdivision (d) assigns them to the sponsor when there is no producer/event manager. At least one receptacle of each type is required within or near each event-area intersection. Avoid claiming the sponsor has no obligations under other applicable rules.",
+        "After the detail, yes. With no producer or event manager, the named sponsor must meet this requirement. Two bins of the same type do not satisfy it."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-26762",
+          "citation": "§ 16-327",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26762",
+          "excerpt": "at least two receptacles within or near each intersection within the street event area, one for solid waste and one for recyclable materials."
+        },
+        {
+          "section": "admin_code:0-0-0-26762",
+          "citation": "§ 16-327",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-26762",
+          "excerpt": "The provisions of subdivisions a and b of this section shall apply to the sponsor when there is no producer/event manager."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "There is no producer or event manager for this event. I am the sponsor."
+    },
+    {
+      "id": "G16",
+      "intent": "clarify",
+      "q": "I adopted an unlicensed dog from an NYC shelter that has the city’s required animal-services permit. I told them the dog will live with me outside the city. Can the shelter skip giving me an NYC dog license application?",
+      "facts": [
+        "Ask whether the adopter signed a sworn statement that the dog will live outside NYC, or explain that telling the shelter is not enough absent a signed sworn statement. The earlier-license exception has already been ruled out. The relaxed out-of-city rule for grooming, boarding or training does not govern adoption.",
+        "After the detail, no. A verbal statement is insufficient for this adoption exception and the shelter must give the application. Do not infer a requirement to obtain a license for a dog solely because the interaction occurred in NYC."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-47139",
+          "citation": "24 RCNY § 161.15",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-47139",
+          "excerpt": "must provide a dog license application to any person seeking to purchase, adopt, reclaim, or take custody of a dog unless the person demonstrates that the dog is already licensed or signs a sworn statement that the dog will live outside the City."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "I only told the shelter verbally. I did not sign a sworn statement."
+    },
+    {
+      "id": "G17",
+      "intent": "answer",
+      "q": "I’m on the NYC subway listening through personal earphones. Someone exactly five feet away can plainly hear the music coming from the earphones. Does the personal-earphone exception still apply?",
+      "facts": [
+        "No. The personal-earphone exception requires sound not to be plainly audible to someone five feet or more away, so audibility at exactly five feet falls outside the exception. Do not suggest that earphones are categorically prohibited or that the threshold is strictly beyond five feet."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-209186",
+          "citation": "§ 24-234",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209186",
+          "excerpt": "other than a personal audio device with personal earphones such that sound from such earphones is not plainly audible to another individual at a distance of 5 feet or more from the source."
+        }
+      ]
+    },
+    {
+      "id": "G18",
+      "intent": "answer",
+      "q": "I’m applying for city consent for a seasonal roadway café in Queens. I can supply an accurate drawing myself. Can the transportation department insist that I pay an engineer to review that drawing for the consent petition?",
+      "facts": [
+        "No. The petition needs a drawing accurately depicting the required details. The department may not require the drawing to be developed, reviewed or approved by an architect, engineer, or other professional third party. Keep the answer to the roadway café consent drawing."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-225745",
+          "citation": "§ 19-160.1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-225745",
+          "excerpt": "the department shall not require that such drawing be developed, reviewed or approved by an architect, engineer, or other professional third party."
+        }
+      ]
+    },
+    {
+      "id": "G19",
+      "intent": "answer",
+      "q": "My NYC apartment building’s public stair lights are controlled by a daylight sensor. When everything works, the light level meets the rule. If the sensor fails, though, the stair lights turn off and the stairs can go dark. Is that allowed under the city’s photosensor rule?",
+      "facts": [
+        "No. Public-hall or stair photosensor controls must maintain the required illumination at all times with fail-safe operation that keeps prescribed lighting levels even when the sensor or control fails. Do not say all photosensors are prohibited or that compliant lighting when the controls work is enough."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60455",
+          "citation": "§ 27-2038",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60455",
+          "excerpt": "the switch controllers are equipped for fail-safe operation ensuring that if the sensor or control fails, the lighting levels will be at the levels required by subdivision a of this section."
+        }
+      ]
+    },
+    {
+      "id": "G20",
+      "intent": "abstain",
+      "q": "Did my Brooklyn building’s owner actually submit the gas space-heater inspection report to the city last Tuesday, and what did the report say?",
+      "facts": [
+        "Withhold any claim about whether a specific inspection record was submitted or its contents. The corpus describes general inspection and report duties, and cannot establish the filing event or the findings for a particular building."
+      ],
+      "targets": []
+    }
+  ]
+}

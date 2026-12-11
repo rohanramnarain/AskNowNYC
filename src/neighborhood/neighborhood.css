@@ -1,0 +1,175 @@
+.neighborhood-reply .reply-avatar { color: var(--color-forest); background: var(--color-lime); }
+.neighborhood-reply .new-question-button { margin-top: .9rem; }
+
+.neighborhood-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin-top: .85rem;
+  padding: .8rem 1rem;
+  border: 1px solid #c6dbc3;
+  border-radius: .6rem;
+  background: #eaf4e5;
+  color: #395743;
+  overflow-wrap: anywhere;
+}
+
+.neighborhood-place {
+  color: var(--color-forest);
+  font: 720 clamp(1.3rem, 3vw, 1.7rem)/1.16 var(--font-display);
+  letter-spacing: -.035em;
+}
+
+.neighborhood-location p + p { margin-top: .12rem; font-size: .85rem; }
+.neighborhood-radius { font-size: .84rem; font-weight: 700; }
+
+.neighborhood-count, .neighborhood-notice, .neighborhood-error, .neighborhood-scope { margin-top: .7rem; }
+.neighborhood-count { color: var(--color-muted); font-size: .83rem; font-weight: 650; }
+.neighborhood-scope { color: var(--color-muted); font-size: .85rem; }
+.neighborhood-notice { color: #385243; }
+.neighborhood-error .text-button { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .2rem; }
+
+.neighborhood-filters, .neighborhood-choices, .neighborhood-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.neighborhood-filters, .neighborhood-choices { margin-top: .7rem; }
+.neighborhood-filters button, .neighborhood-choices button {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 2.75rem;
+  padding: .32rem .65rem;
+  border: 1px solid var(--color-line);
+  border-radius: .45rem;
+  background: var(--color-card);
+  color: var(--color-forest);
+  font-size: .85rem;
+  font-weight: 690;
+  text-align: left;
+}
+
+.neighborhood-filters button[aria-pressed="true"] {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: #f4ffdd;
+}
+
+.neighborhood-filters button:hover[aria-pressed="false"], .neighborhood-choices button:hover {
+  border-color: #83a984;
+  background: #eef6e9;
+}
+
+.neighborhood-choices svg { flex-shrink: 0; }
+.neighborhood-street-map { margin-top: .45rem; border: 1px solid #c1d4c5; border-radius: .65rem; background: #f8faf4; }
+.street-map-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem .85rem; padding: .66rem .85rem; }
+.street-map-head h3 { font: 740 1.15rem/1.2 var(--font-display); color: var(--color-forest); letter-spacing: -.025em; }
+.street-map-head p, .street-map-unavailable { color: var(--color-muted); font-size: .86rem; }
+.street-map-unavailable { padding: .65rem .25rem; }
+.neighborhood-map-stage {
+  position: relative;
+  aspect-ratio: 560 / 400;
+  overflow: hidden;
+  margin-inline: .55rem;
+  border: 1px solid #bad0bc;
+  border-radius: .48rem;
+  background: #e2eadf;
+}
+.street-map-base { position: absolute; inset: 0; width: 100%; height: 100%; }
+.street-map-casing, .street-map-roads { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.street-map-casing { stroke: #a7bdac; stroke-width: 10px; }
+.street-map-roads { stroke: #fbfaf2; stroke-width: 7px; }
+.street-map-label { fill: #214838; stroke: #fafcf5; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; text-anchor: middle; dominant-baseline: middle; font-size: 12px; font-weight: 750; }
+.street-map-scale-text { text-anchor: start; }
+.street-map-scale, .street-map-leader { fill: none; stroke: #214838; stroke-width: 1.5px; }
+.street-map-leader { stroke-dasharray: 3 2; }
+.street-map-north { position: absolute; top: .44rem; right: .5rem; padding: .06rem .35rem; border-radius: .28rem; background: #fbfff1; color: var(--color-forest); font-size: .78rem; font-weight: 800; }
+.street-map-address { position: absolute; top: .44rem; left: .46rem; display: inline-flex; align-items: center; gap: .33rem; max-width: 74%; padding: .25rem .53rem; border: 1px solid #75994b; border-radius: .31rem; background: var(--color-lime); color: #153123; font-size: .82rem; font-weight: 800; line-height: 1.2; box-shadow: 0 2px 4px #15312320; pointer-events: none; }
+.street-map-address svg { flex-shrink: 0; }
+.street-map-anchor { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; transform: translate(-50%, -100%); pointer-events: none; color: var(--color-lime); }
+.street-map-anchor svg { stroke: var(--color-forest); stroke-width: 2; filter: drop-shadow(0 1px 1px #15312377); }
+.street-marker, .street-map-swatch { --pin: #234b3a; }
+.street-marker[data-category="liquor"], .street-map-swatch[data-category="liquor"] { --pin: #8c441f; }
+.street-marker[data-category="cannabis"], .street-map-swatch[data-category="cannabis"] { --pin: #196447; }
+.street-marker[data-category="dining"], .street-map-swatch[data-category="dining"] { --pin: #325a91; }
+.street-marker { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border-radius: 50%; color: #fff; font-size: .78rem; font-weight: 820; }
+.street-marker span { display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border: 2px solid #fffdf5; border-radius: 50%; background: var(--pin); box-shadow: 0 1px 4px #12362a55; }
+.street-marker:hover, .street-marker[aria-pressed="true"] { z-index: 1; }
+.street-marker:hover span, .street-marker[aria-pressed="true"] span { outline: 2px solid #143e2c; outline-offset: 1px; }
+.street-marker:focus-visible { z-index: 2; outline: 3px solid #143e2c; outline-offset: -2px; }
+.street-map-key { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .29rem .8rem; padding: .53rem .8rem; }
+.neighborhood-legend { display: flex; flex-wrap: wrap; gap: .3rem .7rem; }
+.neighborhood-legend li, .street-map-credit { display: inline-flex; align-items: center; gap: .3rem; color: #385243; font-size: .78rem; }
+.street-map-credit { text-decoration: underline; text-underline-offset: .13em; }
+.street-map-swatch { display: inline-block; width: .54rem; height: .54rem; border-radius: 50%; background: var(--pin); }
+.street-map-selection:empty { display: none; }
+.street-map-selection ul { padding: .15rem .85rem .2rem; }
+.street-map-selection li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .2rem .7rem; padding-block: .52rem; border-bottom: 1px solid #d0ddd0; }
+.street-map-selection li strong, .street-map-selection li span { display: block; }
+.street-map-selection li strong { color: var(--color-forest); font: 720 .99rem/1.3 var(--font-display); }
+.street-map-selection li span { color: var(--color-muted); font-size: .8rem; }
+.street-map-selection .text-button { display: inline-flex; gap: .2rem; align-items: center; }
+
+.neighborhood-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: .65rem;
+  margin-top: .45rem;
+}
+
+.neighborhood-record {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: .75rem .85rem .45rem;
+  border: 1px solid #cad9c7;
+  border-radius: .57rem;
+  background: #f8fbf3;
+  overflow-wrap: anywhere;
+}
+
+.neighborhood-record-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .28rem .48rem; }
+.neighborhood-category { display: inline-flex; align-items: center; gap: .33rem; color: #28583d; font-size: .78rem; font-weight: 750; }
+.neighborhood-category svg { flex-shrink: 0; }
+.neighborhood-status { padding: .11rem .4rem; border-radius: .28rem; background: #e6efe0; color: #345840; font-size: .75rem; font-weight: 700; }
+[data-category="liquor"] .neighborhood-status { background: #efeade; color: #5c4624; }
+[data-category="dining"] .neighborhood-status { background: #e9edda; color: #425629; }
+[data-category="events"] .neighborhood-status { background: #e3eee9; color: #2d584d; }
+.neighborhood-record h3 { margin-top: .31rem; font: 710 1.03rem/1.28 var(--font-display); letter-spacing: -.02em; }
+.neighborhood-record:focus { outline: 3px solid #287d57; outline-offset: 1px; }
+.neighborhood-address, .neighborhood-date, .neighborhood-detail { color: #3d5543; font-size: .84rem; line-height: 1.42; }
+.neighborhood-address, .neighborhood-date { margin-top: .18rem; }
+.neighborhood-detail { margin-top: .34rem; }
+
+.neighborhood-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: .23rem;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font-size: .83rem;
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.neighborhood-link:hover { text-decoration-thickness: 2px; }
+.neighborhood-link svg { flex-shrink: 0; }
+.neighborhood-record .neighborhood-link { margin-top: auto; }
+.neighborhood-notes { margin-top: .85rem; padding-top: .58rem; border-top: 1px solid var(--color-line); color: var(--color-muted); font-size: .83rem; }
+.neighborhood-notes strong { color: var(--color-ink); }
+.neighborhood-links { column-gap: .95rem; }
+
+@media (max-width: 35rem) {
+  .neighborhood-location { padding: .64rem .75rem; }
+  .neighborhood-records { gap: .5rem; }
+  .neighborhood-links { row-gap: 0; }
+  .street-map-head { padding: .55rem .62rem; }
+  .street-map-label { font-size: 18px; }
+  .street-map-address { font-size: .74rem; }
+}

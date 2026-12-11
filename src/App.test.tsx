@@ -4,6 +4,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import type { MapLocation } from './addresses/types';
+import type { BoundaryResult } from './boundaries/types';
+import type { NeighborhoodResult } from './neighborhood/types';
 import { checkLocalAI, createLocalAI, type LocalAI } from './ai/client';
 import { makeConditionPrompt } from './ai/conditional-evidence';
 import { describeProgress, isCitationLookup } from './ai/search-mode';
@@ -91,6 +94,48 @@ it('identifies the two local models in About', async () => {
   expect(dialog?.textContent).toContain('4-bit weights');
   expect(dialog?.querySelector('a[href$="Qwen2.5-1.5B-Instruct-q4f16_1-MLC"]')?.textContent).toBe('Qwen2.5-1.5B-Instruct');
   expect(dialog?.querySelector('a[href$="all-MiniLM-L6-v2"]')?.textContent).toBe('MiniLM-L6-v2');
+});
+
+it('hands an address from SLAM to district maps and back without a second address lookup', async () => {
+  const localWorkers = new Map<string, LocalWorker>();
+  class LocalWorker {
+    onmessage?: (event: { data: { id: number; result: NeighborhoodResult | BoundaryResult } }) => void;
+    postMessage = vi.fn<(request: { id: number; question: string; address?: MapLocation }) => void>();
+    terminate() {}
+    constructor(_url: URL, options: WorkerOptions) { localWorkers.set(options.name!, this); }
+  }
+  vi.stubGlobal('Worker', LocalWorker);
+  const location: MapLocation = { label: '375 Greenwich St, Manhattan', point: [-74.01, 40.72] };
+  const click = async (text: string) => {
+    const button = [...host.querySelectorAll('button')].find(item => item.textContent?.trim() === text);
+    expect(button).toBeDefined();
+    await act(() => button!.click());
+  };
+
+  await mount();
+  await click('Around your block');
+  await click(location.label);
+  const neighborhood = localWorkers.get('asknownyc-neighborhood')!;
+  const first = neighborhood.postMessage.mock.lastCall![0];
+  await act(() => neighborhood.onmessage?.({ data: { id: first.id, result: {
+    kind: 'address', title: location.label, location, snapshotDate: '2026-12-10', categories: ['liquor'], records: [], total: 0,
+  } } }));
+
+  await click('See district map');
+  const boundaries = localWorkers.get('asknownyc-boundaries')!;
+  const district = boundaries.postMessage.mock.lastCall![0];
+  expect(district.address).toEqual(location);
+  await act(() => boundaries.onmessage?.({ data: { id: district.id, result: {
+    kind: 'address', title: location.label, point: location.point, layerId: 'borough', regionId: '1', snapshot: {
+      schema: 1, snapshotDate: '2026-11-02', layers: [{ id: 'borough', label: 'Boroughs', sourceUrl: 'https://data.cityofnewyork.us/',
+        regions: [{ id: '1', name: 'Manhattan', polygons: [[[[-74.1, 40.7], [-73.9, 40.7], [-74.01, 40.8], [-74.1, 40.7]]]] }] }],
+    },
+  } } }));
+
+  await click('See nearby records');
+  expect(neighborhood.postMessage.mock.lastCall![0].address).toEqual(location);
+  expect(localWorkers.has('asknownyc-addresses')).toBe(false);
+  expect(createLocalAI).not.toHaveBeenCalled();
 });
 
 it('opens and closes the coverage text inside the collection section', async () => {
@@ -277,8 +322,14 @@ describe('local AI in the search flow', () => {
     await act(() => input.form?.requestSubmit());
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: `${original}\n${condition.question} Yes.` });
 
-    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition: { ...condition, sourceId: 'invented' } });
     await act(() => publish(2, [law]));
+    expect(host.querySelector('.clarification-card')).toBeNull();
+    expect(host.querySelector('.answer-point')?.textContent).toContain('Your detail meets the condition');
+    expect(engine.answer).toHaveBeenCalledTimes(1);
+
+    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition: { ...condition, sourceId: 'invented' } });
+    await ask('Could I operate the facility in my building?');
+    await act(() => publish(3, [law]));
     expect(host.querySelector('.clarification-card')).toBeNull();
     expect(host.querySelector('.answer-card')?.textContent).toContain('couldn’t verify');
   });

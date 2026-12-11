@@ -53,7 +53,7 @@ export interface CorpusManifest extends CorpusMetadata {
   upstream: { repository: string; revision: string };
 }
 
-export type SearchRequest = { type: 'metadata' } | { type: 'search'; id: number; query: string; saveData?: boolean };
+export type SearchRequest = { type: 'metadata' } | { type: 'search'; id: number; query: string; saveData?: boolean; followUpSourceIds?: string[] };
 export type AnswerDisposition = { kind: 'answer' | 'partial' | 'insufficient' } | { kind: 'clarify'; question: string };
 export type SearchEvent =
   | { type: 'metadata'; metadata: CorpusMetadata }

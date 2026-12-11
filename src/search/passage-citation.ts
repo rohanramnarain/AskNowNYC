@@ -3,6 +3,35 @@
  * Use the shared parent unless the exact highlighted quote stays within one sibling.
  */
 export function passageCitationSubdivision({ subdivision, text }: { subdivision?: string; text: string }, quote?: string) {
+  if (subdivision) {
+    const marker = /\((\d+)\)\((?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\)$/.exec(subdivision);
+    if (marker && text.startsWith(subdivision.slice(subdivision.lastIndexOf('(')) + ' ')) {
+      const siblings = [...text.matchAll(/(?<=[.;]\s)\((\d+)\)\s+[A-Z]/g)]
+        .filter((item, index) => Number(item[1]) === Number(marker[1]) + index + 1);
+      if (siblings.length) {
+        const parent = subdivision.slice(0, -marker[0].length);
+        const offset = quote ? text.indexOf(quote) : -1;
+        if (offset < 0 || !quote || offset !== text.lastIndexOf(quote)
+          || siblings.some(item => item.index > offset && item.index < offset + quote.length)) return parent || undefined;
+        const sibling = siblings.reverse().find(item => item.index <= offset);
+        return sibling ? `${parent}(${sibling[1]})` : subdivision;
+      }
+    }
+
+    const letter = /\(([a-z])\)$/.exec(subdivision)?.[1];
+    if (letter && text.startsWith(letter + '. ')) {
+      const siblings = [...text.matchAll(/(?<=[.;]\s)([a-z])\.\s+(?=(?:\d+\.\s+)?[A-Z])/g)]
+        .filter((item, index) => item[1].charCodeAt(0) === letter.charCodeAt(0) + index + 1);
+      if (siblings.length) {
+        const parent = subdivision.slice(0, -3);
+        const offset = quote ? text.indexOf(quote) : -1;
+        if (offset < 0 || !quote || offset !== text.lastIndexOf(quote)
+          || siblings.some(item => item.index > offset && item.index < offset + quote.length)) return parent || undefined;
+        const sibling = siblings.reverse().find(item => item.index <= offset);
+        return sibling ? `${parent}(${sibling[1]})` : subdivision;
+      }
+    }
+  }
   const suffix = /\((i|\d+)\)$/.exec(subdivision ?? '');
   const nested = /\((\d+)\)\(([a-z])\)$/.exec(subdivision ?? '');
   const boundary = suffix ?? nested;

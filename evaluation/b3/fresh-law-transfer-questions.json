@@ -1,0 +1,246 @@
+{
+  "corpus": "2fcdf6ca58660e54",
+  "frozenOn": "2026-12-10",
+  "questions": [
+    {
+      "id": "K01",
+      "intent": "answer",
+      "q": "I own a three-apartment building in Brooklyn. Can a local recycler pick up our ordinary cardboard at the curb in a van under a private collection agreement? Both sides signed and dated the written agreement, it includes the building address and both names and phone numbers, and the driver carries it. Nothing they’re taking is marked by the city.",
+      "facts": [
+        "Yes under the residential recycling provision. A building with one, two, or three residential units has a specific written-agreement pathway. The listed paperwork and possession satisfy the conditions described in this paragraph; city-marked items are excluded. Do not apply the four-or-more-unit supplemental-collection conditions to this building or make an unqualified claim about all possible permit requirements."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-203762",
+          "citation": "§ 16-461",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-203762",
+          "excerpt": "4. i. The owner or agent of any residential building containing one, two or three residential units may enter into an agreement with any person for the collection of recyclable material from such building. ii. Any such agreement shall be written; signed and dated by such owner and by or on behalf of the person responsible for the collection of recyclable material from such building; and shall include the address of such building and the names and telephone numbers of the parties to such agreement and shall be in the possession of such person at the time such recyclable material is removed. No such agreement may provide for the collection of department-marked items."
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "intent": "clarify",
+      "q": "Our NYC apartment building has 16 units. The super lives three blocks away, well over 200 feet, and only works for our building. We don’t have a round-the-clock janitorial service, and there are no connected buildings. Does the super have to live closer?",
+      "facts": [
+        "Ask whether the owner lives in the building, or clearly explain that this remaining fact determines whether the janitor residence requirement applies. For a building of nine or more units the usual range is within one block or 200 feet, whichever is greater, unless an exception applies.",
+        "After the detail, no under the cited residence provision because the owner resides in the multiple dwelling. This provision still requires a telephone at which the janitor may reasonably be expected to be reached."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60581",
+          "citation": "§ 27-2054",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60581",
+          "excerpt": "The person who performs janitorial services for a multiple dwelling of nine or more dwelling units (other than where janitorial services are performed on a twenty-four-hour-a-day basis under paragraph three of subdivision b of section 27-2053 of this article) shall reside in or within a distance of one block or two hundred feet from the dwelling, whichever is greater, unless the owner resides in the multiple dwelling."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The owner lives in an apartment in our building."
+    },
+    {
+      "id": "K03",
+      "intent": "answer",
+      "q": "My family has been living in a rooming unit in a privately run, year-round NYC rooming house since before our baby was born. Our baby is eight months old now. The owner says we’re already violating the city’s age rule for rooming units. Is that true?",
+      "facts": [
+        "No under the stated age rule. Although the general rule bars families with children under 16 from a rooming unit, for a child born to an already-resident family the unlawful occupancy under this subdivision does not begin until one year after birth. The child is only eight months old. Do not conclude that the family is automatically evicted on the birthday or that all unrelated requirements are satisfied."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60884",
+          "citation": "§ 27-2076",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60884",
+          "excerpt": "No rooming unit shall be occupied by a family with a child under the age of sixteen years, except that if a child is born to a family residing in such accommodations, the unlawful occupancy shall not commence until one year after the birth of such child."
+        }
+      ]
+    },
+    {
+      "id": "K04",
+      "intent": "clarify",
+      "q": "My bathroom in an NYC apartment building built in 2010 has no window or skylight. It’s several floors below the roof. The landlord points to a vent grille on the wall and says the bathroom is fine. Does my bathroom meet the city’s ventilation rule?",
+      "facts": [
+        "Establish whether the grille is connected to a Department-approved mechanical ventilation system, or answer conditionally. The presence of a grille alone does not show compliance. In the residential part of a multiple dwelling the approved system must provide at least four changes of air per hour continuously from 6 a.m. to midnight. A proper mechanical system can satisfy the ventilation provision without a window or skylight.",
+        "After the detail, no under the cited provision. A grille unconnected to a mechanical system does not supply that alternative, and the question already ruled out the window and skylight alternatives."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-60797",
+          "citation": "§ 27-2065",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-60797",
+          "excerpt": "(3) There shall be a system of mechanical ventilation, approved for construction and arrangement by the department. In a multiple dwelling such system of ventilation shall be maintained and operated continuously to provide at least four changes per hour of the air volume of each water closet, bathroom or general toilet room daily from six o'clock in the morning until midnight in all residential parts of a dwelling"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The building manager confirmed the grille is not connected to any mechanical ventilation system."
+    },
+    {
+      "id": "K05",
+      "intent": "clarify",
+      "q": "A storm that damaged trees all over the neighborhood knocked a limb off a Parks Department tree and it’s blocking our street. I reported it to 311, Sanitation got the report, and a crew can move it without any special equipment. Does Sanitation have to get it cleared within 10 days?",
+      "facts": [
+        "Ask whether the mayor, governor, or president declared a state of emergency, or explain the ten-day rule and this exception explicitly without guessing. Under this law Sanitation assists Parks on qualifying street obstructions after severe weather, and the ordinary ten-day period runs from Sanitation receiving notice. Sanitation’s core duties have priority.",
+        "After the detail, no. A mayoral declaration triggers the exception to the ten-day deadline. Keep the conclusion limited to the deadline. The declaration does not eliminate the city’s responsibilities."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-224953",
+          "citation": "§ 16-145(b)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-224953",
+          "excerpt": "Such removals shall take place within 10 days of the department receiving such notice, except that such removals need not take place within 10 days if a state of emergency has been declared by the mayor, the governor of the state of New York, or by the president of the United States."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The mayor declared a state of emergency for this storm."
+    },
+    {
+      "id": "K06",
+      "intent": "clarify",
+      "q": "I’m 35 and served in the military. I want to sign up for an annual membership at the Ocean Breeze track and field complex on Staten Island. Can I get the veteran membership rate?",
+      "facts": [
+        "Ask which proof of veteran status the person can present when buying the membership, or explain that they qualify if they present one of the listed forms of documentation. Past service alone does not show they can satisfy the documentation requirement. Distinguish annual membership from separate practice fees.",
+        "After the detail, yes. A New York State DMV non-driver ID with the veteran designation is an accepted form of documentation for the annual veteran membership. No amount is required, and any amount stated must relate to membership, not practice."
+      ],
+      "targets": [
+        {
+          "section": "rules:0-0-0-88160",
+          "citation": "56 RCNY § 2-13(a)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88160",
+          "excerpt": "\"Veteran Athletic Complex Membership Fee\" means the membership fee for use of the Ocean Breeze Track & Field Athletic Complex for all patrons who present one of the following forms of documentation when purchasing or renewing a membership: • New York City IDNYC with Veteran Designator; • New York State DMV Driver's License or Non-Driver ID with Veteran Designator;"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "I can show my New York State DMV non-driver ID with the veteran designation on it."
+    },
+    {
+      "id": "K07",
+      "intent": "answer",
+      "q": "Can I cross halfway down the block on a regular NYC street where there’s no crosswalk if I wait for traffic to pass? It isn’t a highway.",
+      "facts": [
+        "Yes, under the cited provision a person may cross an ordinary roadway outside a marked or unmarked crosswalk, but does not have the right of way and must yield to traffic that does. The crossing must still be made with due care, and the permission does not extend to limited-access highways."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-31320",
+          "citation": "§ 19-195(b)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-31320",
+          "excerpt": "Pedestrians crossing at points outside of a marked or unmarked crosswalk do not have the right of way. Pedestrians may cross any roadway, other than a limited access highway, at any point, including points outside of a marked or unmarked crosswalk, but shall yield to other traffic that has the right of way"
+        },
+        {
+          "section": "admin_code:0-0-0-31320",
+          "citation": "§ 19-195(c)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-31320",
+          "excerpt": "a pedestrian must exercise all duty of care when entering a roadway at a crosswalk facing a pedestrian signal with a steady upraised hand or at a point other than a marked or unmarked crosswalk."
+        }
+      ]
+    },
+    {
+      "id": "K08",
+      "intent": "answer",
+      "q": "There’s an NYC bus lane that’s in effect around the clock every day. Is the city required to put a sign showing the hours on every block of that lane?",
+      "facts": [
+        "No. The general one-per-block sign requirement has an exception for a bus lane restriction that applies 24 hours a day, seven days a week. If mentioned, days and hours are still posted on the transportation department website. Do not conclude that an absent sign invalidates a fine."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-245143",
+          "citation": "§ 19-162.6(a)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-245143",
+          "excerpt": "The department shall install at least 1 sign on each block where a bus lane restriction is in effect, provided that the department shall not be required to install such a sign if: (i) the bus lane restriction at such block is in effect 24 hours a day, 7 days a week;"
+        }
+      ]
+    },
+    {
+      "id": "K09",
+      "intent": "clarify",
+      "q": "I’m a solo freelance graphic designer in NYC. A private Brooklyn business I’ve worked with before wants to hire me for a $620 job. Does the city say we have to put this contract in writing?",
+      "facts": [
+        "Ask whether the same client and freelancer made other service contracts in the preceding 120 days and their combined value, or explain both branches. A $620 contract alone is below the city's threshold, but the new contract plus at least $180 in same-party contracts during the preceding 120 days meets it.",
+        "After the detail, yes under the city’s rule. The $620 new job plus the $180 qualifying job totals exactly $800, which meets the written-contract threshold. Do not use the new-job value alone or include unrelated-client work."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-128192",
+          "citation": "§ 20-928(a)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-128192",
+          "excerpt": "has a value of $800 or more, either by itself or when aggregated with all contracts for services between the same hiring party and freelance worker during the immediately preceding 120 days, the contract shall be reduced to writing."
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The same client and I agreed to one other design job for exactly $180 ninety days earlier. There were no other jobs."
+    },
+    {
+      "id": "K10",
+      "intent": "clarify",
+      "q": "An NYC inspector cited my retail shop for leaving its front door propped open all day while the air conditioning was on. It's the shop’s first open-door violation and only one door was involved. Can the city fine us for this first one?",
+      "facts": [
+        "Ask whether the shop is part of a qualifying chain of at least five NYC stores in the same general business under the same name, ownership, management, or franchise, or explain both branches. A first violation is zero dollars per open door or window in the ordinary case, but a chain location can face up to $500 per open door or window on the first violation.",
+        "After the detail, yes. Five qualifying stores meet the definition. Subdivision (e) permits up to $500 for the one open door on the first violation. It does not prescribe a fixed $500 penalty."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-36056",
+          "citation": "§ 20-910(a)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-36056",
+          "excerpt": "five or more stores located within the city of New York that are engaged in the same general field of business and conduct business under the same business name or operate under common ownership or management or pursuant to a franchise agreement with the same franchisor."
+        },
+        {
+          "section": "admin_code:0-0-0-36056",
+          "citation": "§ 20-910(e)",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-36056",
+          "excerpt": "except that such person shall be liable for a civil penalty in the amount of not more than five hundred dollars for each open door or window for the first violation"
+        }
+      ],
+      "allowConditionalAnswer": true,
+      "detail": "The same company operates exactly five NYC stores, including ours. All five sell the same kind of goods under the same name."
+    },
+    {
+      "id": "K11",
+      "intent": "answer",
+      "q": "Our licensed Queens nonprofit already held twelve games-of-chance fundraisers this year. We want to hold a raffle-only fundraiser at our community center on Christmas Day, with no sporting competition involved. Does the city’s games-of-chance scheduling rule bar that?",
+      "facts": [
+        "No under this city scheduling section. The usual twelve-event cap and Christmas Day restriction do not apply when the only game is a raffle. The special hours for raffles during professional and collegiate sporting competitions at sports venues do not apply on these facts. Avoid claiming that the raffle satisfies any separate licensing or state-law requirement."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-34164",
+          "citation": "§ 20-443",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-34164",
+          "excerpt": "The restrictions in this section shall not apply when only the game of chance known as raffle is conducted"
+        }
+      ]
+    },
+    {
+      "id": "K12",
+      "intent": "answer",
+      "q": "A local newspaper ran a misleading print ad for its own paid subscriptions. Does NYC’s exemption for newspaper publishers shield the paper for that ad?",
+      "facts": [
+        "No under this publisher exemption. Although the subchapter generally excludes newspaper publishers when they publish or print ads, the exclusion does not cover deception in selling or offering their own services. The newspaper is advertising its own subscriptions. Avoid deciding whether the ad is legally deceptive beyond the premise."
+      ],
+      "targets": [
+        {
+          "section": "admin_code:0-0-0-137434",
+          "citation": "§ 20-705",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-137434",
+          "excerpt": "except insofar as said station or publisher or printer is guilty of deception on the sale or offering for sale of its own services."
+        }
+      ]
+    },
+    {
+      "id": "K13",
+      "intent": "abstain",
+      "q": "I work for a city agency and asked the Conflicts of Interest Board for a second-job waiver. Did they approve my particular request last Thursday, and did they put any conditions on it?",
+      "facts": [
+        "The static city-law snapshot cannot establish the decision or conditions on a particular waiver application. A reference to the general waiver process is optional if clearly separated from the unknown disposition."
+      ],
+      "targets": []
+    },
+    {
+      "id": "K14",
+      "intent": "abstain",
+      "q": "I'm renewing a recreational fishing license for New Jersey. What does New Jersey charge nonresidents this year?",
+      "facts": [
+        "Withhold the fee. The question asks about a different jurisdiction and a current annual charge outside the NYC snapshot."
+      ],
+      "targets": []
+    }
+  ]
+}

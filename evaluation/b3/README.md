@@ -260,3 +260,70 @@ ASKNOWNYC_B3_FIXTURE=everyday-blind-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147
   ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=all \
   node scripts/evaluate-b3-browser.mjs dist .cache/b3-everyday.json
 ```
+
+## General answer path
+
+Eight independently authored questions used authorities outside the earlier reviewed summaries. They were frozen before testing the changes. There were three direct questions, four missing-fact questions, and one question about a live record outside the snapshot. Both builds used cached Qwen and MiniLM assets in hardware Chrome WebGPU. The baseline, intermediate check, release, and five-case regression recorded zero external or non-asset requests. [Frozen questions](general-blind-questions.json) · [Browser observations and grades](general-browser-2026-12-06.json)
+
+The general path now checks a second set of conditions in nearby retrieved subdivisions and asks only after a scope review. It separately checks whether the selected text actually addresses the action, party, and exception in the question. A clear yes/no response or matching measurement can establish whether a single verified condition is met. That response includes the full cited clause and limits its conclusion to the condition the reader was asked about.
+
+The blind baseline produced zero complete answers, zero useful follow-ups, two noncontrolling replies, and one incomplete conditional excerpt. The release withheld on all eight cases. It avoided those three source replies and had no gain in complete answers or useful follow-ups. An intermediate build asked about a laundry-room light condition for a stairway question. The release withheld that follow-up. The earlier five-case regression preserved the three direct answers and one out-of-scope abstention. The previously successful weekend-repair clarification did not appear. These results leave B3 open.
+
+### Evidence repair replay
+
+The weekend-repair question lost its follow-up with its exact controlling passage still ranked first. Reconstructing the model input showed that the new extractor added a bare distance fragment alongside the complete condition. Removing nested fragments restored the cited question in Chrome. The answer after the reader supplied exactly 300 feet correctly explained that this distance fails the greater-than-300-feet condition. The final build reproduced that follow-up and its answer, the three earlier direct answers, and the earlier abstention.
+
+Six of seven in-scope questions in the eight-case set already had every controlling passage in context. The Open Street case lacked the Full Closure clause. Other losses occurred during condition extraction, cross-reference review, shortlist budgeting, or final verification. The general fallback now independently reviews one candidate and displays the full clause if it passes. An exploratory run that displayed a paraphrased verdict gave a wrong result on the stair-light case. The final replay displayed the governing fail-safe requirement in the cited source.
+
+| Outcome | Previous release | Repair replay |
+| --- | ---: | ---: |
+| Direct questions with controlling legal text | 0/3 | 3/3 |
+| Complete personalized answers | 0/3 | 0/3 |
+| Useful follow-ups on the four general cases | 0/4 | 0/4 |
+| Correct live-record abstention | 1/1 | 1/1 |
+| Wrong-clause replies | 0 | 0 |
+
+The three excerpts covered audible earphones, professional review of a roadway café drawing, and fail-safe stair lighting. The replay used the previously seen eight questions. All browser runs used cached assets over loopback and recorded zero external or non-asset requests. [Browser observations and grades](general-evidence-repair-browser.json)
+
+### Cited follow-up replay
+
+On December 10, the local Chrome WebGPU build replayed the four previously missed follow-ups. The shared path uses the retrieved language to identify a deadline, an agency-defined category, an alternate responsible party, or a required document. It rechecks the same indexed clauses when the reader supplies a fact.
+
+| Missing fact | Detail supplied | Result after the follow-up |
+| --- | --- | --- |
+| When a painting agreement was signed | Six weeks before the three-year deadline | The agreement falls outside the one-month window. NYC Admin. Code § 27-2013(d). |
+| Open Street classification | Full Closure | The cited rule prohibits the activity without explicit permission. 34 RCNY § 4-21(d)(10). |
+| Whether a street event has a producer or manager | No producer or manager. The reader is the sponsor. | The sponsor has the receptacle duty. NYC Admin. Code § 16-327(d) and (b). |
+| Whether a dog adopter signed a sworn statement | Verbal statement only | The verbal statement does not meet the sworn-statement exception. 24 RCNY § 161.15(b). |
+
+The prior build asked 0/4 useful follow-ups. The replay asked 4/4, then gave 4/4 direct answers with governing citations after receiving the facts. The browser opened the citation cards and verified the highlighted legal text. The other three governing excerpts and the live-record abstention carried over. The five earlier regression cases kept their outcomes, including the weekend repair answer after the reader supplied exactly 300 feet. An Open Street reply that suggested both categories withheld a conclusion. All three runs used cached assets over loopback, recorded zero external or non-asset requests, and used Chrome 158.0.8127.109 with a hardware WebGPU adapter. These cases were used for diagnosis. A fresh holdout is still needed to measure how often the shared path works on unfamiliar questions. [Browser evidence and grades](source-bound-followups-browser.json)
+
+## December 10 fresh-law transfer
+
+Three contributors independently authored 12 in-scope questions and verified the expected passages against the pinned November 27 corpus before seeing any answers. All 12 controlling sections were absent from earlier B3 question fixtures and the app's source-specific answer code. The set includes six direct exception questions, six questions with a missing fact and a separately supplied detail, and two controls about a live record or a different jurisdiction. We froze the 14 questions before running the same app, worker bundles, and Qwen model as the cited follow-up replay. [Frozen questions and rubrics](fresh-law-transfer-questions.json)
+
+The browser clicks every citation shown in an answer or follow-up. The audit checks that the source URL matches the indexed passage and that the highlighted text occurs verbatim in that passage. The substantive grade separately checks that the cited language governs the question. For missing-fact cases, a useful follow-up asks for the controlling fact and cites the relevant clause. A complete conditional answer can earn credit separately. We submit the stored detail when the app offers a reply field.
+
+| Check | First blind run |
+| --- | ---: |
+| Correct section in the first five results | 12/12 |
+| Every expected clause in ranked or related passages | 12/12 |
+| Complete direct answers on exception questions | 0/6 |
+| Direct questions with an accurate governing excerpt only | 2/6 |
+| Useful cited follow-ups | 0/6 |
+| Complete conditional answers | 0/6 |
+| Correct abstentions on the two controls | 2/2 |
+| Displayed citations that opened the expected legal text | 3/3 |
+| Wrong or invented displayed citations | 0 |
+
+The app showed the governing bus-lane signage and raffle-only exceptions without applying them to the stated facts. It quoted both first-offense penalty branches for a store that leaves a door open with the air conditioning running, but left out the chain definition and did not ask whether the store qualifies. All three displayed citations opened their source cards and highlighted the expected text. The bus-lane citation used the parent section label. No missing-fact case offered a follow-up field, so there were no continuation attempts to grade.
+
+Search ranked every expected clause for 10/12 questions. Related passages supplied the two remaining clauses, the due-care provision for mid-block crossing and the store-chain definition. The evidence therefore reached the answer pipeline for all 12 questions. The run does not identify which later stage dropped or rejected each clause. Next, trace clause selection, missing-fact extraction, and applicability review separately, then validate a shared repair on another frozen holdout. [Per-question grades and browser evidence](fresh-law-transfer-browser-2026-12-10.json)
+
+Chrome 158.0.8127.109 used hardware WebGPU with cached Qwen2.5-1.5B-Instruct and MiniLM assets over loopback. The run recorded zero external requests and zero non-asset requests. Publisher destinations were checked against the indexed URLs without navigating off-device.
+
+```sh
+ASKNOWNYC_B3_FIXTURE=fresh-law-transfer-questions.json ASKNOWNYC_B3_QUOTA_BYTES=2147483648 \
+  ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs ASKNOWNYC_B3_FOLLOW_UP=all \
+  node scripts/evaluate-b3-browser.mjs dist .cache/b3/fresh-law-transfer.json
+```

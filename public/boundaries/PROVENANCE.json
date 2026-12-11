@@ -1,0 +1,123 @@
+{
+  "snapshotDate": "2026-11-02",
+  "assetSha256": "f613669a8bdd69b382e9ed691a8d492ef90645951cc71b08b8bf731331a7a9ca",
+  "geometry": "NYC Department of City Planning shoreline polygons simplified at approximately 12 meters for map display. Coordinates are rounded to six decimal places where this preserves the polygon. Small polygons and holes are retained. Community Joint Interest Areas are outside the community district layer.",
+  "limitations": "School districts are administrative areas. Check New York City Public Schools separately for attendance zones or assignment. Use the linked publisher map for official boundary decisions.",
+  "inspiration": {
+    "title": "BetaNYC NYC Boundaries Map",
+    "url": "https://boundaries.beta.nyc/",
+    "repository": "https://github.com/BetaNYC/nyc-boundaries",
+    "referenceRevision": "ad5028dd2405d9ee5faff84a87e50b68a831ea3f",
+    "license": "https://github.com/BetaNYC/nyc-boundaries/blob/ad5028dd2405d9ee5faff84a87e50b68a831ea3f/LICENSE",
+    "notice": "BetaNYC credits non-code under CC BY 4.0 and code under GPL, as described in the upstream repository. AskNowNYC independently ingests the city datasets and uses its own code and interface."
+  },
+  "terms": "https://www.nyc.gov/home/terms-of-use.page",
+  "openDataPolicy": "https://opendata.cityofnewyork.us/wp-content/uploads/NYC_OpenData_TechnicalStandardsManual.pdf#page=6",
+  "layers": [
+    {
+      "id": "borough",
+      "label": "Boroughs",
+      "dataset": "gthc-hcne",
+      "sourceUrl": "https://data.cityofnewyork.us/d/gthc-hcne",
+      "sourceDate": "2026-11-02",
+      "publisher": "Department of City Planning (DCP)",
+      "release": "26c",
+      "originalFeatures": 5,
+      "regionCount": 5,
+      "inputs": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/gthc-hcne.geojson?$limit=10",
+          "sha256": "be770a4463b68c2bacc0b0443380fe77936be0fb9c1835b5e9de53ff21effc34"
+        },
+        {
+          "url": "https://data.cityofnewyork.us/api/views/gthc-hcne.json",
+          "sha256": "539e8ebc7cbb7c73e2ec704a6f632a4a70f952fc704f68f221808a8a3581568f"
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Community districts",
+      "dataset": "5crt-au7u",
+      "sourceUrl": "https://data.cityofnewyork.us/d/5crt-au7u",
+      "sourceDate": "2026-11-02",
+      "publisher": "Department of City Planning (DCP)",
+      "release": "26c",
+      "originalFeatures": 71,
+      "regionCount": 59,
+      "inputs": [
+        {
+          "url": "https://data.cityofnewyork.us/api/v3/views/5crt-au7u/query.geojson?accessType=DOWNLOAD",
+          "sha256": "3ed349f6c19814bf98f01abc07e3ac3200b58efb52ca7bc229f3d4aefe4ca3bf"
+        },
+        {
+          "url": "https://data.cityofnewyork.us/api/views/5crt-au7u.json",
+          "sha256": "28ee4e9c8986e07fc779eb137ab2f3bdfeeb23958b9a00e0c051e1030dceb786"
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "label": "City Council districts",
+      "dataset": "872g-cjhh",
+      "sourceUrl": "https://data.cityofnewyork.us/d/872g-cjhh",
+      "sourceDate": "2026-11-02",
+      "publisher": "Department of City Planning (DCP)",
+      "release": "26c",
+      "originalFeatures": 51,
+      "regionCount": 51,
+      "inputs": [
+        {
+          "url": "https://data.cityofnewyork.us/api/v3/views/872g-cjhh/query.geojson?accessType=DOWNLOAD",
+          "sha256": "fc79644ccf1a1a5eea1a22445addf2d4b101b52bcd47bf0364fa13d483b40d62"
+        },
+        {
+          "url": "https://data.cityofnewyork.us/api/views/872g-cjhh.json",
+          "sha256": "9ec05331a2d5ae457e7febfdebc714b789286c07d82671208cf011b03bfa31aa"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "label": "Police precincts",
+      "dataset": "y76i-bdw7",
+      "sourceUrl": "https://data.cityofnewyork.us/d/y76i-bdw7",
+      "sourceDate": "2026-11-02",
+      "publisher": "Department of City Planning (DCP)",
+      "release": "26c",
+      "originalFeatures": 78,
+      "regionCount": 78,
+      "inputs": [
+        {
+          "url": "https://data.cityofnewyork.us/api/v3/views/y76i-bdw7/query.geojson?accessType=DOWNLOAD",
+          "sha256": "33122ee42df50a00454507a0a6e165358d8f078ca90e3026d7575481ab61be3e"
+        },
+        {
+          "url": "https://data.cityofnewyork.us/api/views/y76i-bdw7.json",
+          "sha256": "b642da50433eb6882b0e623e144252f5e5f667659d9821a4e7000cb3aa86eaa1"
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "label": "School districts",
+      "dataset": "8ugf-3d8u",
+      "sourceUrl": "https://data.cityofnewyork.us/d/8ugf-3d8u",
+      "sourceDate": "2026-11-02",
+      "publisher": "Department of City Planning (DCP)",
+      "release": "26c",
+      "originalFeatures": 33,
+      "regionCount": 32,
+      "inputs": [
+        {
+          "url": "https://data.cityofnewyork.us/api/v3/views/8ugf-3d8u/query.geojson?accessType=DOWNLOAD",
+          "sha256": "ff971d9902b46a2a246d9c955040b140d8ef100c81718f7ae069d0daab324104"
+        },
+        {
+          "url": "https://data.cityofnewyork.us/api/views/8ugf-3d8u.json",
+          "sha256": "28278793cb045c91c19fb85369d3c17c33c4c56d87c132274782d832312490e1"
+        }
+      ]
+    }
+  ]
+}

@@ -62,7 +62,7 @@ function getCatalog(manifest: CorpusManifest) {
   return catalogRequest.catch(() => undefined);
 }
 
-async function search(id: number, query: string, saveData = false) {
+async function search(id: number, query: string, saveData = false, followUpSourceIds?: string[]) {
   try {
     const manifest = await getManifest();
     const lookup = parseCitationLookup(query);
@@ -129,7 +129,7 @@ async function search(id: number, query: string, saveData = false) {
 
     async function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword' | 'exact', notice?: string, dataSaver = false) {
       const ranked = hits.map(hit => hit.passage);
-      const assessment = assessEvidence(query, hits, corpusPassages);
+      const assessment = assessEvidence(query, hits, corpusPassages, followUpSourceIds);
       const { evidence, related, plan } = assessment;
       const explicitAbstention = plan?.kind === 'abstain';
       const citationOnly = explicitAbstention && plan.allowCitationLink;
@@ -157,6 +157,6 @@ scope.onmessage = ({ data }: MessageEvent<SearchRequest>) => {
     void getManifest().then((metadata) => post({ type: 'metadata', metadata })).catch(() => post({ type: 'metadata-error' }));
   } else {
     latestSearch = data.id;
-    void search(data.id, data.query, data.saveData);
+    void search(data.id, data.query, data.saveData, data.followUpSourceIds);
   }
 };

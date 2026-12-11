@@ -1,0 +1,100 @@
+{
+  "snapshotDate": "2026-12-10T10:27:18+00:00",
+  "slamGeneratedAt": "2026-12-10T10:30:49+00:00",
+  "assetSha256": "33b44a58b98b84045a6aeca621a028c7f1ebfad70ee0910759c2d52a1e2e9957",
+  "attribution": "BetaNYC Street License and Activity Map (SLAM) and its New York City and State open data sources. AskNowNYC is an independent prototype.",
+  "upstream": {
+    "site": "https://slam.beta.nyc/",
+    "about": "https://slam.beta.nyc/about/",
+    "glossary": "https://slam.beta.nyc/glossary/",
+    "software": "https://github.com/BetaNYC/SLAM/tree/v2",
+    "softwareLicense": "https://github.com/BetaNYC/SLAM/blob/v2/LICENSE",
+    "notes": "AskNowNYC reads selected public JSON records and uses its own importer and interface."
+  },
+  "terms": {
+    "newYorkCity": "https://www.nyc.gov/content/dam/nycgov/opendata/downloads/open-data-coordinators/NYC_OpenData_TechnicalStandardsManual.pdf",
+    "newYorkState": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52"
+  },
+  "inputs": [
+    {
+      "url": "https://slam.beta.nyc/data/manifest.json",
+      "sha256": "895108eef349c1889d33adeb2f9a0b0597ef075fde781ad81b61bc3eba0d40a5"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/mn-cd1/list.json",
+      "sha256": "b2b61c2c2d38445cd247e979d63588b4127e621fd7407ea9b218b9df373887fb"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/mn-cd6/list.json",
+      "sha256": "80c15639e85b9e5bb3e30e951194a310c141710ee38ce145c40f3eb907584c47"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/bx-cd2/list.json",
+      "sha256": "7fc47c13e989f3d0747568e3cbeccd7f24a456744ec37a82fa430a682ecc2c4a"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/bk-cd1/list.json",
+      "sha256": "1d5b7dd1abf98d95585b2416b3909709802640496a2769ab87c59495636ffb31"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/bk-cd4/list.json",
+      "sha256": "9a13bfc42b58b9f427027263ba633438231f23cbbf7c5b8553bacff30e9c2b18"
+    },
+    {
+      "url": "https://slam.beta.nyc/data/bk-cd9/list.json",
+      "sha256": "7e9f72674af83acf13aebcb550def0db2bf203fb4a0cf7c1c4dd4e4bf050b4d1"
+    }
+  ],
+  "sources": {
+    "liquor_pending": {
+      "id": "f8i8-k2gm",
+      "name": "Current SLA Pending Licenses",
+      "url": "https://data.ny.gov/d/f8i8-k2gm",
+      "rowsUpdatedAt": "2026-12-10T01:33:00+00:00"
+    },
+    "liquor_active": {
+      "id": "9s3h-dpkz",
+      "name": "Current Liquor Authority Active Licenses",
+      "url": "https://data.ny.gov/d/9s3h-dpkz",
+      "rowsUpdatedAt": "2026-12-10T01:36:06+00:00"
+    },
+    "cannabis_license": {
+      "id": "jskf-tt3q",
+      "name": "Current OCM Licenses",
+      "url": "https://data.ny.gov/d/jskf-tt3q",
+      "rowsUpdatedAt": "2026-12-08T23:30:57+00:00"
+    },
+    "cannabis_retail": {
+      "id": "gttd-5u6y",
+      "name": "NYS Registered Retail Dealers of Adult-use Cannabis Products",
+      "url": "https://data.ny.gov/d/gttd-5u6y",
+      "rowsUpdatedAt": "2026-12-05T12:17:10+00:00"
+    },
+    "dining_out": {
+      "id": "fpeh-f7ci",
+      "name": "Dining Out NYC Locations",
+      "url": "https://data.cityofnewyork.us/d/fpeh-f7ci",
+      "rowsUpdatedAt": "2026-12-08T13:31:11+00:00"
+    },
+    "street_events": {
+      "id": "tvpp-9vvx",
+      "name": "NYC Permitted Event Information",
+      "url": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+      "rowsUpdatedAt": "2026-12-09T20:22:56+00:00"
+    }
+  },
+  "districtIds": [
+    "mn-cd1",
+    "mn-cd6",
+    "bx-cd2",
+    "bk-cd1",
+    "bk-cd4",
+    "bk-cd9"
+  ],
+  "scope": [
+    "Pending liquor applications, active liquor licenses, cannabis licenses and registrations, approved outdoor dining and reported City permitted events.",
+    "Cannabis in-process rows refer to applicants with proximity protection. Some applications do not appear in public data.",
+    "Events have district and street-description data without point coordinates. Available record points support approximate straight-line distance.",
+    "This is a dated snapshot of six community districts, not a permit determination or live agency lookup."
+  ]
+}

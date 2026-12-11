@@ -1,5 +1,6 @@
 import { conditionMatchesSource, electronicsFeeSource, type ConditionOption } from './conditional-evidence';
 import type { EvidencePassage, GroundedClaim } from './grounding';
+import { readingCopy } from './quantities';
 
 const electronicsFeeProvision = [
   'The manufacturer shall not impose a fee or other charge on any person for the collection,',
@@ -88,4 +89,36 @@ export function resolveConditionDetail(option: ConditionOption, detail: string, 
   if (typeof detail !== 'string' || detail.length > 180 || /[\r\n]/.test(detail)) return null;
   const text = resolve(normalizeDetail(detail));
   return text ? { sourceId: option.sourceId, quote: option.quote, text, kind: 'rule' } : null;
+}
+
+const measuredUnit = '(?:feet|foot|inches?|minutes?|hours?|days?|weeks?|months?|years?|pounds?|gallons?|employees?|dwelling units?)';
+const threshold = new RegExp(`\\b(more than|less than|fewer than|at least|at most|no more than|no less than|no fewer than) (\\d+(?:\\.\\d+)?) (${measuredUnit})\\b`, 'gi');
+const bareMeasurement = new RegExp(`^(?:exactly )?(\\d+(?:\\.\\d+)?) (${measuredUnit})$`, 'i');
+
+export function resolveVerifiedFact(option: ConditionOption, detail: string, passages: readonly EvidencePassage[]): GroundedClaim | null | undefined {
+  if (!conditionMatchesSource(option, passages)) return undefined;
+  if (detail.length > 180 || /[\r\n]/.test(detail)) return null;
+  const answer = normalizeDetail(detail);
+  if (/\b(?:and|or)\b/i.test(option.condition)) return undefined;
+  let meets: boolean | undefined;
+  if (/^(?:yes|no)$/.test(answer) && /^(?:is|are|was|were|do|does|did|has|have|can|would)\b/i.test(option.question)) {
+    meets = answer === 'yes';
+  } else {
+    const limits = [...readingCopy(option.condition).matchAll(threshold)];
+    const value = bareMeasurement.exec(readingCopy(answer));
+    if (limits.length === 1 && value) {
+      const [, operator, limit, unit] = limits[0];
+      const normalizedUnit = (word: string) => word.toLowerCase().replace(/^feet$/, 'foot').replace(/s$/, '');
+      if (normalizedUnit(unit) === normalizedUnit(value[2])) {
+        const actual = Number(value[1]);
+        const boundary = Number(limit);
+        meets = ['more than'].includes(operator.toLowerCase()) ? actual > boundary
+          : ['less than', 'fewer than'].includes(operator.toLowerCase()) ? actual < boundary
+            : ['at most', 'no more than'].includes(operator.toLowerCase()) ? actual <= boundary : actual >= boundary;
+      }
+    }
+  }
+  if (meets === undefined) return undefined;
+  const fact = meets ? 'Your detail meets the condition asked about.' : 'Your detail does not meet the condition asked about.';
+  return { sourceId: option.sourceId, quote: option.quote, text: `${fact} The cited clause reads: ${option.quote}`, kind: 'rule' };
 }

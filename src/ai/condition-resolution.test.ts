@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CorpusManifest, Passage } from '../search/types';
 import { makeConditionPrompt, makeConditionReview } from './conditional-evidence';
-import { resolveConditionDetail } from './condition-resolution';
+import { resolveConditionDetail, resolveVerifiedFact } from './condition-resolution';
 
 const data = new URL('../../public/data/', import.meta.url);
 const manifest: CorpusManifest = JSON.parse(readFileSync(new URL('manifest.json', data), 'utf8'));
@@ -82,6 +82,17 @@ describe('resolve a cited condition from a new fact', () => {
     expect(resolveConditionDetail(unsupported, 'No', [storage])).toBeUndefined();
     expect(resolveConditionDetail(unsupported, 'Yes', [storage])).toBeUndefined();
   });
+});
+
+it('applies a verified condition from an unfamiliar provision without section-specific logic', () => {
+  const source = { id: 'limit', citation: '§ 99-85', title: 'Shelter overflow permit',
+    text: 'A shelter may use an overflow room only if it is more than 20 feet from the exit.' };
+  const selected = [...makeConditionPrompt('Can I use my shelter overflow room?', [], [source])!.options.values()][0];
+  expect(resolveVerifiedFact(selected, '20 feet.', [source])?.text).toMatch(/^Your detail does not meet the condition/);
+  expect(resolveVerifiedFact(selected, '21 feet.', [source])?.text).toMatch(/^Your detail meets the condition/);
+  expect(resolveVerifiedFact(selected, '21 minutes.', [source])).toBeUndefined();
+  expect(resolveVerifiedFact(selected, 'Maybe 21 feet.', [source])).toBeUndefined();
+  expect(resolveVerifiedFact(selected, '21 feet.', [{ ...source, id: 'another-source' }])).toBeUndefined();
 });
 
 describe('the weekend repair distance limit', () => {

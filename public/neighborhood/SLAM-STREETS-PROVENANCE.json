@@ -1,0 +1,71 @@
+{
+  "attribution": "NYC Street Centerline, Office of Technology and Innovation (OTI), NYC Open Data.",
+  "sourceUrl": "https://data.cityofnewyork.us/d/inkn-q76z",
+  "sourceDate": "2026-12-06T02:41:37.000Z",
+  "metadata": {
+    "url": "https://data.cityofnewyork.us/api/views/inkn-q76z.json",
+    "sha256": "b9ca5a783f5b02a5ea19e4d9d4e7beb16b38c62135b3f5d4d26116fb09a168e1"
+  },
+  "activitySnapshot": {
+    "date": "2026-12-10T10:27:18+00:00",
+    "sha256": "33b44a58b98b84045a6aeca621a028c7f1ebfad70ee0910759c2d52a1e2e9957"
+  },
+  "assetSha256": "1bdf7c91983dc89ed9468b80df0ff414b51393ebe51ad40e709e63981f9184fb",
+  "boundingBoxQueries": [
+    {
+      "district": "mn-cd1",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-74.0275162+40.6845837%2C+-73.9851981+40.6845837%2C+-73.9851981+40.7517447%2C+-74.0275162+40.7517447%2C+-74.0275162+40.6845837%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "d09b7af183f1f0f003f5aecdb90971b75335af4df5ee327448a87512e6cd0049"
+        }
+      ]
+    },
+    {
+      "district": "mn-cd6",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-73.9952924+40.7242199%2C+-73.9541356+40.7242199%2C+-73.9541356+40.7665391%2C+-73.9952924+40.7665391%2C+-73.9952924+40.7242199%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "6499ddf9546711868131d7130fb9012c3ed66a4978b603eddbb62fca1cae3101"
+        }
+      ]
+    },
+    {
+      "district": "bx-cd2",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-73.9112569+40.8002640%2C+-73.8637529+40.8002640%2C+-73.8637529+40.8342481%2C+-73.9112569+40.8342481%2C+-73.9112569+40.8002640%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "d640f72de407e409ed6ddcf6d9cffc48f16f967ab21810ff0bb1fb6898d3f666"
+        }
+      ]
+    },
+    {
+      "district": "bk-cd1",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-73.9758638+40.6948245%2C+-73.9157429+40.6948245%2C+-73.9157429+40.7431913%2C+-73.9758638+40.7431913%2C+-73.9758638+40.6948245%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "78bf9f2c6b4c2dd4503457d467e4e034f12e5508375dabcf18cfa316f9fa6b4c"
+        }
+      ]
+    },
+    {
+      "district": "bk-cd4",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-73.9478459+40.6742469%2C+-73.8928724+40.6742469%2C+-73.8928724+40.7142038%2C+-73.9478459+40.7142038%2C+-73.9478459+40.6742469%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "a569efae5837454b5cde9f75087b93abafc16d0b33ed2fca4198c8819cba1093"
+        }
+      ]
+    },
+    {
+      "district": "bk-cd9",
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Cthe_geom&%24where=status+%3D+%272%27+and+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+and+intersects%28the_geom%2C+%27POLYGON+%28%28-73.9691732+40.6498537%2C+-73.9239797+40.6498537%2C+-73.9239797+40.6751856%2C+-73.9691732+40.6751856%2C+-73.9691732+40.6498537%29%29%27%29&%24order=objectid&%24limit=5000&%24offset=0",
+          "sha256": "77ef5ad1550bd17048747e5bd028f4d301e6edb5395743c5cfd84cdef1f87fb5"
+        }
+      ]
+    }
+  ],
+  "scope": "Selected named, constructed road geometries within roughly 550 m of mapped SLAM locations. Coordinates are rounded to six decimal places and represented as latitude, longitude pairs."
+}

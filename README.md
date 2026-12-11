@@ -2,6 +2,43 @@
 
 AskNowNYC helps residents find and read New York City law. It searches a versioned snapshot in your browser, shows the legal text, and can explain supported provisions in plain English with clickable citations. It is an independent experimental project and does not provide legal advice.
 
+## Around your block preview
+
+The main search field also looks up public records. Choose **Around your block** and try `375 Greenwich St, Manhattan`, or enter a covered community district. A confirmed address within SLAM coverage can serve as the map center even if there is no activity record at that address. Records include pending liquor applications, active liquor licenses, cannabis licenses and registrations, approved outdoor dining, and permitted street events. The address view shows an interactive map with real street lines and names from NYC Open Data. Select a pin to see the businesses or licenses there and jump to their source cards. Mapped results use an approximate 1,000-foot straight-line radius. Street events are listed for the whole district because the source does not supply event coordinates. Every card links to a publisher record or dataset.
+
+The December 10, 2026 snapshot contains 4,780 district listings from BetaNYC’s SLAM and public data partners. It covers Manhattan districts 1 and 6, Bronx district 2, and Brooklyn districts 1, 4, and 9. Statuses reflect the dated snapshot. Addresses, selected districts, and filters stay in the browser. The lookup downloads a fixed same-origin snapshot and the address map downloads a separate street file. Neither needs a language model, remote geocoder, or map tiles. [SLAM coverage](https://slam.beta.nyc/about/) · [Record provenance](public/neighborhood/SLAM-PROVENANCE.json) · [Street provenance](public/neighborhood/SLAM-STREETS-PROVENANCE.json)
+
+```sh
+npm run ingest:neighborhood -- --offline
+npm run ingest:neighborhood-streets -- --offline
+```
+
+Use `--offline` to reproduce both assets from raw files in `.cache/slam-neighborhood`, or `--refresh` with each command in the same order to download new data. The second command reads the activity snapshot to scope its City Centerline queries. Each importer records source update times and SHA-256 hashes in its provenance notice. `ASKNOWNYC_SLAM_CACHE` and `ASKNOWNYC_SLAM_STREETS_CACHE` select the input caches. `ASKNOWNYC_SLAM_OUTPUT` selects the shared output directory.
+
+## District maps preview
+
+Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.
+
+The compact NYC Department of City Planning snapshot contains five boroughs, 59 community districts, 51 City Council districts, 78 police precincts, and 32 school districts. The shapes use DCP release 26c. NYC addresses, district names and numbers, and latitude and longitude work citywide. The map uses simplified shoreline geometry, and near-edge lookups direct readers to the publisher for exact assignment. School districts describe administrative boundaries. The browser downloads fixed same-origin files and runs the lookup without a model, third-party tiles, or a remote geocoder. [Source and build provenance](public/boundaries/PROVENANCE.json) · [BetaNYC’s Boundaries Map](https://boundaries.beta.nyc/)
+
+```sh
+npm run ingest:boundaries -- --offline
+```
+
+Use `--refresh` to fetch the latest City datasets. `ASKNOWNYC_BOUNDARIES_CACHE` and `ASKNOWNYC_BOUNDARIES_OUTPUT` override the default input cache and output paths.
+
+## Address autocomplete
+
+Start a question such as “What’s licensed near 375 Greenw” to open address suggestions beneath the question field. Selecting one keeps the rest of the sentence and leaves submission to the reader. Each choice shows its borough and available ZIP. A fully typed address can resolve on submit, and multiple exact matches ask the reader to choose. **See district map** and **See nearby records** switch views using the resolved point. SLAM distinguishes a recognized address outside its six districts from a covered search with zero records and can still open the district map for that location. If the address index fails to load, the suggestion panel offers a retry in place.
+
+The address worker searches 967,870 official OTI NYC AddressPoint records in a fixed 7.3 MB compressed asset. The browser downloads it on the first address lookup and can reuse the file from cache. The URL is the same for every query. No API key, model, remote geocoder, or user address transmission is required. The index can miss new, alternate, or interpolated addresses. [Address source and provenance](public/addresses/manifest.json)
+
+```sh
+npm run ingest:addresses -- --offline
+```
+
+The importer rebuilds from `.cache/addresses/oti-20260707.csv`. It can fetch the source when the cache is missing and requires the pinned input SHA-256. `--refresh` re-downloads and checks that same revision. `ASKNOWNYC_ADDRESSES_CACHE` and `ASKNOWNYC_ADDRESSES_OUTPUT` override the paths.
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and supplies no passages to the model.

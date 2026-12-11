@@ -1,0 +1,172 @@
+import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Plus, Utensils } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import type { MapLocation } from '../addresses/types';
+import { PendingLine } from '../ai/SearchControls';
+import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
+import type { ActivityCategory, FoundActivity, NeighborhoodResult, NeighborhoodRun } from './types';
+import './neighborhood.css';
+
+const categories = {
+  liquor: { label: 'Liquor', icon: GlassWater },
+  cannabis: { label: 'Cannabis', icon: Cannabis },
+  dining: { label: 'Outdoor dining', icon: Utensils },
+  events: { label: 'Street events', icon: CalendarDays },
+} satisfies Record<ActivityCategory, { label: string; icon: typeof MapPin }>;
+
+const activityDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const localNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const coverageUrl = 'https://slam.beta.nyc/about/';
+
+const recordElementId = (id: string) => `neighborhood-record-${encodeURIComponent(id)}`;
+
+function formatDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
+  const day = Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(day) ? activityDate.format(day) : value;
+}
+
+function formatDistance(meters: number) {
+  const feet = meters * 3.28084;
+  return feet < 1320 ? `${localNumber.format(Math.max(10, Math.round(feet / 10) * 10))} ft` : `${localNumber.format(feet / 5280)} mi`;
+}
+
+function safeSourceUrl(url: string) {
+  try { return new URL(url).protocol === 'https:' ? url : undefined; }
+  catch { return undefined; }
+}
+
+function ActivityCard({ record }: { record: FoundActivity }) {
+  const { label, icon: Icon } = categories[record.category];
+  const source = safeSourceUrl(record.sourceUrl);
+  const date = record.date ? formatDate(record.date) : undefined;
+  const endDate = record.endDate ? formatDate(record.endDate) : undefined;
+  const distance = record.distanceMeters && record.distanceMeters > 0 ? formatDistance(record.distanceMeters) : undefined;
+  return <li className="neighborhood-record" id={recordElementId(record.id)} tabIndex={-1} data-category={record.category}>
+    <div className="neighborhood-record-top">
+      <span className="neighborhood-category"><Icon size={15} aria-hidden="true" />{label}</span>
+      {record.status && <span className="neighborhood-status">{record.status}</span>}
+    </div>
+    <h3>{record.name}</h3>
+    {(record.address || distance) && <p className="neighborhood-address">
+      {record.address}{record.address && distance && ' · '}{distance && `About ${distance} away`}
+    </p>}
+    {date && <p className="neighborhood-date">{record.dateLabel && `${record.dateLabel} `}
+      <time dateTime={record.date}>{date}</time>
+      {endDate && endDate !== date && <> to <time dateTime={record.endDate}>{endDate}</time></>}
+    </p>}
+    {record.detail && <p className="neighborhood-detail">{record.detail}</p>}
+    {source && <a className="neighborhood-link" href={source} target="_blank" rel="noreferrer"
+      aria-label={`Open ${record.sourceLabel} for ${record.name}`}>{record.sourceLabel}<ArrowUpRight size={14} aria-hidden="true" /></a>}
+  </li>;
+}
+
+function ActivityResults({ result, onSelect, onDistrictMap }: {
+  result: NeighborhoodResult;
+  onSelect: (query: string) => void;
+  onDistrictMap: (location: MapLocation) => void;
+}) {
+  const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
+  const location = result.location;
+  const typeList = result.categories.filter(category => result.records.some(record => record.category === category));
+  const records = filter === 'all' ? result.records : result.records.filter(record => record.category === filter);
+  const total = filter === 'all' ? result.total : result.counts?.[filter] ?? records.length;
+  const showsDistrictEvents = result.kind === 'address' && records.some(record => record.category === 'events');
+  const showsMap = result.kind === 'address' && records.some(record => record.point && record.distanceMeters !== undefined);
+  const radius = result.radiusMeters !== undefined && filter !== 'events' && result.categories.some(category => category !== 'events')
+    ? formatDistance(result.radiusMeters) : undefined;
+  const districtUrl = result.district && safeSourceUrl(result.district.url);
+  if (result.kind === 'ambiguous' || result.kind === 'unmatched') return <>
+    <p className="neighborhood-notice" role="status">{result.kind === 'ambiguous'
+      ? 'Which location did you mean?' : 'I couldn’t match that location in this snapshot. Try a full street address with its borough or a covered community district.'}</p>
+    {!!result.choices?.length && <ul className="neighborhood-choices" role="list">
+      {result.choices.map(choice => <li key={choice.query}>
+        <button type="button" onClick={() => onSelect(choice.query)}><MapPin size={15} aria-hidden="true" />{choice.label}</button>
+      </li>)}
+    </ul>}
+    <SnapshotNotes date={result.snapshotDate} />
+  </>;
+
+  return <>
+    <div className="neighborhood-location">
+      <div>
+        <p className="neighborhood-place">{result.title}</p>
+        {result.kind === 'address' && (result.district?.name || result.otherDistrict) && <p>{result.district?.name ?? result.otherDistrict}</p>}
+      </div>
+      {radius && <span className="neighborhood-radius">Mapped licenses and dining within about {radius}</span>}
+    </div>
+    {location && <button type="button" className="map-result-action" onClick={() => onDistrictMap(location)}>
+      <MapPinned size={16} aria-hidden="true" /> See district map
+    </button>}
+    {typeList.length > 1 && <div className="neighborhood-filters" role="group" aria-label="Filter public records">
+      <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All records</button>
+      {typeList.map(category => <button key={category} type="button" aria-pressed={filter === category}
+        onClick={() => setFilter(category)}>{categories[category].label}</button>)}
+    </div>}
+    {showsDistrictEvents && <p className="neighborhood-scope">Street events are listed for the whole district. SLAM does not publish coordinates for those events.</p>}
+    {records.length ? <>
+      <p className="neighborhood-count" role="status">{records.length === total ? total : `${records.length} of ${total}`} public {total === 1 ? 'record' : 'records'}</p>
+      {showsMap && result.center && result.radiusMeters !== undefined && <NeighborhoodStreetMap
+        key={filter} center={result.center} radius={result.radiusMeters} records={records} address={result.title}
+        onOpenRecord={id => {
+          const record = document.getElementById(recordElementId(id));
+          record?.focus({ preventScroll: true });
+          record?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }} />}
+      <ul className="neighborhood-records" role="list">{records.map(record => <ActivityCard key={record.id} record={record} />)}</ul>
+    </> : <p className="neighborhood-notice" role="status">{result.coverage === 'outside'
+      ? 'Address found. The SLAM records snapshot covers six community districts and doesn’t include this location.'
+      : result.coverage === 'uncertain'
+        ? 'Address found. The district boundary is too close to verify SLAM coverage here.'
+        : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
+    <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />
+  </>;
+}
+
+function SnapshotNotes({ date, districtUrl }: { date: string; districtUrl?: string }) {
+  return <footer className="neighborhood-notes">
+    <p><strong>Snapshot</strong> <time dateTime={date}>{formatDate(date)}</time> · Check the source for updates.</p>
+    <div className="neighborhood-links">
+      {districtUrl && <a className="neighborhood-link" href={districtUrl} target="_blank" rel="noreferrer">District in SLAM<ArrowUpRight size={14} aria-hidden="true" /></a>}
+      <a className="neighborhood-link" href={coverageUrl} target="_blank" rel="noreferrer">Data and coverage at BetaNYC’s SLAM<ArrowUpRight size={14} aria-hidden="true" /></a>
+      <a className="neighborhood-link" href={`${import.meta.env.BASE_URL}neighborhood/SLAM-PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot provenance<ArrowUpRight size={14} aria-hidden="true" /></a>
+    </div>
+  </footer>;
+}
+
+interface NeighborhoodResultsProps {
+  run: NeighborhoodRun;
+  onNewQuestion: () => void;
+  onRetry: () => void;
+  onSelect: (query: string) => void;
+  onDistrictMap: (location: MapLocation) => void;
+}
+
+export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onDistrictMap }: NeighborhoodResultsProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const headingId = useId();
+  useLayoutEffect(() => {
+    const title = heading.current;
+    title?.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() => {
+      if (!title) return;
+      const rect = title.getBoundingClientRect();
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      if (rect.top < 8 || rect.bottom + 96 > height) title.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [run.id]);
+
+  return <section className="conversation-reply neighborhood-reply" aria-labelledby={headingId}>
+    <div className="reply-head">
+      <span className="reply-avatar" aria-hidden="true"><MapPinned size={19} /></span>
+      <h2 id={headingId} ref={heading} tabIndex={-1}>Neighborhood activity</h2>
+    </div>
+    {run.state === 'loading' && <PendingLine text="Looking up the public-record snapshot on this device…" />}
+    {run.state === 'error' && <div className="neighborhood-error">
+      <p role="alert">{run.message}</p>
+      <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
+    </div>}
+    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap} />}
+    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+  </section>;
+}

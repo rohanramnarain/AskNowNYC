@@ -12,6 +12,10 @@
     "preview": "vite preview",
     "test": "vitest run --exclude \".cache/**\"",
     "ingest": "node scripts/ingest.mjs",
+    "ingest:neighborhood": "node scripts/ingest-neighborhood.mjs",
+    "ingest:neighborhood-streets": "node scripts/ingest-neighborhood-streets.mjs",
+    "ingest:boundaries": "node scripts/ingest-boundaries.mjs",
+    "ingest:addresses": "node scripts/ingest-addresses.mjs",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
     "evaluate:pilot": "vite-node scripts/evaluate-pilot.ts"

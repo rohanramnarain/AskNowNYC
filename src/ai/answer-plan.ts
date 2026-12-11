@@ -1,10 +1,11 @@
 import { citationAuthorityPattern, citationQualifier, citations, normalizeCitation } from '../search/citations';
 import { passageCitationSubdivision } from '../search/passage-citation';
 import { clarifyQuestion } from './clarification';
-import { makeConditionPrompt } from './conditional-evidence';
-import { containsModelInstruction, makeSelectionPrompt, structuredSourceEvidence, type EvidencePassage } from './grounding';
+import { makeConditionPassagePrompt, makeConditionPrompt } from './conditional-evidence';
+import { containsModelInstruction, independentEvidence, makeSelectionPrompt, structuredSourceEvidence, type EvidencePassage } from './grounding';
 import { findLawLocation } from './law-location';
 import { reviewedRule } from './reviewed-rules';
+import { findSourceFollowUp } from './source-follow-up';
 import { findRuleEvidence } from './rule-evidence';
 import { statutoryAnswer } from './statutory-answers';
 
@@ -18,13 +19,14 @@ function outsideCityCode(question: string) {
   if (namedLocationOutsideState.test(question) || stateInPlace.test(question) || outOfCityPlace.test(question)
     || /\b(?:outside(?: of)?|beyond)\s+(?:(?:the\s+)?(?:city|limits) of\s+)?(?:nyc|new york city)\b/i.test(question)) return true;
   if (/^\s*(?:who (?:won|scored|is winning)|(?:what(?:'s| is)|how is) the (?:weather|forecast)|how (?:do i|to) (?:bake|cook))\b/i.test(question)) return true;
-  const timeSensitive = /\b(?:right now|currently|today|tomorrow|yesterday|tonight|this (?:morning|afternoon|evening))\b/i;
+  const timeSensitive = /\b(?:right now|currently|today|tomorrow|yesterday|tonight|this (?:morning|afternoon|evening)|last (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week))\b/i;
   const livePickup = /\b(?:garbage|trash|recycling|sanitation) (?:truck|pickup|collection)\b/i;
   const liveInspection = /^\s*did\b[^.?!]*\binspector\b[^.?!]*\b(?:visit|inspect|record)\b/i;
   const personalPermit = /^\s*(?:did|has|was|is)\b[^.?!]*\b(?:my|our)\b[^.?!]*\b(?:permit|licen[cs]e)\b/i;
   const permitAction = /\b(?:revok\w*|suspend\w*|approv\w*|deni\w*|still active)\b/i;
+  const personalFiling = /^\s*(?:did|has|was)\b[^.?!]*\b(?:my|our)\b[^.?!]*\b(?:actually )?(?:submit\w*|fil(?:e|ed)|receiv\w*)\b[^.?!]*\b(?:report|inspection|application|record)\b/i;
   if (timeSensitive.test(question) && ((livePickup.test(question) && /\b(?:actually arrive|arrive on (?:my|our|this) block|exact time)\b/i.test(question))
-    || liveInspection.test(question) || (personalPermit.test(question) && permitAction.test(question)))) return true;
+    || liveInspection.test(question) || personalFiling.test(question) || (personalPermit.test(question) && permitAction.test(question)))) return true;
   const trafficOrTransit = /\b(?:parking|train|subway|bus|ferry|route|street|road|school)\b/i;
   const serviceStatus = /\b(?:suspended|cancel(?:l)?ed|closed|delayed|running|fastest|shortest|next (?:train|bus|ferry))\b/i;
   if (timeSensitive.test(question) && trafficOrTransit.test(question) && serviceStatus.test(question)) return true;
@@ -70,11 +72,14 @@ export function planScopedAnswer(question: string, passages: readonly EvidencePa
   const clarification = clarifyQuestion(question, passages);
   if (clarification) return { kind: 'clarify' as const, question: clarification };
   if (rule) return { kind: 'direct' as const, answer: rule };
+  const followUp = findSourceFollowUp(question, passages);
+  if (followUp) return { kind: 'clarify' as const, question: followUp.option.question };
   const focused = findRuleEvidence(question, passages);
   if (focused) return focused.length ? { kind: 'excerpts' as const, excerpts: focused } : null;
   const prompt = makeSelectionPrompt(question, passages);
   if (prompt) return { kind: 'selection' as const, prompt };
   const condition = makeConditionPrompt(question, [], passages);
   const excerpts = structuredSourceEvidence(question, passages);
-  return condition || excerpts.length ? { kind: 'targeted' as const, condition, excerpts } : null;
+  return condition || excerpts.length || makeConditionPassagePrompt(question, [], passages, []) || independentEvidence(question, passages).length
+    ? { kind: 'targeted' as const, condition, excerpts } : null;
 }

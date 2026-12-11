@@ -154,7 +154,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
         </form> : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
       </div>}
       {run.disposition?.kind === 'partial' && !answer && <p className="inline-note" role="status">I found related legal text. It may help, but I couldn’t verify a direct answer from it.</p>}
-      {run.disposition?.kind === 'insufficient' && <p className="inline-note" role="status">I don’t have enough evidence in this NYC law snapshot to answer that question.</p>}
+      {run.disposition?.kind === 'insufficient' && !answer && <p className="inline-note" role="status">I don’t have enough evidence in this NYC law snapshot to answer that question.</p>}
       {showAI && model.status === 'error' && <div className="answer-card"><h3>Local AI couldn’t load</h3><p>{model.reason}</p><button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></div>}
       {!ruleSummary && !run.lookup && !clarification && model.status === 'unavailable' && <p role="status" className="inline-note"><strong>Showing sources only.</strong> {model.reason}</p>}
       {showAnswer && answer && <div className="answer-card answer-content" aria-live="polite" aria-relevant="additions text">
@@ -177,7 +177,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
       {streaming && Boolean(answer?.claims.length) && <PendingLine text="Checking the next part…" />}
       {onNewQuestion && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
       {run.notice && <p className="inline-note" role="status">{run.notice}</p>}
-      {run.hits.length > 0 && <div className="reply-sources">
+      {sources.length > 0 && <div className="reply-sources">
         <button className="sources-toggle" type="button" aria-expanded={expanded} aria-controls={sourceListId} onClick={() => setSourcesExpanded(!expanded)}>
           <BookOpen size={16} aria-hidden="true" /><span>{sources.length} legal {sources.length === 1 ? 'passage' : 'passages'}</span><ChevronDown size={15} aria-hidden="true" />
         </button>
@@ -188,7 +188,7 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
         <h3>{run.mode === 'exact' ? (run.hits.length ? 'Other citation matches' : 'Read the law') : 'More law titles'}</h3>
         <ul>{run.references?.map(reference => <li key={reference.id}><a href={reference.sourceUrl} target="_blank" rel="noreferrer">{reference.title}</a><small>{reference.citation}</small></li>)}</ul>
       </section>}
-      {run.phase === 'done' && !run.hits.length && !run.references?.length && !clarification && <div className="empty-state"><FileSearch size={20} aria-hidden="true" />
+      {run.phase === 'done' && !sources.length && !run.references?.length && !clarification && <div className="empty-state"><FileSearch size={20} aria-hidden="true" />
         {run.disposition?.kind !== 'insufficient' && <p>No passages matched within the prototype’s coverage.</p>}
         <button type="button" className="text-button" onClick={onEdit}>Edit question</button></div>}
     </section>

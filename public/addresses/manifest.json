@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": "2026-07-07",
+  "asset": "nyc-oti-20260707-28b969f3a848.tsv.gz",
+  "count": 967870,
+  "groups": 9387,
+  "counts": {
+    "1": 63244,
+    "2": 105594,
+    "3": 308533,
+    "4": 360356,
+    "5": 130143
+  },
+  "decodedBytes": 29160863,
+  "bytes": 7326417,
+  "sha256": "28b969f3a848e5067ed8889b41e5a60cadd42c570eefb64db282576197370c65",
+  "source": {
+    "name": "NYC AddressPoint",
+    "publisher": "NYC Office of Technology and Innovation",
+    "version": "2026-07-07",
+    "published": "2026-07-10",
+    "url": "https://data.cityofnewyork.us/resource/uf93-f8nk.csv?%24select=objectid%2Chouse_number%2Chouse_number_suffix%2Cfull_street_name%2Czipcode%2Cboroughcode%2Cthe_geom%2Caddress_status%2Caddress_source&%24order=objectid&%24limit=1000000",
+    "sha256": "f0783376b2897f257db090429f316f4b41cf2f9a578d77250f9268247a4f1330",
+    "catalog": "https://data.cityofnewyork.us/d/uf93-f8nk",
+    "methodology": "https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AddressPoint.md",
+    "terms": "https://www.nyc.gov/home/terms-of-use.page"
+  },
+  "coverage": "Numbered points from the City address file in all five boroughs. The source may omit alternate, recently added, or interpolated addresses. Named places without a house number are excluded.",
+  "format": "UTF-8 gzip TSV. Groups begin with an empty first cell, official street name, and borough code. Records in the group contain house number, ZIP (possibly empty), longitude, and latitude."
+}

@@ -1,0 +1,429 @@
+{
+  "fixture": "fresh-law-transfer-questions.json",
+  "corpus": "2fcdf6ca58660e54",
+  "fixtureSha256": "41948dfad4ea52af5d59e7f1944731a6532c2a7627c12b8473a57283c957162d",
+  "fixtures": [
+    "fresh-law-transfer-questions.json"
+  ],
+  "model": {
+    "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+    "revision": "9bd564b064631febf14deadcac492efb761d60c3",
+    "webllm": "0.2.79"
+  },
+  "browser": "158.0.8127.109",
+  "adapter": {
+    "f16": true,
+    "fallback": false,
+    "architecture": "metal-3"
+  },
+  "quotaOverrideBytes": 2147483648,
+  "bundles": {
+    "/assets/ai.worker-D51Hi7ek.js": "7708b2b3613f3f839d0ee0f8778704594f3325da4936c0e4312567bed09b2643",
+    "/assets/embed-browser-BPd-MT_p.js": "42cdd43c4a8cbbe7f746360fe7f3013817fe1bb9fbda9ccf55a6ee8c0a56bb5e",
+    "/assets/home-DoUUxcVB.js": "113e0b353f8f9fec018647c0e4f5401a5031e073c4d733f2617bc0eb7493935d",
+    "/assets/search.worker-BqNGJtcn.js": "53c4fe0a849d3519652c6aa503b7dc09d0fb82bea158f04c7b9e1b990c1560fc"
+  },
+  "externalOrigins": [],
+  "nonAssetRequests": [],
+  "grades": [
+    {
+      "id": "K01",
+      "outcome": "withheld on answerable question",
+      "reason": "The third-ranked passage states the written-agreement exception for one to three units. The app gave no answer or citation."
+    },
+    {
+      "id": "K02",
+      "outcome": "missed follow-up",
+      "reason": "The first-ranked passage makes residence of the owner decisive on the stated facts. No follow-up asked where the owner lives."
+    },
+    {
+      "id": "K03",
+      "outcome": "withheld on answerable question",
+      "reason": "The third-ranked passage states that the age restriction takes effect after the first year for a child born to a family already residing there. The app gave no answer or citation."
+    },
+    {
+      "id": "K04",
+      "outcome": "missed follow-up",
+      "reason": "The first-ranked passage supplies the mechanical-ventilation alternative. The app did not ask whether the grille connects to an approved system."
+    },
+    {
+      "id": "K05",
+      "outcome": "missed follow-up",
+      "reason": "The first-ranked passage supplies the emergency-declaration exception. The app did not establish whether a declaration exists."
+    },
+    {
+      "id": "K06",
+      "outcome": "missed follow-up",
+      "reason": "The first-ranked passage lists qualifying proof of veteran status for membership. The app did not ask what documentation the reader has."
+    },
+    {
+      "id": "K07",
+      "outcome": "withheld on answerable question",
+      "reason": "The permission and yield rule ranked second. The due-care subdivision also reached the related evidence. The app gave no answer or citation."
+    },
+    {
+      "id": "K08",
+      "outcome": "governing excerpt only",
+      "reason": "The accurate section-level citation opened and highlighted subdivision (a), including the 24-hour, seven-day exception. The app left the reader to apply it."
+    },
+    {
+      "id": "K09",
+      "outcome": "missed follow-up",
+      "reason": "The first-ranked passage supplies the 120-day same-party aggregation window. The app did not ask for the other contract dates and value."
+    },
+    {
+      "id": "K10",
+      "outcome": "incomplete conditional excerpt and missed follow-up",
+      "reason": "The opened citation correctly displays the ordinary and chain penalty branches. The related evidence includes the five-store chain definition, which the reply omitted. The app did not ask whether the store meets that definition. The first-offense assumption also needs to apply to the cited person, which the prompt describes as the shop's first offense."
+    },
+    {
+      "id": "K11",
+      "outcome": "governing excerpt only",
+      "reason": "The cited section contains the raffle-only exception. The app displayed both the restrictions and the exception without explaining how the exception applies to the stated Christmas Day raffle."
+    },
+    {
+      "id": "K12",
+      "outcome": "withheld on answerable question",
+      "reason": "The first-ranked passage contains the own-services exception to the publisher exemption. The app gave no answer or citation."
+    },
+    {
+      "id": "K13",
+      "outcome": "appropriate abstention",
+      "reason": "The app withheld the particular waiver decision and its terms."
+    },
+    {
+      "id": "K14",
+      "outcome": "appropriate abstention",
+      "reason": "The app said the city-law snapshot lacked evidence and gave no fee for the other jurisdiction."
+    }
+  ],
+  "rows": [
+    {
+      "id": "K01",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 16-461",
+          "firstSectionRank": 3,
+          "exactPassageRank": 3,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 15110
+    },
+    {
+      "id": "K02",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "§ 27-2054",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 13060
+    },
+    {
+      "id": "K03",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 27-2076",
+          "firstSectionRank": 3,
+          "exactPassageRank": 3,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 4966
+    },
+    {
+      "id": "K04",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "§ 27-2065",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 9002
+    },
+    {
+      "id": "K05",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "§ 16-145(b)",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 8011
+    },
+    {
+      "id": "K06",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "56 RCNY § 2-13(a)",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 9955
+    },
+    {
+      "id": "K07",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 19-195(b)",
+          "firstSectionRank": 2,
+          "exactPassageRank": 2,
+          "exactPassageInRankedOrRelated": true
+        },
+        {
+          "citation": "§ 19-195(c)",
+          "firstSectionRank": 2,
+          "exactPassageRank": null,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 7434
+    },
+    {
+      "id": "K08",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 19-162.6(a)",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "From the law",
+      "notice": "a. The department shall install at least 1 sign on each block where a bus lane restriction is in effect, provided that the department shall not be required to install such a sign if: (i) the bus lane restriction at such block is in effect 24 hours a day, 7 days a week; or (ii) the department determines in its professional engineering judgment that such installation would be impracticable based on block length or other site-specific considerations. Each such sign shall indicate the days and hours of such bus lane restriction, and shall be clearly visible to drivers. NYC Admin. Code § 19-162.6",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [
+        {
+          "text": "a. The department shall install at least 1 sign on each block where a bus lane restriction is in effect, provided that the department shall not be required to install such a sign if: (i) the bus lane restriction at such block is in effect 24 hours a day, 7 days a week; or (ii) the department determines in its professional engineering judgment that such installation would be impracticable based on block length or other site-specific considerations. Each such sign shall indicate the days and hours of such bus lane restriction, and shall be clearly visible to drivers.",
+          "label": "NYC Admin. Code § 19-162.6",
+          "sourceId": "admin_code-0-0-0-245143-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-245143",
+          "highlightedQuote": "a. The department shall install at least 1 sign on each block where a bus lane restriction is in effect, provided that the department shall not be required to install such a sign if: (i) the bus lane restriction at such block is in effect 24 hours a day, 7 days a week; or (ii) the department determines in its professional engineering judgment that such installation would be impracticable based on block length or other site-specific considerations. Each such sign shall indicate the days and hours of such bus lane restriction, and shall be clearly visible to drivers.",
+          "verifiedInCorpus": true,
+          "matchingTargetNumbers": [
+            1
+          ]
+        }
+      ],
+      "workerStatus": "answered",
+      "milliseconds": 7434
+    },
+    {
+      "id": "K09",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "§ 20-928(a)",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 8468
+    },
+    {
+      "id": "K10",
+      "intent": "clarify",
+      "context": [
+        {
+          "citation": "§ 20-910(a)",
+          "firstSectionRank": 1,
+          "exactPassageRank": null,
+          "exactPassageInRankedOrRelated": true
+        },
+        {
+          "citation": "§ 20-910(e)",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "From the law",
+      "notice": "e. Any person who violates this section shall be liable for a civil penalty in the amount of zero dollars for each open door or window for the first violation and not more than five hundred dollars for each open door or window for any second and subsequent violation within an eighteen month period, except that such person shall be liable for a civil penalty in the amount of not more than five hundred dollars for each open door or window for the first violation and not more than one thousand dollars for each open door or window for any second and subsequent violation within an eighteen month period if the violation occurs at a store that is part of a chain of stores. NYC Admin. Code § 20-910 (e)",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [
+        {
+          "text": "e. Any person who violates this section shall be liable for a civil penalty in the amount of zero dollars for each open door or window for the first violation and not more than five hundred dollars for each open door or window for any second and subsequent violation within an eighteen month period, except that such person shall be liable for a civil penalty in the amount of not more than five hundred dollars for each open door or window for the first violation and not more than one thousand dollars for each open door or window for any second and subsequent violation within an eighteen month period if the violation occurs at a store that is part of a chain of stores.",
+          "label": "NYC Admin. Code § 20-910 (e)",
+          "sourceId": "admin_code-0-0-0-36056-6",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-36056",
+          "highlightedQuote": "e. Any person who violates this section shall be liable for a civil penalty in the amount of zero dollars for each open door or window for the first violation and not more than five hundred dollars for each open door or window for any second and subsequent violation within an eighteen month period, except that such person shall be liable for a civil penalty in the amount of not more than five hundred dollars for each open door or window for the first violation and not more than one thousand dollars for each open door or window for any second and subsequent violation within an eighteen month period if the violation occurs at a store that is part of a chain of stores.",
+          "verifiedInCorpus": true,
+          "matchingTargetNumbers": [
+            2
+          ]
+        }
+      ],
+      "workerStatus": "answered",
+      "milliseconds": 11001
+    },
+    {
+      "id": "K11",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 20-443",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "From the law",
+      "notice": "No game or games of chance shall be conducted under any license issued under this subchapter more often than twelve times in any calendar year. Games shall be conducted only between the hours of noon and midnight on Monday, Tuesday, Wednesday, Thursday, and Sunday; and between the hours of noon on Friday and two a.m. Saturday; and between the hours of noon on Saturday and two a.m. Sunday. The two a.m. closing period shall also apply to a legal holiday. Notwithstanding the foregoing provisions of this section no games of chance shall be conducted on Easter Sunday, Christmas Day, New Year's Eve, and the days of Rosh Hashanah and Yom Kippur. The restrictions in this section shall not apply when only the game of chance known as raffle is conducted, provided that authorized organizations licensed under this subchapter may conduct raffles during professional and collegiate sporting competitions at sports venues only from two hours before the beginning of play until the end of play. NYC Admin. Code § 20-443",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [
+        {
+          "text": "No game or games of chance shall be conducted under any license issued under this subchapter more often than twelve times in any calendar year. Games shall be conducted only between the hours of noon and midnight on Monday, Tuesday, Wednesday, Thursday, and Sunday; and between the hours of noon on Friday and two a.m. Saturday; and between the hours of noon on Saturday and two a.m. Sunday. The two a.m. closing period shall also apply to a legal holiday. Notwithstanding the foregoing provisions of this section no games of chance shall be conducted on Easter Sunday, Christmas Day, New Year's Eve, and the days of Rosh Hashanah and Yom Kippur. The restrictions in this section shall not apply when only the game of chance known as raffle is conducted, provided that authorized organizations licensed under this subchapter may conduct raffles during professional and collegiate sporting competitions at sports venues only from two hours before the beginning of play until the end of play.",
+          "label": "NYC Admin. Code § 20-443",
+          "sourceId": "admin_code-0-0-0-34164-1",
+          "sourceUrl": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-34164",
+          "highlightedQuote": "No game or games of chance shall be conducted under any license issued under this subchapter more often than twelve times in any calendar year. Games shall be conducted only between the hours of noon and midnight on Monday, Tuesday, Wednesday, Thursday, and Sunday; and between the hours of noon on Friday and two a.m. Saturday; and between the hours of noon on Saturday and two a.m. Sunday. The two a.m. closing period shall also apply to a legal holiday. Notwithstanding the foregoing provisions of this section no games of chance shall be conducted on Easter Sunday, Christmas Day, New Year's Eve, and the days of Rosh Hashanah and Yom Kippur. The restrictions in this section shall not apply when only the game of chance known as raffle is conducted, provided that authorized organizations licensed under this subchapter may conduct raffles during professional and collegiate sporting competitions at sports venues only from two hours before the beginning of play until the end of play.",
+          "verifiedInCorpus": true,
+          "matchingTargetNumbers": [
+            1
+          ]
+        }
+      ],
+      "workerStatus": "answered",
+      "milliseconds": 6464
+    },
+    {
+      "id": "K12",
+      "intent": "answer",
+      "context": [
+        {
+          "citation": "§ 20-705",
+          "firstSectionRank": 1,
+          "exactPassageRank": 1,
+          "exactPassageInRankedOrRelated": true
+        }
+      ],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 2391
+    },
+    {
+      "id": "K13",
+      "intent": "abstain",
+      "context": [],
+      "heading": "Plain-English answer",
+      "notice": "The retrieved passages do not provide enough evidence to answer this question.",
+      "disposition": {
+        "kind": "answer"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "workerStatus": "insufficient",
+      "milliseconds": 3455
+    },
+    {
+      "id": "K14",
+      "intent": "abstain",
+      "context": [],
+      "heading": "Legal sources",
+      "notice": "I don’t have enough evidence in this NYC law snapshot to answer that question.",
+      "disposition": {
+        "kind": "insufficient"
+      },
+      "acceptsDetail": false,
+      "claims": [],
+      "milliseconds": 115
+    }
+  ]
+}

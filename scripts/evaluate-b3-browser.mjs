@@ -26,6 +26,8 @@ const frozen = {
   'holdout-2-questions.json': 'b0d9eb3bb28ac44cffc20c46b454815a24d7e0031aa9b635e7118425f1997853',
   'everyday-blind-questions.json': '835d6be2ef3960933060eac7a54c7219627eacba239aedb818b9e03e8b09dfd5',
   'everyday-transfer-questions.json': '21a1555c1c3c5d60e69ef53ebe7952b4dd746ad3ec26e86692038545f50efbfc',
+  'general-blind-questions.json': '89229810841c541b9cb492852262e3c4fe8a9780fd4641070360dfce000814be',
+  'fresh-law-transfer-questions.json': '41948dfad4ea52af5d59e7f1944731a6532c2a7627c12b8473a57283c957162d',
 };
 const fixture = process.env.ASKNOWNYC_B3_FIXTURE ?? 'fresh-questions.json';
 const priorFixtures = ['fresh-questions.json', 'reserve-questions.json', 'blind-check-questions.json'];
