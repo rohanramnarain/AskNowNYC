@@ -1,11 +1,13 @@
 import { citationAuthorityPattern, citationQualifier, citations, normalizeCitation } from '../search/citations';
 import { passageCitationSubdivision } from '../search/passage-citation';
 import { clarifyQuestion } from './clarification';
+import { verifiedConditionFor } from './condition-resolution';
 import { makeConditionPassagePrompt, makeConditionPrompt } from './conditional-evidence';
-import { containsModelInstruction, independentEvidence, makeSelectionPrompt, structuredSourceEvidence, type EvidencePassage } from './grounding';
+import { containsModelInstruction, independentEvidence, makeSelectionPrompt, structuredSourceEvidence, type EvidencePassage, type GroundedAnswer } from './grounding';
 import { findLawLocation } from './law-location';
 import { reviewedRule } from './reviewed-rules';
-import { findSourceFollowUp } from './source-follow-up';
+import { findSourceFollowUp, type SourceFollowUp } from './source-follow-up';
+import type { ConditionOption } from './conditional-evidence';
 import { findRuleEvidence } from './rule-evidence';
 import { statutoryAnswer } from './statutory-answers';
 
@@ -61,9 +63,30 @@ export function planAnswer(question: string, passages: readonly EvidencePassage[
   return scope.kind === 'passages' ? planScopedAnswer(question, scope.passages) : scope;
 }
 
+export function planVerifiedAnswer(question: string, passages: readonly EvidencePassage[]) {
+  const scope = answerScope(question, passages);
+  return scope.kind === 'passages' ? planVerifiedPassages(question, scope.passages) : scope;
+}
+
 export function planScopedAnswer(question: string, passages: readonly EvidencePassage[]) {
+  const verified = planVerifiedPassages(question, passages);
+  if (verified) return verified;
+  const focused = findRuleEvidence(question, passages);
+  if (focused) return focused.length ? { kind: 'excerpts' as const, excerpts: focused } : null;
+  const prompt = makeSelectionPrompt(question, passages);
+  if (prompt) return { kind: 'selection' as const, prompt };
+  const condition = makeConditionPrompt(question, [], passages);
+  const excerpts = structuredSourceEvidence(question, passages);
+  return condition || excerpts.length || makeConditionPassagePrompt(question, [], passages, []) || independentEvidence(question, passages).length
+    ? { kind: 'targeted' as const, condition, excerpts } : null;
+}
+
+type VerifiedPlan = { kind: 'direct'; answer: GroundedAnswer }
+  | { kind: 'clarify'; question: string; condition?: ConditionOption; followUp?: SourceFollowUp };
+
+export function planVerifiedPassages(question: string, passages: readonly EvidencePassage[]): VerifiedPlan | null {
   const reviewed = reviewedRule(question, passages);
-  if (reviewed?.status === 'clarify') return { kind: 'clarify' as const, question: reviewed.condition.question };
+  if (reviewed?.status === 'clarify') return { kind: 'clarify' as const, question: reviewed.condition.question, condition: reviewed.condition };
   if (reviewed) return { kind: 'direct' as const, answer: reviewed };
   const rule = statutoryAnswer(question, passages);
   if (rule?.status === 'answered') return { kind: 'direct' as const, answer: rule };
@@ -73,13 +96,7 @@ export function planScopedAnswer(question: string, passages: readonly EvidencePa
   if (clarification) return { kind: 'clarify' as const, question: clarification };
   if (rule) return { kind: 'direct' as const, answer: rule };
   const followUp = findSourceFollowUp(question, passages);
-  if (followUp) return { kind: 'clarify' as const, question: followUp.option.question };
-  const focused = findRuleEvidence(question, passages);
-  if (focused) return focused.length ? { kind: 'excerpts' as const, excerpts: focused } : null;
-  const prompt = makeSelectionPrompt(question, passages);
-  if (prompt) return { kind: 'selection' as const, prompt };
-  const condition = makeConditionPrompt(question, [], passages);
-  const excerpts = structuredSourceEvidence(question, passages);
-  return condition || excerpts.length || makeConditionPassagePrompt(question, [], passages, []) || independentEvidence(question, passages).length
-    ? { kind: 'targeted' as const, condition, excerpts } : null;
+  if (followUp) return { kind: 'clarify' as const, question: followUp.option.question, condition: followUp.option, followUp };
+  const condition = verifiedConditionFor(question, passages);
+  return condition ? { kind: 'clarify' as const, question: condition.question, condition } : null;
 }

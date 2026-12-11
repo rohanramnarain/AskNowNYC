@@ -39,9 +39,28 @@ npm run ingest:addresses -- --offline
 
 The importer rebuilds from `.cache/addresses/oti-20260707.csv`. It can fetch the source when the cache is missing and requires the pinned input SHA-256. `--refresh` re-downloads and checks that same revision. `ASKNOWNYC_ADDRESSES_CACHE` and `ASKNOWNYC_ADDRESSES_OUTPUT` override the paths.
 
+## District 311 counts
+
+Ask **“How many 311 requests were made in Brooklyn Community District 4 in October 2026?”** The answer is **5,143**. The reply links to the same district and dates in BoardStat, the original NYC Open Data dataset, and the local snapshot provenance. If you leave out the district or month, the chat asks for it. After mapping a community district, use “the same district” to reuse it.
+
+The December 11, 2026 BoardStat release uses NYC Planning boundary release 26c. The local snapshot covers all 59 community districts from January 2020 through November 2026. It counts 311 requests by creation month in NYC local time. Unassigned requests, Joint Interest Areas, and the incomplete December 2026 month are excluded. Multiple requests can describe the same problem. An unavailable month or district is reported separately from an explicit zero.
+
+The browser downloads one fixed 29 KB JSON file from the site. It contains totals by district and month and runs without a model, remote query, or address lookup. BoardStat by BetaNYC is built from NYC Open Data. Its derived snapshot is shared under ODbL 1.0. [Publisher methodology](https://www.beta.nyc/boardstat/glossary.html) · [Snapshot provenance](public/boardstat/PROVENANCE.json) · [Upstream data license](public/boardstat/LICENSE.txt)
+
+To refresh the published inputs or rebuild from a previously cached copy, use Python with DuckDB. This tooling is only needed for ingestion.
+
+```sh
+python3 -m venv .cache/boardstat-tools
+.cache/boardstat-tools/bin/python -m pip install duckdb==1.4.3
+.cache/boardstat-tools/bin/python scripts/ingest-boardstat.py --refresh
+.cache/boardstat-tools/bin/python scripts/ingest-boardstat.py --offline
+```
+
+The importer checks the public manifest, expected aggregate size, cached SHA-256 hashes, and district IDs against the boundary snapshot. Set `ASKNOWNYC_BOARDSTAT_CACHE` or `ASKNOWNYC_BOARDSTAT_OUTPUT` to select alternate paths.
+
 ## Status on December 1, 2026
 
-The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and supplies no passages to the model.
+The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.
 
 The snow-clearing and window-guard summaries now come directly from the applicable clauses. The snow summary preserves the overnight pause and the frontage and frozen-pavement exceptions. The window-guard summary preserves the duty to honor a written request and the fire escape and required-exit exceptions. Off-leash hours, overnight apartment heat, park idling, and sidewalk shed permits and renewals also use source-backed summaries. A changed or missing clause withholds its summary. The reply can still show source text and publisher links.
 
@@ -49,19 +68,19 @@ The snow-clearing and window-guard summaries now come directly from the applicab
 
 Exact citations now bring the requested subdivision to the top when it is separately indexed. When the same number refers to several laws, the reply shows the matching indexed sections and relevant publisher links. The collection panel reports full-text coverage by book. The November 27 snapshot has full text for 1,095 of the 16,694 text-bearing sections in the source indexes. See the [coverage audit and next expansion candidate](docs/b2-corpus.md).
 
-The default remains hybrid search. When the browser reports that Data Saver is on, AskNowNYC uses the keyword index and available rule summaries without starting model downloads for that question. Exact citations use the local catalog and passages without loading the semantic model or building the keyword index. [Device profile](evaluation/pilot/retrieval-device-profile.md)
+The default remains hybrid search. When the browser reports that Data Saver is on, AskNowNYC uses the keyword index and available rule summaries without downloading MiniLM files for that question. Exact citations use the local catalog and passages without loading the semantic model or building the keyword index. [Device profile](evaluation/pilot/retrieval-device-profile.md)
 
 ## December 4 answer update
 
 The reply can ask for a fact that changes which rule applies, such as where a vehicle was idling. Adding that detail runs a fresh search for the current question. When the evidence falls short, the reply can still show relevant sources or say there is too little evidence to answer. A legal citation outside the full-text selection can still lead to the publisher.
 
-Known rules with verified summaries lead with the answer and put a clickable citation beside it. In the general answer path, AskNowNYC ranks the operative clauses and uses Qwen to check the words that answer the question. The reply preserves the selected clause's subjects, requirements, conditions, and exceptions. The worker can ask for a missing fact on its own when a retrieved clause makes that fact relevant. The question then includes a citation that opens and highlights the legal text. A genuine clause can still be incomplete or inapplicable to a particular situation. The [B3 evaluation](evaluation/b3/README.md#source-conditions-and-clarifications) records answer, clarification, and abstention outcomes separately from retrieval.
+Known rules with verified summaries lead with the answer and put a clickable citation beside it. The historical B3 release used Qwen to check some general answers. The current app uses existing verified rules and displays sources for other questions. A verified rule can ask for a missing fact when the cited law makes it relevant. The question then includes a citation that opens and highlights the legal text. A genuine clause can still be incomplete or inapplicable to a particular situation. The [B3 evaluation](evaluation/b3/README.md#source-conditions-and-clarifications) records answer, clarification, and abstention outcomes separately from retrieval.
 
 ## December 5 accuracy update
 
 Questions that name a section or subdivision now keep answer evidence within that citation. The reply can withhold an answer when the named text does not resolve the question. Reviewed summaries account for off-leash location exclusions, the conditions that limit overnight heat, and the notice required for a private-driveway tow. Window-guard answers withhold conclusions about explicitly one- or two-unit buildings when the retrieved law concerns multiple dwellings. [Accuracy checks and replay instructions](evaluation/b3/README.md#accuracy-and-continuation-check)
 
-One reviewed follow-up carries a cited condition into the next local search. For the electronics collection fee rule, the app can apply a clear reply to the exact verified clause. If the reader's reply leaves the agreement or eligibility uncertain, the app preserves those conditions or withholds a conclusion. The general model path still needs broader coverage and independent legal review.
+One reviewed follow-up carries a cited condition into the next local search. For the electronics collection fee rule, the app can apply a clear reply to the exact verified clause. If the reader's reply leaves the agreement or eligibility uncertain, the app preserves those conditions or withholds a conclusion. Broader legal coverage still needs independent review.
 
 ## December 6 answer update
 
@@ -73,9 +92,15 @@ A broader browser evaluation covers everyday questions involving housing notices
 
 - A local Node ingestion script checks source checksums and uses the publisher-derived subdivision structure to split legal text. Each passage retains its book, citation, source identifier, publisher link, and snapshot date. The build preserves available cross-references, provenance, and upstream license notices. These notices are available through **Sources & coverage** on the site and accompany the generated files in `public/data`.
 - The search worker matches exact citations and ranks text with MiniSearch and MiniLM. It combines the keyword and semantic results with reciprocal rank fusion. It can include additional text from a matched subdivision and direct cross-references that are present in the full-text index. The build and browser use the same pinned MiniLM model, mean pooling, and normalized embeddings. The browser falls back to keyword search if embeddings cannot load.
-- The reply uses a source-backed rule summary, a citation lookup, or a request for a missing fact where appropriate. **Qwen2.5-1.5B-Instruct** runs in a separate WebLLM worker with 4-bit weights and a 4,096-token context. It selects short passages and can write a plain-English explanation for narrowly supported rules. General replies use the selected source wording with limited wording substitutions. The interface verifies every displayed citation against retrieved text. A skipped or failed check can withhold a reply even when search found the correct law.
-- **Search laws** starts the model automatically when a matching question and source support local generation. The first model load downloads about 900 MB and needs HTTPS or localhost, WebGPU, and 16-bit shader support. You can select **Sources only** to read the text. **New question** clears the previous reply and returns focus to the input. A loaded model can serve the next question with fresh context.
-- Search, rule summaries, and model inference run on the device. Hosting and model repositories serve public files. The browser caches those assets for reuse. The app has no accounts, analytics, question logs, hosted inference, or database. Questions are held in browser memory. Clicking a publisher link opens that external page.
+- The law reply evaluates reviewed rules, exact citations, law locations, and verified missing-fact checks. A summary needs a matching quotation in the retrieved source. A continuation must re-establish its displayed condition before the app can apply a new detail. For questions without a verified rule, the reply offers related sources or reports insufficient coverage.
+- The capability registry shares the same dispatch path between typed questions and example buttons. Competing map intents offer a choice. Confirmed place context stays in browser memory across **New question** and supports “same address,” map handoffs, and the **Change place** and **Clear** controls. “Last year” filters available dates in the snapshot by the previous NYC calendar year. It has no comprehensive historical license archive.
+- Search, maps, and rule checks run on the device. The host serves fixed data assets. Optional semantic ranking may download MiniLM files from Hugging Face. No generative inference, WebGPU, Qwen download, account, analytics service, question log, or remote geocoder is needed. Opening a publisher link leaves the app.
+
+## Add a supported operation
+
+Add a capability in [the registry](src/capabilities/registry.ts) with a stable ID, runnable templates, aliases, validated input, missing-fact prompts, an executor, and data coverage and currency. Route it only when the question provides a recognizable intent. Register expected dispatch in the registry tests and verify a real result, a missing-input outcome, and a coverage or data failure. Benchmark examples lead to source search and can still produce a reviewed answer when the evidence supports one.
+
+The first BoardStat capability is `boardstat.monthly_requests`. Its fixture tests cover the district and date rules and distinguish data gaps from zero. The browser acceptance check uses the same shipped snapshot a reader downloads.
 
 ## Setup and build
 
@@ -89,7 +114,7 @@ npm run build
 npm run preview
 ```
 
-The checked-in corpus is ready to use. The production build writes to `dist/`. To inspect an answer without downloading the large model, try the snow or window-guard example, or select **Sources only** before searching.
+The checked-in corpus is ready to use. The production build writes to `dist/`. Try the snow or window-guard example for a cited summary. Use **View sources** to read the supporting text.
 
 ## Rebuild the corpus
 
@@ -110,11 +135,20 @@ npm run evaluate:new
 npm run evaluate:pilot -- --split=all
 ```
 
+Run the current browser acceptance check against the production build with Playwright installed separately. It runs without WebGPU and exercises Data Saver and the keyword fallback when the MiniLM download is blocked.
+
+```sh
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/check-deterministic-browser.mjs dist
+```
+
+Set `ASKNOWNYC_CHROME` to use an installed Chrome executable instead of Playwright’s Chromium. Set `ASKNOWNYC_MODEL_CACHE` to the directory containing the pinned MiniLM files, such as `.cache/minilm`, to add a hybrid browser run against those files over loopback.
+
 The [100-question engineering pilot](evaluation/pilot/README.md) compares exact citation lookup, keyword-only search, vector-only search, full hybrid, and lexical-shortlist reranking. The runner uses cached MiniLM files with network access disabled. The pilot keeps evidence retrieval and answer quality as separate measurements.
 
-The [public retrieval comparison](https://asknownyc.web.app/search-performance/) uses the original annotated questions and the same indexed legal text across search methods. The December 1 run found all 14 in-scope targets in the top five with hybrid search. The report gives the ranked citations, denominators, and coverage gaps.
+The [public retrieval comparison](https://asknownyc.web.app/search-performance/) uses the original annotated questions and the same indexed legal text across search methods. The December 11 run found all 14 in-scope targets in the top five with hybrid search. The report gives the ranked citations, denominators, and coverage gaps.
 
-The [30 new prompts](evaluation/new-questions.json) were frozen for a separate run. They include new topics and paraphrases and are outside the homepage examples. Of 24 prompts scored for passage retrieval, keyword search found 17 in the top five and 19 in the top ten. Hybrid found 20 in the top five and 24 in the top ten. Both catalog-only citations resolved, and all four out-of-scope prompts stopped at sources. The evaluator prints the fixture hash, per-question ranks, and answer path. This was a small developer-authored set.
+The [30 new prompts](evaluation/new-questions.json) were frozen for a separate run. They include new topics and paraphrases and are outside the homepage examples. Of 24 prompts scored for passage retrieval, keyword search found 17 in the top five and 19 in the top ten. Hybrid found 20 in the top five and 24 in the top ten. Both catalog-only citations resolved, and all four out-of-scope prompts stopped at sources. These are historical results from a small developer-authored set. The older answer-route probes reproduce development experiments separately from the current deterministic browser check.
 
 Earlier local inference runs retrieved the right law for off-leash hours and overnight heat but sometimes withheld the answer. Both questions now use source-backed summaries that lead with the rule and link to the controlling text. The evaluator preserves the original question set and accepts those summaries when they cite the annotated authority. Regression tests check both off-leash time windows and the owner-control requirement, the heat-season dates, and the difference between indoor and outdoor temperatures. Broader legal correctness and completeness require independent review.
 
@@ -132,5 +166,5 @@ firebase deploy --only hosting --project asknownyc
 
 - Expand full text in focused, measurable releases. Add definitions and exceptions from linked sections and label the coverage of each release.
 - Verify effective dates and amendments before refreshing the corpus. Record the source version supporting each answer, including cases involving amended and future-effective provisions.
-- Grow the evaluation with independently reviewed legal scenarios. Score citation support, required exceptions, appropriate abstention, and answer completeness. Compare local models on the same evidence and measure time and memory on real phones.
+- Grow the evaluation with independently reviewed legal scenarios. Score citation support, required exceptions, appropriate abstention, and answer completeness. Measure retrieval and map performance on real phones.
 - Test the complete search, citation, and new-question workflows with screen readers and residents. The current interface includes keyboard navigation, loading announcements, and focus restoration.

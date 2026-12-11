@@ -1,17 +1,12 @@
-import { BookOpen, ChevronDown, FileSearch, Plus, Sparkles } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { GroundedClaim } from './ai/client';
-import type { ConditionOption } from './ai/conditional-evidence';
-import { LoadingModel, PendingLine } from './ai/SearchControls';
-import type { SearchMode } from './ai/search-mode';
-import type { ModelState } from './ai/useLocalModel';
+import { BookOpen, ChevronDown, FileSearch, Plus } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { GroundedClaim } from './ai/grounding';
+import { PendingLine } from './ai/SearchControls';
+import type { LawOutcome, SearchRun } from './search/law-result';
 import { passageCitationSubdivision } from './search/passage-citation';
 import type { RankedPassage } from './search/retrieval';
-import type { AnswerDisposition, CatalogReference, Passage } from './search/types';
+import type { Passage } from './search/types';
 
-export type SearchRun = { id: number; question: string; lookup: boolean; hits: RankedPassage[]; related?: Passage[]; references?: CatalogReference[]; canAnswer?: boolean; phase: 'searching' | 'semantic' | 'done' | 'error'; mode?: 'hybrid' | 'keyword' | 'exact'; evidence?: boolean; notice?: string; disposition?: AnswerDisposition };
-export type Answer = { status: 'streaming' | 'answered' | 'insufficient' | 'unresolved' | 'invalid' | 'stopped' | 'error'; claims: GroundedClaim[] }
-  | { status: 'clarify'; condition: ConditionOption; claims: [] };
 type CitationEvidence = Pick<GroundedClaim, 'sourceId' | 'quote' | 'kind'>;
 
 function legalReference(passage: Passage, quote?: string) {
@@ -48,40 +43,37 @@ function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; inde
 
 interface ReplyProps {
   run: SearchRun;
-  answer?: Answer;
-  ruleSummary?: boolean;
-  model: ModelState;
-  mode: SearchMode;
+  outcome: LawOutcome;
   editedQuestion: string;
-  onUseSources: () => void;
-  onRetry: () => void;
-  onStop: () => void;
+  onRetry?: () => void;
   onEdit: () => void;
   onClarify: (detail: string) => void;
   onNewQuestion?: () => void;
 }
 
-export function ConversationReply({ run, answer, ruleSummary, model, mode, editedQuestion, onUseSources, onRetry, onStop, onEdit, onClarify, onNewQuestion }: ReplyProps) {
+export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdit, onClarify, onNewQuestion }: ReplyProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCitation = useRef<HTMLButtonElement>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>();
   const [selectedEvidence, setSelectedEvidence] = useState<CitationEvidence>();
   const [detail, setDetail] = useState('');
-  const condition = answer?.status === 'clarify' ? answer.condition : undefined;
-  const clarification = run.disposition?.kind === 'clarify' ? run.disposition.question : condition?.question;
-  const detailLimit = 499 - run.question.length - (condition && run.disposition?.kind !== 'clarify'
-    && /^(?:yes|no)[.!]?$/i.test(detail.trim()) ? condition.question.length + 1 : 0);
-  const isLocation = answer?.claims[0]?.kind === 'location';
-  const isSourceExcerpt = answer?.claims[0]?.kind === 'excerpt';
-  const showAI = mode === 'ai' && !run.lookup && !ruleSummary && !isLocation && run.canAnswer !== false && run.phase !== 'error';
-  const showAnswer = !clarification && (showAI || Boolean(isLocation) || (ruleSummary && run.phase === 'done'));
-  const failedAnswer = answer && ['insufficient', 'unresolved', 'invalid', 'error', 'stopped'].includes(answer.status);
-  const expanded = sourcesExpanded ?? (!showAnswer || model.status === 'error' || Boolean(failedAnswer));
-  const searching = run.phase === 'searching' || run.phase === 'semantic';
+  const condition = outcome.kind === 'clarify' ? outcome.condition : undefined;
+  const claims = outcome.kind === 'answer' || outcome.kind === 'location' ? outcome.claims : [];
+  const detailLimit = 499 - run.question.length;
   const sourceMode = run.mode === 'exact' ? 'Exact citation' : run.mode === 'hybrid' ? 'Keyword + semantic search' : 'Keyword matches';
-  const citedRelated = (run.related ?? []).filter(passage => condition?.sourceId === passage.id || answer?.claims.some(claim => claim.sourceId === passage.id));
+  const hitIds = new Set(run.hits.map(({ passage }) => passage.id));
+  const citedRelated = (run.related ?? []).filter(passage => !hitIds.has(passage.id)
+    && (condition?.sourceId === passage.id || claims.some(claim => claim.sourceId === passage.id)));
   const sources = [...run.hits, ...citedRelated.map(passage => ({ passage, score: 0 }))];
-  const conditionSource = condition && sources.find(({ passage }) => passage.id === condition.sourceId)?.passage;
+  const relatedSources = outcome.kind === 'sources' ? (run.related ?? []).filter(passage => !hitIds.has(passage.id)) : [];
+  const conditionSource = condition && sources.find(({ passage }) => passage.id === condition.sourceId
+    && passage.text.includes(condition.quote))?.passage;
+  const clarification = outcome.kind === 'clarify' && (!condition || conditionSource) ? outcome.question : undefined;
+  const expanded = sourcesExpanded ?? (!claims.length && !clarification);
+  const title = clarification ? 'One more detail' : outcome.kind === 'location' ? 'Law location'
+    : outcome.kind === 'answer' ? 'Rule summary' : (outcome.kind === 'citation' || run.lookup) ? 'Citation lookup'
+    : outcome.kind === 'sources' && outcome.reason === 'unresolved' ? 'More information needed'
+    : outcome.kind === 'error' ? 'Search unavailable' : 'Legal sources';
 
   // Move focus once on submission. Reading a source or editing the next question keeps its own focus.
   useLayoutEffect(() => {
@@ -102,8 +94,6 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
     });
     return () => cancelAnimationFrame(frame);
   }, []);
-  useEffect(() => { setSourcesExpanded(undefined); }, [mode]);
-
   function showSource(claim: CitationEvidence, citation: HTMLButtonElement) {
     const card = document.getElementById('source-' + claim.sourceId) as HTMLDetailsElement | null;
     if (!card) return;
@@ -124,23 +114,15 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
     requestAnimationFrame(() => lastCitation.current?.focus());
   }
 
-  const loading = showAI && model.status === 'loading';
-  const streaming = showAnswer && answer?.status === 'streaming';
-  const pendingText = showAI && model.status === 'checking' ? 'Checking this device for local AI…'
-    : showAI && model.status === 'ready' && run.phase === 'done' && (!answer || (streaming && !answer.claims.length)) ? 'Reading the law and checking your answer…'
-    : searching && !loading ? (run.phase === 'semantic' ? 'Comparing related legal passages…' : 'Searching NYC laws…')
-    : undefined;
   const sourceListId = 'reply-sources-' + run.id;
   return (
     <section className="conversation-reply" aria-labelledby="reply-title">
       <div className="reply-head">
-        <span className="reply-avatar" aria-hidden="true">{showAI ? <Sparkles size={19} /> : <BookOpen size={19} />}</span>
-        <h2 id="reply-title" ref={heading} tabIndex={-1}>{clarification ? 'One more detail' : answer?.status === 'unresolved' ? 'More information needed' : isLocation ? 'Law location' : ruleSummary ? 'Rule summary' : isSourceExcerpt ? 'From the law' : showAI ? 'Plain-English answer' : run.lookup ? 'Citation lookup' : 'Legal sources'}</h2>
-        {streaming && <button className="text-button" type="button" onClick={onStop}>Stop</button>}
+        <span className="reply-avatar" aria-hidden="true"><BookOpen size={19} /></span>
+        <h2 id="reply-title" ref={heading} tabIndex={-1}>{title}</h2>
       </div>
       {editedQuestion.trim() !== run.question && <p className="reply-question">Reply to “{run.question}”</p>}
-      {pendingText && <PendingLine text={pendingText} />}
-      {loading && <LoadingModel progress={model.progress} onCancel={onUseSources} />}
+      {outcome.kind === 'pending' && <PendingLine text={run.phase === 'semantic' ? 'Comparing related legal passages…' : 'Searching NYC laws…'} />}
       {clarification && <div className="answer-card clarification-card">
         <p id="clarification-prompt" role="status">{clarification}</p>
         {condition && conditionSource && <p><button type="button" className="citation-button" aria-controls={`source-${condition.sourceId}`}
@@ -153,19 +135,19 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
           </div>
         </form> : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
       </div>}
-      {run.disposition?.kind === 'partial' && !answer && <p className="inline-note" role="status">I found related legal text. It may help, but I couldn’t verify a direct answer from it.</p>}
-      {run.disposition?.kind === 'insufficient' && !answer && <p className="inline-note" role="status">I don’t have enough evidence in this NYC law snapshot to answer that question.</p>}
-      {showAI && model.status === 'error' && <div className="answer-card"><h3>Local AI couldn’t load</h3><p>{model.reason}</p><button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></div>}
-      {!ruleSummary && !run.lookup && !clarification && model.status === 'unavailable' && <p role="status" className="inline-note"><strong>Showing sources only.</strong> {model.reason}</p>}
-      {showAnswer && answer && <div className="answer-card answer-content" aria-live="polite" aria-relevant="additions text">
-        {answer.status === 'insufficient' && <p>{run.evidence
-          ? 'The retrieved passages do not provide enough evidence to answer this question.'
-          : 'AskNowNYC covers selected New York City laws. There isn’t enough evidence in this collection to answer this question.'}</p>}
-        {answer.status === 'unresolved' && <p>That detail doesn’t establish how the cited rule applies. <button type="button" className="text-button" onClick={onEdit}>Edit question</button></p>}
-        {answer.status === 'invalid' && <p>I couldn’t verify the answer against the cited text. You can read the legal sources below.</p>}
-        {answer.status === 'error' && <p>The local model could not finish. <button type="button" className="text-button" onClick={onRetry}>Retry local AI</button></p>}
-        {answer.status === 'stopped' && <p>Local generation stopped.</p>}
-        {answer.claims.map((claim, i) => {
+      {((outcome.kind === 'sources' && outcome.reason === 'related') || (outcome.kind === 'clarify' && !clarification))
+        && <p className="inline-note" role="status">I found related legal text but couldn’t verify a direct answer.</p>}
+      {outcome.kind === 'sources' && outcome.reason === 'unresolved' && <div className="answer-card">
+        <p role="status">That detail doesn’t establish how the cited rule applies.</p>
+        <button type="button" className="text-button" onClick={onEdit}>Edit question</button>
+      </div>}
+      {outcome.kind === 'unsupported' && <p className="inline-note" role="status">I don’t have enough evidence in this NYC law snapshot to answer that question.</p>}
+      {outcome.kind === 'error' && <div className="answer-card">
+        <p role="alert">{run.notice ?? 'The legal search could not load.'}</p>
+        {onRetry && <button type="button" className="text-button" onClick={onRetry}>Retry search</button>}
+      </div>}
+      {claims.length > 0 && <div className="answer-card answer-content" aria-live="polite" aria-relevant="additions text">
+        {claims.map((claim, i) => {
           const index = sources.findIndex(({ passage }) => passage.id === claim.sourceId);
           if (index < 0) return null;
           const label = legalReference(sources[index].passage, claim.quote);
@@ -174,22 +156,28 @@ export function ConversationReply({ run, answer, ruleSummary, model, mode, edite
           </p>;
         })}
       </div>}
-      {streaming && Boolean(answer?.claims.length) && <PendingLine text="Checking the next part…" />}
       {onNewQuestion && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
-      {run.notice && <p className="inline-note" role="status">{run.notice}</p>}
+      {run.notice && outcome.kind !== 'error' && <p className="inline-note" role="status">{run.notice}</p>}
       {sources.length > 0 && <div className="reply-sources">
         <button className="sources-toggle" type="button" aria-expanded={expanded} aria-controls={sourceListId} onClick={() => setSourcesExpanded(!expanded)}>
-          <BookOpen size={16} aria-hidden="true" /><span>{sources.length} legal {sources.length === 1 ? 'passage' : 'passages'}</span><ChevronDown size={15} aria-hidden="true" />
+          <BookOpen size={16} aria-hidden="true" /><span>{expanded ? 'Hide sources' : 'View sources'}</span><ChevronDown size={15} aria-hidden="true" />
         </button>
-        <span className="result-state">{sourceMode}{citedRelated.length > 0 ? ' · Includes cited subdivisions' : ''}</span>
-        <div className="sources" id={sourceListId} hidden={!expanded}>{sources.map((hit, i) => <SourceCard key={hit.passage.id} hit={hit} index={i} onBack={returnToAnswer} evidence={selectedEvidence?.sourceId === hit.passage.id ? selectedEvidence : undefined} />)}</div>
+        <span className="result-state">{sources.length} legal {sources.length === 1 ? 'passage' : 'passages'} · {sourceMode}{citedRelated.length > 0 ? ' · Includes cited subdivisions' : ''}</span>
+        <div className="sources" id={sourceListId} hidden={!expanded}>
+          {sources.map((hit, i) => <SourceCard key={hit.passage.id} hit={hit} index={i} onBack={returnToAnswer} evidence={selectedEvidence?.sourceId === hit.passage.id ? selectedEvidence : undefined} />)}
+          {relatedSources.length > 0 && <details className="related-sources">
+            <summary>Related subdivisions and references ({relatedSources.length})</summary>
+            <div className="sources">{relatedSources.map((passage, index) => <SourceCard key={passage.id} hit={{ passage, score: 0 }}
+              index={sources.length + index} onBack={returnToAnswer} />)}</div>
+          </details>}
+        </div>
       </div>}
       {Boolean(run.references?.length) && <section className="catalog-references" aria-label="Law catalog references">
         <h3>{run.mode === 'exact' ? (run.hits.length ? 'Other citation matches' : 'Read the law') : 'More law titles'}</h3>
         <ul>{run.references?.map(reference => <li key={reference.id}><a href={reference.sourceUrl} target="_blank" rel="noreferrer">{reference.title}</a><small>{reference.citation}</small></li>)}</ul>
       </section>}
       {run.phase === 'done' && !sources.length && !run.references?.length && !clarification && <div className="empty-state"><FileSearch size={20} aria-hidden="true" />
-        {run.disposition?.kind !== 'insufficient' && <p>No passages matched within the prototype’s coverage.</p>}
+        {outcome.kind !== 'unsupported' && <p>No passages matched within the prototype’s coverage.</p>}
         <button type="button" className="text-button" onClick={onEdit}>Edit question</button></div>}
     </section>
   );

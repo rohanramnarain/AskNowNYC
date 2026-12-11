@@ -161,4 +161,18 @@ describe('address suggestion controls', () => {
     await act(() => button.click());
     expect(submit).toHaveBeenCalledWith('375 Greenw');
   });
+
+  it('preserves the rest of the question after filling a partial street in the middle', async () => {
+    const broad: AddressMatch = { label: '30 Broad St, Manhattan 10004', streetAddress: '30 Broad St', borough: 'Manhattan',
+      zip: '10004', point: [-74.011, 40.706] };
+    vi.mocked(suggestAddresses).mockResolvedValue([broad]);
+    const left = 'What’s licensed near 30 Broa';
+    await edit(`${left} next weekend?`, left.length);
+    await advance();
+
+    const option = host.querySelector<HTMLElement>('[role="option"]')!;
+    await act(() => option.click());
+    expect(input.value).toBe(`What’s licensed near ${broad.label} next weekend?`);
+    expect(submit).not.toHaveBeenCalled();
+  });
 });

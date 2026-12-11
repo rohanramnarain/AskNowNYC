@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { env } from '@huggingface/transformers';
-import { isCitationLookup } from '../src/ai/search-mode';
+import { isCitationLookup } from '../src/search/citations';
 import type { GroundedClaim } from '../src/ai/grounding';
 import { LegalCatalog } from '../src/search/catalog';
 import { parseCitationLookup } from '../src/search/citations';

@@ -20,6 +20,23 @@ describe('address fragments in questions', () => {
       .toBe('Which district covers 90-10 Queens Blvd, Queens 11373?');
   });
 
+  it.each(['Broa| next weekend?', 'Broa |next weekend?', 'Broa|d next weekend?'])
+    ('preserves unrecognized prose after the current address token in %s', street => {
+      const draft = `What’s licensed near 30 ${street}`;
+      const question = draft.replace('|', '');
+      const span = findAddressSpan(question, draft.indexOf('|'));
+      expect(span?.text).toBe('30 Broa');
+      expect(replaceAddressSpan(question, span!, '30 Broad St, Manhattan 10004').value)
+        .toBe('What’s licensed near 30 Broad St, Manhattan 10004 next weekend?');
+    });
+
+  it('replaces an existing street suffix and full qualifier when editing inside the address', () => {
+    const question = 'What’s licensed near 30 Broad St, Manhattan 10004 next weekend?';
+    const span = findAddressSpan(question, question.indexOf('Broad') + 4);
+    expect(span?.text).toBe('30 Broa, Manhattan 10004');
+    expect(replaceAddressSpan(question, span!, '30 Broad St, Manhattan 10004').value).toBe(question);
+  });
+
   it('keeps completed sentences and alternate borough formats intact', () => {
     const question = 'When did 375 Greenwich St, Manhattan get its license?';
     expect(findAddressSpan(question, question.length)).toBeUndefined();

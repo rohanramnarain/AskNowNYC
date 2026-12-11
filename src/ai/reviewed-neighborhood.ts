@@ -1,5 +1,5 @@
 import type { EvidencePassage } from './grounding';
-import type { LocalReply } from './protocol';
+import type { ReviewedReply } from './reviewed-evidence';
 import { readingCopy } from './quantities';
 import { findReviewedExcerpt, reviewedAnswer, reviewedClarification, reviewedInsufficient } from './reviewed-evidence';
 
@@ -17,7 +17,7 @@ const holidayWindow = 'On the day of Asian Lunar New Year';
 const flowerSale = /On the day of Asian Lunar New Year, as defined in section 19-163 of the administrative code, and during the seven days prior to such day, any person may sell plants and flowers for the purpose of celebrating Asian Lunar New Year without first securing a license pursuant to the provisions of this subchapter\. Notwithstanding the above, any individual selling plants and flowers pursuant to this subdivision must comply with all other applicable provisions of this subchapter\./i;
 const transitRetention = /every employer with twenty or more full-time employees in the city of New York shall offer full-time employees the opportunity to use pre-tax earnings to purchase qualified transportation fringe benefits, other than qualified parking,[^.]+provided that in the event that such employer's number of full-time employees is reduced to less than twenty, any employee eligible to be provided such opportunity prior to the employee reduction shall continue to be provided such opportunity for the duration of such employee's employment with such employer\./i;
 
-function lawnCareReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply | undefined {
+function lawnCareReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   if (!/\b(?:parks department|department of parks|city parks employee)\b/i.test(question)
     || !/\b(?:lawn\s*(?:care|equipment|mower)|(?:lawn)?mowers?|leaf blowers?)\b/i.test(question)
     || !/\b(?:weekday|monday|tuesday|wednesday|thursday|friday)s?\b/i.test(question)
@@ -34,7 +34,7 @@ function lawnCareReply(question: string, detail: string | undefined, passages: r
   return reviewedAnswer(excerpt, `${lead} From 7 to 8 a.m. the exception requires more than 300 feet from the nearest lawfully occupied residential building. The separate rule against unreasonable noise still applies.`);
 }
 
-function moldReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply | undefined {
+function moldReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   if (!/\bvisible mold\b/i.test(question) || !/\b(?:(?:my|our)|inside the) (?:NYC )?(?:apt\.?|apartment)\b/i.test(question)
     || !/\bmultiple dwelling\b/i.test(question) || !/\b(?:violation|hazardous)\b/i.test(question)) return;
   const area = /\b(\d+(?:\.\d+)?) (?:square feet|sq\.?\s*ft\.?)\b/i.exec(question)?.[1];
@@ -60,7 +60,7 @@ function moldReply(question: string, detail: string | undefined, passages: reado
     'The cited rule classifies at least 10 and less than 30 square feet of visible mold in one room of a unit in a multiple dwelling as a hazardous violation when it is on a surface other than tile or grout.');
 }
 
-function animalNoiseReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply | undefined {
+function animalNoiseReply(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   if (!/\b(?:animal|dogs?|barking)\b/i.test(question)
     || !/\b(?:inside|within|from) (?:my|our) (?:NYC )?(?:apartment|home|house)\b/i.test(question)
     || !/\b(?:plainly (?:audible|hear)|noise threshold)\b/i.test(question)) return;
@@ -93,7 +93,7 @@ function animalNoiseReply(question: string, detail: string | undefined, passages
   return reviewedAnswer(excerpt, `${lead} ${period}, the sound must be plainly audible within a residential receiving property for at least ${minimum} continuous minutes to meet this threshold.`);
 }
 
-function seasonalFlowers(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply | undefined {
+function seasonalFlowers(question: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   if (!/\b(?:sell\w*|vend\w*)\b/i.test(question) || !/\b(?:flowers?|plants?)\b/i.test(question) || !/\b(?:Asian )?Lunar New Year\b/i.test(question)
     || !/\b(?:licen[cs]e|exception|exempt\w*)\b/i.test(question)) return;
   const excerpt = findReviewedExcerpt(passages, '§ 20-458', flowerSale);
@@ -110,7 +110,7 @@ function seasonalFlowers(question: string, detail: string | undefined, passages:
   return reviewedAnswer(excerpt, `${lead} The exception covers only plants and flowers sold to celebrate Asian Lunar New Year, on the holiday or during the seven days before it. Other applicable vending requirements still apply.`);
 }
 
-export function reviewedNeighborhood(question: string, passages: readonly EvidencePassage[]): LocalReply | undefined {
+export function reviewedNeighborhood(question: string, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   const [initial, ...replies] = question.split('\n');
   const detail = replies.length ? replies.join(' ').trim() : undefined;
   if (/\b(?:paper|carryout)\s+(?:shopping\s+|carryout\s+)?bags?\b/i.test(initial) && /\breceipts?\b/i.test(initial)

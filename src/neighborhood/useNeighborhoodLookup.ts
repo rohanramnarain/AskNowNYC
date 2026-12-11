@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
-import type { NeighborhoodResult, NeighborhoodRun } from './types';
+import type { NeighborhoodRequestFilters, NeighborhoodResult, NeighborhoodRun } from './types';
 
 type LookupReply = { id: number; result: NeighborhoodResult } | { id: number; error: string };
 
@@ -8,7 +8,7 @@ export function useNeighborhoodLookup() {
   const [run, setRun] = useState<NeighborhoodRun>();
   const worker = useRef<Worker | undefined>(undefined);
   const sequence = useRef(0);
-  const lastRequest = useRef<{ question: string; address?: MapLocation } | undefined>(undefined);
+  const lastRequest = useRef<{ question: string; address?: MapLocation; filters?: NeighborhoodRequestFilters } | undefined>(undefined);
 
   useEffect(() => () => worker.current?.terminate(), []);
 
@@ -18,8 +18,8 @@ export function useNeighborhoodLookup() {
     setRun(undefined);
   }
 
-  function search(question: string, address?: MapLocation) {
-    lastRequest.current = { question, address };
+  function search(question: string, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
+    lastRequest.current = { question, address, filters };
     const id = ++sequence.current;
     setRun({ id, question, state: 'loading' });
     const fail = () => setRun(current => current?.id === id
@@ -42,7 +42,7 @@ export function useNeighborhoodLookup() {
         };
         worker.current = instance;
       }
-      worker.current.postMessage({ id, question, ...(address ? { address } : {}) });
+      worker.current.postMessage({ id, question, ...(address ? { address } : {}), ...(filters ? { filters } : {}) });
     } catch {
       fail();
     }
@@ -50,7 +50,7 @@ export function useNeighborhoodLookup() {
 
   function retry() {
     const request = lastRequest.current;
-    if (request) search(request.question, request.address);
+    if (request) search(request.question, request.address, request.filters);
   }
 
   return { run, search, clear, retry };

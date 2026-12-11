@@ -1,6 +1,5 @@
 import { durationLimitsSupported, measurementsSupported, quantitiesSupported, readingCopy } from './quantities';
 
-export const MODEL_ID = 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
 export const MODEL_CONTEXT_TOKENS = 4096;
 export const MAX_OUTPUT_TOKENS = 176;
 const CHAT_TEMPLATE_RESERVE = 128;

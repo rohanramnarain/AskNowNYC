@@ -10,6 +10,7 @@ const houseNumbers = /(^|[^\p{L}\d§./–-])(\d{1,6}[a-z]?(?:[-–]\d{1,6}[a-z]?
 const citationLead = /(?:§+\s*|\b(?:sections?|chapters?|titles?|paragraphs?|subdivisions?|articles?|citations?)\s*(?:no\.?\s*)?#?\s*)$/iu;
 const addressLead = /\b(?:near|nearby|around|at|by|outside|covers?|for|is|in|serves?|overlaps?|contains?|includes?|of|from|to|about|addr(?:ess)?(?:\s+is)?|show(?:\s+me)?|look\s+up|check|find|search(?:\s+for)?|map|try)\s*[“"']?\s*$/iu;
 const streetWord = /[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/uy;
+const streetWordTail = /^[’'-]?[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/u;
 const wordBreak = /^(?:and|or|is|are|was|were|can|could|will|would|do|did|does|have|has|had|got|get|may|must|should|why|when|where|what|which|who|near|around|at|in|for|from|since|during|before|after|today|tonight|tomorrow|yesterday|please|right|ever|receives?|receiv(?:ed|ing)|cover(?:s|ed)?|licen[cs](?:e|ed|es|ing)|permits?|apply|application|approved|approval|files?|filed|submits?|submitted|belongs?|own(?:er|ers|s|ed)?|apartments?|apt|unit|suite|floor|fl|zip)$/iu;
 const measure = /^(?:a(?:m|pm)?|p(?:m)?|o'clock|btu|rcny|nycrr|am|pm|f|c|celsius|fahrenheit|degrees?|dollars?|cents?|sq|square|feet|foot|inches?|yards?|miles?|meters?|minutes?|hours?|days?|weeks?|months?|years?|percent|kids?|children|apartments?|units?|people|occupants?|tenants?|dogs?|stories|floors?|records?|results?|permits?|licenses?|cases?)$/iu;
 const streetEndings = /^(?:st(?:reet)?|av(?:e(?:nue)?)?|rd|road|blvd|boulevard|pl(?:ace)?|dr(?:ive)?|ln|lane|ct|court|ter(?:race)?|broadway|way|sq(?:uare)?|pkwy|parkway|hwy|highway|cir(?:cle)?|concourse|plaza|walk|point)$/iu;
@@ -98,11 +99,16 @@ export function findAddressSpan(value: string, caret: number, includeCompleted =
   }
   const candidate = distinct.reverse().find(item => caret >= item.streetStart && (caret <= item.end || /^[ \t,?.!]*$/.test(value.slice(item.end, caret))));
   if (!candidate) return;
-  const { start, end, streetStart, streetEnd, qualifier } = candidate;
+  const { start, end, streetStart, streetEnd, qualifier, complete } = candidate;
   const streetPrefix = value.slice(streetStart, Math.min(streetEnd, caret)).trim();
   if (!/\p{L}{2}/u.test(streetPrefix)) return;
   const fragment = value.slice(start, Math.min(streetEnd, caret)).trim();
-  return { start, end, text: `${fragment}${qualifier ? `, ${qualifier}` : ''}` };
+  const fragmentEnd = start + fragment.length;
+  // Keep trailing words when the street has no explicit end.
+  const replacementEnd = !complete && !qualifier && fragmentEnd < streetEnd
+    ? fragmentEnd + (streetWordTail.exec(value.slice(fragmentEnd, streetEnd))?.[0].length ?? 0)
+    : end;
+  return { start, end: replacementEnd, text: `${fragment}${qualifier ? `, ${qualifier}` : ''}` };
 }
 
 export function replaceAddressSpan(value: string, span: AddressSpan, address: string) {

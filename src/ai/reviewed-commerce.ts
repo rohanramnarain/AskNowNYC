@@ -1,5 +1,5 @@
 import type { EvidencePassage } from './grounding';
-import type { LocalReply } from './protocol';
+import type { ReviewedReply } from './reviewed-evidence';
 import { findReviewedExcerpt, reviewedAnswer, reviewedClarification, reviewedInsufficient } from './reviewed-evidence';
 
 const groupSalesCondition = 'which, as a group, had annual gross sales in the previous tax year of two hundred fifty thousand dollars ($250,000) or more';
@@ -79,7 +79,7 @@ function shelfPriceRule(question: string, passages: readonly EvidencePassage[]) 
   return reviewedAnswer(source, `${no}${summary} Of the prices you gave, ${max} is the lowest, so the store cannot charge more than ${max} under this rule.`);
 }
 
-export function reviewedCommerce(question: string, passages: readonly EvidencePassage[]): LocalReply | undefined {
+export function reviewedCommerce(question: string, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   const { original, detail } = afterDetail(question);
   if (/\b(?:grocery|food store|market|supermarket)\b/i.test(original) && /\b(?:per[- ](?:ounce|pound|measure|unit)|unit[- ]pric\w*)\b/i.test(original)
     && /\b(?:common(?:ly)? control(?:led)?|affiliat\w*|part of a chain)\b/i.test(original) && /\b(?:covered|designated)\b/i.test(original)) return unitPriceRule(original, detail, passages);

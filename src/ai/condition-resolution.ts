@@ -1,4 +1,4 @@
-import { conditionMatchesSource, electronicsFeeSource, type ConditionOption } from './conditional-evidence';
+import { conditionMatchesSource, electronicsFeeSource, grammaticalConditions, type ConditionOption } from './conditional-evidence';
 import type { EvidencePassage, GroundedClaim } from './grounding';
 import { readingCopy } from './quantities';
 
@@ -80,6 +80,15 @@ function checkedResolver(option: ConditionOption, passages: readonly EvidencePas
   if (option.sourceId === weekendWorkSource && option.condition === weekendDistanceCondition
     && [weekendWorkRule, weekendWorkProvision, annotatedWeekendWork].includes(quote)
     && texts.some(text => [weekendWorkProvision, annotatedWeekendWork].includes(text))) return weekendDistanceResolution;
+}
+
+export function verifiedConditionFor(question: string, passages: readonly EvidencePassage[]) {
+  const sourceId = /\bmanufacturer\b/i.test(question) && /\b(?:fee|charge)\b/i.test(question)
+    && /\b(?:collect\w*|recycl\w*|reus\w*)\b/i.test(question) && /\belectronic equipment\b/i.test(question) ? electronicsFeeSource
+    : /\b(?:repair\w*|alter\w*|construction)\b/i.test(question) && /\b(?:saturday|sunday|weekend)\b/i.test(question)
+      && /\b(?:j-3|rectory|convent)\b/i.test(question) ? weekendWorkSource : undefined;
+  const passage = sourceId && passages.find(item => item.id === sourceId);
+  return passage ? grammaticalConditions(question, passage).find(option => checkedResolver(option, passages)) : undefined;
 }
 
 // Verify the complete controlling text before applying a user-provided fact.

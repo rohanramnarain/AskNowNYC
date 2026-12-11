@@ -1,37 +1,30 @@
 import { BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ConversationReply, type Answer, type SearchRun } from './ConversationReply';
+import { ConversationReply } from './ConversationReply';
 import { ExampleQuestions } from './ExampleQuestions';
 import { findAddressSpan } from './addresses/address-span';
 import { AddressSuggestions } from './addresses/AddressSuggestions';
 import { resolveAddresses, suggestAddresses } from './addresses/client';
 import type { AddressMatch, MapLocation } from './addresses/types';
 import { useAddressAutocomplete } from './addresses/useAddressAutocomplete';
-import { answerScope } from './ai/answer-plan';
-import { resolveConditionDetail, resolveVerifiedFact } from './ai/condition-resolution';
-import { conditionMatchesSource, type ConditionOption } from './ai/conditional-evidence';
-import { claimMatchesSources, type GroundedClaim } from './ai/grounding';
-import { findLawLocation, lawLocationMatchesSources } from './ai/law-location';
-import { reviewedRule } from './ai/reviewed-rules';
-import { applySourceFollowUp, findSourceFollowUp, followUpEvidence, matchesSourceFollowUp } from './ai/source-follow-up';
-import { statutoryAnswer, statutoryTopic } from './ai/statutory-answers';
-import { sourceExcerptMatches } from './ai/source-answer';
-import { useLocalModel } from './ai/useLocalModel';
-import { isCitationLookup, readMode, rememberMode, type SearchMode } from './ai/search-mode';
-import { ModePicker } from './ai/SearchControls';
 import cornerPrint from './assets/corner-print.webp';
+import { BoardStatReply } from './boardstat/BoardStatReply';
+import type { BoardStatQueryContext } from './boardstat/types';
+import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
-import { boundaryExamples, isBoundaryQuestion } from './boundaries/lookup';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
-import { isNeighborhoodQuestion, neighborhoodExamples } from './neighborhood/lookup';
+import { capabilities, executeCapability, lawInvocation, mapCapabilityExamples, mapInvocation, resolveCapability,
+  type CapabilityInvocation, type CapabilitySelection, type MapArea, type SearchArea } from './capabilities/registry';
+import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
+import { PlaceContextBar } from './locations/PlaceContextBar';
+import { usePlaceContext } from './locations/usePlaceContext';
 import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
+import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
+import { isCitationLookup } from './search/citations';
+import { lawResult, type ConditionContinuation, type SearchRun } from './search/law-result';
 import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
-
-type ConditionContinuation = { option: ConditionOption; detail: string; bound?: { question: string; sourceIds: string[] } };
-type MapArea = 'neighborhood' | 'boundaries';
-type SearchArea = 'laws' | MapArea;
 
 function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
   return (
@@ -53,60 +46,18 @@ export function App() {
   const [question, setQuestion] = useState('');
   const [metadata, setMetadata] = useState<CorpusMetadata>();
   const [coverageOpen, setCoverageOpen] = useState(false);
-  const [run, setRun] = useState<SearchRun & { continuation?: ConditionContinuation }>();
+  const [run, setRun] = useState<SearchRun>();
   const [searchArea, setSearchArea] = useState<SearchArea>('laws');
+  const [intent, setIntent] = useState<Extract<CapabilitySelection, { kind: 'choose' | 'missing' }>>();
   const neighborhood = useNeighborhoodLookup();
   const boundaries = useBoundaryLookup();
-  const [mode, setMode] = useState<SearchMode>(readMode);
-  const [keepModelReady, setKeepModelReady] = useState(false);
-  const answerAllowed = !run?.disposition || run.disposition.kind === 'answer';
-  const [answer, setAnswer] = useState<Answer>();
-  const scope = useMemo(() => run?.phase === 'done' && !run.lookup
-    ? answerScope(run.question, [...run.hits.map(hit => hit.passage), ...(run.related ?? [])]) : undefined, [run]);
-  const reviewed = useMemo(() => run && scope?.kind === 'passages'
-    ? reviewedRule(run.question, scope.passages) : undefined, [run, scope]);
-  const reviewedCondition = reviewed?.status === 'clarify' && run?.disposition?.kind === 'clarify'
-    && run.disposition.question === reviewed.condition.question ? reviewed.condition : undefined;
-  const sourceFollowUp = useMemo(() => run?.disposition?.kind === 'clarify' && scope?.kind === 'passages'
-    ? findSourceFollowUp(run.question, scope.passages) : undefined, [run, scope]);
-  const sourceCondition = sourceFollowUp?.option.question === (run?.disposition?.kind === 'clarify' ? run.disposition.question : undefined)
-    ? sourceFollowUp?.option : undefined;
-  const passages = mode === 'ai' && scope?.kind === 'passages' ? scope.passages : undefined;
-  const continuation = run?.continuation;
-  const bound = continuation?.bound;
-  const completedFollowUp = bound && passages && run?.phase === 'done' && run.disposition?.kind !== 'clarify';
-  const boundClaims = useMemo(() => {
-    if (!completedFollowUp || !bound || !continuation) return;
-    const sources = bound.sourceIds.flatMap(id => {
-      const passage = passages?.find(source => source.id === id);
-      return passage ? [passage] : [];
-    });
-    if (sources.length !== bound.sourceIds.length) return;
-    const followUp = findSourceFollowUp(bound.question, sources);
-    if (followUp && matchesSourceFollowUp(continuation.option, followUp.option)) {
-      return applySourceFollowUp(followUp, bound.question, continuation.detail);
-    }
-  }, [completedFollowUp, bound, continuation, passages]);
-  const reviewedResolution = continuation && !bound && passages && (answerAllowed || run?.disposition?.kind === 'partial')
-    ? resolveConditionDetail(continuation.option, continuation.detail, passages) : undefined;
-  const resolved = reviewedResolution !== undefined ? reviewedResolution
-    : continuation && !bound && passages && (answerAllowed || run?.disposition?.kind === 'partial')
-      ? resolveVerifiedFact(continuation.option, continuation.detail, passages) : undefined;
-  const conditionChecked = resolved !== undefined || Boolean(completedFollowUp);
-  const sourcePassages = answerAllowed ? passages : undefined;
-  const ruleTopic = sourcePassages && run && (reviewed?.status === 'answered' || statutoryTopic(run.question));
-  const rule = !conditionChecked && sourcePassages && run && ruleTopic
-    ? (reviewed?.status === 'answered' ? reviewed : statutoryAnswer(run.question, sourcePassages)) : undefined;
-  const location = !conditionChecked && sourcePassages && run && !ruleTopic && !reviewed ? findLawLocation(run.question, sourcePassages) : null;
-  const wantsAnswer = Boolean(sourcePassages && !conditionChecked && !reviewed && !ruleTopic && !location && run?.canAnswer !== false);
-  const { state: model, retry } = useLocalModel(wantsAnswer || (mode === 'ai' && keepModelReady));
-  const engine = model.status === 'ready' ? model.engine : undefined;
-  const condition = reviewedCondition ?? sourceCondition;
-  const claims = boundClaims ?? (resolved ? [resolved] : undefined);
-  const visibleAnswer: Answer | undefined = condition ? { status: 'clarify', condition, claims: [] }
-    : conditionChecked ? (claims ? { status: 'answered', claims } : { status: 'unresolved', claims: [] })
-    : rule ? { ...rule, claims: rule.status === 'answered' ? rule.claims : [] }
-      : location ? { status: 'answered', claims: [location] } : answer;
+  const boardstat = useBoardStatLookup();
+  const { place, remember, acceptBoundary, acceptNeighborhood, rememberCategory, clear: clearPlace } = usePlaceContext();
+  const readyDistrict = boundaries.run?.state === 'ready' ? boundaries.run.result : undefined;
+  const readyRecords = neighborhood.run?.state === 'ready' ? neighborhood.run.result : undefined;
+  useEffect(() => { if (readyDistrict) acceptBoundary(readyDistrict); }, [readyDistrict, acceptBoundary]);
+  useEffect(() => { if (readyRecords) acceptNeighborhood(readyRecords); }, [readyRecords, acceptNeighborhood]);
+  const outcome = useMemo(() => run && lawResult(run), [run]);
   const worker = useRef<Worker | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLTextAreaElement>(null);
@@ -114,7 +65,6 @@ export function App() {
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput);
   const searchSequence = useRef(0);
-  const answerSequence = useRef(0);
   const dialogHeading = useId();
 
   function getWorker() {
@@ -130,12 +80,13 @@ export function App() {
       setRun((current) => {
         if (current?.id !== data.id) return current;
         if (data.type === 'error') return { ...current, phase: 'error', notice: data.message };
-        return { ...current, hits: data.hits, related: data.related, references: data.references, canAnswer: data.canAnswer,
-          phase: data.done ? 'done' : 'semantic', mode: data.mode, evidence: data.evidence, notice: data.notice, disposition: data.disposition };
+        return { ...current, hits: data.hits, related: data.related, references: data.references,
+          phase: data.done ? 'done' : 'semantic', mode: data.mode, notice: data.notice };
       });
     };
     instance.onerror = () => {
       instance.terminate();
+      if (worker.current !== instance) return;
       worker.current = undefined;
       setRun((current) => current && { ...current, phase: 'error', notice: 'Search could not start. Please try again.' });
     };
@@ -143,63 +94,29 @@ export function App() {
   }
 
   useEffect(() => {
+    try { localStorage.removeItem('asknownyc.search-mode'); } catch { /* Storage can be disabled. */ }
     try { getWorker().postMessage({ type: 'metadata' }); } catch { /* A search can retry initialization. */ }
     return () => { worker.current?.terminate(); worker.current = undefined; addressLookup.current?.abort(); };
   }, []);
-
-  useEffect(() => {
-    if (!run || !sourcePassages || !engine || !wantsAnswer) return;
-    if (!run.evidence) {
-      setAnswer({ status: 'insufficient', claims: [] });
-      return;
-    }
-    const sequence = ++answerSequence.current;
-    setAnswer({ status: 'streaming', claims: [] });
-    const supported = (claim: GroundedClaim) => claim.kind === 'location'
-      ? lawLocationMatchesSources(claim, run.question, sourcePassages)
-      : claim.kind === 'excerpt' ? sourceExcerptMatches(claim, sourcePassages) : claimMatchesSources(claim, sourcePassages);
-    void engine.answer(run.question, sourcePassages, (claim) => {
-      if (sequence !== answerSequence.current || !supported(claim)) return;
-      setAnswer((current) => current?.status === 'streaming' ? { ...current, claims: [...current.claims, claim] } : current);
-    }).then((result) => {
-      if (sequence !== answerSequence.current) return;
-      if (result.status === 'answered') {
-        const verified = result.claims.length > 0 && result.claims.every(supported);
-        setAnswer(verified ? result : { status: 'invalid', claims: [] });
-      } else if (result.status === 'clarify') {
-        setAnswer(conditionMatchesSource(result.condition, sourcePassages)
-          ? { ...result, claims: [] } : { status: 'invalid', claims: [] });
-      } else setAnswer({ status: result.status, claims: [] });
-    }).catch(() => {
-      if (sequence === answerSequence.current) setAnswer({ status: 'error', claims: [] });
-    });
-    return () => {
-      ++answerSequence.current;
-      engine.interrupt();
-    };
-  }, [run, engine, wantsAnswer, sourcePassages]);
 
   function search(input: string, continuation?: ConditionContinuation) {
     const query = input.trim();
     if (!query || query.length > 500) return;
     cancelAddressLookup();
+    setIntent(undefined);
     addressAutocomplete.reset();
     setSearchArea('laws');
+    boardstat.clear();
     neighborhood.clear();
     boundaries.clear();
-    ++answerSequence.current;
-    engine?.interrupt();
-    setKeepModelReady(Boolean(engine && answer?.status !== 'error'));
-    if (model.status === 'error') retry();
     setQuestion(query);
-    setAnswer(undefined);
     const id = ++searchSequence.current;
     setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching', continuation });
     try {
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
       const request: SearchRequest = { type: 'search', id, query };
       if (connection?.saveData) request.saveData = true;
-      if (continuation?.bound) request.followUpSourceIds = continuation.bound.sourceIds;
+      if (continuation) request.followUpSourceIds = continuation.bound?.sourceIds ?? [continuation.option.sourceId];
       getWorker().postMessage(request);
     } catch {
       setRun(current => current && { ...current, phase: 'error', notice: 'This browser could not start the search worker. Try a browser with web worker support.' });
@@ -212,51 +129,72 @@ export function App() {
     setResolvingAddress(false);
   }
 
-  function searchLocalMap(input: string, area: MapArea, address?: MapLocation) {
+  function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
     const query = input.trim();
     if (!query || query.length > 500) return;
     cancelAddressLookup();
     addressAutocomplete.dismiss();
-    ++answerSequence.current;
-    engine?.interrupt();
-    setKeepModelReady(false);
+    setIntent(undefined);
     setSearchArea(area);
     setQuestion(query);
     setRun(undefined);
-    setAnswer(undefined);
-    const useBoundaries = area === 'boundaries';
-    (useBoundaries ? neighborhood : boundaries).clear();
-    (useBoundaries ? boundaries : neighborhood).search(query, address);
+    boardstat.clear();
+    if (area === 'boundaries') {
+      neighborhood.clear();
+      boundaries.search(query, address);
+    } else {
+      boundaries.clear();
+      neighborhood.search(query, address, filters);
+    }
   }
-
-  const searchNeighborhood = (input: string) => searchLocalMap(input, 'neighborhood');
-  const searchBoundaries = (input: string) => searchLocalMap(input, 'boundaries');
 
   function showMapAt(area: MapArea, location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
       : `What’s licensed or permitted near ${location.label}?`;
-    searchLocalMap(question, area, location);
+    runCapability(mapInvocation(area, question, location), area === 'neighborhood' ? { inherited: inheritNeighborhoodFilters(place, location) } : undefined);
   }
 
-  function mapAreaFor(input: string): MapArea | undefined {
-    const hasAddressFragment = Boolean(addressAutocomplete.span ?? findAddressSpan(input, input.length));
-    const district = isBoundaryQuestion(input, hasAddressFragment);
-    const publicRecords = isNeighborhoodQuestion(input, hasAddressFragment);
-    if (district && (!publicRecords || searchArea !== 'neighborhood')) return 'boundaries';
-    if (publicRecords) return 'neighborhood';
-    return searchArea === 'laws' ? undefined : searchArea;
+  function runCapability(invocation: CapabilityInvocation, filters?: NeighborhoodRequestFilters) {
+    executeCapability(invocation, {
+      law: input => search(input),
+      map: (area, input, address) => { void submitMapQuestion(input, area, address, filters); },
+      boardstat: input => searchBoardStat(input),
+    });
   }
 
-  async function submitMapQuestion(input: string, area: MapArea) {
-    const confirmed = addressAutocomplete.confirmedAddress;
-    const completed = findAddressSpan(input, input.length, true);
-    const span = completed ?? addressAutocomplete.span ?? findAddressSpan(input, input.length);
+  function searchBoardStat(input: string, context?: BoardStatQueryContext) {
+    cancelAddressLookup();
+    addressAutocomplete.reset();
+    setIntent(undefined);
+    setRun(undefined);
+    boundaries.clear();
+    neighborhood.clear();
+    setSearchArea('laws');
+    setQuestion(input);
+    const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
+    boardstat.search(input, context ?? { districtId });
+  }
+
+  async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
+    const currentDraft = question.trim() === input ? question : undefined;
+    const draft = currentDraft ?? input;
+    const selected = currentDraft ? addressAutocomplete.confirmedAddress : undefined;
+    const confirmed = address ?? selected;
+    const completed = findAddressSpan(draft, draft.length, true);
+    const span = completed ?? (currentDraft ? addressAutocomplete.span : undefined) ?? findAddressSpan(draft, draft.length);
     if (confirmed || !span) {
-      searchLocalMap(input, area, confirmed);
+      if (selected && !address) remember(selected, 'selected');
+      if (!confirmed && !filters?.districtId) clearPlace();
+      searchLocalMap(input, area, confirmed, filters);
       return;
     }
     addressAutocomplete.dismiss();
     cancelAddressLookup();
+    clearPlace();
+    setRun(undefined);
+    boardstat.clear();
+    boundaries.clear();
+    neighborhood.clear();
     const controller = new AbortController();
     addressLookup.current = controller;
     setResolvingAddress(true);
@@ -270,30 +208,38 @@ export function App() {
     if (controller.signal.aborted) return;
     addressLookup.current = undefined;
     setResolvingAddress(false);
-    if (matches.length > 1 || (!completed && matches.length > 0)) {
+    if ((matches.length > 1 || (!completed && matches.length > 0)) && currentDraft) {
       addressAutocomplete.showMatches(span, matches);
       return;
     }
-    searchLocalMap(input, area, matches[0]);
+    const resolved = matches.length === 1 && completed ? matches[0] : undefined;
+    if (resolved) remember(resolved, 'resolved');
+    searchLocalMap(input, area, resolved, filters);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (buttonBusy) return;
-    const area = mapAreaFor(question);
-    if (area) void submitMapQuestion(question, area);
-    else search(question);
+    if (buttonBusy || currentSelection.kind === 'invalid') return;
+    if (currentSelection.kind === 'ready') {
+      runCapability(currentSelection.invocation, requestFilters(currentSelection.invocation));
+      return;
+    }
+    cancelAddressLookup();
+    addressAutocomplete.dismiss();
+    setRun(undefined);
+    boardstat.clear();
+    boundaries.clear();
+    neighborhood.clear();
+    setIntent(currentSelection);
   }
 
   function clearQuestion() {
     cancelAddressLookup();
     addressAutocomplete.reset();
-    ++answerSequence.current;
-    engine?.interrupt();
-    setKeepModelReady(Boolean(engine && answer?.status !== 'error'));
     setQuestion('');
+    setIntent(undefined);
     setRun(undefined);
-    setAnswer(undefined);
+    boardstat.clear();
     neighborhood.clear();
     boundaries.clear();
     const input = searchInput.current;
@@ -304,7 +250,7 @@ export function App() {
   }
 
   function chooseSearchArea(next: SearchArea) {
-    if (next === searchArea) return;
+    if (next === searchArea && !boardstat.run) return;
     const submitted = question.trim();
     const neighborhoodResult = neighborhood.run?.state === 'ready' && neighborhood.run.question === submitted ? neighborhood.run.result : undefined;
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
@@ -318,61 +264,61 @@ export function App() {
     }
     cancelAddressLookup();
     addressAutocomplete.dismiss();
-    ++answerSequence.current;
-    engine?.interrupt();
-    setKeepModelReady(false);
     setSearchArea(next);
+    setIntent(undefined);
     setRun(undefined);
-    setAnswer(undefined);
+    boardstat.clear();
     neighborhood.clear();
     boundaries.clear();
-    if ([run?.question, neighborhood.run?.question, boundaries.run?.question].includes(submitted)) {
+    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, boardstat.run?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
   }
 
-  function changeMode(next: SearchMode) {
-    ++answerSequence.current;
-    engine?.interrupt();
-    setKeepModelReady(false);
-    setAnswer(undefined);
-    setMode(next);
-    rememberMode(next);
+  const followUp = placeFollowUp(question);
+  const addressSpan = addressAutocomplete.span ?? findAddressSpan(question, question.length) ?? findAddressSpan(question, question.length, true);
+  const incompatiblePlace = /\b(?:district|precinct|community board)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question);
+  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear) ? place?.location : undefined;
+  const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan), location: inheritedAddress });
+  const bareArea = followUp.lastYear ? 'neighborhood' : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
+  const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
+  const currentSelection: CapabilitySelection = followUp.bare
+    ? barePlace ? { kind: 'ready', invocation: mapInvocation(bareArea, question, inheritedAddress) }
+      : { kind: 'missing', invocation: mapInvocation(bareArea, question), prompt: capabilities[mapInvocation(bareArea, question).id].requiredFacts[0].prompt }
+    : selection;
+
+  function requestFilters(invocation: CapabilityInvocation): NeighborhoodRequestFilters | undefined {
+    if (invocation.id !== 'neighborhood.records') return;
+    const year = followUp.lastYear ? lastCalendarYear() : undefined;
+    const inherited = (followUp.reusePlace || followUp.bare) && !addressSpan && !incompatiblePlace ? inheritNeighborhoodFilters(place, inheritedAddress) : undefined;
+    const districtId = followUp.bare && !inheritedAddress ? place?.neighborhoodDistrictId : undefined;
+    return year || inherited || districtId ? { year, inherited, districtId } : undefined;
   }
 
-  const selectedMode = model.status === 'unavailable' ? 'sources' : mode;
-  const aiLabel = { checking: 'Checking AI', idle: selectedMode === 'ai' ? 'Local AI' : 'Sources only', unavailable: 'AI unavailable', loading: 'Loading local AI', ready: 'AI ready', error: 'AI unavailable' }[model.status];
-  const modeHelp = ruleTopic || location || resolved ? 'This reply comes directly from the legal text.'
-    : conditionChecked ? 'You can edit the question or start a new one.'
-    : run?.disposition?.kind === 'clarify' || answer?.status === 'clarify' ? 'Add a detail to narrow down which rule applies.'
-    : run?.disposition?.kind === 'insufficient' ? 'You can edit the question or start a new one.'
-    : !run?.lookup && run?.canAnswer === false ? 'Read the matching sources for this question.'
-    : model.status === 'unavailable' ? model.reason + ' You can search the sources here.'
-    : selectedMode === 'sources' ? 'Search the legal text without loading the AI model.'
-    : model.status === 'loading' ? 'Loading local AI on this device.'
-    : model.status === 'ready' ? 'Local AI is ready on this device.'
-    : model.status === 'error' ? 'The local model could not load. You can retry or use sources only.'
-    : 'First use downloads about 900 MB. Your browser caches the model for next time.';
+  const modeHelp = outcome?.kind === 'clarify' ? 'Add a detail to narrow down which rule applies.'
+    : outcome?.kind === 'answer' ? 'This reply is checked against the cited legal text.'
+    : 'Search the local law collection. Verified summaries and citations appear below.';
   const sameQuestion = run?.question === question.trim();
-  const preparingAnswer = wantsAnswer && model.status === 'ready' && run?.phase === 'done' && !answer;
-  const reading = preparingAnswer || answer?.status === 'streaming';
-  const canClearQuestion = run?.phase === 'error' || (run?.phase === 'done'
-    && (run.lookup || run.canAnswer === false || selectedMode === 'sources' || model.status === 'error' || (visibleAnswer && visibleAnswer.status !== 'streaming')));
+  const canClearQuestion = outcome && outcome.kind !== 'pending';
   const isNeighborhood = searchArea === 'neighborhood';
   const isBoundaries = searchArea === 'boundaries';
   const isMapSearch = searchArea !== 'laws';
   const mapRun = isBoundaries ? boundaries.run : neighborhood.run;
-  const hasReply = Boolean(run || neighborhood.run || boundaries.run);
-  const buttonBusy = resolvingAddress || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
-    : sameQuestion && (model.status === 'loading' || reading || run?.phase === 'searching' || run?.phase === 'semantic'));
-  const submitArea = mapAreaFor(question);
+  const hasReply = Boolean(intent || run || neighborhood.run || boundaries.run || boardstat.run);
+  const boardStatPending = boardstat.run?.outcome.kind === 'loading' && boardstat.run.question === question.trim();
+  const buttonBusy = resolvingAddress || boardStatPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
+    : sameQuestion && outcome?.kind === 'pending');
+  const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
+    ? capabilities[currentSelection.invocation.id].area : undefined;
+  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' ? targetArea : undefined;
   const showsMapControls = Boolean(submitArea);
   const buttonLabel = resolvingAddress ? 'Finding address…'
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
-    : !buttonBusy ? 'Search laws' : model.status === 'loading' ? 'Loading local AI…' : reading ? 'Reading sources…' : 'Searching…';
-  const activeMapExamples = isBoundaries ? boundaryExamples : neighborhoodExamples;
+    : targetArea === 'boardstat' ? (buttonBusy ? 'Checking 311 data…' : 'Check 311 count')
+    : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
+  const activeMapExamples = mapCapabilityExamples(isBoundaries ? 'boundaries' : 'neighborhood');
   const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
   const mapHelp = isBoundaries ? 'Search by district name, NYC address, or coordinates. The map runs on this device.'
     : 'Search a NYC address or community district. SLAM records cover six districts.';
@@ -381,7 +327,7 @@ export function App() {
       <a className="skip-link" href="#main">Skip to search</a>
       <SiteHeader>
         <button type="button" className="nav-text" aria-label="About and coverage" onClick={() => dialog.current?.showModal()}><CircleHelp size={17} aria-hidden="true" /><span>About</span></button>
-        <a className="ai-indicator" href={isMapSearch ? '#mode-help' : '#local-ai'}><span className={`status-dot state-${isMapSearch ? 'ready' : model.status}`} />{isMapSearch ? 'Local lookup' : aiLabel}</a>
+        <a className="local-indicator" href="#mode-help"><span className="status-dot state-ready" />On-device search</a>
       </SiteHeader>
       <main id="main">
         <section className={hasReply ? 'hero home-hero chat-open' : 'hero home-hero'} aria-labelledby="hero-title">
@@ -390,12 +336,13 @@ export function App() {
               <p className="hero-kicker"><LockKeyhole size={14} aria-hidden="true" /> No Data Centers Used in this Project</p>
               <h1 id="hero-title">Ask about <span>NYC</span></h1>
             </div>
-            <p className="hero-description">Get answers about city laws, find what’s licensed around your block, or see where your district begins and ends. Your searches stay in your browser.</p>
+            <p className="hero-description">Look up city laws, check what’s licensed around your block, or explore district maps and 311 counts. Your searches stay in your browser.</p>
             <div className="hero-print" aria-hidden="true"><img src={cornerPrint} width={928} height={619} alt="" fetchPriority="high" /></div>
             <div className="composer">
-              <form className="query" onSubmit={submit} aria-label={isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
+              <form className="query" onSubmit={submit} aria-label={targetArea === 'boardstat' ? 'Search district 311 counts'
+                : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
                 <div className="query-area" role="group" aria-label="What to search">
-                  <button type="button" aria-pressed={!isMapSearch} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
+                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
                   <button type="button" aria-pressed={isNeighborhood} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
                   <button type="button" aria-pressed={isBoundaries} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
                 </div>
@@ -403,6 +350,7 @@ export function App() {
                 <div className="question-field">
                   <textarea {...addressAutocomplete.inputProps} id="question" ref={searchInput} value={question} onChange={event => {
                     cancelAddressLookup();
+                    setIntent(undefined);
                     setQuestion(event.target.value);
                     addressAutocomplete.onEdit(event.currentTarget);
                   }} maxLength={500} rows={2} autoComplete="off" spellCheck={false} translate="no" placeholder={isMapSearch ? mapPlaceholder : 'How warm does my apartment have to be?'} onKeyDown={(event) => {
@@ -412,48 +360,62 @@ export function App() {
                       event.currentTarget.form?.requestSubmit();
                     }
                   }} />
-                  {(canClearQuestion || (mapRun && mapRun.state !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
+                  {(canClearQuestion || (mapRun && mapRun.state !== 'loading') || (boardstat.run && boardstat.run.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
                 <div className="query-tools">
-                  {showsMapControls ? <span className="query-local"><LockKeyhole size={15} aria-hidden="true" />On-device lookup</span>
-                    : <ModePicker mode={selectedMode} unavailable={model.status === 'unavailable'} onChange={changeMode} />}
+                  <span className="query-local"><LockKeyhole size={15} aria-hidden="true" />On-device lookup</span>
                   <button type="submit" className="search-button" aria-describedby="mode-help" disabled={!question.trim() || buttonBusy} onMouseDown={event => {
                     // Keep the in-flow suggestions from moving this button before the click lands.
                     if (addressAutocomplete.addresses.length || addressAutocomplete.state === 'loading' || addressAutocomplete.state === 'error') event.preventDefault();
                   }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{buttonLabel}</button>
                 </div>
-                <p id="mode-help" className="mode-help">{showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
+                <p id="mode-help" className="mode-help">{targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
+                  : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
-              {boundaries.run ? <BoundaryResults key={boundaries.run.id} run={boundaries.run} onNewQuestion={clearQuestion}
-                onSelect={searchBoundaries} onRetry={boundaries.retry} onNearbyRecords={location => showMapAt('neighborhood', location)} />
+              {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }}
+                onChange={() => { clearPlace(); clearQuestion(); if (searchArea === 'laws') setSearchArea('boundaries'); }} />}
+              {intent ? <section className="conversation-reply" aria-label="One more detail">
+                <h2>One more detail</h2><p role="status">{intent.prompt}</p>
+                {intent.kind === 'choose' ? <div className="neighborhood-examples">{intent.choices.map(choice =>
+                  <button key={choice.id} type="button" onClick={() => runCapability(choice, requestFilters(choice))}>{capabilities[choice.id].label}</button>)}</div>
+                  : <button type="button" className="text-button" onClick={() => {
+                    setSearchArea(capabilities[intent.invocation.id].area);
+                    searchInput.current?.focus(); searchInput.current?.select();
+                  }}>Enter a place</button>}
+              </section>
+              : boardstat.run ? <BoardStatReply key={boardstat.run.id} question={boardstat.run.question} editedQuestion={question}
+                outcome={boardstat.run.outcome} onNewQuestion={clearQuestion}
+                onRetry={() => { if (boardstat.run) searchBoardStat(boardstat.run.question, boardstat.run.context); }}
+                onClarify={detail => {
+                  if (boardstat.run?.outcome.kind !== 'clarify') return;
+                  const { context, question, outcome } = boardstat.run;
+                  searchBoardStat(question, { ...context, detail: { ...context.detail, [outcome.missing]: detail } });
+                }} />
+              : boundaries.run ? <BoundaryResults key={boundaries.run.id} run={boundaries.run} onNewQuestion={clearQuestion}
+                onSelect={input => runCapability(mapInvocation('boundaries', input))} onRetry={boundaries.retry} onNearbyRecords={location => showMapAt('neighborhood', location)} />
               : neighborhood.run ? <NeighborhoodResults key={neighborhood.run.id} run={neighborhood.run} onNewQuestion={clearQuestion}
-                onSelect={searchNeighborhood} onRetry={neighborhood.retry} onDistrictMap={location => showMapAt('boundaries', location)} />
+                onSelect={input => runCapability(mapInvocation('neighborhood', input), placeFollowUp(input).lastYear ? { year: lastCalendarYear() } : undefined)}
+                onRetry={neighborhood.retry} onDistrictMap={location => showMapAt('boundaries', location)} onFilter={rememberCategory} />
               : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : 'Suggested locations'}>
-                {activeMapExamples.map(example => <button key={example.query} type="button" onClick={() => searchLocalMap(example.query, isBoundaries ? 'boundaries' : 'neighborhood')}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
+                {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
-              : run ? <ConversationReply key={run.id} run={run} answer={visibleAnswer} ruleSummary={Boolean(ruleTopic || conditionChecked)} model={model} mode={selectedMode}
-                editedQuestion={question} onUseSources={() => changeMode('sources')}
-                onNewQuestion={canClearQuestion ? clearQuestion : undefined}
-                onRetry={() => { setAnswer(undefined); retry(); }}
-                onStop={() => { ++answerSequence.current; engine?.interrupt(); setAnswer({ status: 'stopped', claims: [] }); }}
+              : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}
+                editedQuestion={question} onNewQuestion={canClearQuestion ? clearQuestion : undefined}
+                onRetry={() => search(run.question, run.continuation)}
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onClarify={detail => {
-                  if (sourceCondition && sourceFollowUp) {
-                    const sourceIds = [...new Set(followUpEvidence(sourceFollowUp).map(item => item.sourceId))];
-                    search(`${run.question}\n${detail}`, { option: sourceCondition, detail, bound: { question: run.question, sourceIds } });
-                    return;
-                  }
-                  const option = answer?.status === 'clarify' ? answer.condition : undefined;
-                  const more = option && /^(?:yes|no)[.!]?$/i.test(detail) ? `${option.question} ${detail}` : detail;
-                  search(`${run.question}\n${more}`, option ? { option, detail } : undefined);
+                  if (outcome.kind !== 'clarify') return;
+                  const continuation = outcome.condition
+                    ? { question: run.question, option: outcome.condition, detail, bound: outcome.bound } : undefined;
+                  search(`${run.question}\n${detail}`, continuation);
                 }}
-              /> : <p className="citation-hint">Know the citation? Try <button type="button" onClick={() => search('§ 27-2029')}>§ 27-2029</button></p>}
+              /> : <p className="citation-hint">Know the citation? Try <button type="button" onClick={() => runCapability(lawInvocation('law.search', '§ 27-2029'))}>§ 27-2029</button></p>}
             </div>
           </div>
         </section>
         <div className={hasReply ? 'container content-layout chat-end' : 'container content-layout'}>
-          <ExampleQuestions onSelect={search} />
+          <ExampleQuestions onSelect={runCapability} />
           <aside className="corpus-summary" aria-labelledby="corpus-title">
             <Building2 size={22} aria-hidden="true" />
             <div><h2 id="corpus-title">Inside the collection</h2>
@@ -473,17 +435,19 @@ export function App() {
       <dialog ref={dialog} aria-labelledby={dialogHeading} className="about-dialog" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className="dialog-content">
           <div className="dialog-top"><h2 id={dialogHeading}>About AskNowNYC</h2><button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close about"><X size={21} aria-hidden="true" /></button></div>
-          <h3>Models on your device</h3>
-          <p><a href="https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC" target="_blank" rel="noreferrer">Qwen2.5-1.5B-Instruct</a> is a 1.5-billion-parameter language model trained to follow instructions. It writes answers from the passages search retrieves. This edition uses 4-bit weights and runs through WebLLM and WebGPU in your browser.</p>
-          <p><a href="https://huggingface.co/Xenova/all-MiniLM-L6-v2" target="_blank" rel="noreferrer">MiniLM-L6-v2</a> helps find passages with similar meaning. AskNowNYC combines those matches with keyword results from MiniSearch.</p>
+          <h3>On-device search</h3>
+          <p>Reviewed summaries and follow-up checks come from the cited legal text. For other questions, AskNowNYC shows related laws when it can find them.</p>
+          <p>Optional semantic search uses <a href="https://huggingface.co/Xenova/all-MiniLM-L6-v2" target="_blank" rel="noreferrer">MiniLM-L6-v2</a> to rank passages with similar meaning alongside keyword matches from MiniSearch. The app uses no generative model.</p>
           <h3>Corpus and coverage</h3>
           <CoverageDetails metadata={metadata} />
           <h3>Privacy and downloads</h3>
-          <p>Questions and addresses are processed in browser workers. No accounts, analytics, or question history. The site downloads fixed data files from its host. Law search can download model assets from Hugging Face. Your searches stay in the browser.</p>
+          <p>Questions and addresses are processed in browser workers. No accounts, analytics, or question history. The site downloads fixed data files from its host. Semantic search may download MiniLM assets from Hugging Face. On Data Saver, or if that download fails, keyword search remains available. Your searches stay in the browser.</p>
           <h3>Neighborhood activity</h3>
           <p>Public records are from six community districts in <a href="https://slam.beta.nyc/about/" target="_blank" rel="noreferrer">BetaNYC’s Street License and Activity Map</a>. The dated snapshot covers active and pending liquor, cannabis, outdoor dining, and permitted street events. Check the linked public record for current status.</p>
           <h3>District maps</h3>
           <p>Explore five official NYC district layers in the browser. Inspired by <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a>.</p>
+          <h3>District 311 counts</h3>
+          <p>Count requests BoardStat placed in a community district, by the month they were created. The local snapshot contains counts grouped by district and month. Your question stays in the browser. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a></p>
           <h3>Address suggestions</h3>
           <p>The first address lookup downloads a 7.3 MB citywide index from this site. Matching runs in your browser. Some new addresses and alternate street names may be missing. <a href={`${import.meta.env.BASE_URL}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a></p>
           <h3>Legal notice</h3>

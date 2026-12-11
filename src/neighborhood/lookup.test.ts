@@ -94,4 +94,32 @@ describe('local neighborhood lookup', () => {
     expect(result).toMatchObject({ kind: 'address', district: { id: 'mn-cd1' }, total: 0 });
     expect(result.coverage).toBeUndefined();
   });
+
+  it('inherits a covered district and selected filters and applies a calendar-year range to eligible dates', () => {
+    const selected = lookupNeighborhood('Pending liquor applications in Manhattan Community District 1', snapshot);
+    const result = lookupNeighborhood('Last year', snapshot, undefined, { districtId: selected.district?.id,
+      inherited: selected.filters, year: 2025 });
+    expect(result).toMatchObject({ kind: 'district', district: { id: 'mn-cd1' }, history: 'dated-records', filters: {
+      categories: { value: ['liquor'], origin: 'inherited' }, liquor: { value: 'pending', origin: 'inherited' },
+      period: { year: 2025, start: '2025-01-01', endExclusive: '2026-01-01', origin: 'selected' },
+    } });
+    expect(result.total).toBeGreaterThan(0);
+    for (const record of result.records) {
+      expect(record.dateLabel).toBe('Received');
+      expect(record.date).toMatch(/^2025-/);
+    }
+
+    const differentFilter = lookupNeighborhood('Cannabis at the same address', snapshot, undefined, { districtId: 'mn-cd1', inherited: result.filters });
+    expect(differentFilter.filters).toMatchObject({ categories: { value: ['cannabis'], origin: 'selected' }, period: { year: 2025, origin: 'inherited' } });
+  });
+
+  it('distinguishes unavailable history from a covered area with zero historical matches', () => {
+    const unavailable = lookupNeighborhood('Active liquor near 375 Greenwich St, Manhattan last year', snapshot, undefined, { year: 2025 });
+    expect(unavailable).toMatchObject({ kind: 'address', history: 'unavailable', total: 0 });
+    expect(unavailable.records).toEqual([]);
+    const emptyDistrict: NeighborhoodSnapshot = { ...snapshot, districts: snapshot.districts.map(district => district.id === 'mn-cd1'
+      ? { ...district, records: [] } : district) };
+    expect(lookupNeighborhood('Pending liquor in Manhattan Community District 1 last year', emptyDistrict, undefined, { year: 2025 }))
+      .toMatchObject({ kind: 'district', district: { id: 'mn-cd1' }, history: 'dated-records', total: 0 });
+  });
 });

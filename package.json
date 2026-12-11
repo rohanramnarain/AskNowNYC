@@ -22,7 +22,6 @@
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
-    "@mlc-ai/web-llm": "0.2.79",
     "@tailwindcss/vite": "4.3.5",
     "lucide-react": "0.575.0",
     "minisearch": "7.2.0",

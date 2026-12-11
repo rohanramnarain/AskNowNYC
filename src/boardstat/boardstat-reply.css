@@ -1,0 +1,8 @@
+.boardstat-result { margin-block: .7rem .85rem; }
+.boardstat-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .55rem; line-height: 1.24; }
+.boardstat-count strong { color: var(--color-forest); font-family: var(--font-display); font-size: clamp(2.5rem, 7vw, 3.65rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.boardstat-period { margin-top: .3rem; color: var(--color-muted); font-weight: 650; }
+.boardstat-sources { margin-bottom: .35rem; padding-top: .6rem; border-top: 1px solid var(--color-line); font-size: .88rem; }
+.boardstat-sources p { color: var(--color-muted); }
+.boardstat-sources ul { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.boardstat-sources a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-accent); font-weight: 650; text-decoration: underline; text-underline-offset: .17em; }

@@ -29,3 +29,7 @@ export function parseCitationLookup(query: string) {
   if (!match) return undefined;
   return { section: match[1], subdivision: match[2].replace(/\s+/g, '') || undefined };
 }
+
+export function isCitationLookup(query: string) {
+  return Boolean(parseCitationLookup(query));
+}

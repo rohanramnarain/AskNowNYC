@@ -1,5 +1,7 @@
-import type { EvidencePassage, Excerpt } from './grounding';
-import type { LocalReply } from './protocol';
+import type { EvidencePassage, Excerpt, GroundedAnswer } from './grounding';
+import type { ConditionOption } from './conditional-evidence';
+
+export type ReviewedReply = GroundedAnswer | { status: 'clarify'; condition: ConditionOption };
 
 export const reviewedInsufficient = { status: 'insufficient' } as const;
 
@@ -15,11 +17,11 @@ export function findReviewedExcerpt(
   }
 }
 
-export function reviewedAnswer(excerpt: Excerpt, text: string): LocalReply {
+export function reviewedAnswer(excerpt: Excerpt, text: string): ReviewedReply {
   return { status: 'answered', claims: [{ ...excerpt, kind: 'rule', text }] };
 }
 
-export function reviewedClarification(excerpt: Excerpt, condition: string, question: string): LocalReply {
+export function reviewedClarification(excerpt: Excerpt, condition: string, question: string): ReviewedReply {
   if (!condition || !excerpt.quote.includes(condition)) return reviewedInsufficient;
   return { status: 'clarify', condition: { ...excerpt, condition, question } };
 }

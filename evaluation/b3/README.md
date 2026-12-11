@@ -1,4 +1,6 @@
-# Local answer evaluation
+# Historical local-model answer evaluation
+
+These results and the Qwen/WebGPU runner document earlier releases. Run that harness only against archived pre-migration builds. The current application uses deterministic law and map operations.
 
 The [fresh set](fresh-questions.json) contains nine questions with legal answers in the November 27 snapshot, three questions that need a detail, and four that call for withholding an answer. The questions and legal excerpts were fixed before either build answered them. Eight answer authorities are distinct from the earlier public comparison, regression and pilot sets. One question tests a different part of a previously tested authority. The [reserve set](reserve-questions.json) was frozen before the second configuration ran. A separate evaluator authored the [four-question blind check](blind-check-questions.json) before the third configuration ran. These are engineering labels for synthetic questions.
 
@@ -6,7 +8,7 @@ The [fresh set](fresh-questions.json) contains nine questions with legal answers
 
 The harness submits prompts through the production UI to the real workers. Both builds use snapshot `2fcdf6ca58660e54`, the same MiniLM revision, WebLLM `0.2.79` and Qwen2.5-1.5B-Instruct-q4f16_1-MLC revision `9bd564b064631febf14deadcac492efb761d60c3`. Chrome `158.0.8127.108` used the Apple M4's hardware WebGPU adapter with 16-bit shaders. Only asset origins are rewritten for the run. The build loads the cached files from loopback and the test verifies every request is a permitted local asset GET. The harness checks the displayed citation opens its source card.
 
-Record the exact B2 `dist/` before B3 changes or reuse the archived build with matching bundle fingerprints. The output includes displayed answers, route, model dispositions and timing. Use a Playwright module installed separately and point to its `index.mjs` if needed. Cached Qwen assets follow `.cache/model-comparison/assets/assets.json`. Cached MiniLM assets use the layout in the project README. `ASKNOWNYC_CHROME`, `ASKNOWNYC_QWEN_CACHE` and `ASKNOWNYC_MODEL_CACHE` can override those paths.
+Run the commands below from a historical checkout and use archived builds with matching bundle fingerprints. The output includes displayed answers, route, model dispositions and timing. Use a Playwright module installed separately and point to its `index.mjs` if needed. Cached Qwen assets follow `.cache/model-comparison/assets/assets.json`. Cached MiniLM assets use the layout in the project README. `ASKNOWNYC_CHROME`, `ASKNOWNYC_QWEN_CACHE` and `ASKNOWNYC_MODEL_CACHE` can override those paths.
 
 ```sh
 npm run build

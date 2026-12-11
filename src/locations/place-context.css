@@ -1,0 +1,19 @@
+.place-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 .8rem;
+  padding: .25rem .7rem;
+  margin: .5rem 0;
+  border: 1px solid #dbe7dc;
+  border-radius: .65rem;
+  background: #f3f8f2;
+  color: #244831;
+  font-size: .81rem;
+  overflow-wrap: anywhere;
+}
+.place-context-current, .place-context-actions { display: flex; align-items: center; gap: .5rem; }
+.place-context-current svg { flex: none; }
+.place-context-actions button { min-height: 44px; white-space: nowrap; }
+.place-context-period { display: block; font-size: .72rem; }

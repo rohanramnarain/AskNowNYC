@@ -1,5 +1,5 @@
 import type { EvidencePassage, Excerpt } from './grounding';
-import type { LocalReply } from './protocol';
+import type { ReviewedReply } from './reviewed-evidence';
 import { findReviewedExcerpt, reviewedAnswer, reviewedClarification, reviewedInsufficient } from './reviewed-evidence';
 
 const busStopClause = /\(3\) Bus stop\. No person shall stand or park a vehicle other than an authorized bus in its assigned bus stop when any such stop has been officially designated and appropriately posted except that the operator of a vehicle may temporarily stand therein for the purpose of expeditiously receiving and discharging passengers provided such standing does not interfere with any bus about to enter or leave such stop\./i;
@@ -41,7 +41,7 @@ const busIsImminent = /(?:^|[.!?]\s+)(?:a|an|the) (?:(?:mta|city) )?bus (?:is|wi
 const promptTransfer = /\b(?:right away|immediately|just long enough|without waiting|as soon as (?:i|we) (?:stop|pull in))\b/i;
 const waiting = /\bwait(?:ing)?\b/i;
 
-function busStopAnswer(question: string, detail: string, excerpt: Excerpt): LocalReply {
+function busStopAnswer(question: string, detail: string, excerpt: Excerpt): ReviewedReply {
   const direct = detail && yesNo(detail);
   const fact = detail || question;
   const noImminent = noBusImminent.test(fact);
@@ -66,7 +66,7 @@ const seated = /\b(?:(?:stay|staying|remain|remaining|sit|sitting) in (?:the |my
 const nightIsStated = /(?:^|[.!?]\s+)(?:(?:it (?:is|was|would be)|it's|(?:i|we)(?:'ll| will| would) stop) )?(?:already )?(?:after (?:the )?sunset|before (?:the )?sunrise|at midnight)(?=[,.!]|$)/i;
 const daylightIsStated = /(?:^|[.!?]\s+)(?:(?:it (?:is|was|would be)|it's|(?:i|we)(?:'ll| will| would) stop) )?(?:between sunrise and sunset|during daylight|the sun is (?:up|still up))(?=[,.!]|$)/i;
 
-function hydrantAnswer(question: string, detail: string, excerpt: Excerpt): LocalReply {
+function hydrantAnswer(question: string, detail: string, excerpt: Excerpt): ReviewedReply {
   const daylight = detail ? yesNo(detail) : undefined;
   const fact = detail || question;
   const dark = daylight === false || nightIsStated.test(fact);
@@ -87,7 +87,7 @@ function hydrantAnswer(question: string, detail: string, excerpt: Excerpt): Loca
   return reviewedAnswer(excerpt, `${limit} ${daytime}`);
 }
 
-export function reviewedPublicSpace(question: string, passages: readonly EvidencePassage[]): LocalReply | undefined {
+export function reviewedPublicSpace(question: string, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   const [initial, ...details] = question.toLowerCase().replace(/[’‘]/g, "'").split(/\r?\n/).map(part => part.trim());
   const topic = publicSpaceTopic(initial);
   if (!topic) return;

@@ -1,28 +1,6 @@
 import { Building2, CarFront, ChevronLeft, ChevronRight, Database, House, Landmark, Snowflake, Store, Trees } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import benchmarkQuestions from 'virtual:benchmark-questions';
-
-const featured = ['Q14', 'Q15', 'Q10'];
-const benchmark = [
-  ...featured.flatMap(id => benchmarkQuestions.filter(question => question.id === id)),
-  ...benchmarkQuestions.filter(question => !featured.includes(question.id)),
-];
-const everyday = [
-  'Q14',
-  { id: 'dogs', question: 'When are dogs allowed off leash in NYC parks?' },
-  'Q15',
-  { id: 'snow', question: 'How soon do I have to shovel my sidewalk after it snows?' },
-  { id: 'window-guards', question: 'Can I ask for window guards if I don’t have kids?' },
-  { id: 'hot-water', question: 'How hot does the water in my apartment have to be?' },
-  'Q13',
-  { id: 'bedbugs', question: 'Does my landlord have to disclose past bedbugs when I sign a new lease?' },
-  'Q10',
-  { id: 'vending', question: 'Do I need a license to sell goods on the sidewalk?' },
-  { id: 'camping', question: 'Can I camp in an NYC park without a permit?' },
-  { id: 'landlord-entry', question: 'Can my landlord enter my apartment to make legally required repairs?' },
-].flatMap(entry => typeof entry === 'string' ? benchmarkQuestions.filter(row => row.id === entry) : [entry]);
-
-const collections = { everyday, benchmark };
+import { questionCollections, type CapabilityInvocation } from './capabilities/registry';
 
 const construction = { label: 'Construction', icon: Building2 };
 const housing = { label: 'Housing', icon: House };
@@ -41,13 +19,14 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
   'window-guards': housing,
   vending: { label: 'Street vending', icon: Store },
   camping: parks,
+  boardstat: { label: '311 data', icon: Database },
   'landlord-entry': housing,
 };
 const cityCharter = { label: 'City Charter', icon: Landmark };
 
-export function ExampleQuestions({ onSelect }: { onSelect: (question: string) => void }) {
+export function ExampleQuestions({ onSelect }: { onSelect: (invocation: CapabilityInvocation) => void }) {
   const track = useRef<HTMLDivElement>(null);
-  const [collection, setCollection] = useState<keyof typeof collections>('everyday');
+  const [collection, setCollection] = useState<keyof typeof questionCollections>('everyday');
   const [available, setAvailable] = useState({ previous: false, next: true });
 
   function updateControls(element: HTMLDivElement) {
@@ -79,7 +58,7 @@ export function ExampleQuestions({ onSelect }: { onSelect: (question: string) =>
           <h2 id="topics-title">Try a question</h2>
           <div className="example-collections" role="group" aria-label="Example questions">
             <button type="button" aria-pressed={collection === 'everyday'} aria-controls="example-slides" onClick={() => setCollection('everyday')}>Everyday NYC</button>
-            <button type="button" aria-pressed={collection === 'benchmark'} aria-controls="example-slides" onClick={() => setCollection('benchmark')}>Benchmark ({benchmark.length})</button>
+            <button type="button" aria-pressed={collection === 'benchmark'} aria-controls="example-slides" onClick={() => setCollection('benchmark')}>Benchmark ({questionCollections.benchmark.length})</button>
           </div>
         </div>
         <div className="topic-controls">
@@ -92,11 +71,12 @@ export function ExampleQuestions({ onSelect }: { onSelect: (question: string) =>
         </div>
       </div>
       <div className="topic-grid" id="example-slides" ref={track} onScroll={event => updateControls(event.currentTarget)}>
-        {collections[collection].map(({ id, question }) => {
+        {questionCollections[collection].map(({ id, question, invocation }) => {
           const { label, icon: Icon } = categories[id] ?? cityCharter;
+          const purpose = invocation.id === 'boardstat.monthly_requests' ? 'District count' : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
           return (
-            <button key={id} type="button" className="topic" onClick={() => onSelect(question)} aria-label={question}>
-              <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label}</span>
+            <button key={id} type="button" className="topic" onClick={() => onSelect(invocation)} aria-label={question}>
+              <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label} · {purpose}</span>
               <strong>{question}</strong>
             </button>
           );

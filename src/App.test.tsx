@@ -4,16 +4,12 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
-import type { MapLocation } from './addresses/types';
+import type { AddressReply, MapLocation } from './addresses/types';
 import type { BoundaryResult } from './boundaries/types';
 import type { NeighborhoodResult } from './neighborhood/types';
-import { checkLocalAI, createLocalAI, type LocalAI } from './ai/client';
-import { makeConditionPrompt } from './ai/conditional-evidence';
-import { describeProgress, isCitationLookup } from './ai/search-mode';
+import { isCitationLookup } from './search/citations';
 import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './search/types';
 import type { PerformanceReport } from './performance/report';
-
-vi.mock('./ai/client', () => ({ checkLocalAI: vi.fn(), createLocalAI: vi.fn() }));
 
 class SearchWorker {
   onmessage?: (event: { data: SearchEvent }) => void;
@@ -21,22 +17,26 @@ class SearchWorker {
   terminate() {}
 }
 const passage: Passage = { id: 'charter:259:1', sourceId: '259', citation: '§ 259', title: 'Budget office', text: 'There shall be an independent budget office.', corpus: 'NYC Charter', sourceUrl: 'https://codelibrary.amlegal.com/', versionDate: '2026-11-27' };
+const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+const passages: Passage[] = JSON.parse(readFileSync(`public/data/${manifest.passages}`, 'utf8'));
+const snowQuestion = 'How soon after a snowstorm do I have to shovel the sidewalk outside my building?';
+const snowPassages = passages.filter(source => source.citation === '§ 16-123');
 
 let host: HTMLElement;
 let root: Root;
 let worker: SearchWorker;
-let engine: LocalAI;
+let workerNames: string[];
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('Worker', class extends SearchWorker { constructor() { super(); worker = this; } });
+  workerNames = [];
+  vi.stubGlobal('Worker', class extends SearchWorker {
+    constructor(_url: URL, options: WorkerOptions) { super(); worker = this; workerNames.push(options.name!); }
+  });
   localStorage.clear();
-  vi.mocked(checkLocalAI).mockReset().mockResolvedValue({ supported: true });
-  vi.mocked(createLocalAI).mockReset();
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
-  engine = { answer: vi.fn().mockResolvedValue({ status: 'insufficient' }), interrupt: vi.fn(), dispose: vi.fn() };
 });
 
 afterEach(async () => {
@@ -56,6 +56,7 @@ it('leads with everyday questions and offers all covered benchmark questions in 
   const benchmark = host.querySelector<HTMLButtonElement>('.example-collections button:last-child')!;
   expect(everyday.getAttribute('aria-pressed')).toBe('true');
   expect(track.textContent).toContain('When are dogs allowed off leash in NYC parks?');
+  expect(track.textContent).toContain('How many 311 requests were made in Brooklyn Community District 4 in October 2026?');
   expect(track.textContent).toContain('How hot does the water in my apartment have to be?');
   expect(track.textContent).not.toContain('rulemaking');
   await act(() => benchmark.click());
@@ -77,7 +78,6 @@ it('leads with everyday questions and offers all covered benchmark questions in 
   await act(() => previous.click());
   expect(scroll).toHaveBeenCalledWith({ left: -300 });
 
-  await act(() => host.querySelector<HTMLInputElement>('input[value="sources"]')!.click());
   await act(() => cards.at(-1)!.click());
   expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: cards.at(-1)!.querySelector('strong')?.textContent });
   expect(host.querySelectorAll('.topic')).toHaveLength(14);
@@ -87,19 +87,18 @@ it('leads with everyday questions and offers all covered benchmark questions in 
   expect(track.textContent).toContain('When are dogs allowed off leash in NYC parks?');
 });
 
-it('identifies the two local models in About', async () => {
+it('identifies the optional semantic retrieval model in About', async () => {
   await mount();
   await act(() => host.querySelector<HTMLButtonElement>('[aria-label="About and coverage"]')!.click());
   const dialog = host.querySelector<HTMLDialogElement>('dialog[open]');
-  expect(dialog?.textContent).toContain('4-bit weights');
-  expect(dialog?.querySelector('a[href$="Qwen2.5-1.5B-Instruct-q4f16_1-MLC"]')?.textContent).toBe('Qwen2.5-1.5B-Instruct');
   expect(dialog?.querySelector('a[href$="all-MiniLM-L6-v2"]')?.textContent).toBe('MiniLM-L6-v2');
+  expect(dialog?.textContent).not.toMatch(/Qwen|900 MB|WebGPU/);
 });
 
 it('hands an address from SLAM to district maps and back without a second address lookup', async () => {
   const localWorkers = new Map<string, LocalWorker>();
   class LocalWorker {
-    onmessage?: (event: { data: { id: number; result: NeighborhoodResult | BoundaryResult } }) => void;
+    onmessage?: (event: { data: { id: number; result: NeighborhoodResult | BoundaryResult } | AddressReply }) => void;
     postMessage = vi.fn<(request: { id: number; question: string; address?: MapLocation }) => void>();
     terminate() {}
     constructor(_url: URL, options: WorkerOptions) { localWorkers.set(options.name!, this); }
@@ -115,6 +114,11 @@ it('hands an address from SLAM to district maps and back without a second addres
   await mount();
   await click('Around your block');
   await click(location.label);
+  const addressWorker = localWorkers.get('asknownyc-addresses')!;
+  const addressRequest = addressWorker.postMessage.mock.lastCall![0];
+  await act(() => addressWorker.onmessage?.({ data: { id: addressRequest.id,
+    matches: [{ ...location, borough: 'Manhattan', streetAddress: '375 Greenwich St' }],
+  } }));
   const neighborhood = localWorkers.get('asknownyc-neighborhood')!;
   const first = neighborhood.postMessage.mock.lastCall![0];
   await act(() => neighborhood.onmessage?.({ data: { id: first.id, result: {
@@ -134,8 +138,8 @@ it('hands an address from SLAM to district maps and back without a second addres
 
   await click('See nearby records');
   expect(neighborhood.postMessage.mock.lastCall![0].address).toEqual(location);
-  expect(localWorkers.has('asknownyc-addresses')).toBe(false);
-  expect(createLocalAI).not.toHaveBeenCalled();
+  expect(addressWorker.postMessage).toHaveBeenCalledTimes(1);
+  expect(localWorkers.has('asknownyc-local-ai')).toBe(false);
 });
 
 it('opens and closes the coverage text inside the collection section', async () => {
@@ -176,372 +180,332 @@ function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });
 }
 
-it('passes device Data Saver to the worker without changing the selected mode', async () => {
+it('passes device Data Saver to the worker without enabling a model mode', async () => {
   await mount();
   Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
   try {
     await ask('Can my landlord increase the rent?');
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: 'Can my landlord increase the rent?', saveData: true });
-    expect(host.querySelector<HTMLInputElement>('input[value="ai"]')?.checked).toBe(true);
+    expect(host.querySelector('input[name="search-mode"]')).toBeNull();
   } finally {
     Reflect.deleteProperty(navigator, 'connection');
   }
 });
 
-it('asks for a missing detail in the reply and searches again with only the current question', async () => {
-  await mount();
-  await ask('Can the city issue a ticket for idling my car for two minutes?');
-  await act(() => worker.onmessage?.({ data: {
-    type: 'results', id: 1, hits: [], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
-    disposition: { kind: 'clarify', question: 'Was the vehicle next to a school, inside or next to a city park, or somewhere else?' },
-  } }));
-  expect(host.querySelector('#reply-title')?.textContent).toBe('One more detail');
-  expect(createLocalAI).not.toHaveBeenCalled();
-  const detail = host.querySelector<HTMLInputElement>('#clarification-detail')!;
+async function supplyDetail(value: string) {
+  const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
   await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(detail, 'Next to a school.');
-    detail.dispatchEvent(new Event('input', { bubbles: true }));
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await act(() => detail.form?.requestSubmit());
-  expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: 'Can the city issue a ticket for idling my car for two minutes?\nNext to a school.' });
+  await act(() => input.form?.requestSubmit());
+}
+
+it('asks for the district and month in the chat, then cites the real BoardStat snapshot', async () => {
+  const snapshot = readFileSync('public/boardstat/monthly-311.json', 'utf8');
+  const fetchSnapshot = vi.fn(async (_url: RequestInfo | URL) => new Response(snapshot));
+  vi.stubGlobal('fetch', fetchSnapshot);
+  await mount();
+  await ask('How many 311 requests?');
+  expect(host.querySelector('.boardstat-reply .clarification-card')?.textContent).toContain('Which NYC community district?');
+  expect(fetchSnapshot).not.toHaveBeenCalled();
+
+  async function answerBoardStat(detail: string) {
+    const input = host.querySelector<HTMLInputElement>('.boardstat-reply input')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, detail);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(() => input.form?.requestSubmit());
+  }
+  await answerBoardStat('Brooklyn Community District 4');
+  expect(host.querySelector('.boardstat-reply .clarification-card')?.textContent).toContain('Which calendar month and year?');
+  expect(fetchSnapshot).not.toHaveBeenCalled();
+  await answerBoardStat('October 2026');
+
+  expect(host.querySelector('.boardstat-count strong')?.textContent).toBe('5,143');
+  expect(host.querySelector('.boardstat-period')?.textContent).toContain('Brooklyn Community District 4');
+  const links = Array.from(host.querySelectorAll<HTMLAnchorElement>('.boardstat-sources a'), link => link.href);
+  expect(links).toContain('https://www.beta.nyc/boardstat/district.html?geo=cd&id=304&start=2026-10-01&end=2026-10-31');
+  expect(fetchSnapshot).toHaveBeenCalledOnce();
+  expect(String(fetchSnapshot.mock.calls[0]?.[0])).toBe('/boardstat/monthly-311.json');
+  expect(worker.postMessage.mock.calls).toEqual([[{ type: 'metadata' }]]);
+});
+
+it('asks for a missing detail supported by the retrieved idling law', async () => {
+  const question = 'Can the city issue a ticket for idling my car for two minutes?';
+  await mount();
+  await ask(question);
+  await act(() => publish(1, passages.filter(source => source.citation === '§ 24-163')));
+  expect(host.querySelector('#reply-title')?.textContent).toBe('One more detail');
+  expect(host.querySelector('#clarification-prompt')?.textContent).toContain('next to a school');
+  await supplyDetail('Next to a school.');
+  expect(worker.postMessage).toHaveBeenCalledWith({
+    type: 'search', id: 2, query: question + '\nNext to a school.',
+  });
   expect(host.querySelector('.clarification-card')).toBeNull();
 });
 
-it('distinguishes a partial source search from an abstention and leaves both out of model generation', async () => {
+it('distinguishes related sources, an unsupported question, and a search load failure', async () => {
   await mount();
-  await ask('What can I do?');
+  await ask('What does the city budget office do?');
   await act(() => worker.onmessage?.({ data: {
     type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
     disposition: { kind: 'partial' },
   } }));
   expect(host.querySelector('.inline-note')?.textContent).toContain('couldn’t verify a direct answer');
   expect(host.querySelector('.source-card')).toBeTruthy();
-  await act(() => worker.onmessage?.({ data: {
-    type: 'results', id: 1, hits: [], done: true, mode: 'hybrid', evidence: false, canAnswer: false,
-    disposition: { kind: 'insufficient' },
-  } }));
+  expect(host.querySelector('.answer-point')).toBeNull();
+  await ask('Who won the Super Bowl?');
+  await act(() => publish(2, [], false));
   expect(host.querySelector('.inline-note')?.textContent).toContain('don’t have enough evidence');
   expect(host.querySelector('.source-card')).toBeNull();
-  expect(createLocalAI).not.toHaveBeenCalled();
+
+  await ask('What does the city budget office do?');
+  await act(() => worker.onmessage?.({ data: { type: 'error', id: 3, message: 'The legal index could not load.' } }));
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe('The legal index could not load.');
+  const retry = [...host.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'Retry search')!;
+  await act(() => retry.click());
+  expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'search', id: 4, query: 'What does the city budget office do?' });
 });
 
-function pendingModel() {
-  let resolve!: (value: LocalAI) => void;
-  const waiting = new Promise<LocalAI>(done => { resolve = done; });
-  vi.mocked(createLocalAI).mockReturnValue(waiting);
-  return resolve;
-}
-
-describe('local AI in the search flow', () => {
-  it('verifies a reviewed follow-up, then applies a submitted fact without starting the model', async () => {
-    const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
-    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${manifest.passages}`, 'utf8'));
-    const law = passages.find(passage => passage.citation === '§ 27-2017.3' && passage.subdivision === '(a)')!;
+describe('deterministic law results', () => {
+  it('uses the reviewed mold clarification, then applies the submitted fact against its source', async () => {
+    const law = passages.find(source => source.citation === '§ 27-2017.3' && source.subdivision === '(a)')!;
     const question = 'Is 18 square feet of visible mold in my NYC apartment in a multiple dwelling a hazardous violation?';
     await mount();
     await ask(question);
-    await act(() => worker.onmessage?.({ data: {
-      type: 'results', id: 1, hits: [{ passage: law, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
-      disposition: { kind: 'clarify', question: 'What surface is the visible mold on?' },
-    } }));
+    await act(() => publish(1, [law]));
     const citation = host.querySelector<HTMLButtonElement>('.clarification-card .citation-button')!;
+    expect(host.querySelector('#clarification-prompt')?.textContent).toBe('What surface is the visible mold on?');
     expect(citation.textContent).toContain('§ 27-2017.3');
     await act(() => citation.click());
     expect(host.querySelector('mark')?.textContent).toContain('except when such mold is present on tile or grout');
+
     const detail = 'All of the mold is on tile.';
-    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
-    await act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, detail);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+    await supplyDetail(detail);
+    expect(worker.postMessage).toHaveBeenLastCalledWith({
+      type: 'search', id: 2, query: question + '\n' + detail, followUpSourceIds: [law.id],
     });
-    await act(() => input.form?.requestSubmit());
-    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: `${question}\n${detail}` });
     await act(() => publish(2, [law]));
     expect(host.querySelector('.answer-point')?.textContent).toContain('does not apply when all of the mold is on tile or grout');
-    expect(createLocalAI).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['There is no written or other contractual agreement with this manufacturer.', true],
-    ['There is no written contract.', false],
-  ])('checks an inline detail against the exact law before drawing a conclusion from %s', async (detail, settled) => {
-    const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
-    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${manifest.passages}`, 'utf8'));
-    const law = passages.find(passage => passage.corpusId === 'admin_code' && passage.citation === '§ 16-423' && passage.subdivision === '(c)')!;
+    ['There is no written or other contractual agreement with this manufacturer.', /^No\..*prohibits the manufacturer/],
+    ['Yes.', /only if a contract covers the fee and the other party qualifies/],
+    ['There is no written contract.', null],
+  ])('checks the inline electronics detail against the exact law for %s', async (detail, answer) => {
+    const law = passages.find(source => source.corpusId === 'admin_code' && source.citation === '§ 16-423' && source.subdivision === '(c)')!;
     const question = 'Can the manufacturer charge our business a fee to collect and recycle covered electronic equipment?';
-    const condition = [...makeConditionPrompt(question, [], [law])!.options.values()]
-      .find(option => option.condition === 'by contractual agreement')!;
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
-    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition });
     await mount();
     await ask(question);
     await act(() => publish(1, [law]));
-    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
-    await act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, detail);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(() => input.form?.requestSubmit());
+    expect(host.querySelector('#clarification-prompt')?.textContent).toBe('Does a contract with the manufacturer cover this charge?');
+    await act(() => host.querySelector<HTMLButtonElement>('.clarification-card .citation-button')!.click());
+    const quote = host.querySelector('mark')?.textContent;
+    expect(quote).toContain('fee or other charge may be imposed by contractual agreement');
+    await supplyDetail(detail);
     await act(() => worker.onmessage?.({ data: {
       type: 'results', id: 2, hits: [{ passage: law, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
       disposition: { kind: 'partial' },
     } }));
-    expect(engine.answer).toHaveBeenCalledTimes(1);
-    if (settled) {
-      expect(host.querySelector('.answer-point')?.textContent).toMatch(/^No\..*prohibits the manufacturer/);
+    if (answer) {
+      expect(host.querySelector('.answer-point')?.textContent).toMatch(answer);
       await act(() => host.querySelector<HTMLButtonElement>('.answer-point .citation-button')!.click());
-      expect(host.querySelector('mark')?.textContent).toBe(condition.quote);
+      expect(host.querySelector('mark')?.textContent).toBe(quote);
     } else {
       expect(host.querySelector('.answer-point')).toBeNull();
       expect(host.querySelector('.answer-card')?.textContent).toContain('doesn’t establish how the cited rule applies');
     }
   });
 
-  it('verifies the cited condition before showing a follow-up and highlights the original clause', async () => {
-    const text = 'An owner may operate the facility only if the building has automatic sprinkler protection.';
-    const law = { ...passage, text };
-    const condition = { sourceId: law.id, quote: text, condition: 'the building has automatic sprinkler protection',
-      question: 'Does the building have automatic sprinkler protection?' };
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
-    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition });
+  it('verifies both passages of a source-bound clarification and opens the controlling subdivision', async () => {
+    const common = { ...passage, citation: '§ 99-201', title: 'Access to municipal garages',
+      corpus: 'Rules of the City of New York', titleNumber: '52' };
+    const definitions = {
+      ...common, id: 'garage:definitions', subdivision: '(a)',
+      text: 'The term “managed access” means barriers to vehicle access except the following: vehicles making deliveries to occupants. The term “restricted access” means temporary closure to vehicles.',
+    };
+    const restriction = {
+      ...common, id: 'garage:restriction', subdivision: '(b)(8)(ii)',
+      text: '(ii) Keep the lane clear. (9) No person shall remove the notice. (10) Unless explicitly permitted by the Department, no operator of a vehicle shall enter any municipal garage categorized as restricted access.',
+    };
+    const question = 'During municipal garage hours, can a delivery driver enter the garage with a vehicle? The department gave the driver no permission.';
     await mount();
-    const original = 'Can I operate the facility in my building?';
-    await ask(original);
-    await act(() => publish(1, [law]));
-    expect(host.querySelector('.clarification-card')?.textContent).toContain(condition.question);
+    await ask(question);
+    await act(() => publish(1, [definitions, restriction]));
+    expect(host.querySelector('#clarification-prompt')?.textContent).toContain('Managed Access or Restricted Access');
     expect(host.querySelector('.answer-point')).toBeNull();
-    await act(() => host.querySelector<HTMLButtonElement>('.clarification-card .citation-button')!.click());
-    expect(host.querySelector('.source-card')?.hasAttribute('open')).toBe(true);
-    expect(host.querySelector('mark')?.textContent).toBe(text);
 
-    const input = host.querySelector<HTMLInputElement>('#clarification-detail')!;
-    await act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Yes.');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+    const detail = 'The garage is categorized as Restricted Access during those hours.';
+    await supplyDetail(detail);
+    expect(worker.postMessage).toHaveBeenLastCalledWith({
+      type: 'search', id: 2, query: question + '\n' + detail, followUpSourceIds: [restriction.id, definitions.id],
     });
-    await act(() => input.form?.requestSubmit());
-    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 2, query: `${original}\n${condition.question} Yes.` });
-
-    await act(() => publish(2, [law]));
-    expect(host.querySelector('.clarification-card')).toBeNull();
-    expect(host.querySelector('.answer-point')?.textContent).toContain('Your detail meets the condition');
-    expect(engine.answer).toHaveBeenCalledTimes(1);
-
-    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'clarify', condition: { ...condition, sourceId: 'invented' } });
-    await ask('Could I operate the facility in my building?');
-    await act(() => publish(3, [law]));
-    expect(host.querySelector('.clarification-card')).toBeNull();
-    expect(host.querySelector('.answer-card')?.textContent).toContain('couldn’t verify');
+    await act(() => publish(2, [restriction, definitions]));
+    expect(host.querySelector('.answer-point')?.textContent).toMatch(/^No under the restricted access rule/);
+    const citation = host.querySelector<HTMLButtonElement>('.answer-point .citation-button')!;
+    expect(citation.textContent).toContain('52 RCNY § 99-201 (b)(10)');
+    await act(() => citation.click());
+    expect(host.querySelector('mark')?.textContent).toContain('no operator of a vehicle shall enter');
   });
 
-  it('starts once for the newest eligible search and shows model progress with the sources', async () => {
-    const ready = pendingModel();
+  it('does not present a worker suggestion for a missing fact when the sources cannot verify it', async () => {
     await mount();
-    expect(createLocalAI).not.toHaveBeenCalled();
-    expect(host.querySelector('#mode-help')?.textContent).toContain('900 MB');
+    await ask('What does the city budget office do?');
+    await act(() => worker.onmessage?.({ data: {
+      type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
+      disposition: { kind: 'clarify', question: 'Does the building have automatic sprinkler protection?' },
+    } }));
+    expect(host.querySelector('.clarification-card')).toBeNull();
+    expect(host.querySelector('.citation-button')).toBeNull();
+    expect(host.querySelector('.source-card')).toBeTruthy();
+  });
+
+  it('shows an on-device search indicator and ignores stale worker results', async () => {
+    await mount();
     await ask('Who adopts the budget?');
-    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: 'Who adopts the budget?' });
-    expect(createLocalAI).not.toHaveBeenCalled();
     const reply = host.querySelector('.query')?.nextElementSibling;
     expect(reply?.classList.contains('conversation-reply')).toBe(true);
     expect(reply?.querySelector('.reply-activity')).toBeTruthy();
     expect(document.activeElement).toBe(reply?.querySelector('h2'));
-    await ask('Which office is independent?', true);
-    await act(() => { publish(1); publish(2); });
-    expect(createLocalAI).toHaveBeenCalledTimes(1);
-    const [progress] = vi.mocked(createLocalAI).mock.calls[0];
-    await act(() => {
-      progress({ text: 'Fetching param cache[3/12]: 78MB fetched.', progress: 0.23, timeElapsed: 2 });
-    });
-    expect(host.querySelector('progress')?.value).toBe(0.23);
-    expect(host.querySelector('.load-stage')?.textContent).toContain('78 MB downloaded · 23%');
-    expect(host.querySelector('.source-card')).toBeTruthy();
-    await act(() => ready(engine));
-    expect(engine.answer).toHaveBeenCalledExactlyOnceWith('Which office is independent?', [passage], expect.any(Function));
+
+    await ask(snowQuestion, true);
+    await act(() => publish(1));
+    expect(host.querySelector('.reply-activity')).toBeTruthy();
+    expect(host.querySelector('.source-card')).toBeNull();
+    await act(() => publish(2, snowPassages));
+    expect(host.querySelector('.answer-point')?.textContent).toContain('4 hours after the snow stops');
+    await act(() => publish(1));
+    expect(host.querySelector('.answer-point')?.textContent).toContain('4 hours after the snow stops');
+    expect(workerNames).toEqual(['asknownyc-search']);
   });
 
-  it('gives the cited snow rule immediately on browsers without WebGPU', async () => {
-    const data: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
-    const passages: Passage[] = JSON.parse(readFileSync(`public/data/${data.passages}`, 'utf8'));
-    const snow = passages.filter(passage => passage.citation === '§ 16-123');
-    vi.mocked(checkLocalAI).mockResolvedValue({ supported: false, reason: 'No WebGPU.' });
-    await mount();
-    await ask('How soon after a snowstorm do I have to shovel the sidewalk outside my building?');
-    await act(() => publish(1, snow));
-    expect(createLocalAI).not.toHaveBeenCalled();
-    const reply = host.querySelector('.conversation-reply')!;
-    expect(reply.querySelector('h2')?.textContent).toBe('Rule summary');
-    expect(reply.querySelector('.answer-point')?.textContent).toContain('4 hours after the snow stops');
-    expect(reply.querySelector('.citation-button')?.textContent).toContain('16-123');
+  it('gives cited snow guidance without WebGPU and ignores a saved AI preference', async () => {
+    const gpu = vi.fn(() => { throw new Error('Law search must not check WebGPU.'); });
+    Object.defineProperty(navigator, 'gpu', { get: gpu, configurable: true });
+    localStorage.setItem('asknownyc.search-mode', 'ai');
+    localStorage.setItem('unrelated', 'keep');
+    try {
+      await mount();
+      await ask(snowQuestion);
+      await act(() => publish(1, snowPassages));
+      const reply = host.querySelector('.conversation-reply')!;
+      expect(reply.querySelector('h2')?.textContent).toBe('Rule summary');
+      expect(reply.querySelector('.answer-point')?.textContent).toContain('4 hours after the snow stops');
+      expect(reply.querySelector('.citation-button')?.textContent).toContain('16-123');
+      expect(gpu).not.toHaveBeenCalled();
+      expect(workerNames).toEqual(['asknownyc-search']);
+      expect(localStorage.getItem('asknownyc.search-mode')).toBeNull();
+      expect(localStorage.getItem('unrelated')).toBe('keep');
+      expect(host.querySelector('input[name="search-mode"]')).toBeNull();
+    } finally {
+      Reflect.deleteProperty(navigator, 'gpu');
+    }
   });
 
-  it('shows a catalog link and skips the model when only the citation is available', async () => {
+  it('shows a publisher link for a catalog-only exact citation', async () => {
     await mount();
     await ask('NYC Charter § 292');
     await act(() => worker.onmessage?.({ data: {
       type: 'results', id: 1, done: true, mode: 'exact', evidence: false, hits: [], canAnswer: false,
       references: [{ id: 'charter:292', title: 'Sinking fund', citation: 'NYC Charter § 292', sourceUrl: 'https://codelibrary.amlegal.com/' }],
     } }));
-    expect(createLocalAI).not.toHaveBeenCalled();
+    expect(host.querySelector('#reply-title')?.textContent).toBe('Citation lookup');
     expect(host.querySelector('.catalog-references a')?.textContent).toBe('Sinking fund');
     expect(host.querySelector('.answer-point')).toBeNull();
   });
 
-  it('honors source-only searches, cancels a pending model, and ignores its late completion', async () => {
-    const ready = pendingModel();
+  it('shows a named law location and opens its verified publisher chapter link', async () => {
+    const source: Passage = { ...passage, corpus: 'NYC Administrative Code',
+      id: 'admin:library', citation: '§ 19-305', title: '§ 19-305 Community library access.', titleNumber: '19',
+      chapter: { citation: 'Title 19, Chapter 3', title: 'Chapter 3: Public Libraries', sourceUrl: 'https://codelibrary.amlegal.com/chapter/' },
+      text: 'The department shall provide access to neighborhood branches.',
+    };
     await mount();
-    await act(() => host.querySelector<HTMLInputElement>('input[value="sources"]')!.click());
-    await act(() => host.querySelector<HTMLButtonElement>('.topic')!.click());
-    await act(() => publish(1));
-    expect(createLocalAI).not.toHaveBeenCalled();
-    expect(host.querySelector('.source-card')).toBeTruthy();
-    await act(() => host.querySelector<HTMLInputElement>('input[value="ai"]')!.click());
-    const [progress, options] = vi.mocked(createLocalAI).mock.calls[0];
-    await act(() => host.querySelector<HTMLButtonElement>('.loading-card button')!.click());
-    expect(options?.signal?.aborted).toBe(true);
-    await act(() => {
-      progress({ text: 'Late progress', progress: 1, timeElapsed: 2 });
-      ready(engine);
-    });
-    expect(engine.dispose).toHaveBeenCalledOnce();
-    expect(engine.answer).not.toHaveBeenCalled();
-    expect(host.textContent).not.toContain('Late progress');
-    expect(host.querySelector('.source-card')).toBeTruthy();
-    await act(() => root.unmount());
-    root = createRoot(host);
-    await mount();
-    expect(host.querySelector<HTMLInputElement>('input[value="sources"]')?.checked).toBe(true);
+    await ask('Where is the NYC Community Library Access Law?');
+    await act(() => publish(1, [source]));
+    expect(host.querySelector('#reply-title')?.textContent).toBe('Law location');
+    expect(host.querySelector('.answer-point')?.textContent).toContain('Public Libraries');
+    await act(() => host.querySelector<HTMLButtonElement>('.answer-point .citation-button')!.click());
+    expect(host.querySelector('mark')?.textContent).toBe(source.text);
+    expect([...host.querySelectorAll('.source-card a')].some(link => link.getAttribute('href') === source.chapter!.sourceUrl)).toBe(true);
   });
 
-  it('opens a bare citation directly and retries initialization on the same question', async () => {
-    vi.mocked(createLocalAI).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(engine);
-    await mount();
-    await act(() => host.querySelector<HTMLButtonElement>('.citation-hint button')!.click());
-    expect(createLocalAI).not.toHaveBeenCalled();
-    await ask('Where is the independent budget office established?');
-    await act(() => publish(2));
-    expect(host.querySelector('.answer-card')?.textContent).toContain('Local AI couldn’t load');
-    await act(() => host.querySelector<HTMLButtonElement>('.answer-card button')!.click());
-    expect(createLocalAI).toHaveBeenCalledTimes(2);
-    expect(engine.answer).toHaveBeenCalledOnce();
-  });
-
-  it('waits for the initial device check after a suggested question and abstains when evidence is missing', async () => {
-    let checked!: (value: { supported: boolean }) => void;
-    vi.mocked(checkLocalAI).mockReturnValue(new Promise(done => { checked = done; }));
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
-    await mount();
-    await act(() => host.querySelector<HTMLButtonElement>('.topic')!.click());
-    expect(host.textContent).toContain('Checking this device for local AI');
-    expect(createLocalAI).not.toHaveBeenCalled();
-    await act(() => { publish(1, [], false); checked({ supported: true }); });
-    expect(createLocalAI).toHaveBeenCalledOnce();
-    expect(engine.answer).not.toHaveBeenCalled();
-    expect(host.querySelector('.answer-card')?.textContent).toContain('enough evidence');
-  });
-
-  it('keeps search usable when the device lacks WebGPU', async () => {
-    vi.mocked(checkLocalAI).mockResolvedValue({ supported: false, reason: 'No WebGPU adapter.' });
-    await mount();
-    expect(host.querySelector<HTMLInputElement>('input[value="ai"]')?.disabled).toBe(true);
-    expect(host.querySelector<HTMLInputElement>('input[value="sources"]')?.checked).toBe(true);
-    await ask('Which section covers the budget?');
-    await act(() => publish(1));
-    expect(createLocalAI).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('No WebGPU adapter.');
-    expect(host.querySelector('.source-card')).toBeTruthy();
-  });
-
-  it('puts a paraphrase before the sources and opens its exact supporting words from the inline citation', async () => {
-    const point = { sourceId: passage.id, quote: passage.text, text: 'The city has its own independent budget office.' };
-    vi.mocked(engine.answer).mockImplementation(async (_question, _passages, publishClaim) => {
-      publishClaim(point);
-      return { status: 'answered', claims: [point] };
-    });
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
+  it('keeps useful keyword sources when semantic retrieval fails', async () => {
     await mount();
     await ask('Does the city have an independent budget office?');
-    await act(() => publish(1));
+    await act(() => worker.onmessage?.({ data: {
+      type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'keyword', evidence: true,
+      notice: 'Semantic search is unavailable. Showing keyword matches.',
+    } }));
+    expect(host.textContent).toContain('Semantic search is unavailable');
+    expect(host.querySelector('.result-state')?.textContent).toContain('Keyword matches');
+    expect(host.querySelector('.source-card')?.textContent).toContain('Budget office');
+    expect(host.querySelector('.answer-point')).toBeNull();
+  });
+
+  it('puts a verified rule before its sources and highlights its exact supporting words', async () => {
+    await mount();
+    await ask(snowQuestion);
+    await act(() => publish(1, snowPassages));
     const answer = host.querySelector('.answer-point')!;
-    const card = host.querySelector<HTMLDetailsElement>('.source-card')!;
-    expect(answer.textContent).toContain(point.text);
+    expect(answer.textContent).toContain('4 hours after the snow stops');
+    const toggle = host.querySelector<HTMLButtonElement>('.sources-toggle')!;
+    expect(toggle.textContent).toBe('View sources');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    const citation = answer.querySelector('button')!;
+    const card = document.getElementById(citation.getAttribute('aria-controls')!) as HTMLDetailsElement;
     expect(answer.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(card.open).toBe(false);
-    expect(host.querySelector<HTMLButtonElement>('.sources-toggle')?.getAttribute('aria-expanded')).toBe('false');
-    const citation = answer.querySelector('button')!;
-    expect(citation.textContent).toBe('NYC Charter § 259');
     await act(() => citation.click());
     expect(card.open).toBe(true);
-    expect(host.querySelector<HTMLButtonElement>('.sources-toggle')?.getAttribute('aria-expanded')).toBe('true');
-    expect(card.querySelector('mark')?.textContent).toBe(passage.text);
-    expect(card.querySelector('a')?.getAttribute('href')).toBe(passage.sourceUrl);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(card.querySelector('mark')?.textContent).toContain('after the snow ceases to fall');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe(snowPassages[0].sourceUrl);
     const back = card.querySelector<HTMLButtonElement>('button')!;
     expect(back.textContent).toBe('Back to answer');
     await act(() => back.click());
-    expect(host.querySelector('.sources-toggle')?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it.each(['.clear-question', '.new-question-button'])('starts a fresh search with %s and keeps the model ready', async (selector) => {
-    const claim = { sourceId: passage.id, text: 'The budget office is independent.', quote: passage.text };
-    vi.mocked(engine.answer).mockResolvedValueOnce({ status: 'answered', claims: [claim] });
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
+  it.each(['.clear-question', '.new-question-button'])('starts a fresh search with %s and restores focus', async selector => {
     await mount();
-    await ask('Which office is independent?');
+    await ask(snowQuestion);
     expect(host.querySelector(selector)).toBeNull();
-    await act(() => publish(1));
-    expect(host.querySelector('.answer-point')?.textContent).toContain(claim.text);
+    await act(() => publish(1, snowPassages));
     expect(host.querySelector('.answer-content')?.nextElementSibling?.textContent).toBe('New question');
-
-    const clear = host.querySelector<HTMLButtonElement>(selector)!;
-    await act(() => clear.click());
+    await act(() => host.querySelector<HTMLButtonElement>(selector)!.click());
     const input = host.querySelector('textarea')!;
     expect(input.value).toBe('');
     expect(document.activeElement).toBe(input);
     expect(host.querySelector('.clear-question')).toBeNull();
     expect(host.querySelector('.conversation-reply')).toBeNull();
     expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
-    expect(engine.dispose).not.toHaveBeenCalled();
-    expect(host.querySelector('.ai-indicator')?.textContent).toBe('AI ready');
 
-    const other = { ...passage, id: 'housing:heat', title: 'Heat to be supplied', text: 'Heat must be supplied during the stated season.' };
-    await ask('When is heat required?', true);
-    await act(() => { publish(1); publish(2, [other]); });
-    expect(createLocalAI).toHaveBeenCalledTimes(1);
-    expect(engine.answer).toHaveBeenCalledTimes(2);
-    expect(engine.answer).toHaveBeenLastCalledWith('When is heat required?', [other], expect.any(Function));
-    expect(host.querySelector('[id="source-charter:259:1"]')).toBeNull();
+    await ask('Who adopts the budget?', true);
+    await act(() => { publish(1, snowPassages); publish(2); });
+    expect(host.querySelector('.source-card')?.textContent).toContain('Budget office');
+    expect(host.querySelector('.answer-point')).toBeNull();
+    expect(workerNames).toEqual(['asknownyc-search']);
   });
 
-  it('never displays a model-supplied reference that does not belong to the results', async () => {
-    const bad = { sourceId: 'unknown', quote: passage.text, text: 'An unsupported claim.' };
-    vi.mocked(engine.answer).mockImplementation(async (_question, _passages, publishClaim) => {
-      publishClaim(bad);
-      return { status: 'answered', claims: [bad] };
-    });
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
+  it('opens a verified related subdivision and leaves unrelated context out of the displayed sources', async () => {
+    const frozen = snowPassages.find(source => /frozen so hard/.test(source.text))!;
+    const uncited: Passage = { ...passage, id: 'uncited', text: 'The director shall publish a report.' };
+    const hits = snowPassages.filter(source => source.id !== frozen.id);
     await mount();
-    await ask('What does the budget office do?');
-    await act(() => publish(1));
-    expect(host.textContent).not.toContain(bad.text);
-    expect(host.querySelector('.citation-button')).toBeNull();
-    expect(host.querySelector('.source-card')).toBeTruthy();
-  });
-
-  it('opens a cited subdivision from the top-ranked section when more evidence was needed', async () => {
-    const subdivision: Passage = { ...passage, id: 'charter:259:2', subdivision: '(b)', text: 'The director shall appoint such personnel as may be necessary.' };
-    const uncited: Passage = { ...passage, id: 'charter:259:3', subdivision: '(c)', text: 'The director shall publish a report.' };
-    const point = { sourceId: subdivision.id, text: 'The director appoints staff as needed.', quote: subdivision.text };
-    vi.mocked(engine.answer).mockResolvedValue({ status: 'answered', claims: [point] });
-    vi.mocked(createLocalAI).mockResolvedValue(engine);
-    await mount();
-    await ask('Who appoints staff to the independent budget office?');
+    await ask(snowQuestion);
     await act(() => worker.onmessage?.({ data: {
-      type: 'results', id: 1, hits: [{ passage, score: 1 }], related: [subdivision, uncited], done: true, mode: 'hybrid', evidence: true,
+      type: 'results', id: 1, hits: hits.map(source => ({ passage: source, score: 1 })),
+      related: [frozen, uncited], done: true, mode: 'hybrid', evidence: true,
     } }));
-    expect(engine.answer).toHaveBeenCalledWith(expect.any(String), [passage, subdivision, uncited], expect.any(Function));
-    expect(host.querySelectorAll('.source-card')).toHaveLength(2);
-    await act(() => host.querySelector<HTMLButtonElement>('.citation-button')!.click());
-    expect(document.getElementById('source-' + subdivision.id)?.querySelector('mark')?.textContent).toBe(subdivision.text);
+    const citation = Array.from(host.querySelectorAll<HTMLButtonElement>('.answer-point .citation-button'))
+      .find(button => button.getAttribute('aria-controls') === 'source-' + frozen.id)!;
+    await act(() => citation.click());
+    expect(document.getElementById('source-' + frozen.id)?.querySelector('mark')?.textContent).toContain('frozen so hard');
+    expect(document.getElementById('source-' + uncited.id)).toBeNull();
   });
 });
 
@@ -550,11 +514,4 @@ it('distinguishes exact lookups from questions about a citation', () => {
     expect(isCitationLookup(value)).toBe(true);
   }
   expect(isCitationLookup('What does § 27-2029 require?')).toBe(false);
-});
-
-it('distinguishes download, cache loading, GPU preparation, and indeterminate startup', () => {
-  expect(describeProgress().fraction).toBeUndefined();
-  expect(describeProgress({ text: 'Start to fetch params', progress: 0, timeElapsed: 0 }).fraction).toBeUndefined();
-  expect(describeProgress({ text: 'Loading model from cache[1/10]: 60MB loaded.', progress: .25, timeElapsed: 1 })).toEqual({ stage: 'Loading cached model files', detail: '60 MB loaded', fraction: .25 });
-  expect(describeProgress({ text: 'Loading GPU shader modules[2/8]:', progress: .25, timeElapsed: 2 }).stage).toBe('Preparing your GPU');
 });

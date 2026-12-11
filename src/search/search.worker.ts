@@ -1,7 +1,7 @@
 import { LegalSearch, searchLanguage, type RankedPassage } from './retrieval';
 import { LegalCatalog } from './catalog';
 import { parseCitationLookup } from './citations';
-import { assessEvidence } from './evidence';
+import { assessVerifiedEvidence } from './evidence';
 import type { AnswerDisposition, CatalogRecord, CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
 
 const scope = self as DedicatedWorkerGlobalScope;
@@ -129,7 +129,7 @@ async function search(id: number, query: string, saveData = false, followUpSourc
 
     async function publish(hits: RankedPassage[], mode: 'hybrid' | 'keyword' | 'exact', notice?: string, dataSaver = false) {
       const ranked = hits.map(hit => hit.passage);
-      const assessment = assessEvidence(query, hits, corpusPassages, followUpSourceIds);
+      const assessment = assessVerifiedEvidence(query, hits, corpusPassages, followUpSourceIds);
       const { evidence, related, plan } = assessment;
       const explicitAbstention = plan?.kind === 'abstain';
       const citationOnly = explicitAbstention && plan.allowCitationLink;
@@ -139,7 +139,7 @@ async function search(id: number, query: string, saveData = false, followUpSourc
       const references = mode === 'exact' || citationOnly ? catalog?.exact(query, explicitAbstention ? undefined : shown) : catalog?.titles(query, ranked);
       const clarify = mode === 'exact' && !explicitAbstention && references?.length
         ? { kind: 'clarify' as const, question: 'More than one law uses this citation. Which book or Rules title did you mean?' }
-        : plan?.kind === 'clarify' && evidence ? plan : undefined;
+        : plan?.kind === 'clarify' && evidence ? { kind: 'clarify' as const, question: plan.question } : undefined;
       const canAnswer = eligible && !clarify;
       const disposition: AnswerDisposition = clarify ?? { kind: canAnswer ? 'answer' : evidence ? 'partial' : 'insufficient' };
       if (id === latestSearch) post({ type: 'results', id, hits: explicitAbstention ? [] : hits, done: true, mode: citationOnly ? 'exact' : mode,

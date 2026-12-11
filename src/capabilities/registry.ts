@@ -1,0 +1,235 @@
+import benchmarkQuestions from 'virtual:benchmark-questions';
+import { findAddressSpan } from '../addresses/address-span';
+import type { MapLocation } from '../addresses/types';
+import { reviewedRule } from '../ai/reviewed-rules';
+import { statutoryTopic } from '../ai/statutory-answers';
+import { isBoardStatQuestion } from '../boardstat/query';
+import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
+import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
+import { parseCitationLookup } from '../search/citations';
+
+export type LawCapabilityId = 'law.search' | 'law.rule_summary';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records';
+type BoardStatCapabilityId = 'boardstat.monthly_requests';
+export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId;
+export type MapArea = 'neighborhood' | 'boundaries';
+export type SearchArea = 'laws' | MapArea;
+
+type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
+type MapInvocation = { id: MapCapabilityId; parameters: { question: string; location?: MapLocation } };
+type BoardStatInvocation = { id: BoardStatCapabilityId; parameters: { question: string } };
+export type CapabilityInvocation = LawInvocation | MapInvocation | BoardStatInvocation;
+export type CapabilitySelection = { kind: 'ready'; invocation: CapabilityInvocation }
+  | { kind: 'choose'; prompt: string; choices: MapInvocation[] }
+  | { kind: 'missing'; invocation: MapInvocation; prompt: string }
+  | { kind: 'invalid' };
+
+type Executors = {
+  law: (question: string, id: LawCapabilityId) => void;
+  map: (area: MapArea, question: string, location?: MapLocation) => void;
+  boardstat: (question: string) => void;
+};
+
+export type CapabilityExample = { label: string; invocation: CapabilityInvocation };
+type QuestionExample = CapabilityExample & { id: string; question: string };
+type DataSource = { label: string; url: string };
+type Capability = {
+  id: CapabilityId;
+  area: SearchArea | 'boardstat';
+  label: string;
+  readiness: 'available';
+  coverage: string;
+  currency: DataSource;
+  sources: readonly DataSource[];
+  requiredFacts: readonly { fact: string; prompt: string }[];
+  resultKinds: readonly string[];
+  templates: readonly CapabilityExample[];
+  alternatePhrasings: readonly string[];
+  execute: (question: string, executors: Executors, location?: MapLocation) => void;
+};
+
+export function lawInvocation(id: LawCapabilityId, question: string): LawInvocation {
+  return { id, parameters: { question } };
+}
+
+function mapCapabilityId(area: MapArea): MapCapabilityId {
+  return area === 'boundaries' ? 'geography.districts' : 'neighborhood.records';
+}
+
+export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
+  return { id: mapCapabilityId(area),
+    parameters: { question, ...(location ? { location } : {}) } };
+}
+
+function boardStatInvocation(question: string): BoardStatInvocation {
+  return { id: 'boardstat.monthly_requests', parameters: { question } };
+}
+
+function questionExample(id: string, question: string, capability: LawCapabilityId = 'law.search'): QuestionExample {
+  return { id, label: question, question, invocation: lawInvocation(capability, question) };
+}
+
+const featured = ['Q14', 'Q15', 'Q10'];
+const benchmark = [
+  ...featured.flatMap(id => benchmarkQuestions.filter(question => question.id === id)),
+  ...benchmarkQuestions.filter(question => !featured.includes(question.id)),
+].map(({ id, question }) => questionExample(id, question));
+
+const boardStatQuestion = 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?';
+const boardStatExample: QuestionExample = { id: 'boardstat', label: boardStatQuestion, question: boardStatQuestion,
+  invocation: boardStatInvocation(boardStatQuestion) };
+
+const everyday = [
+  'Q14',
+  questionExample('dogs', 'When are dogs allowed off leash in NYC parks?', 'law.rule_summary'),
+  boardStatExample,
+  'Q15',
+  questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
+  questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
+  questionExample('hot-water', 'How hot does the water in my apartment have to be?'),
+  'Q13',
+  questionExample('bedbugs', 'Does my landlord have to disclose past bedbugs when I sign a new lease?', 'law.rule_summary'),
+  'Q10',
+  questionExample('vending', 'Do I need a license to sell goods on the sidewalk?'),
+  questionExample('camping', 'Can I camp in an NYC park without a permit?'),
+  questionExample('landlord-entry', 'Can my landlord enter my apartment to make legally required repairs?'),
+].flatMap(entry => {
+  if (typeof entry !== 'string') return [entry];
+  const selected = benchmark.find(row => row.id === entry);
+  if (!selected) return [];
+  return entry === 'Q10' ? [questionExample(selected.id, selected.question, 'law.rule_summary')] : [selected];
+});
+
+export const questionCollections = { everyday, benchmark };
+const benchmarkIds = new Set(benchmark.map(({ id }) => id));
+
+const lawData = {
+  coverage: 'Selected sections of the NYC Charter, Administrative Code, and Rules of the City of New York.',
+  currency: { label: 'Local legal snapshot manifest', url: '/data/manifest.json' },
+  sources: [{ label: 'Legal publishers and provenance', url: '/data/BETANYC-DATA-SOURCES.json' }],
+} satisfies Pick<Capability, 'coverage' | 'currency' | 'sources'>;
+const districtPrompt = 'Which NYC address or district would you like to map?';
+const neighborhoodPrompt = 'What NYC street address or covered community district should I look around?';
+
+export const capabilities = {
+  'law.search': {
+    id: 'law.search', area: 'laws', label: 'Find legal sources', readiness: 'available', ...lawData,
+    requiredFacts: [{ fact: 'A legal topic or citation', prompt: 'What NYC law or citation would you like to find?' }],
+    resultKinds: ['citation', 'location', 'sources', 'answer', 'clarify', 'unsupported', 'error'],
+    templates: [...everyday.filter(({ id, invocation }) => invocation.id === 'law.search' && !benchmarkIds.has(id)), ...benchmark],
+    alternatePhrasings: ['NYC Administrative Code § 27-2029', 'Find the Open Data Law in the NYC Administrative Code'],
+    execute: (question, executors) => executors.law(question, 'law.search'),
+  },
+  'law.rule_summary': {
+    id: 'law.rule_summary', area: 'laws', label: 'Rule summary', readiness: 'available', ...lawData,
+    coverage: 'Reviewed rule summaries and clarifications supported by the local legal snapshot.',
+    requiredFacts: [{ fact: 'The facts the cited rule requires', prompt: 'A verified follow-up asks for the specific fact that changes the result.' }],
+    resultKinds: ['answer', 'clarify', 'sources', 'unsupported', 'error'],
+    templates: everyday.filter(({ invocation }) => invocation.id === 'law.rule_summary'),
+    alternatePhrasings: ['Can I let my dog off the leash in NYC parks?', 'How warm must my NYC apartment be overnight?'],
+    execute: (question, executors) => executors.law(question, 'law.rule_summary'),
+  },
+  'geography.districts': {
+    id: 'geography.districts', area: 'boundaries', label: 'District maps', readiness: 'available',
+    coverage: 'NYC citywide borough, community board, council, police precinct and school district boundaries.',
+    currency: { label: 'Boundary snapshot provenance', url: '/boundaries/PROVENANCE.json' },
+    sources: [{ label: 'NYC Planning district data', url: 'https://www.nyc.gov/site/planning/data-maps/open-data.page' }],
+    requiredFacts: [{ fact: 'An address, district name or number, or a map layer', prompt: districtPrompt }],
+    resultKinds: ['address', 'region', 'overview', 'ambiguous', 'unmatched', 'error'],
+    templates: boundaryExamples.map(({ label, query }) => ({ label, invocation: mapInvocation('boundaries', query) })),
+    alternatePhrasings: ['What City Council district is 375 Greenwich St in?', 'Map Brooklyn Community District 4'],
+    execute: (question, executors, location) => executors.map('boundaries', question, location),
+  },
+  'neighborhood.records': {
+    id: 'neighborhood.records', area: 'neighborhood', label: 'Nearby public records', readiness: 'available',
+    coverage: 'SLAM liquor, cannabis, outdoor dining and street-event records in six community districts.',
+    currency: { label: 'SLAM snapshot provenance', url: '/neighborhood/SLAM-PROVENANCE.json' },
+    sources: [{ label: 'Street License and Activity Map', url: 'https://slam.beta.nyc/' }],
+    requiredFacts: [{ fact: 'An address or covered community district', prompt: neighborhoodPrompt }],
+    resultKinds: ['address', 'district', 'ambiguous', 'outside', 'uncertain', 'empty', 'unmatched', 'error'],
+    templates: neighborhoodExamples.map(({ label, query }) => ({ label, invocation: mapInvocation('neighborhood', query) })),
+    alternatePhrasings: ['Show pending liquor applications near 375 Greenwich St', 'What permits are around 375 Greenwich St?'],
+    execute: (question, executors, location) => executors.map('neighborhood', question, location),
+  },
+  'boardstat.monthly_requests': {
+    id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
+    coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
+    currency: { label: 'BoardStat snapshot', url: '/boardstat/monthly-311.json' },
+    sources: [{ label: 'BetaNYC BoardStat', url: 'https://www.beta.nyc/boardstat/' },
+      { label: 'NYC Open Data', url: 'https://data.cityofnewyork.us/d/erm2-nwe9' }],
+    requiredFacts: [{ fact: 'Community district', prompt: 'Which NYC community district? Include the borough and district number.' },
+      { fact: 'Completed calendar month', prompt: 'Which month and year should I check?' }],
+    resultKinds: ['count', 'clarify', 'unavailable', 'unsupported', 'error'],
+    templates: [boardStatExample],
+    alternatePhrasings: ['Count 311 service requests in Queens Community Board 2 in 2026-10.'],
+    execute: (question, executors) => executors.boardstat(question),
+  },
+} satisfies Record<CapabilityId, Capability>;
+
+export function mapCapabilityExamples(area: MapArea): readonly CapabilityExample[] {
+  return capabilities[mapCapabilityId(area)].templates;
+}
+
+const explicitLegalSource = /\b(?:(?:nyc|city|the) charter(?!\s+(?:st(?:reet)?|av(?:e(?:nue)?)?|pl(?:ace)?|way|r(?:oa)?d))|charter\s+section|administrative code|rules of the city of new york|rcny|legal text|find (?:the )?law)\b/i;
+const locationReference = /\b(?:near me|nearby|(?:my|this|the same|same) (?:address|location|block)|where I live|around me)\b/i;
+const recordRequestWithoutPlace = /^(?:(?:please )?(?:find|show|search for|list)\s+(?:(?:me|the)\s+)?)?(?:nearby (?:public )?records|(?:liquor|cannabis|outdoor dining|street[- ]event) (?:licenses?|permits?|applications?|records?))\s*[.!?]*$/i;
+const bareCoordinate = /^\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\s*[?!.]*$/;
+const namedCommunityDistrict = /\b(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)\s+(?:community\s+(?:district|board)|district|cd|cb)\s*#?\s*\d{1,2}\b/i;
+const bareBorough = /^(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)\s*[?!.]*$/i;
+const streetNumberLead = /^\d+[a-z]?(?:[-–]\d+[a-z]?)?\s/i;
+const questionJoin = /\b(?:and|or)\s+(?=(?:which|what|where|show|list|find|map)\b)/i;
+
+export function resolveCapability(input: string, options: {
+  area: SearchArea;
+  hasAddressFragment?: boolean;
+  location?: MapLocation;
+}): CapabilitySelection {
+  const question = input.trim();
+  if (!question || question.length > 500) return { kind: 'invalid' };
+  if (parseCitationLookup(question) || explicitLegalSource.test(question)) {
+    return { kind: 'ready', invocation: lawInvocation('law.search', question) };
+  }
+  if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
+  if (statutoryTopic(question) || reviewedRule(question, [])) {
+    return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
+  }
+
+  const { area, hasAddressFragment, location } = options;
+  const address = hasAddressFragment || Boolean(findAddressSpan(question, question.length, true));
+  const referencesPlace = !location && !address && !namedCommunityDistrict.test(question) && locationReference.test(question);
+  const phrases = question.split(questionJoin);
+  const placeCue = address || referencesPlace || Boolean(location);
+  const district = phrases.some(phrase => isBoundaryQuestion(phrase, placeCue))
+    || bareCoordinate.test(question) || (area === 'boundaries' && bareBorough.test(question));
+  const records = phrases.some(phrase => isNeighborhoodQuestion(phrase.replace(/\bnearby\b/gi, 'near'), placeCue)
+    || recordRequestWithoutPlace.test(phrase.trim()));
+  const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
+  if (district && records && area === 'laws') {
+    return { kind: 'choose', prompt: 'Do you want the district map or nearby public records?',
+      choices: [mapInvocation('boundaries', question, location), mapInvocation('neighborhood', question, location)] };
+  }
+  const prefersDistrictMap = area === 'boundaries' && (district || suppliedAddress);
+  const mapArea = (district && !records) || prefersDistrictMap ? 'boundaries'
+    : records || (suppliedAddress && area === 'neighborhood') ? 'neighborhood' : undefined;
+  if (mapArea) {
+    const invocation = mapInvocation(mapArea, question, location);
+    if (referencesPlace || (mapArea === 'neighborhood' && !location && !address && recordRequestWithoutPlace.test(question))) {
+      return { kind: 'missing', invocation, prompt: capabilities[invocation.id].requiredFacts[0].prompt };
+    }
+    return { kind: 'ready', invocation };
+  }
+  return { kind: 'ready', invocation: lawInvocation('law.search', question) };
+}
+
+export function executeCapability({ id, parameters }: CapabilityInvocation, executors: Executors) {
+  const question = parameters.question.trim();
+  if (!question || question.length > 500) return false;
+  const location = 'location' in parameters ? parameters.location : undefined;
+  if (location) {
+    const [longitude, latitude] = location.point;
+    if (!location.label.trim() || !Number.isFinite(longitude) || !Number.isFinite(latitude)
+      || Math.abs(longitude) > 180 || Math.abs(latitude) > 90) return false;
+  }
+  capabilities[id].execute(question, executors, location);
+  return true;
+}

@@ -3,7 +3,7 @@ import { outsideLocationMention } from '../addresses/jurisdiction';
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundarySnapshot } from '../boundaries/types';
-import { activityCategories, type ActivityCategory, type ActivityDistrict, type ActivityRecord, type FoundActivity, type LocationChoice, type NeighborhoodResult, type NeighborhoodSnapshot } from './types';
+import { activityCategories, type ActivityCategory, type ActivityDistrict, type ActivityRecord, type FoundActivity, type LocationChoice, type NeighborhoodFilters, type NeighborhoodRequestFilters, type NeighborhoodResult, type NeighborhoodSnapshot } from './types';
 
 const radiusMeters = 305;
 const resultLimit = 6;
@@ -117,15 +117,44 @@ function districtChoice(district: ActivityDistrict): LocationChoice {
   return { label: district.name, query: district.name };
 }
 
-function recordsAt(question: string, districts: ActivityDistrict[], home: ActivityDistrict, snapshotDate: string, selected: ActivityCategory[], point?: NonNullable<ActivityRecord['point']>) {
-  const results = new Map<string, FoundActivity>();
+function resolveFilters(question: string, request?: NeighborhoodRequestFilters): NeighborhoodFilters {
+  const selected = activityCategories.filter(category => categories[category].test(question));
   const pendingLiquor = /\b(?:pending|applications?)\b/i.test(question);
   const activeLiquor = /\b(?:active|issued)\b/i.test(question);
+  const inherited = request?.inherited;
+  const year = request?.year;
+  const period = year && Number.isInteger(year) && year >= 1900 && year < 9999
+    ? { year, start: `${year}-01-01`, endExclusive: `${year + 1}-01-01`, origin: 'selected' as const }
+    : inherited?.period ? { ...inherited.period, origin: 'inherited' as const } : undefined;
+  return {
+    categories: selected.length ? { value: selected, origin: 'selected' }
+      : inherited?.categories.origin && inherited.categories.origin !== 'default' ? { value: inherited.categories.value, origin: 'inherited' }
+        : { value: [...activityCategories], origin: 'default' },
+    liquor: pendingLiquor || activeLiquor ? { value: pendingLiquor && activeLiquor ? 'all' : pendingLiquor ? 'pending' : 'active', origin: 'selected' }
+      : inherited?.liquor.origin && inherited.liquor.origin !== 'default' ? { value: inherited.liquor.value, origin: 'inherited' }
+        : { value: 'all', origin: 'default' },
+    ...(period ? { period } : {}),
+  };
+}
+
+function matchesFilters(record: ActivityRecord, filters: NeighborhoodFilters) {
+  if (!filters.categories.value.includes(record.category)) return false;
+  const liquor = filters.liquor.value;
+  if (record.category === 'liquor' && liquor !== 'all'
+    && record.id.startsWith('liquor_pending:') !== (liquor === 'pending')) return false;
+  const period = filters.period;
+  if (!period) return true;
+  // Expiration-only rows and undated registrations cannot show activity during a past period.
+  if (!record.date || !/^(?:Received|Issued|Starts)$/.test(record.dateLabel ?? '')) return false;
+  const day = record.date.slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= period.start && day < period.endExclusive;
+}
+
+function recordsAt(districts: ActivityDistrict[], home: ActivityDistrict, snapshotDate: string, filters: NeighborhoodFilters, point?: NonNullable<ActivityRecord['point']>) {
+  const results = new Map<string, FoundActivity>();
   for (const district of point ? districts : [home]) {
     for (const record of district.records) {
-      if (!selected.includes(record.category) || results.has(record.id)) continue;
-      if (record.category === 'liquor' && pendingLiquor !== activeLiquor
-        && record.id.startsWith('liquor_pending:') !== pendingLiquor) continue;
+      if (results.has(record.id) || !matchesFilters(record, filters)) continue;
       if (point && record.category !== 'events') {
         if (!isMapped(record)) continue;
         const meters = distance(record.point, point);
@@ -136,7 +165,7 @@ function recordsAt(question: string, districts: ActivityDistrict[], home: Activi
     }
   }
   const counts: Partial<Record<ActivityCategory, number>> = {};
-  const records = selected.flatMap(category => {
+  const records = filters.categories.value.flatMap(category => {
     const group = [...results.values()].filter(record => record.category === category);
     counts[category] = group.length;
     group.sort((a, b) => {
@@ -155,10 +184,11 @@ function recordsAt(question: string, districts: ActivityDistrict[], home: Activi
 }
 
 export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnapshot,
-  confirmed?: { address: MapLocation; boundaries: BoundarySnapshot }): NeighborhoodResult {
-  const selected = activityCategories.filter(category => categories[category].test(question));
-  const requested = selected.length ? selected : [...activityCategories];
-  const base = { snapshotDate: snapshot.snapshotDate, categories: requested };
+  confirmed?: { address: MapLocation; boundaries: BoundarySnapshot }, request?: NeighborhoodRequestFilters): NeighborhoodResult {
+  const filters = resolveFilters(question, request);
+  const history = filters.period ? (snapshot.districts.some(district => district.records.some(record => matchesFilters(record, filters)))
+    ? 'dated-records' as const : 'unavailable' as const) : undefined;
+  const base = { snapshotDate: snapshot.snapshotDate, categories: filters.categories.value, filters, history };
   const noMatch = (districts: ActivityDistrict[]): NeighborhoodResult => ({ ...base, kind: 'unmatched',
     title: 'No matching address or district', records: [], total: 0, choices: districts.map(districtChoice) });
   if (outsideNeighborhoodJurisdiction(question)) return noMatch(snapshot.districts);
@@ -169,7 +199,7 @@ export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnaps
       ...base, kind: location ? 'address' : 'district', title: location?.label ?? home.name,
       district: { id: home.id, name: home.name, url: home.url },
       ...(location ? { radiusMeters, center, location } : {}),
-      ...recordsAt(question, snapshot.districts, home, snapshot.snapshotDate.slice(0, 10), requested, center),
+      ...recordsAt(snapshot.districts, home, snapshot.snapshotDate.slice(0, 10), filters, center),
     };
   };
   if (confirmed) {
@@ -187,16 +217,16 @@ export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnaps
   }
 
   const districtMatch = districtPattern.exec(question);
-  const district = districtMatch && snapshot.districts.find(item => item.borough.toLowerCase() === districtMatch[1].toLowerCase()
-    && item.number === Number(districtMatch[2]));
-  if (districtMatch && !district) return noMatch(snapshot.districts);
+  const district = districtMatch ? snapshot.districts.find(item => item.borough.toLowerCase() === districtMatch[1].toLowerCase()
+    && item.number === Number(districtMatch[2])) : snapshot.districts.find(item => item.id === request?.districtId);
+  if ((districtMatch || request?.districtId) && !district) return noMatch(snapshot.districts);
   const addresses = addressChoices(question, district ? [district] : snapshot.districts);
   if (addresses.length > 1) {
     const labels: Record<ActivityCategory, string> = { liquor: 'liquor', cannabis: 'cannabis', dining: 'outdoor dining', events: 'street events' };
-    const categoryLabel = selected.length ? `${selected.map(category => labels[category]).join(' and ')} near ` : '';
+    const categoryLabel = filters.categories.origin === 'selected' ? `${filters.categories.value.map(category => labels[category]).join(' and ')} near ` : '';
     const chosen = new Map(addresses.map(({ label, district: item, record }) => {
       const zip = record.zip ? ` ${record.zip.slice(0, 5)}` : '';
-      const query = `${categoryLabel}${label}, ${item.name}${zip}`;
+      const query = `${categoryLabel}${label}, ${item.name}${zip}${request?.year ? ' last year' : ''}`;
       return [query, { label: `${label}, ${item.name}${zip}`, query }];
     }));
     return { ...base, kind: 'ambiguous', title: 'Which address did you mean?', records: [], total: 0,

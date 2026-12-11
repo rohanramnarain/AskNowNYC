@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
 import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
-import type { ActivityCategory, FoundActivity, NeighborhoodResult, NeighborhoodRun } from './types';
+import type { ActivityCategory, FoundActivity, NeighborhoodFilters, NeighborhoodResult, NeighborhoodRun } from './types';
 import './neighborhood.css';
 
 const categories = {
@@ -60,12 +60,17 @@ function ActivityCard({ record }: { record: FoundActivity }) {
   </li>;
 }
 
-function ActivityResults({ result, onSelect, onDistrictMap }: {
+function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
   result: NeighborhoodResult;
   onSelect: (query: string) => void;
   onDistrictMap: (location: MapLocation) => void;
+  onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
 }) {
   const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
+  function chooseFilter(category: ActivityCategory | 'all') {
+    setFilter(category);
+    onFilter?.(category, result.filters);
+  }
   const location = result.location;
   const typeList = result.categories.filter(category => result.records.some(record => record.category === category));
   const records = filter === 'all' ? result.records : result.records.filter(record => record.category === filter);
@@ -75,6 +80,7 @@ function ActivityResults({ result, onSelect, onDistrictMap }: {
   const radius = result.radiusMeters !== undefined && filter !== 'events' && result.categories.some(category => category !== 'events')
     ? formatDistance(result.radiusMeters) : undefined;
   const districtUrl = result.district && safeSourceUrl(result.district.url);
+  const year = result.filters?.period?.year;
   if (result.kind === 'ambiguous' || result.kind === 'unmatched') return <>
     <p className="neighborhood-notice" role="status">{result.kind === 'ambiguous'
       ? 'Which location did you mean?' : 'I couldn’t match that location in this snapshot. Try a full street address with its borough or a covered community district.'}</p>
@@ -97,10 +103,13 @@ function ActivityResults({ result, onSelect, onDistrictMap }: {
     {location && <button type="button" className="map-result-action" onClick={() => onDistrictMap(location)}>
       <MapPinned size={16} aria-hidden="true" /> See district map
     </button>}
+    {year && !result.coverage && result.history === 'dated-records' && <p className="neighborhood-scope">
+      Showing {year} start, receipt, and issue dates available in this snapshot. Historical coverage is incomplete.
+    </p>}
     {typeList.length > 1 && <div className="neighborhood-filters" role="group" aria-label="Filter public records">
-      <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All records</button>
+      <button type="button" aria-pressed={filter === 'all'} onClick={() => chooseFilter('all')}>All records</button>
       {typeList.map(category => <button key={category} type="button" aria-pressed={filter === category}
-        onClick={() => setFilter(category)}>{categories[category].label}</button>)}
+        onClick={() => chooseFilter(category)}>{categories[category].label}</button>)}
     </div>}
     {showsDistrictEvents && <p className="neighborhood-scope">Street events are listed for the whole district. SLAM does not publish coordinates for those events.</p>}
     {records.length ? <>
@@ -117,7 +126,10 @@ function ActivityResults({ result, onSelect, onDistrictMap }: {
       ? 'Address found. The SLAM records snapshot covers six community districts and doesn’t include this location.'
       : result.coverage === 'uncertain'
         ? 'Address found. The district boundary is too close to verify SLAM coverage here.'
-        : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
+        : result.history === 'unavailable'
+          ? `Historical coverage is unavailable for ${year} and these record types.`
+          : year ? `No matching dated records for ${year} in this area of the snapshot.`
+            : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
     <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />
   </>;
 }
@@ -139,9 +151,10 @@ interface NeighborhoodResultsProps {
   onRetry: () => void;
   onSelect: (query: string) => void;
   onDistrictMap: (location: MapLocation) => void;
+  onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
 }
 
-export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onDistrictMap }: NeighborhoodResultsProps) {
+export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onDistrictMap, onFilter }: NeighborhoodResultsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   useLayoutEffect(() => {
@@ -166,7 +179,7 @@ export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onD
       <p role="alert">{run.message}</p>
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
     </div>}
-    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap} />}
+    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap} onFilter={onFilter} />}
     <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
   </section>;
 }

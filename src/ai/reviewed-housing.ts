@@ -1,5 +1,5 @@
 import { containsModelInstruction, type EvidencePassage } from './grounding';
-import type { LocalReply } from './protocol';
+import type { ReviewedReply } from './reviewed-evidence';
 import { findReviewedExcerpt, reviewedAnswer, reviewedClarification, reviewedInsufficient } from './reviewed-evidence';
 
 const vacancyNotice = /^a\. For housing accommodations subject to this code, an owner shall furnish to each tenant signing a vacancy lease, a notice in a form promulgated or approved by the state division of housing and community renewal that sets forth the property's bedbug infestation history for the previous year regarding the premises rented by the tenant and the building in which the premises are located\./;
@@ -19,7 +19,7 @@ const uncertain = /\b(?:not sure|unsure|maybe|might|possibly|(?:don'?t|doesn'?t|
 const knowledgeGiven = /(?:^|[.!?,]\s+|\band\s+)(?:the |my )?(?:owner|landlord|agent) knew (?:from day one|from the start|within the first three months)\b/;
 const noEnforcement = /\b(?:the |my )?(?:owner|landlord) (?:(?:hasn't|has not|didn't|did not|never) (?:started|start|filed|file|brought|bring|commenced|commence) (?:a |an |any |the )?(?:court )?(?:case|action|proceeding|lawsuit)|took no legal action)\b/;
 
-function bedbugNotice(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply {
+function bedbugNotice(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply {
   const excerpt = findReviewedExcerpt(passages, '§ 27-2018.1', vacancyNotice);
   if (!excerpt || (detail && uncertain.test(detail))) return reviewedInsufficient;
   const facts = detail === undefined ? query.split(/[.!?]/).map(part => part.trim()) : [detail.trim().replace(/[.!]$/, '')];
@@ -35,7 +35,7 @@ function bedbugNotice(query: string, detail: string | undefined, passages: reado
   return detail ? reviewedInsufficient : reviewedClarification(excerpt, 'each tenant signing a vacancy lease', leaseTypeQuestion);
 }
 
-function petWaiver(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply {
+function petWaiver(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply {
   const excerpt = findReviewedExcerpt(passages, '§ 27-2009.1', petWaiverRule);
   if (!excerpt || (detail && uncertain.test(detail))) return reviewedInsufficient;
   if (/\b(?:nycha|(?:new york city )?housing authority)\b/.test(query)) {
@@ -78,7 +78,7 @@ function petWaiver(query: string, detail: string | undefined, passages: readonly
   };
 }
 
-function mailService(query: string, passages: readonly EvidencePassage[]): LocalReply {
+function mailService(query: string, passages: readonly EvidencePassage[]): ReviewedReply {
   const excerpt = findReviewedExcerpt(passages, '§ 27-2047', mailAlternatives);
   if (!excerpt) return reviewedInsufficient;
   const promptlyDistributed = /\b(?:promptly|prompt distribution|right away|without delay)\b/.test(query);
@@ -109,7 +109,7 @@ function occupiedDwellingUnits(fact: string, isReply: boolean) {
   if (allOccupied[2] === undefined || wholeCount(allOccupied[2]) === count) return count;
 }
 
-function refuseCompactor(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): LocalReply {
+function refuseCompactor(query: string, detail: string | undefined, passages: readonly EvidencePassage[]): ReviewedReply {
   const excerpt = findReviewedExcerpt(passages, '§ 16-120.2', compactorRule);
   const years = [...query.matchAll(/\b(?:built|erected|constructed) in (\d{4})\b/g)];
   const postCutoff = (years.length === 1 && Number(years[0][1]) > 1968)
@@ -135,7 +135,7 @@ function refuseCompactor(query: string, detail: string | undefined, passages: re
   return reviewedAnswer(excerpt, `Yes under this provision. ${scope} The ${count} occupied units meet that threshold, so the building must have a refuse compacting system that complies with applicable laws and rules.`);
 }
 
-export function reviewedHousing(question: string, passages: readonly EvidencePassage[]): LocalReply | undefined {
+export function reviewedHousing(question: string, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   const [query, detail, extra] = question.toLowerCase().replace(/[’‘]/g, "'").trim().split(/\r?\n/);
   const bedbugs = /\bbed[ -]?bugs?\b/.test(query) && /\bleases?\b/.test(query)
     && /\b(?:notice|histor(?:y|ies)|disclos(?:e|ure)|report)\b/.test(query);

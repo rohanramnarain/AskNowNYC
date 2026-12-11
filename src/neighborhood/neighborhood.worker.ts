@@ -1,7 +1,7 @@
 import type { MapLocation } from '../addresses/types';
 import type { BoundarySnapshot } from '../boundaries/types';
 import { lookupNeighborhood } from './lookup';
-import type { NeighborhoodSnapshot } from './types';
+import type { NeighborhoodRequestFilters, NeighborhoodSnapshot } from './types';
 
 let snapshot: Promise<NeighborhoodSnapshot> | undefined;
 let boundarySnapshot: Promise<BoundarySnapshot> | undefined;
@@ -36,12 +36,12 @@ function loadBoundaries() {
   return boundarySnapshot;
 }
 
-self.addEventListener('message', async ({ data }: MessageEvent<{ id: number; question: string; address?: MapLocation }>) => {
-  const { id, question, address } = data;
+self.addEventListener('message', async ({ data }: MessageEvent<{ id: number; question: string; address?: MapLocation; filters?: NeighborhoodRequestFilters }>) => {
+  const { id, question, address, filters } = data;
   try {
     const [activity, boundaries] = await Promise.all([loadSnapshot(), address ? loadBoundaries() : undefined]);
     const confirmed = address && boundaries ? { address, boundaries } : undefined;
-    self.postMessage({ id, result: lookupNeighborhood(question, activity, confirmed) });
+    self.postMessage({ id, result: lookupNeighborhood(question, activity, confirmed, filters) });
   } catch {
     self.postMessage({ id, error: 'The neighborhood snapshot couldn’t load. Try again in a moment.' });
   }

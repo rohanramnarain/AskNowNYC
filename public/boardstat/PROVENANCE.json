@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "version": "61c4f619b03f360a",
+  "attribution": "BoardStat by BetaNYC (https://www.beta.nyc/boardstat/), built from NYC Open Data. Data available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "licenseNotice": "LICENSE.txt",
+  "derivation": "A monthly community-district count series aggregated from BoardStat. The aggregate snapshot is offered under the same ODbL 1.0.",
+  "definition": "Sum n across every request type for geo_kind cd and the same geo_id and year_month. BoardStat derives year_month from the 311 request created date in NYC local time. Counts measure requests assigned to one of the included districts.",
+  "excluded": "Records BoardStat could not assign to a district, the Joint Interest Areas listed below, and months not fully elapsed in the observed source data are outside this snapshot. The count is of service requests reported to 311. It does not estimate the number of separate underlying problems.",
+  "missing": "A null count means there was no verified row for this district and month. A zero value must be explicitly recorded by the source.",
+  "sourceGeneratedAt": "2026-12-11T10:40:38Z",
+  "sourceUpdatedAt": "2026-12-11T02:32:28+00:00",
+  "sourceRequestWindow": {
+    "first": "2020-01-01 00:00:00",
+    "last": "2026-12-09 02:06:32",
+    "zone": "America/New_York"
+  },
+  "sources": {
+    "manifest.json": {
+      "url": "https://www.beta.nyc/boardstat/data/manifest.json",
+      "bytes": 43004,
+      "sha256": "0dbadb471b08b778bd60acc68ab6613a98e150298e2e4f777282801b52ef12c6"
+    },
+    "month_type.parquet": {
+      "url": "https://www.beta.nyc/boardstat/data/agg/month_type.parquet",
+      "bytes": 1606526,
+      "sha256": "56f39b53988996d2c650d2fb37a2b15b961813f57f9b79fd446722c2dc91ba4e"
+    },
+    "LICENSE.txt": {
+      "url": "https://www.beta.nyc/boardstat/data/LICENSE.txt",
+      "bytes": 2610,
+      "sha256": "82fdd1c08b93ef86312d50412ab04de10b5181c7bcbd4230275f4edbe79a4daf"
+    }
+  },
+  "boundaryCrosswalk": {
+    "source": "https://data.cityofnewyork.us/d/5crt-au7u",
+    "sourceId": "5crt-au7u",
+    "version": "26c",
+    "localAsset": "boundaries/districts.json",
+    "localSha256": "f613669a8bdd69b382e9ed691a8d492ef90645951cc71b08b8bf731331a7a9ca",
+    "matched": 59,
+    "jointInterestAreasExcluded": [
+      "164",
+      "226",
+      "227",
+      "228",
+      "355",
+      "356",
+      "480",
+      "481",
+      "482",
+      "483",
+      "484",
+      "595"
+    ]
+  },
+  "coverage": {
+    "firstMonth": "2020-01",
+    "lastMonth": "2026-11",
+    "months": 83,
+    "districts": 59,
+    "missingCells": 0
+  },
+  "output": {
+    "path": "monthly-311.json",
+    "bytes": 29164,
+    "sha256": "a1188f8d88684b5dce478a4a7c84f56d1dd554fec0e2a122b97682b7e0b8b365"
+  }
+}

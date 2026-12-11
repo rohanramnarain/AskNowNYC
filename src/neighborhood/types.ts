@@ -3,6 +3,20 @@ import type { MapLocation } from '../addresses/types';
 export const activityCategories = ['liquor', 'cannabis', 'dining', 'events'] as const;
 export type ActivityCategory = typeof activityCategories[number];
 
+export type FilterOrigin = 'selected' | 'inherited' | 'default';
+
+export interface NeighborhoodFilters {
+  categories: { value: ActivityCategory[]; origin: FilterOrigin };
+  liquor: { value: 'all' | 'pending' | 'active'; origin: FilterOrigin };
+  period?: { year: number; start: string; endExclusive: string; origin: Exclude<FilterOrigin, 'default'> };
+}
+
+export interface NeighborhoodRequestFilters {
+  inherited?: NeighborhoodFilters;
+  year?: number;
+  districtId?: string;
+}
+
 export interface ActivityRecord {
   id: string;
   category: ActivityCategory;
@@ -47,6 +61,8 @@ export interface NeighborhoodResult {
   otherDistrict?: string;
   snapshotDate: string;
   categories: ActivityCategory[];
+  filters?: NeighborhoodFilters;
+  history?: 'dated-records' | 'unavailable';
   records: FoundActivity[];
   choices?: LocationChoice[];
   radiusMeters?: number;
