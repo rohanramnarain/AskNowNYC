@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, ThermometerSun, X } from 'lucide-react';
+import { Bike, BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, ThermometerSun, Utensils, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
 import { ConversationReply } from './ConversationReply';
@@ -22,6 +22,9 @@ import { capabilities, executeCapability, lawInvocation, mapCapabilityExamples, 
 import { CommunityBudgetReply } from './community-budget/CommunityBudgetReply';
 import type { CommunityBudgetContext } from './community-budget/types';
 import { useCommunityBudgetLookup } from './community-budget/useCommunityBudgetLookup';
+import { FoodReply } from './foodscape/FoodReply';
+import { wantsFoodSavedPlace } from './foodscape/query';
+import { useFoodLookup } from './foodscape/useFoodLookup';
 import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
 import { PlaceContextBar } from './locations/PlaceContextBar';
 import { usePlaceContext } from './locations/usePlaceContext';
@@ -47,6 +50,7 @@ export function App() {
   const boundaries = useBoundaryLookup();
   const urbanHeat = useUrbanHeatLookup();
   const bikeStat = useBikeStatLookup();
+  const food = useFoodLookup();
   const boardstat = useBoardStatLookup();
   const communityBudget = useCommunityBudgetLookup();
   const snapshotRun = communityBudget.run ?? boardstat.run;
@@ -136,6 +140,7 @@ export function App() {
     neighborhood.clear();
     urbanHeat.clear();
     bikeStat.clear();
+    food.clear();
   }
 
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
@@ -158,12 +163,15 @@ export function App() {
       const lastDistrict = bikeStat.run?.state === 'ready' && bikeStat.run.result.kind === 'district' ? bikeStat.run.result.region.id : undefined;
       const districtId = lastDistrict ?? place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
       bikeStat.search(query, { address, districtId });
+    } else if (area === 'foodscape') {
+      const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
+      food.search(query, address, districtId);
     } else {
       neighborhood.search(query, address, filters);
     }
   }
 
-  function showMapAt(area: Exclude<MapArea, 'bikestat'>, location: MapLocation) {
+  function showMapAt(area: 'boundaries' | 'neighborhood' | 'urban-heat', location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
       : area === 'urban-heat' ? `How does summer heat around ${location.label} compare with the rest of NYC?`
       : `What’s licensed or permitted near ${location.label}?`;
@@ -217,7 +225,7 @@ export function App() {
     const span = completed ?? (currentDraft ? addressAutocomplete.span : undefined) ?? findAddressSpan(draft, draft.length);
     if (confirmed || !span) {
       if (selected && !address) remember(selected, 'selected');
-      if (!confirmed && !filters?.districtId && area !== 'bikestat') clearPlace();
+      if (!confirmed && !filters?.districtId && area !== 'bikestat' && area !== 'foodscape') clearPlace();
       searchLocalMap(input, area, confirmed, filters);
       return;
     }
@@ -310,7 +318,7 @@ export function App() {
     setRun(undefined);
     clearSnapshotReplies();
     clearMapReplies();
-    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, snapshotRun?.question].includes(submitted)) {
+    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -321,7 +329,8 @@ export function App() {
   const incompatiblePlace = /\b(?:district|precinct|community board|cd|cb)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question)
     || hasOutsideNYCAddress(question);
   const heatAtSavedPlace = isOutdoorHeatQuestion(question) && /\b(?:my|this|that) (?:address|block)\b/i.test(question);
-  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace || wantsBikeSavedPlace(question))
+  const foodAtSavedPlace = wantsFoodSavedPlace(question, searchArea === 'foodscape');
+  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace || wantsBikeSavedPlace(question) || foodAtSavedPlace)
     ? place?.location : undefined;
   const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan), location: inheritedAddress });
   const bareArea = followUp.lastYear ? 'neighborhood' : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
@@ -348,21 +357,24 @@ export function App() {
   const isBoundaries = searchArea === 'boundaries';
   const isUrbanHeat = searchArea === 'urban-heat';
   const isBikeStat = searchArea === 'bikestat';
+  const isFood = searchArea === 'foodscape';
   const isMapSearch = searchArea !== 'laws';
-  const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : neighborhood.run;
+  const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : isFood ? food.run : neighborhood.run;
   const hasReply = Boolean(intent || run || mapRun || snapshotRun);
   const snapshotPending = snapshotRun?.outcome.kind === 'loading' && snapshotRun.question === question.trim();
   const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
-    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat) && !question.trim() ? searchArea : undefined;
-  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' || targetArea === 'urban-heat' || targetArea === 'bikestat' ? targetArea : undefined;
+    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat || isFood) && !question.trim() ? searchArea : undefined;
+  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' || targetArea === 'urban-heat' || targetArea === 'bikestat' || targetArea === 'foodscape' ? targetArea : undefined;
+  const isCivicToggle = targetArea === 'foodscape' || targetArea === 'bikestat';
   const showsMapControls = Boolean(submitArea);
   const buttonLabel = resolvingAddress ? 'Finding address…'
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'urban-heat' ? (buttonBusy ? 'Checking outdoor heat…' : 'Check outdoor heat')
     : submitArea === 'bikestat' ? (buttonBusy ? 'Checking BikeStat…' : 'Check BikeStat')
+    : submitArea === 'foodscape' ? (buttonBusy ? 'Checking food sites…' : 'Find food sites')
     : targetArea === 'boardstat' ? (buttonBusy ? 'Checking 311 data…' : 'Check 311 count')
     : targetArea === 'community-budget' ? (buttonBusy ? 'Checking budget…' : 'Check adopted budget')
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
@@ -370,6 +382,7 @@ export function App() {
   const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?'
     : isUrbanHeat ? 'How hot does it get in Oakland Gardens, Queens?'
     : isBikeStat ? 'How many e-bike summonses were reported in Brooklyn CD 4 in 2025?'
+    : isFood ? 'Which food pantries near 360 Adams St serve on Saturdays?'
     : 'What’s licensed near 375 Greenwich St, Manhattan?';
   const mapHelp = isBoundaries ? 'Search by district name, NYC address, or coordinates. The map runs on this device.'
     : 'Search City business and dining licenses at NYC addresses. SLAM adds records in six community districts.';
@@ -387,19 +400,22 @@ export function App() {
               <p className="hero-kicker"><LockKeyhole size={14} aria-hidden="true" /> No Data Centers Used in this Project</p>
               <h1 id="hero-title">Ask about <span>NYC</span></h1>
             </div>
-            <p className="hero-description">Look up city laws, see what’s licensed around your block, or explore outdoor heat, bike summonses, district maps, 311 counts, and community board budgets. Your searches stay in your browser.</p>
+            <p className="hero-description">Look up NYC laws, find food help, see what’s licensed around your block, or explore local maps and city data. Your searches stay in your browser.</p>
             <div className="hero-print" aria-hidden="true"><img src={cornerPrint} width={928} height={619} alt="" fetchPriority="high" /></div>
             <div className="composer">
               <form className="query" onSubmit={submit} aria-label={targetArea === 'community-budget' ? 'Search community board budgets'
                 : targetArea === 'boardstat' ? 'Search district 311 counts'
                 : targetArea === 'bikestat' ? 'Search BikeStat summonses'
+                : targetArea === 'foodscape' ? 'Search food help'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
                 <div className="query-area" role="group" aria-label="What to search">
-                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget' && targetArea !== 'urban-heat' && targetArea !== 'bikestat'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
-                  <button type="button" aria-pressed={isNeighborhood && targetArea !== 'bikestat'} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
-                  <button type="button" aria-pressed={isBoundaries && targetArea !== 'bikestat'} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
-                  <button type="button" aria-pressed={(isUrbanHeat && targetArea !== 'bikestat') || targetArea === 'urban-heat'} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
+                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget' && targetArea !== 'urban-heat' && !isCivicToggle} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
+                  <button type="button" aria-pressed={isNeighborhood && !isCivicToggle} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
+                  <button type="button" aria-pressed={isBoundaries && !isCivicToggle} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
+                  <button type="button" aria-pressed={(isUrbanHeat && !isCivicToggle) || targetArea === 'urban-heat'} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
+                  <button type="button" aria-pressed={targetArea === 'bikestat'} onClick={() => chooseSearchArea('bikestat')}><Bike size={16} aria-hidden="true" />BikeStat</button>
+                  <button type="button" aria-pressed={targetArea === 'foodscape'} onClick={() => chooseSearchArea('foodscape')}><Utensils size={16} aria-hidden="true" />Find food</button>
                 </div>
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
@@ -428,6 +444,7 @@ export function App() {
                 <p id="mode-help" className="mode-help">{targetArea === 'community-budget' ? 'Check the adopted budget for one NYC community board and fiscal year.'
                   : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
                   : targetArea === 'bikestat' ? 'Map reported bike summonses in one NYC community district for a calendar month or year.'
+                  : targetArea === 'foodscape' ? 'Look up food pantries and community kitchens by NYC address or community district. Add a weekday to check published hours.'
                   : targetArea === 'urban-heat' ? 'Type a NYC street address for suggestions, or enter a neighborhood name. Your lookup stays on this device.'
                   : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
@@ -468,7 +485,9 @@ export function App() {
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
               : bikeStat.run ? <BikeStatReply key={bikeStat.run.id} run={bikeStat.run} editedQuestion={question}
                 onNewQuestion={clearQuestion} onRetry={bikeStat.retry} onClarify={bikeStat.clarify} onAcceptDistrict={bikeStat.acceptDistrict} />
-              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : 'Suggested locations'}>
+              : food.run ? <FoodReply key={food.run.id} run={food.run} question={question} onNewQuestion={clearQuestion}
+                onRetry={food.retry} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
+              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}

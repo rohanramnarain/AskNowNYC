@@ -94,6 +94,14 @@ describe('registered civic capabilities', () => {
     });
   });
 
+  it('uses BikeStat for district shorthand in the selected mode and still recognizes explicit law and map questions', () => {
+    const shorthand = 'Brooklyn Community District 4 in 2025';
+    expect(resolve(shorthand, 'bikestat')).toEqual({ kind: 'ready', invocation: mapInvocation('bikestat', shorthand) });
+    expect(resolve(shorthand)).toMatchObject({ kind: 'choose' });
+    expect(resolve('How much is the fine for an e-bike ticket?', 'bikestat')).toMatchObject({ kind: 'ready', invocation: { id: 'law.search' } });
+    expect(resolve('Which council district covers 375 Greenwich St?', 'bikestat')).toMatchObject({ kind: 'ready', invocation: { id: 'geography.districts' } });
+  });
+
   it('validates the question and coordinates before calling a registered executor', () => {
     const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn(), budget: vi.fn() };
     expect(resolve('   ')).toEqual({ kind: 'invalid' });

@@ -3,20 +3,21 @@ import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
-import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion } from '../bikestat/query';
+import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
+import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { parseCitationLookup } from '../search/citations';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat';
+export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -63,6 +64,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   neighborhood: 'neighborhood.records',
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
+  foodscape: 'foodscape.nearby',
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
@@ -100,6 +102,9 @@ const heatExample: QuestionExample = { id: 'urban-heat', label: heatQuestion, qu
 const bikeQuestion = 'How many e-bike summonses were reported in Brooklyn Community District 4 in 2025?';
 const bikeExample: QuestionExample = { id: 'bikestat', label: bikeQuestion, question: bikeQuestion,
   invocation: mapInvocation('bikestat', bikeQuestion) };
+const foodQuestion = 'Which food pantries near 360 Adams St, Brooklyn, serve on Saturdays?';
+const foodExample: QuestionExample = { id: 'foodscape', label: foodQuestion, question: foodQuestion,
+  invocation: mapInvocation('foodscape', foodQuestion) };
 
 const everyday = [
   'Q14',
@@ -108,6 +113,7 @@ const everyday = [
   budgetExample,
   heatExample,
   bikeExample,
+  foodExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -211,6 +217,18 @@ export const capabilities = {
     alternatePhrasings: ['Map e-bike tickets near 375 Greenwich St in 2025', 'BikeStat e-scooter tickets in Queens CD 9 in March 2026'],
     execute: (question, executors, location) => executors.map('bikestat', question, location),
   },
+  'foodscape.nearby': {
+    id: 'foodscape.nearby', area: 'foodscape', label: 'Find food near you', readiness: 'available',
+    coverage: 'Published food pantry and community kitchen locations and weekly schedules across the five boroughs.',
+    currency: { label: 'Food directory provenance', url: '/foodscape/PROVENANCE.json' },
+    sources: [{ label: 'Food Help NYC', url: 'https://finder.nyc.gov/foodhelp/?mView=map' },
+      { label: 'BetaNYC Foodscape', url: 'https://github.com/BetaNYC/nyc-foodscape-mcp' }],
+    requiredFacts: [{ fact: 'A NYC address or community district', prompt: foodPlacePrompt }],
+    resultKinds: ['sites', 'detail', 'error'],
+    templates: [foodExample],
+    alternatePhrasings: ['Find a community kitchen in Queens CD 9', 'Where can I get free groceries near the same address?'],
+    execute: (question, executors, location) => executors.map('foodscape', question, location),
+  },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
     coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
@@ -265,22 +283,31 @@ export function resolveCapability(input: string, options: {
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
   if (isBikeStatQuestion(question)) return { kind: 'ready', invocation: mapInvocation('bikestat', question, options.location) };
+  if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
 
   const { area, hasAddressFragment, location } = options;
+  const bikeMode = area === 'bikestat' && isBikeStatQuestion(question, true);
+  if (bikeMode && parseBikeStatQuestion(question, { address: location }).kind !== 'unsupported') {
+    return { kind: 'ready', invocation: mapInvocation('bikestat', question, location) };
+  }
   const completedAddress = findAddressSpan(question, question.length, true);
   const address = hasAddressFragment || Boolean(completedAddress);
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
+  const foodMode = area === 'foodscape' && isFoodQuestion(question, true);
   function selectHeat(): CapabilitySelection {
     const invocation = mapInvocation('urban-heat', question, location);
     return location || address || isOutdoorWeatherQuestion(question) || outdoorHeatPlace(question) ? { kind: 'ready', invocation }
       : { kind: 'missing', invocation, prompt: heatPrompt };
   }
   if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) return selectHeat();
+  if (foodMode && (addressOnly || isFoodDistrictShorthand(question))) {
+    return { kind: 'ready', invocation: mapInvocation('foodscape', question, location) };
+  }
   const referencesPlace = !location && !address && !namedCommunityDistrict.test(question) && locationReference.test(question);
   const phrases = question.split(questionJoin);
   const placeCue = address || referencesPlace || Boolean(location);
@@ -303,6 +330,12 @@ export function resolveCapability(input: string, options: {
     return { kind: 'ready', invocation };
   }
   if (area === 'urban-heat' && !isIndoorOrLegalHeatQuestion(question)) return selectHeat();
+  if (bikeMode) {
+    return { kind: 'ready', invocation: mapInvocation('bikestat', question, location) };
+  }
+  if (foodMode) {
+    return { kind: 'ready', invocation: mapInvocation('foodscape', question, location) };
+  }
   return { kind: 'ready', invocation: lawInvocation('law.search', question) };
 }
 

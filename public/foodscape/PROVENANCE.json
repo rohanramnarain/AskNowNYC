@@ -1,0 +1,99 @@
+{
+  "version": "2d30a80bd46d0422",
+  "sha256": "2d30a80bd46d0422abd65edbbe451f351784a1a3171000272f71feafcb04075f",
+  "bytes": 152378,
+  "checkedDate": "2026-12-12",
+  "sourceDate": "2026-12-05",
+  "dashboardRefresh": "2026-12-06T06:49:20.49",
+  "foodscapeHarvest": "2026-12-08T23:31:55-05:00",
+  "foodscapeRevision": "e007f721c081b71a5558a13bc9230357674fd826",
+  "foodscapeTable": "D - CFC_FoodHelp_Sites",
+  "counts": {
+    "foodscape": 534,
+    "official": 533,
+    "shared": 532,
+    "officialOnly": 1,
+    "foodscapeOnlyExcluded": 2
+  },
+  "coverage": {
+    "Bronx": {
+      "sites": 108,
+      "withPhone": 100,
+      "serviceSchedules": 115,
+      "withPublishedHours": 115,
+      "withUnknownDay": 0,
+      "requiringConfirmation": 28
+    },
+    "Brooklyn": {
+      "sites": 190,
+      "withPhone": 183,
+      "serviceSchedules": 202,
+      "withPublishedHours": 200,
+      "withUnknownDay": 2,
+      "requiringConfirmation": 58
+    },
+    "Manhattan": {
+      "sites": 86,
+      "withPhone": 83,
+      "serviceSchedules": 100,
+      "withPublishedHours": 100,
+      "withUnknownDay": 0,
+      "requiringConfirmation": 18
+    },
+    "Queens": {
+      "sites": 126,
+      "withPhone": 122,
+      "serviceSchedules": 133,
+      "withPublishedHours": 133,
+      "withUnknownDay": 0,
+      "requiringConfirmation": 34
+    },
+    "Staten Island": {
+      "sites": 23,
+      "withPhone": 22,
+      "serviceSchedules": 25,
+      "withPublishedHours": 24,
+      "withUnknownDay": 0,
+      "requiringConfirmation": 6
+    }
+  },
+  "sources": {
+    "foodscape": "https://github.com/BetaNYC/nyc-foodscape-mcp",
+    "dashboard": "https://www.nyc.gov/site/foodpolicy/reports-and-data/foodnav.page",
+    "directory": "https://finder.nyc.gov/foodhelp/?mView=map",
+    "layer": "https://services6.arcgis.com/yG5s3afENB5iO9fj/ArcGIS/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0",
+    "layerItem": "https://www.arcgis.com/home/item.html?id=8184828a802d45dc950a57a481272819",
+    "dataTerms": "https://www.nyc.gov/main/terms-of-use",
+    "betaNYCNotices": "https://github.com/BetaNYC/nyc-foodscape-mcp/blob/e007f721c081b71a5558a13bc9230357674fd826/DATA-SOURCES.json",
+    "betaNYCLicense": "https://github.com/BetaNYC/nyc-foodscape-mcp/blob/e007f721c081b71a5558a13bc9230357674fd826/LICENSE-DATA"
+  },
+  "inputs": [
+    {
+      "file": "foodscape.sqlite.gz",
+      "url": "https://github.com/BetaNYC/nyc-foodscape-mcp/releases/download/data-2026-12-08/foodscape.sqlite.gz",
+      "sha256": "fe4f74101e033f0fe0bb4ae1b3b8a93b7cbef7f1b2584fa751f71e9ce5ec0e1f"
+    },
+    {
+      "file": "hra-layer.json",
+      "url": "https://services6.arcgis.com/yG5s3afENB5iO9fj/ArcGIS/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0?f=json",
+      "sha256": "fa75b552e3613f1ab877c648ef2e81d8efeddd7cee73ee88c7e248fd1e89b5cf"
+    },
+    {
+      "file": "hra-rows.json",
+      "url": "https://services6.arcgis.com/yG5s3afENB5iO9fj/ArcGIS/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+      "sha256": "c6f5f69a10e0957062390d3714ee0873c9886f38036e1630c324751809052c13"
+    },
+    {
+      "file": "hra-item.json",
+      "url": "https://www.arcgis.com/sharing/rest/content/items/8184828a802d45dc950a57a481272819?f=json",
+      "sha256": "e6dd72b31184c823f15b60b14a1031f7ad126bb809702d3330d02ba9dcd0213f"
+    }
+  ],
+  "methods": [
+    "NYC HRA Community Food Connection site and schedule facts as published in the Food Help layer.",
+    "Reconciled the BetaNYC Foodscape export by publisher ID against the HRA roster. HRA controls source disagreements.",
+    "Retained service names, public site addresses and phones, coordinates and structured day windows. Omitted notes and editor metadata.",
+    "Unclear, contradictory or missing interval fields are unknown. Simple numbered weeks of the month are structured from the source. Other schedule notes and recurrence indicators require confirmation."
+  ],
+  "file": "sites-2d30a80bd46d0422.json"
+}

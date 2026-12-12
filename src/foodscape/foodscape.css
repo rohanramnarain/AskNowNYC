@@ -1,0 +1,148 @@
+.food-reply .reply-avatar {
+  background: #dcf978;
+  color: #173c2e;
+}
+
+.food-answer {
+  background: #eef5e5;
+}
+
+.food-answer > p,
+.food-lead > p {
+  margin: .35rem 0;
+}
+
+.food-eyebrow,
+.food-contact {
+  color: #34574a;
+  font-size: .88rem;
+}
+
+.food-result-title {
+  color: #123b2e;
+  font-size: clamp(1.45rem, 4.2vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.food-lead {
+  margin-block: .7rem;
+  padding: .45rem .65rem;
+  border-left: 3px solid #7c9a69;
+}
+
+.food-map-land {
+  fill: #f9f4e5;
+  stroke: #9aada0;
+  stroke-width: 1;
+}
+
+.food-map-region {
+  fill: #edf6d8;
+  stroke: #798b6e;
+  stroke-width: 1.6;
+}
+
+.food-map-streets {
+  fill: none;
+  stroke: #a6a38f;
+  stroke-width: .8;
+  stroke-linecap: round;
+}
+
+.food-marker circle {
+  fill: #215747;
+  stroke: #fffef6;
+  stroke-width: 1.5;
+}
+
+.food-marker[data-unknown="true"] circle {
+  fill: #6d5036;
+}
+
+.food-marker[data-selected="true"] circle {
+  fill: #263f2d;
+  stroke: #d9fe62;
+  stroke-width: 4;
+}
+
+.food-marker text {
+  fill: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.food-location-list ol,
+.food-schedules,
+.food-schedules ul,
+.food-sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.food-location-list li > div {
+  padding: .64rem 0;
+}
+
+.food-location-list ol > li + li {
+  border-top: 1px solid #d4dfcf;
+}
+
+.food-location-list p,
+.food-schedules p,
+.food-sources p {
+  margin: .2rem 0;
+}
+
+.food-location-name {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .55rem;
+  text-align: left;
+}
+
+.food-location-name span {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #215747;
+  color: #fff;
+  font-weight: 800;
+}
+
+.food-location-name[aria-pressed="true"] span {
+  background: #dcf978;
+  color: #173c2e;
+}
+
+.food-schedules {
+  display: grid;
+  gap: .35rem;
+  font-size: .92rem;
+}
+
+.food-sources {
+  padding-top: .6rem;
+  border-top: 1px solid #d4dfcf;
+  color: #34574a;
+  font-size: .87rem;
+}
+
+.food-sources ul,
+.food-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+}
+
+.food-reply a {
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+}

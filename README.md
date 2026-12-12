@@ -117,6 +117,21 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-bikestat-browser.mjs
 ```
 
+## Find food near you
+
+Ask **“Which food pantries near 360 Adams St, Brooklyn, serve on Saturdays?”** or choose **Find food** in the composer. The directory returns three Saturday listings within one straight-line mile of that address. Its closest listing is Next Step Community Church, which publishes 9–10:30 a.m. on the second, third, and fourth Saturdays. The reply shows a numbered map with the same locations as the list, published phone numbers, and links to NYC HRA data. You can also search inside a community district or add a weekday and a time. Check operating hours before visiting. The source does not provide a per-site verification date.
+
+The December 12 local candidate reconciles 534 sites in BetaNYC’s Foodscape export with the 533 listings in NYC HRA’s public Food Help layer. The HRA layer governs differences. Each browser downloads the same 152 KB directory and can reuse the existing address index and map data. Lookups, distances, day and time filtering, and maps run in the browser. Unknown hours appear separately from matches. The app documents the source layer dates, coverage, and terms. [BetaNYC Foodscape](https://github.com/BetaNYC/nyc-foodscape-mcp) · [Food Help NYC](https://finder.nyc.gov/foodhelp/?mView=map) · [Snapshot provenance](public/foodscape/PROVENANCE.json)
+
+Rebuild with Python 3 and the SHA-256-verified inputs in `.cache/foodscape`. `--download` retrieves missing files while the same pinned bytes remain available. Restore the archived extract if a live source has changed.
+
+```sh
+npm run ingest:foodscape
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/check-foodscape-browser.mjs
+```
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.

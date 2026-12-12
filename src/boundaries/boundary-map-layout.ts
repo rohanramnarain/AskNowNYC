@@ -78,3 +78,15 @@ export function boundaryProjection(context: readonly Shape[], selected?: Shape, 
   const contains = ([x, y]: readonly [number, number]) => x > 38 && x < mapWidth - 38 && y > 48 && y < mapHeight - 44;
   return { project, path, contains };
 }
+
+export function packedLinework(lines: number[][], project: ReturnType<typeof boundaryProjection>['project']) {
+  return lines.map(([lon, lat, ...offsets]) => {
+    const positions = [project([lon / 100_000, lat / 100_000])];
+    for (let i = 0; i < offsets.length; i += 2) {
+      lon += offsets[i];
+      lat += offsets[i + 1];
+      positions.push(project([lon / 100_000, lat / 100_000]));
+    }
+    return `M${positions.map(point => point.map(value => value.toFixed(1)).join(' ')).join('L')}`;
+  }).join('');
+}

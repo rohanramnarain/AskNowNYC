@@ -1,25 +1,11 @@
 import { ChevronDown, MapPin } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
-import { boundaryProjection, boundaryViewBox } from '../boundaries/boundary-map-layout';
+import { boundaryProjection, boundaryViewBox, packedLinework } from '../boundaries/boundary-map-layout';
 import type { BoundaryPoint, BoundaryRegion } from '../boundaries/types';
 import { loadBikeBackdrop, type BikeCount, type DistrictBackdrop } from './data';
 
 type Marker = Extract<BikeCount, { kind: 'count' }>['markers'][number];
-type Project = ReturnType<typeof boundaryProjection>['project'];
-
-function linework(lines: number[][], project: Project) {
-  return lines.map(([lon, lat, ...offsets]) => {
-    const positions = [project([lon / 100_000, lat / 100_000])];
-    for (let i = 0; i < offsets.length; i += 2) {
-      lon += offsets[i];
-      lat += offsets[i + 1];
-      positions.push(project([lon / 100_000, lat / 100_000]));
-    }
-    return `M${positions.map(point => point.map(value => value.toFixed(1)).join(' ')).join('L')}`;
-  }).join('');
-}
-
 export function BikeStatMap({ region, label, markers, address }: {
   region: BoundaryRegion; label: string; markers: Marker[]; address?: MapLocation;
 }) {
@@ -30,8 +16,8 @@ export function BikeStatMap({ region, label, markers, address }: {
   const projection = useMemo(() => boundaryProjection([], region, address?.point, .008), [region, address]);
   const terrain = useMemo(() => ({
     district: projection.path(region),
-    streets: backdrop && backdrop !== 'unavailable' ? linework(backdrop.streets, projection.project) : '',
-    routes: backdrop && backdrop !== 'unavailable' ? linework(backdrop.routes, projection.project) : '',
+    streets: backdrop && backdrop !== 'unavailable' ? packedLinework(backdrop.streets, projection.project) : '',
+    routes: backdrop && backdrop !== 'unavailable' ? packedLinework(backdrop.routes, projection.project) : '',
   }), [backdrop, projection, region]);
   const pin = address && projection.project(address.point);
   const active = markers.find(marker => marker.point[0] === selected?.[0] && marker.point[1] === selected[1]);

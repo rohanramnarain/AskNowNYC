@@ -84,6 +84,7 @@ async function checkBrowser(origin, mobile) {
     const form = page.getByRole('form', { name: 'Search BikeStat summonses' });
     const search = form.getByRole('button', { name: 'Check BikeStat', exact: true });
     const action = mobile ? 'tap' : 'click';
+    const category = page.getByRole('group', { name: 'What to search' }).getByRole('button', { name: 'BikeStat', exact: true });
     async function reset() {
       await reply.getByRole('button', { name: 'New question' })[action]();
       assert.equal(await prompt.inputValue(), '');
@@ -93,6 +94,15 @@ async function checkBrowser(origin, mobile) {
       await search[action]();
       await reply.waitFor();
     }
+    if (mobile) await category.tap();
+    else await category.press('Enter');
+    assert.equal(await category.getAttribute('aria-pressed'), 'true');
+    assert.equal(await search.isDisabled(), true);
+    await page.getByRole('group', { name: 'Suggested BikeStat question' }).getByRole('button').waitFor();
+    assert.ok(!requests.some(request => new URL(request.url()).pathname.startsWith('/bikestat/')));
+    await prompt.fill('How');
+    assert.equal(await category.getAttribute('aria-pressed'), 'true');
+    assert.equal(await search.isEnabled(), true);
     const timing = {};
     for (const [borough, district, count, markers] of expected) {
       const start = performance.now();
@@ -136,6 +146,9 @@ async function checkBrowser(origin, mobile) {
       }
       await reset();
     }
+    await ask('Brooklyn Community District 4 in 2025');
+    await reply.getByText(/^\d[\d,]* summonses reported$/).waitFor();
+    await reset();
 
     await ask('Show me e-bike summonses in CD 4');
     await reply.getByRole('textbox', { name: 'Community district' }).fill('Brooklyn CD 4');

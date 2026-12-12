@@ -18,6 +18,7 @@
     "ingest:boundaries": "node scripts/ingest-boundaries.mjs",
     "ingest:addresses": "node scripts/ingest-addresses.mjs",
     "ingest:bikestat": "python3 scripts/ingest-bikestat.py",
+    "ingest:foodscape": "python3 scripts/ingest-foodscape.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
     "evaluate:tenant-rights": "vite-node scripts/evaluate-tenant-rights.ts --assert",

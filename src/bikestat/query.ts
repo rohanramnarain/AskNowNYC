@@ -21,6 +21,7 @@ const dateRange = /\b(?:19|20)\d{2}\s*(?:to|[-–—]|and|or)\s*(?:19|20)\d{2}\b
 const districtRequest = /\b(?:community (?:district|board)|district|c[db])\b/i;
 const addressReference = /\b(?:(?:my|our|this|the same|same|that) (?:address|block|location|place)|nearby|where I live|(?:near|around) me)\b/i;
 const sameDistrictReference = /\b(?:same|my|this|that)\s+(?:community\s+)?(?:district|board)\b/i;
+const nycMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' });
 
 export const bikeDistrictPrompt = 'Which NYC community district? Enter the borough and district number, for example Brooklyn CD 4.';
 export const bikePeriodPrompt = 'Which calendar month and year, or which year? For example, March 2025 or 2025.';
@@ -37,9 +38,9 @@ export type BikeStatQuery = typeof unsupported
   | { kind: 'clarify'; missing: 'district' | 'period'; prompt: string }
   | { kind: 'ready'; parameters: BikeParameters; useAddress: boolean; confirmDistrict: boolean };
 
-export function isBikeStatQuestion(text: string) {
+export function isBikeStatQuestion(text: string, selected = false) {
   text = text.replace(/[‐‑‒–]/g, '-');
-  return !legalQuestion.test(text) && (/\bbike\s*stat\b/i.test(text)
+  return !legalQuestion.test(text) && (selected || /\bbike\s*stat\b/i.test(text)
     || [bikeCategory, enforcement, lookup].every(pattern => pattern.test(text)));
 }
 
@@ -65,8 +66,7 @@ function requestedVehicle(text: string): BikeFilter | undefined {
 function extractPeriods(text: string, now: Date) {
   const values: BikePeriod[] = [];
   let invalid = false;
-  const local = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' })
-    .formatToParts(now);
+  const local = nycMonth.formatToParts(now);
   const localYear = Number(local.find(part => part.type === 'year')?.value);
   const localMonth = Number(local.find(part => part.type === 'month')?.value);
   const rest = text
@@ -95,13 +95,18 @@ function clarify(missing: 'district' | 'period'): BikeStatQuery {
 }
 
 export function parseBikeStatQuestion(question: string, context: BikeStatContext = {}, now = new Date()): BikeStatQuery {
-  if (!isBikeStatQuestion(question)) return unsupported;
+  if (!isBikeStatQuestion(question, true)) return unsupported;
   const address = findAddressSpan(question, question.length, true) ?? findAddressSpan(question, question.length);
   const text = (address ? `${question.slice(0, address.start)} ${question.slice(address.end)}` : question).replace(/[‐‑‒–]/g, '-');
   const vehicle = requestedVehicle(text);
   const district = parseCommunityDistricts(text, context.districtId, true);
   if (unsupportedMetric.test(text) || dateRange.test(district.rest) || dayOfMonth.test(district.rest)) return unsupported;
   const requested = extractPeriods(district.rest, now);
+  if (!isBikeStatQuestion(question)) {
+    const hasPlaceOrDate = address || district.values.size || district.incomplete || requested.values.length;
+    const remaining = requested.rest.replace(/\b(?:in|near|at|for|around|during|the)\b/gi, '');
+    if (!hasPlaceOrDate || !/^[\s.,?!]*$/.test(remaining)) return unsupported;
+  }
   if (!vehicle || district.values.size > 1 || requested.values.length > 1) return unsupported;
 
   const districtId = context.detail?.district !== undefined ? parseCommunityDistrictDetail(context.detail.district, context.districtId, true)
