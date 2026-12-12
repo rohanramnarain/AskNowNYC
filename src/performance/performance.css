@@ -46,6 +46,8 @@
 .rank-excluded, .rank-miss { font-size: .88rem; color: var(--color-muted); }
 .rank-miss { color: #845724; }
 .report-notes { max-width: 56rem; }
+.performance .about-details h3 { margin-top: 1.35rem; }
+.performance .about-details p, .performance .about-details .corpus-list { line-height: 1.55; margin-top: .45rem; }
 .report-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; padding-block: .35rem; }
 .report-links a { font-weight: 650; }
 .report-notes .build-id { font-size: .88rem; overflow-wrap: anywhere; }

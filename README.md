@@ -94,6 +94,29 @@ python3 -m venv .cache/urban-heat-tools
 .cache/urban-heat-tools/bin/python scripts/ingest-urban-heat.py --offline
 ```
 
+## BikeStat summonses
+
+Ask **“How many e-bike summonses were reported in Brooklyn Community District 4 in 2025?”** The chat returns **53** and draws the 27 reported map locations over streets and bike routes. Change the vehicle filter or open the location list to see the counts behind the markers. You can also enter a street address. For a question phrased as “near,” the chat asks you to approve a district-wide count. BikeStat covers reported NYPD moving-violation summonses. Coordinates describe the issuing block or corner and may be grouped. The counts measure enforcement activity.
+
+The pinned snapshot includes 237,322 mapped records in 59 community districts from January 2018 through September 2026. Category-specific coverage varies. The chat distinguishes zero in a covered period from an unavailable month or a partially covered year. The first full lookup loads two fixed BikeStat files totaling about 1.1 MB, plus the shared community district geometry. Each browser downloads the same files regardless of the address, district, date, or vehicle filter. The original IDs and individual records stay out of the browser assets. [BetaNYC BikeStat and methodology](https://github.com/BetaNYC/bikestat#what-betanyc-changed) · [BikeStat licenses](https://github.com/BetaNYC/bikestat#licenses) · [Snapshot provenance and City sources](public/bikestat/PROVENANCE.json)
+
+To reproduce the snapshot, activate a Python environment with the versions below. The command checks every saved input against [the source lock](scripts/bikestat-inputs.json) and builds offline. Use `npm run ingest:bikestat -- --download` to recover missing inputs while the same bytes are publicly available. If an upstream URL has moved to a newer release, restore its original bytes from the archived input cache. Re-audit the City comparison, geography, and date coverage before updating source hashes for a new release.
+
+```sh
+python3 -m venv .cache/bikestat-tools
+source .cache/bikestat-tools/bin/activate
+python -m pip install pyarrow==18.1.0 shapely==2.1.2
+npm run ingest:bikestat
+```
+
+To run the BikeStat release checks, build the site and provide a Playwright installation. The script checks all five boroughs against an independent NYC Open Data comparison, inspects request URLs for lookup details, and runs both desktop and touch layouts. Pass a hosted URL as the last argument to verify that release.
+
+```sh
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/check-bikestat-browser.mjs
+```
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.

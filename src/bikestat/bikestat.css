@@ -1,0 +1,198 @@
+.bikestat-reply .reply-avatar {
+  color: #123d31;
+  background: #dafa6e;
+}
+
+.bikestat-answer {
+  background: #edf5e4;
+}
+
+.bikestat-eyebrow,
+.bikestat-period,
+.bikestat-source-inline {
+  margin: 0;
+}
+
+.bikestat-eyebrow {
+  color: #254c3d;
+  font-weight: 700;
+}
+
+.bikestat-count {
+  margin: .2rem 0;
+  font-size: clamp(1.35rem, 4.4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.bikestat-count strong {
+  font-size: 1.28em;
+}
+
+.bikestat-source-inline {
+  margin-top: .75rem;
+}
+
+.bikestat-source-inline a,
+.bikestat-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-weight: 700;
+}
+
+.bikestat-filter,
+.bikestat-reply .clarification-card label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+  font-weight: 700;
+}
+
+.bikestat-filter select,
+.bikestat-reply .clarification-card input {
+  min-height: 2.75rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: .45rem .7rem;
+  border: 1px solid #a9c0ac;
+  border-radius: .55rem;
+  color: #183a2d;
+  background: #fff;
+  font: inherit;
+}
+
+.bikestat-reply .clarification-card form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+
+.bikestat-reply .answer-card > .search-button {
+  margin-top: .75rem;
+}
+
+.bikestat-map .district-map-stage {
+  background: #e4ebe7;
+}
+
+.bikestat-map-district {
+  fill: #f9f5e8;
+  stroke: #627f71;
+  stroke-width: 1.5;
+}
+
+.bikestat-map-streets,
+.bikestat-map-routes,
+.bikestat-marker-focus {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bikestat-map-streets {
+  stroke: #9a9a89;
+  stroke-width: .75;
+}
+
+.bikestat-map-routes {
+  stroke: #287a73;
+  stroke-width: 1.6;
+  stroke-opacity: .86;
+}
+
+.bikestat-marker {
+  fill: #7c3d25;
+  fill-opacity: .8;
+  stroke: #fffef3;
+  stroke-width: 1.25;
+}
+
+.bikestat-marker-focus {
+  stroke: #27150d;
+  stroke-width: 2;
+}
+
+.bikestat-map figcaption {
+  flex-wrap: wrap;
+}
+
+.bikestat-legend-marker {
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: #7c3d25;
+}
+
+.bikestat-legend-street,
+.bikestat-legend-route {
+  width: 1rem;
+  border-top: 2px solid #777768;
+}
+
+.bikestat-legend-route {
+  border-color: #287a73;
+}
+
+.bikestat-locations {
+  border: 1px solid #c4d2c2;
+  border-radius: .65rem;
+}
+
+.bikestat-locations summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem .85rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.bikestat-locations summary::-webkit-details-marker { display: none; }
+.bikestat-locations[open] summary svg { transform: rotate(180deg); }
+.bikestat-locations ul,
+.bikestat-sources ul { margin: 0; padding: 0; list-style: none; }
+
+.bikestat-locations ul {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.bikestat-locations li > button {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: space-between;
+  gap: .7rem;
+  padding: .5rem .85rem;
+  border-top: 1px solid #dbe5d7;
+  text-align: left;
+}
+
+.bikestat-locations li > button:is(:hover, [aria-pressed="true"]) {
+  background: #eaf3e3;
+}
+
+.bikestat-locations li > button span:last-child {
+  flex: none;
+}
+
+.bikestat-sources {
+  border-top: 1px solid #c6d3c4;
+  padding-top: .75rem;
+  color: #3f584b;
+  font-size: .9rem;
+}
+
+.bikestat-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+
+.bikestat-sources p { margin: .5rem 0 0; }

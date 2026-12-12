@@ -3,6 +3,7 @@ import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
+import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion } from '../bikestat/query';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
@@ -11,11 +12,11 @@ import { parseCitationLookup } from '../search/citations';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat';
+export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -61,6 +62,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   boundaries: 'geography.districts',
   neighborhood: 'neighborhood.records',
   'urban-heat': 'heat.outdoor_exposure',
+  bikestat: 'bikestat.summonses',
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
@@ -95,6 +97,9 @@ const budgetExample: QuestionExample = { id: 'community-budget', label: budgetQu
 const heatQuestion = 'How does summer heat around 350 5 Ave, Manhattan compare with the rest of NYC?';
 const heatExample: QuestionExample = { id: 'urban-heat', label: heatQuestion, question: heatQuestion,
   invocation: mapInvocation('urban-heat', heatQuestion) };
+const bikeQuestion = 'How many e-bike summonses were reported in Brooklyn Community District 4 in 2025?';
+const bikeExample: QuestionExample = { id: 'bikestat', label: bikeQuestion, question: bikeQuestion,
+  invocation: mapInvocation('bikestat', bikeQuestion) };
 
 const everyday = [
   'Q14',
@@ -102,6 +107,7 @@ const everyday = [
   boardStatExample,
   budgetExample,
   heatExample,
+  bikeExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -191,6 +197,20 @@ export const capabilities = {
     alternatePhrasings: ['How hot is it outside near 375 Greenwich St in summer?', 'Compare heat exposure at the same address.'],
     execute: (question, executors, location) => executors.map('urban-heat', question, location),
   },
+  'bikestat.summonses': {
+    id: 'bikestat.summonses', area: 'bikestat', label: 'BikeStat summonses', readiness: 'available',
+    coverage: 'Mapped NYPD moving-violation summonses in the 59 regular NYC community districts, January 2018 through September 2026. Vehicle coverage varies.',
+    currency: { label: 'BikeStat snapshot provenance', url: '/bikestat/PROVENANCE.json' },
+    sources: [{ label: 'BetaNYC BikeStat', url: 'https://bikestat.beta.nyc/' },
+      { label: 'NYPD historic summonses', url: 'https://data.cityofnewyork.us/d/bme5-7ty4' },
+      { label: 'NYPD year-to-date summonses', url: 'https://data.cityofnewyork.us/d/57p3-pdcj' }],
+    requiredFacts: [{ fact: 'NYC community district or address', prompt: bikeDistrictPrompt },
+      { fact: 'Calendar month or year', prompt: bikePeriodPrompt }],
+    resultKinds: ['count', 'map', 'clarify', 'unavailable', 'unsupported', 'error'],
+    templates: [bikeExample],
+    alternatePhrasings: ['Map e-bike tickets near 375 Greenwich St in 2025', 'BikeStat e-scooter tickets in Queens CD 9 in March 2026'],
+    execute: (question, executors, location) => executors.map('bikestat', question, location),
+  },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
     coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
@@ -244,6 +264,7 @@ export function resolveCapability(input: string, options: {
   }
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
+  if (isBikeStatQuestion(question)) return { kind: 'ready', invocation: mapInvocation('bikestat', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }

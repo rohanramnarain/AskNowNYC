@@ -8,6 +8,7 @@ export function SiteHeader({ children, performance = false }: { children?: React
         <nav aria-label="Project navigation">
           {performance && <a className="site-nav-link" href="/">Search laws</a>}
           <a className="site-nav-link performance-link" href="/search-performance/" aria-label="Search Performance" aria-current={performance ? 'page' : undefined}><span>Search </span>Performance</a>
+          <a className="site-nav-link" href="https://github.com/rohanramnarain/AskNowNYC" aria-label="AskNowNYC on GitHub" target="_blank" rel="noreferrer">GitHub</a>
           {children}
         </nav>
       </div>

@@ -1,3 +1,5 @@
+import { AboutDetails } from '../AboutDetails';
+import type { CorpusMetadata } from '../search/types';
 import { SiteHeader } from '../SiteHeader';
 import { found, hitRate, passageQuestion, scopeNames, type MeasuredQuestion, type Method, type PerformanceReport } from './report';
 
@@ -83,7 +85,7 @@ function QuestionTable({ questions }: { questions: MeasuredQuestion[] }) {
   );
 }
 
-export function PerformancePage({ report }: { report: PerformanceReport }) {
+export function PerformancePage({ report, metadata }: { report: PerformanceReport; metadata: CorpusMetadata }) {
   const covered = report.questions.filter(q => q.scope === 'covered');
   const all = report.questions.filter(passageQuestion);
   const revisionUrl = `https://github.com/BetaNYC/nyc-charter-laws-rules/blob/${report.upstreamRevision}`;
@@ -106,8 +108,8 @@ export function PerformancePage({ report }: { report: PerformanceReport }) {
             <aside className="launch-limits" aria-labelledby="limits-heading">
               <h2 id="limits-heading">Launch limitations</h2>
               <dl>
-                <dt>What the scores measure</dt><dd>This benchmark checks whether search found a specified law. Separate answer tests cover a limited sample of questions.</dd>
-                <dt>Corpus coverage</dt><dd>{report.sectionCount} selected sections cover parts of housing, public spaces, city government, and business. The latest index date in this snapshot is <time dateTime={report.snapshotDate}>{dateLabel(report.snapshotDate)}</time>.</dd>
+                <dt>What the scores measure</dt><dd>This benchmark checks whether search found a specified law. See the <a href="#about">separate answer checks and app coverage</a>.</dd>
+                <dt>Corpus coverage</dt><dd>{report.sectionCount.toLocaleString('en-US')} selected sections. The latest index date in this snapshot is <time dateTime={report.snapshotDate}>{dateLabel(report.snapshotDate)}</time>.</dd>
                 <dt>Model downloads</dt><dd>Semantic search can download MiniLM embedding assets for local ranking. Your browser can cache them. Data Saver uses keyword search.</dd>
                 <dt>Browser compatibility</dt><dd>Search and reviewed rule summaries work without WebGPU. Keyword results remain available if MiniLM fails to load.</dd>
               </dl>
@@ -124,11 +126,9 @@ export function PerformancePage({ report }: { report: PerformanceReport }) {
             <p className="report-links"><a href={`${revisionUrl}/eval/questions.json`}>Original questions</a><a href={`${revisionUrl}/src/corpus.ts`}>BetaNYC ranking code</a><a href="/data/search-performance.json" download>Download ranks and source IDs (JSON)</a></p>
             <p className="build-id">Corpus build <code>{report.indexVersion}</code> · BetaNYC revision <code>{report.upstreamRevision.slice(0, 12)}</code></p>
           </section>
-          <section className="report-section report-notes" aria-labelledby="provenance-heading">
-            <h2 id="provenance-heading">Sources and data use</h2>
-            <p>AskNowNYC independently ran this comparison. BetaNYC created the evaluation questions and keyword search and converted the legal text from American Legal Publishing’s NYC Code Library. Its conversion derives citations from headings and can flatten tables and paragraphs. Consult the publisher’s current record when checking a law.</p>
-            <p>BetaNYC licenses its software under MIT. Its data-use notices list no publisher-stated license for the underlying publications and link to the Code Library for terms.</p>
-            <p className="report-links"><a href="/data/BETANYC-DATA-SOURCES.json">Data-use notices</a><a href="/data/BETANYC-LICENSE.txt">BetaNYC MIT license</a><a href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview">American Legal Publishing’s NYC Code Library</a></p>
+          <section className="report-section report-notes" id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">About AskNowNYC</h2>
+            <AboutDetails metadata={metadata} benchmarkHref="#questions" />
           </section>
         </div>
       </main>

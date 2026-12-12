@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { PerformancePage } from './src/performance/PerformancePage';
 import type { PerformanceReport } from './src/performance/report';
+import type { CorpusManifest } from './src/search/types';
 import { searchImplementationSha256 } from './scripts/search-fingerprint';
 
 const firebaseConfig = JSON.parse(readFileSync(new URL('./firebase.json', import.meta.url), 'utf8'));
@@ -40,11 +41,11 @@ export default defineConfig({
       handler(html, ctx) {
         if (ctx.filename !== performanceEntry) return html;
         const report = readPerformanceReport();
-        const manifest = JSON.parse(readFileSync(new URL('./public/data/manifest.json', import.meta.url), 'utf8'));
+        const manifest: CorpusManifest = JSON.parse(readFileSync(new URL('./public/data/manifest.json', import.meta.url), 'utf8'));
         if (report.indexVersion !== manifest.version || report.sectionTextSha256 !== manifest.sectionTextSha256 || report.askNowSearchSha256 !== searchImplementationSha256()) {
           throw new Error('The corpus or ranker has changed. Run npm run evaluate -- --write to refresh the performance report.');
         }
-        return html.replace('<!--performance-report-->', () => renderToStaticMarkup(createElement(PerformancePage, { report })));
+        return html.replace('<!--performance-report-->', () => renderToStaticMarkup(createElement(PerformancePage, { report, metadata: manifest })));
       },
     },
   }],

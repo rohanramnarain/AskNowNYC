@@ -19,6 +19,8 @@ describe('registered civic capabilities', () => {
     ['Show pending liquor applications near 375 Greenwich St', 'neighborhood.records'],
     ['How many 311 service requests were made in Brooklyn CD 4 in October 2026?', 'boardstat.monthly_requests'],
     ['What was Brooklyn Community Board 4’s adopted budget for FY2027?', 'budget.community_board_adopted'],
+    ['How many e-bike summonses were reported in Brooklyn Community District 4 in 2025?', 'bikestat.summonses'],
+    ['How much is the fine for an e-bike ticket?', 'law.search'],
     ['How does summer heat around 375 Greenwich St, Manhattan compare with the rest of NYC?', 'heat.outdoor_exposure'],
     ['How hot is it outside near 375 Greenwich St in summer?', 'heat.outdoor_exposure'],
     ['How hot is it outside my apartment at 350 5 Ave in summer?', 'heat.outdoor_exposure'],

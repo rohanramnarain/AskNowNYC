@@ -59,12 +59,12 @@ export function boundaryLabelPoint(shape: Shape): Point | undefined {
   return anchor;
 }
 
-export function boundaryProjection(context: readonly Shape[], selected?: Shape, point?: Point) {
+export function boundaryProjection(context: readonly Shape[], selected?: Shape, point?: Point, minimumSelectedSpan = .043) {
   const bounds = boundsOf(selected ? [selected] : context, point);
   const longitude = (bounds.west + bounds.east) / 2;
   const latitude = (bounds.south + bounds.north) / 2;
   const longitudeFactor = Math.cos(latitude * Math.PI / 180);
-  const minimumSpan = selected ? .043 : .001;
+  const minimumSpan = selected ? minimumSelectedSpan : .001;
   const width = Math.max(minimumSpan, (bounds.east - bounds.west) * longitudeFactor);
   const height = Math.max(minimumSpan, bounds.north - bounds.south);
   const scale = Math.min((mapWidth - 120) / width, (mapHeight - 108) / height);

@@ -1,0 +1,59 @@
+import type { CorpusMetadata } from './search/types';
+
+export function CoverageDetails({ metadata, base = '/' }: { metadata?: CorpusMetadata; base?: string }) {
+  return (
+    <>
+      <p>The full-text collection covers selected parts of the NYC Charter, Administrative Code, and Rules of the City of New York. Topics include tenant rights, parking and traffic, sanitation, worker rights, parks, noise, city government, and business. The snapshot may omit relevant laws, amendments, definitions, and exceptions.</p>
+      {metadata && <p>{metadata.sectionCount.toLocaleString('en-US')} sections with full text across {metadata.passageCount.toLocaleString('en-US')} passages. Snapshot dated <time dateTime={metadata.versionDate}>{metadata.versionDate}</time>. Index version <code>{metadata.version}</code>.</p>}
+      {metadata?.catalogCount ? <p>A separate catalog links to {metadata.catalogCount.toLocaleString('en-US')} sections and headings at the publisher, including entries outside the full-text collection.</p> : null}
+      {metadata && <ul className="corpus-list">{metadata.corpora.map(corpus => <li key={corpus.id}>
+        <strong>{corpus.name}</strong> · {corpus.selectedSections.toLocaleString('en-US')}{corpus.eligibleSections === undefined ? '' : ` of ${corpus.eligibleSections.toLocaleString('en-US')}`} sections with full text. {corpus.currentThrough.replace(/,$/, '.')}
+      </li>)}</ul>}
+      <p>BetaNYC converted the publisher’s XML and derived citations from headings. The conversion can flatten tables and paragraphs. AskNowNYC independently selected and split the text for search. BetaNYC licenses its software under MIT. Its data-use notices link to the Code Library for terms on the underlying publications. <a href="https://github.com/BetaNYC/nyc-charter-laws-rules" target="_blank" rel="noreferrer">BetaNYC</a> · <a href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview" target="_blank" rel="noreferrer">American Legal Publishing</a></p>
+      <p><a href={`${base}data/BETANYC-DATA-SOURCES.json`} target="_blank" rel="noreferrer">Upstream provenance and data-use notices</a> · <a href={`${base}data/BETANYC-LICENSE.txt`} target="_blank" rel="noreferrer">Upstream software license</a></p>
+    </>
+  );
+}
+
+export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata?: CorpusMetadata; benchmarkHref: string; base?: string }) {
+  return (
+    <div className="about-details">
+      <h3>On-device law search</h3>
+      <p>Search for NYC laws by question or citation. Reviewed rules can give a short answer with a link to the exact clause, or ask for a fact the rule depends on. If the app can’t verify an answer, it shows any related laws it finds.</p>
+      <p>MiniSearch finds keyword matches. MiniLM-L6-v2 runs in your browser and helps find relevant passages even when they use different wording from your question. Search combines both rankings. <a href="https://huggingface.co/Xenova/all-MiniLM-L6-v2" target="_blank" rel="noreferrer">MiniLM-L6-v2</a></p>
+
+      <h3>What we tested</h3>
+      <p>The retrieval benchmark checks whether search finds the expected law. Our separate answer checks passed 40 everyday law phrasings, 22 tenant-rights cases, and 36 parking, sanitation, and worker-rights cases on the final builds. The last suite included 24 direct answers, six follow-ups that resolved with the missing fact, and six cases where the app correctly withheld a conclusion. These developer-authored checks cover a sample of questions. <a href={benchmarkHref}>Retrieval benchmark questions and scores</a></p>
+
+      <h3>Corpus and coverage</h3>
+      <CoverageDetails metadata={metadata} base={base} />
+
+      <h3>Privacy and downloads</h3>
+      <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads fixed public files for laws, maps, and other datasets. Semantic search may download MiniLM from Hugging Face. Data Saver and failed model downloads use keyword search. Opening a source link takes you to the publisher.</p>
+
+      <h3>Neighborhood activity</h3>
+      <p>Find mapped liquor and cannabis records, outdoor dining, and permitted street events around an address in six districts covered by BetaNYC’s Street License and Activity Map. Citywide, a separate NYC Open Data snapshot adds active DCWP premises licenses and issued DOT outdoor dining licenses. Check the linked records for current status. <a href="https://slam.beta.nyc/about/" target="_blank" rel="noreferrer">BetaNYC’s SLAM coverage</a> · <a href={`${base}neighborhood/CITY-LICENSES-PROVENANCE.json`} target="_blank" rel="noreferrer">Citywide license data</a></p>
+
+      <h3>District maps</h3>
+      <p>Look up an address or district and switch among five mapped layers covering boroughs, community districts, City Council districts, police precincts, and school districts. School district boundaries describe administrative areas. Use the linked official sources for boundary decisions and school assignments. <a href={`${base}boundaries/PROVENANCE.json`} target="_blank" rel="noreferrer">Boundary sources</a> · <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a></p>
+
+      <h3>Outdoor heat</h3>
+      <p>Compare a neighborhood’s outdoor heat exposure with the citywide average. Temperature questions can also show modeled 3 p.m. air temperatures in °F for sampled summer afternoons from 2013 to 2023. Those readings are historical neighborhood estimates. The browser downloads the same public data for every location. <a href="https://urbanheat.nyc/" target="_blank" rel="noreferrer">NYC Urban Heat Portal</a> · <a href={`${base}urban-heat/PROVENANCE.json`} target="_blank" rel="noreferrer">Heat data and methods</a></p>
+
+      <h3>District 311 counts</h3>
+      <p>Look up monthly 311 service request counts for all 59 community districts from January 2020 through November 2026. Counts use the month each request was created. Multiple requests can describe the same underlying problem. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a> · <a href={`${base}boardstat/PROVENANCE.json`} target="_blank" rel="noreferrer">311 snapshot coverage</a></p>
+
+      <h3>Community board budgets</h3>
+      <p>Look up the adopted expense budget for any of the 59 community boards for fiscal years 2017 through 2027. The result shows the breakdown available for that board and fiscal year and links to the source. <a href="https://betanyc.github.io/New-York-City-Budget/agencies/boards.html" target="_blank" rel="noreferrer">BetaNYC’s Community Board Budget Explorer</a> · <a href={`${base}community-budget/PROVENANCE.json`} target="_blank" rel="noreferrer">Budget snapshot coverage</a></p>
+
+      <h3>BikeStat summonses</h3>
+      <p>Map reported NYPD moving-violation summonses by vehicle type for a calendar month or year in any of NYC’s 59 community districts. The local snapshot spans January 2018 through September 2026, with shorter coverage for newer vehicle categories. Points represent the reported issuing block or corner. The browser uses the same asset files for every question. <a href="https://bikestat.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC BikeStat</a> · <a href={`${base}bikestat/PROVENANCE.json`} target="_blank" rel="noreferrer">BikeStat data and coverage</a></p>
+
+      <h3>Address suggestions</h3>
+      <p>Suggestions can appear as you type a street address inside a question. The first address lookup downloads a 7.3 MB citywide NYC AddressPoint index. Matching runs in your browser. New, alternate, or interpolated addresses may be missing. Postal locality aliases use GeoNames data under CC BY 4.0. <a href={`${base}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+
+      <h3>Legal notice</h3>
+      <p>AskNowNYC is an independent experimental prototype. It does not provide legal advice and is not an official NYC service. Check the linked legal publication for the full, current text before relying on a rule.</p>
+    </div>
+  );
+}

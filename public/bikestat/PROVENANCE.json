@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "version": "d2b4dcae9402b196",
+  "assets": {
+    "counts": {
+      "file": "summons-52ba7ea4a6694c2c.json.gz",
+      "sha256": "52ba7ea4a6694c2cd66dbc59bdb2acc3728f082d910a51a0eff1a19b566a8a59",
+      "bytes": 367362
+    },
+    "map": {
+      "file": "map-6edf9792580ce3bb.json.gz",
+      "sha256": "6edf9792580ce3bba3ca9483d9e48cd56465c2d476d970356ce00f6f7d5d8e74",
+      "bytes": 723455
+    }
+  },
+  "auditedOn": "2026-12-12",
+  "pipelineRevision": "6f72505f60fa63f4e65909cc9fead5829ba6396e",
+  "boundaryRevision": "26c",
+  "firstMonth": "2018-01",
+  "lastMonth": "2026-09",
+  "vehicleStart": {
+    "BIKE": "2018-01",
+    "EBIKE": "2022-01",
+    "ESCOOTER": "2022-01",
+    "DBIKE": "2025-01",
+    "MOPED": "2025-01"
+  },
+  "rows": {
+    "source": 240561,
+    "missingCoordinates": 103,
+    "unassignedDistrict": 99,
+    "jointInterestAreas": 3037,
+    "included": 237322
+  },
+  "crossCheck": {
+    "district": "304",
+    "year": 2025,
+    "vehicle": "EBIKE",
+    "monthly": [
+      3,
+      2,
+      24,
+      0,
+      14,
+      2,
+      2,
+      2,
+      0,
+      3,
+      1,
+      0
+    ],
+    "mappedLocations": 27
+  },
+  "inputs": [
+    {
+      "file": "meta.json",
+      "url": "https://bikestat.beta.nyc/data/meta.json",
+      "sha256": "0829b25710bf0bbbe718b2ddc4273e82736c215ed5aa2195fd46584c6045f0b6"
+    },
+    {
+      "file": "summons-2018.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2018.parquet",
+      "sha256": "3487b4b7d04560db11befafb7ae86ecfd684844f22e95d6fdf7dee99d9235321"
+    },
+    {
+      "file": "summons-2019.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2019.parquet",
+      "sha256": "d717458bd23d72ea6ff4ef49383d19f897d62493eda5b7b95c0496b666fac2cf"
+    },
+    {
+      "file": "summons-2020.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2020.parquet",
+      "sha256": "e1092b3eeb93e1752c0df68861d04d08c5f0481eb5deeed69e82bc15ab434fb5"
+    },
+    {
+      "file": "summons-2021.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2021.parquet",
+      "sha256": "6f4bb6a6dfd7aad413280cbbd4558d4ecb5567dc3f2914f1ad3afd8626e12a69"
+    },
+    {
+      "file": "summons-2022.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2022.parquet",
+      "sha256": "c7d6d6ece59bb7b8d9f9083c1f60ec8f97ce7632cd6c4d8d3f867d7fe39ac9ab"
+    },
+    {
+      "file": "summons-2023.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2023.parquet",
+      "sha256": "ce9d0c8f4d3d17fe4f43842148f47436e117a8bae3058f5f54dedb15e043fb30"
+    },
+    {
+      "file": "summons-2024.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2024.parquet",
+      "sha256": "c3a7ffa0ef29c2c0ead6038ea603b6fc3fd74da24341f5a603ccbd2188ea8696"
+    },
+    {
+      "file": "summons-2025.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2025.parquet",
+      "sha256": "cfc396778206d022f80053a7cb4d7a06fee091b27bd34a1529e8e46bd7a2c447"
+    },
+    {
+      "file": "summons-2026.parquet",
+      "url": "https://bikestat.beta.nyc/data/summons/2026.parquet",
+      "sha256": "310bbcb924243b9d92bf6648914ddc2c31c5d96c5a333df1782e82802a4ba437"
+    },
+    {
+      "file": "pinned-community.csv",
+      "url": "https://raw.githubusercontent.com/BetaNYC/bikestat/6f72505f60fa63f4e65909cc9fead5829ba6396e/data/reference/boundaries_wkb/nyc_community_board.csv",
+      "sha256": "35e3db3296f22e2e82d9c441d434a4dae2632a984a64b6dbd79ad2a603a1f62d"
+    },
+    {
+      "file": "centerline-meta.json",
+      "url": "https://data.cityofnewyork.us/api/views/inkn-q76z.json",
+      "sha256": "ed1dcc54f3d478ba1a2bdf4fdec7224b0e0ebd671af562f4dd292e858abc8ce7"
+    },
+    {
+      "file": "centerline-01.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+-1&%24order=objectid&%24limit=12000",
+      "sha256": "da5c57f7ce5685f36d22b5b1b72beb4983524f76499fea2d6e8e6b357c9d25cc"
+    },
+    {
+      "file": "centerline-02.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+13465&%24order=objectid&%24limit=12000",
+      "sha256": "7b0b524d54da88ae844d44677c6714ee7f1e53e2b256b5f68d8feabf641cee86"
+    },
+    {
+      "file": "centerline-03.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+26589&%24order=objectid&%24limit=12000",
+      "sha256": "59d1b3a541f1dec723bcf11cd0e8b4a4a1bc514e2d652744fea887460a3be6aa"
+    },
+    {
+      "file": "centerline-04.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+39593&%24order=objectid&%24limit=12000",
+      "sha256": "802e90a86c293b66e745a6d0ea05fa2a2587efb578a5c4671d1cc10cd10b4cbd"
+    },
+    {
+      "file": "centerline-05.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+52252&%24order=objectid&%24limit=12000",
+      "sha256": "616a7b1fec7d894f7653771bde8b75e16ea87c98f1cd5d6cdbbe39f2853403f5"
+    },
+    {
+      "file": "centerline-06.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+65459&%24order=objectid&%24limit=12000",
+      "sha256": "9eed400f6d29a7b06e16d51b448877a2e02285dd592e736a848b33e7cf2ce81f"
+    },
+    {
+      "file": "centerline-07.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+78617&%24order=objectid&%24limit=12000",
+      "sha256": "529586cbf79746a8277d06c4916861d37f091b356584db6138ddf41e90f90064"
+    },
+    {
+      "file": "centerline-08.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+91930&%24order=objectid&%24limit=12000",
+      "sha256": "9866a9c86c7ff2d7cd42caff2ab018031be44be295791c0c035df658c53b7a97"
+    },
+    {
+      "file": "centerline-09.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+105459&%24order=objectid&%24limit=12000",
+      "sha256": "415170f004a76ba5e39f451f9fc1c80209db117b7dd2fef7cfe9ad92509e51f5"
+    },
+    {
+      "file": "centerline-10.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+120057&%24order=objectid&%24limit=12000",
+      "sha256": "8e73f23c5a06ccb2f3c90a2894e3fbd0d818e9b2268983f7b44f9428dc797ab5"
+    },
+    {
+      "file": "routes-current.geojson",
+      "url": "https://bikestat.beta.nyc/data/routes/current.geojson",
+      "sha256": "1793d40b0eb26c60cda87d76da4311fba990622c8477212536e02af3e46bd977"
+    }
+  ],
+  "sources": [
+    [
+      "BetaNYC BikeStat",
+      "https://bikestat.beta.nyc/"
+    ],
+    [
+      "NYPD historic summonses",
+      "https://data.cityofnewyork.us/d/bme5-7ty4"
+    ],
+    [
+      "NYPD year-to-date summonses",
+      "https://data.cityofnewyork.us/d/57p3-pdcj"
+    ],
+    [
+      "NYC Planning community districts",
+      "https://data.cityofnewyork.us/d/5crt-au7u"
+    ],
+    [
+      "NYC Centerline",
+      "https://data.cityofnewyork.us/d/inkn-q76z"
+    ],
+    [
+      "NYC DOT Bike Routes",
+      "https://data.cityofnewyork.us/d/mzxg-pwib"
+    ]
+  ],
+  "notices": {
+    "methodology": "https://github.com/BetaNYC/bikestat#what-betanyc-changed",
+    "licenses": "https://github.com/BetaNYC/bikestat#licenses",
+    "terms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/"
+  },
+  "mapData": {
+    "centerlineUpdatedAt": "2026-12-06T02:41:37+00:00",
+    "routesUpdatedAt": "2026-07-24T17:01:06+00:00",
+    "displayBoundary": {
+      "file": "../boundaries/districts.json",
+      "sha256": "f613669a8bdd69b382e9ed691a8d492ef90645951cc71b08b8bf731331a7a9ca"
+    }
+  },
+  "transformations": [
+    "Counted by community district, calendar month, vehicle category, and BikeStat's published display point.",
+    "Map labels use the nearest NYC Centerline name within roughly 40 meters. Some points have no street label.",
+    "Background lines show named NYC Centerline streets and the current-route BikeStat export. See mapData for publication dates.",
+    "Excluded records have missing coordinates, no community district, or a Joint Interest Area assignment."
+  ]
+}
