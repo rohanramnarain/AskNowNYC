@@ -57,6 +57,7 @@ it('leads with everyday questions and offers all covered benchmark questions in 
   expect(everyday.getAttribute('aria-pressed')).toBe('true');
   expect(track.textContent).toContain('When are dogs allowed off leash in NYC parks?');
   expect(track.textContent).toContain('How many 311 requests were made in Brooklyn Community District 4 in October 2026?');
+  expect(track.textContent).toContain('What was Brooklyn Community Board 4’s adopted budget for FY2027?');
   expect(track.textContent).toContain('How hot does the water in my apartment have to be?');
   expect(track.textContent).not.toContain('rulemaking');
   await act(() => benchmark.click());
@@ -201,9 +202,10 @@ async function supplyDetail(value: string) {
   await act(() => input.form?.requestSubmit());
 }
 
-it('asks for the district and month in the chat, then cites the real BoardStat snapshot', async () => {
+it('asks for BoardStat details and can use its verified district for a cited adopted budget', async () => {
   const snapshot = readFileSync('public/boardstat/monthly-311.json', 'utf8');
-  const fetchSnapshot = vi.fn(async (_url: RequestInfo | URL) => new Response(snapshot));
+  const budget = readFileSync('public/community-budget/adopted.json', 'utf8');
+  const fetchSnapshot = vi.fn(async (url: RequestInfo | URL) => new Response(String(url) === '/community-budget/adopted.json' ? budget : snapshot));
   vi.stubGlobal('fetch', fetchSnapshot);
   await mount();
   await ask('How many 311 requests?');
@@ -229,6 +231,18 @@ it('asks for the district and month in the chat, then cites the real BoardStat s
   expect(links).toContain('https://www.beta.nyc/boardstat/district.html?geo=cd&id=304&start=2026-10-01&end=2026-10-31');
   expect(fetchSnapshot).toHaveBeenCalledOnce();
   expect(String(fetchSnapshot.mock.calls[0]?.[0])).toBe('/boardstat/monthly-311.json');
+  expect(worker.postMessage.mock.calls).toEqual([[{ type: 'metadata' }]]);
+
+  await ask('Show the adopted budget for the same community board in FY2027.');
+  expect(host.querySelector('.boardstat-reply')).toBeNull();
+  const reply = host.querySelector('.community-budget-reply')!;
+  expect(reply.querySelector('.community-budget-total strong')?.textContent).toBe('$349,003');
+  expect(reply.querySelector('.community-budget-period')?.textContent).toContain('Brooklyn Community Board 4');
+  expect(Array.from(reply.querySelectorAll('tbody td'), cell => cell.textContent)).toEqual(['$256,628', '$31,407', '$60,968']);
+  expect(Array.from(reply.querySelectorAll<HTMLAnchorElement>('.community-budget-sources a'), link => link.href)).toContain(
+    'https://betanyc.github.io/New-York-City-Budget/agencies/boards.html#board=474',
+  );
+  expect(fetchSnapshot.mock.calls.map(([url]) => String(url))).toEqual(['/boardstat/monthly-311.json', '/community-budget/adopted.json']);
   expect(worker.postMessage.mock.calls).toEqual([[{ type: 'metadata' }]]);
 });
 

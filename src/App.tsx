@@ -15,6 +15,9 @@ import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
 import { capabilities, executeCapability, lawInvocation, mapCapabilityExamples, mapInvocation, resolveCapability,
   type CapabilityInvocation, type CapabilitySelection, type MapArea, type SearchArea } from './capabilities/registry';
+import { CommunityBudgetReply } from './community-budget/CommunityBudgetReply';
+import type { CommunityBudgetContext } from './community-budget/types';
+import { useCommunityBudgetLookup } from './community-budget/useCommunityBudgetLookup';
 import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
 import { PlaceContextBar } from './locations/PlaceContextBar';
 import { usePlaceContext } from './locations/usePlaceContext';
@@ -52,6 +55,8 @@ export function App() {
   const neighborhood = useNeighborhoodLookup();
   const boundaries = useBoundaryLookup();
   const boardstat = useBoardStatLookup();
+  const communityBudget = useCommunityBudgetLookup();
+  const snapshotRun = communityBudget.run ?? boardstat.run;
   const { place, remember, acceptBoundary, acceptNeighborhood, rememberCategory, clear: clearPlace } = usePlaceContext();
   const readyDistrict = boundaries.run?.state === 'ready' ? boundaries.run.result : undefined;
   const readyRecords = neighborhood.run?.state === 'ready' ? neighborhood.run.result : undefined;
@@ -106,7 +111,7 @@ export function App() {
     setIntent(undefined);
     addressAutocomplete.reset();
     setSearchArea('laws');
-    boardstat.clear();
+    clearSnapshotReplies();
     neighborhood.clear();
     boundaries.clear();
     setQuestion(query);
@@ -129,6 +134,11 @@ export function App() {
     setResolvingAddress(false);
   }
 
+  function clearSnapshotReplies() {
+    boardstat.clear();
+    communityBudget.clear();
+  }
+
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
     const query = input.trim();
     if (!query || query.length > 500) return;
@@ -138,7 +148,7 @@ export function App() {
     setSearchArea(area);
     setQuestion(query);
     setRun(undefined);
-    boardstat.clear();
+    clearSnapshotReplies();
     if (area === 'boundaries') {
       neighborhood.clear();
       boundaries.search(query, address);
@@ -159,20 +169,34 @@ export function App() {
       law: input => search(input),
       map: (area, input, address) => { void submitMapQuestion(input, area, address, filters); },
       boardstat: input => searchBoardStat(input),
+      budget: input => searchCommunityBudget(input),
     });
   }
 
-  function searchBoardStat(input: string, context?: BoardStatQueryContext) {
+  function prepareSnapshotQuestion(input: string) {
     cancelAddressLookup();
     addressAutocomplete.reset();
     setIntent(undefined);
     setRun(undefined);
+    clearSnapshotReplies();
     boundaries.clear();
     neighborhood.clear();
     setSearchArea('laws');
     setQuestion(input);
+  }
+
+  function searchBoardStat(input: string, context?: BoardStatQueryContext) {
+    prepareSnapshotQuestion(input);
     const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
     boardstat.search(input, context ?? { districtId });
+  }
+
+  function searchCommunityBudget(input: string, context?: CommunityBudgetContext) {
+    const districtId = (boardstat.run?.outcome.kind === 'count' ? boardstat.run.parameters?.districtId : undefined)
+      ?? (communityBudget.run?.outcome.kind === 'budget' ? communityBudget.run.parameters?.boardId : undefined)
+      ?? place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
+    prepareSnapshotQuestion(input);
+    communityBudget.search(input, context ?? { districtId });
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
@@ -192,7 +216,7 @@ export function App() {
     cancelAddressLookup();
     clearPlace();
     setRun(undefined);
-    boardstat.clear();
+    clearSnapshotReplies();
     boundaries.clear();
     neighborhood.clear();
     const controller = new AbortController();
@@ -227,7 +251,7 @@ export function App() {
     cancelAddressLookup();
     addressAutocomplete.dismiss();
     setRun(undefined);
-    boardstat.clear();
+    clearSnapshotReplies();
     boundaries.clear();
     neighborhood.clear();
     setIntent(currentSelection);
@@ -239,7 +263,7 @@ export function App() {
     setQuestion('');
     setIntent(undefined);
     setRun(undefined);
-    boardstat.clear();
+    clearSnapshotReplies();
     neighborhood.clear();
     boundaries.clear();
     const input = searchInput.current;
@@ -250,7 +274,7 @@ export function App() {
   }
 
   function chooseSearchArea(next: SearchArea) {
-    if (next === searchArea && !boardstat.run) return;
+    if (next === searchArea && !snapshotRun) return;
     const submitted = question.trim();
     const neighborhoodResult = neighborhood.run?.state === 'ready' && neighborhood.run.question === submitted ? neighborhood.run.result : undefined;
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
@@ -267,10 +291,10 @@ export function App() {
     setSearchArea(next);
     setIntent(undefined);
     setRun(undefined);
-    boardstat.clear();
+    clearSnapshotReplies();
     neighborhood.clear();
     boundaries.clear();
-    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, boardstat.run?.question].includes(submitted)) {
+    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -305,9 +329,9 @@ export function App() {
   const isBoundaries = searchArea === 'boundaries';
   const isMapSearch = searchArea !== 'laws';
   const mapRun = isBoundaries ? boundaries.run : neighborhood.run;
-  const hasReply = Boolean(intent || run || neighborhood.run || boundaries.run || boardstat.run);
-  const boardStatPending = boardstat.run?.outcome.kind === 'loading' && boardstat.run.question === question.trim();
-  const buttonBusy = resolvingAddress || boardStatPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
+  const hasReply = Boolean(intent || run || neighborhood.run || boundaries.run || snapshotRun);
+  const snapshotPending = snapshotRun?.outcome.kind === 'loading' && snapshotRun.question === question.trim();
+  const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
     ? capabilities[currentSelection.invocation.id].area : undefined;
@@ -317,6 +341,7 @@ export function App() {
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : targetArea === 'boardstat' ? (buttonBusy ? 'Checking 311 data…' : 'Check 311 count')
+    : targetArea === 'community-budget' ? (buttonBusy ? 'Checking budget…' : 'Check adopted budget')
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
   const activeMapExamples = mapCapabilityExamples(isBoundaries ? 'boundaries' : 'neighborhood');
   const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
@@ -336,13 +361,14 @@ export function App() {
               <p className="hero-kicker"><LockKeyhole size={14} aria-hidden="true" /> No Data Centers Used in this Project</p>
               <h1 id="hero-title">Ask about <span>NYC</span></h1>
             </div>
-            <p className="hero-description">Look up city laws, check what’s licensed around your block, or explore district maps and 311 counts. Your searches stay in your browser.</p>
+            <p className="hero-description">Look up city laws, check what’s licensed around your block, or explore district maps, 311 counts, and community board budgets. Your searches stay in your browser.</p>
             <div className="hero-print" aria-hidden="true"><img src={cornerPrint} width={928} height={619} alt="" fetchPriority="high" /></div>
             <div className="composer">
-              <form className="query" onSubmit={submit} aria-label={targetArea === 'boardstat' ? 'Search district 311 counts'
+              <form className="query" onSubmit={submit} aria-label={targetArea === 'community-budget' ? 'Search community board budgets'
+                : targetArea === 'boardstat' ? 'Search district 311 counts'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
                 <div className="query-area" role="group" aria-label="What to search">
-                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
+                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
                   <button type="button" aria-pressed={isNeighborhood} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
                   <button type="button" aria-pressed={isBoundaries} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
                 </div>
@@ -360,7 +386,7 @@ export function App() {
                       event.currentTarget.form?.requestSubmit();
                     }
                   }} />
-                  {(canClearQuestion || (mapRun && mapRun.state !== 'loading') || (boardstat.run && boardstat.run.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
+                  {(canClearQuestion || (mapRun && mapRun.state !== 'loading') || (snapshotRun && snapshotRun.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
                 <div className="query-tools">
@@ -370,7 +396,8 @@ export function App() {
                     if (addressAutocomplete.addresses.length || addressAutocomplete.state === 'loading' || addressAutocomplete.state === 'error') event.preventDefault();
                   }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{buttonLabel}</button>
                 </div>
-                <p id="mode-help" className="mode-help">{targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
+                <p id="mode-help" className="mode-help">{targetArea === 'community-budget' ? 'Check the adopted budget for one NYC community board and fiscal year.'
+                  : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
                   : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
               {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }}
@@ -384,6 +411,14 @@ export function App() {
                     searchInput.current?.focus(); searchInput.current?.select();
                   }}>Enter a place</button>}
               </section>
+              : communityBudget.run ? <CommunityBudgetReply key={communityBudget.run.id} question={communityBudget.run.question} editedQuestion={question}
+                outcome={communityBudget.run.outcome} onNewQuestion={clearQuestion}
+                onRetry={() => { if (communityBudget.run) searchCommunityBudget(communityBudget.run.question, communityBudget.run.context); }}
+                onClarify={detail => {
+                  if (communityBudget.run?.outcome.kind !== 'clarify') return;
+                  const { context, question, outcome } = communityBudget.run;
+                  searchCommunityBudget(question, { ...context, detail: { ...context.detail, [outcome.missing]: detail } });
+                }} />
               : boardstat.run ? <BoardStatReply key={boardstat.run.id} question={boardstat.run.question} editedQuestion={question}
                 outcome={boardstat.run.outcome} onNewQuestion={clearQuestion}
                 onRetry={() => { if (boardstat.run) searchBoardStat(boardstat.run.question, boardstat.run.context); }}
@@ -448,6 +483,8 @@ export function App() {
           <p>Explore five official NYC district layers in the browser. Inspired by <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a>.</p>
           <h3>District 311 counts</h3>
           <p>Count requests BoardStat placed in a community district, by the month they were created. The local snapshot contains counts grouped by district and month. Your question stays in the browser. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a></p>
+          <h3>Community board budgets</h3>
+          <p>Look up a board’s adopted expense budget for one fiscal year. The browser uses a fixed snapshot from <a href="https://betanyc.github.io/New-York-City-Budget/agencies/boards.html" target="_blank" rel="noreferrer">BetaNYC’s Community Board Budget Explorer</a>.</p>
           <h3>Address suggestions</h3>
           <p>The first address lookup downloads a 7.3 MB citywide index from this site. Matching runs in your browser. Some new addresses and alternate street names may be missing. <a href={`${import.meta.env.BASE_URL}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a></p>
           <h3>Legal notice</h3>

@@ -12,7 +12,7 @@ const transfer = JSON.parse(await readFile(new URL('../evaluation/b3/fresh-law-t
 const formerModelCases = transfer.questions.filter(({ id }) => ['K08', 'K10'].includes(id));
 const assets = new Map([['/', resolve(root, 'index.html')]]);
 const cache = process.env.ASKNOWNYC_MODEL_CACHE;
-for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat']) {
+for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat', 'community-budget']) {
   for (const name of await readdir(resolve(root, directory))) assets.set(`/${directory}/${name}`, resolve(root, directory, name));
 }
 assets.set('/favicon.ico', resolve(root, 'favicon.ico'));
@@ -102,6 +102,17 @@ try {
     const publisher = districtReply.getByRole('link', { name: 'BetaNYC BoardStat' });
     assert.equal(await publisher.getAttribute('href'), 'https://www.beta.nyc/boardstat/district.html?geo=cd&id=304&start=2026-10-01&end=2026-10-31');
     assert.equal(requests.filter(([, path]) => path === '/boardstat/monthly-311.json').length, sessions.length + 1);
+
+    await ask('Show the adopted budget for the same community board in FY2027.', 'Check adopted budget');
+    const budgetReply = page.locator('.community-budget-reply');
+    await budgetReply.getByText('$349,003', { exact: true }).waitFor();
+    const breakdown = budgetReply.getByRole('table', { name: 'Adopted budget breakdown' });
+    assert.deepEqual(await breakdown.getByRole('cell').allTextContents(), ['$256,628', '$31,407', '$60,968']);
+    const budgetLinks = await budgetReply.getByRole('link').evaluateAll(links => links.map(link => link.href));
+    assert.ok(budgetLinks.includes('https://betanyc.github.io/New-York-City-Budget/agencies/boards.html#board=474'));
+    assert.ok(budgetLinks.some(link => new URL(link).hostname === 'data.cityofnewyork.us'));
+    assert.equal(requests.filter(([, path]) => path === '/community-budget/adopted.json').length, sessions.length + 1);
+
     await ask('How many 311 requests in Brooklyn Community District 4 in December 2026?', 'Check 311 count');
     await districtReply.getByText(/That month falls outside the snapshot/).waitFor();
     assert.equal(await districtReply.locator('.boardstat-count').count(), 0);

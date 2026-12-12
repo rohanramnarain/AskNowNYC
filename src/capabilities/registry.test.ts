@@ -18,6 +18,9 @@ describe('registered civic capabilities', () => {
     ['What outdoor dining is nearby 375 Greenwich St after tonight?', 'neighborhood.records'],
     ['Show pending liquor applications near 375 Greenwich St', 'neighborhood.records'],
     ['How many 311 service requests were made in Brooklyn CD 4 in October 2026?', 'boardstat.monthly_requests'],
+    ['What was Brooklyn Community Board 4’s adopted budget for FY2027?', 'budget.community_board_adopted'],
+    ['Show the adopted budget for the same community board in FY2027.', 'budget.community_board_adopted'],
+    ['What does the NYC Charter say about community board budgets?', 'law.search'],
     ['Where is the NYC law about 311?', 'law.search'],
     ['What did I have for breakfast?', 'law.search'],
   ])('matches %s to %s', (question, id) => expect(resolve(question)).toEqual({
@@ -54,7 +57,7 @@ describe('registered civic capabilities', () => {
   });
 
   it('validates the question and coordinates before calling a registered executor', () => {
-    const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn() };
+    const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn(), budget: vi.fn() };
     expect(resolve('   ')).toEqual({ kind: 'invalid' });
     expect(resolve('a'.repeat(501))).toEqual({ kind: 'invalid' });
     expect(executeCapability(lawInvocation('law.search', ' '), executors)).toBe(false);
@@ -75,7 +78,7 @@ describe('registered civic capabilities', () => {
 
     for (const { invocation } of examples) {
       const entry = capabilities[invocation.id];
-      const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn() };
+      const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn(), budget: vi.fn() };
       const { question } = invocation.parameters;
       expect(entry.templates.some(template => template.invocation === invocation), question).toBe(true);
       expect(executeCapability(invocation, executors), question).toBe(true);
@@ -86,6 +89,11 @@ describe('registered civic capabilities', () => {
         expect(executors.boardstat).toHaveBeenCalledExactlyOnceWith(question);
         expect(executors.law).not.toHaveBeenCalled();
         expect(executors.map).not.toHaveBeenCalled();
+      } else if (entry.area === 'community-budget') {
+        expect(executors.budget).toHaveBeenCalledExactlyOnceWith(question);
+        expect(executors.law).not.toHaveBeenCalled();
+        expect(executors.map).not.toHaveBeenCalled();
+        expect(executors.boardstat).not.toHaveBeenCalled();
       } else {
         expect(executors.map).toHaveBeenCalledExactlyOnceWith(entry.area, question, undefined);
         expect(executors.law).not.toHaveBeenCalled();

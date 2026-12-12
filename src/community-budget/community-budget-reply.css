@@ -1,0 +1,13 @@
+.community-budget-result { margin-block: .7rem 1rem; }
+.community-budget-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .55rem; line-height: 1.24; }
+.community-budget-total strong { color: var(--color-forest); font-family: var(--font-display); font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.community-budget-period { margin-top: .35rem; color: var(--color-muted); font-weight: 650; }
+.community-budget-breakdown { width: 100%; margin: 0 0 .9rem; border-collapse: collapse; text-align: left; font-size: .94rem; }
+.community-budget-breakdown caption { padding-bottom: .4rem; text-align: left; font-weight: 750; }
+.community-budget-breakdown th, .community-budget-breakdown td { padding: .5rem .45rem; border-top: 1px solid var(--color-line); }
+.community-budget-breakdown thead th { color: var(--color-muted); font-size: .83rem; font-weight: 650; }
+.community-budget-breakdown tbody th { font-weight: 550; }
+.community-budget-breakdown :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.community-budget-sources { border-top: 1px solid var(--color-line); }
+.community-budget-sources ul { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.community-budget-sources a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-accent); font-size: .88rem; font-weight: 650; text-decoration: underline; text-underline-offset: .17em; }

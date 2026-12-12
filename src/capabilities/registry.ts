@@ -5,20 +5,23 @@ import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
+import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { parseCitationLookup } from '../search/citations';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
 export type MapCapabilityId = 'geography.districts' | 'neighborhood.records';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
-export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId;
+type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
+export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
 export type MapArea = 'neighborhood' | 'boundaries';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
 type MapInvocation = { id: MapCapabilityId; parameters: { question: string; location?: MapLocation } };
 type BoardStatInvocation = { id: BoardStatCapabilityId; parameters: { question: string } };
-export type CapabilityInvocation = LawInvocation | MapInvocation | BoardStatInvocation;
+type CommunityBudgetInvocation = { id: CommunityBudgetCapabilityId; parameters: { question: string } };
+export type CapabilityInvocation = LawInvocation | MapInvocation | BoardStatInvocation | CommunityBudgetInvocation;
 export type CapabilitySelection = { kind: 'ready'; invocation: CapabilityInvocation }
   | { kind: 'choose'; prompt: string; choices: MapInvocation[] }
   | { kind: 'missing'; invocation: MapInvocation; prompt: string }
@@ -28,6 +31,7 @@ type Executors = {
   law: (question: string, id: LawCapabilityId) => void;
   map: (area: MapArea, question: string, location?: MapLocation) => void;
   boardstat: (question: string) => void;
+  budget: (question: string) => void;
 };
 
 export type CapabilityExample = { label: string; invocation: CapabilityInvocation };
@@ -35,7 +39,7 @@ type QuestionExample = CapabilityExample & { id: string; question: string };
 type DataSource = { label: string; url: string };
 type Capability = {
   id: CapabilityId;
-  area: SearchArea | 'boardstat';
+  area: SearchArea | 'boardstat' | 'community-budget';
   label: string;
   readiness: 'available';
   coverage: string;
@@ -65,6 +69,10 @@ function boardStatInvocation(question: string): BoardStatInvocation {
   return { id: 'boardstat.monthly_requests', parameters: { question } };
 }
 
+function communityBudgetInvocation(question: string): CommunityBudgetInvocation {
+  return { id: 'budget.community_board_adopted', parameters: { question } };
+}
+
 function questionExample(id: string, question: string, capability: LawCapabilityId = 'law.search'): QuestionExample {
   return { id, label: question, question, invocation: lawInvocation(capability, question) };
 }
@@ -78,11 +86,15 @@ const benchmark = [
 const boardStatQuestion = 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?';
 const boardStatExample: QuestionExample = { id: 'boardstat', label: boardStatQuestion, question: boardStatQuestion,
   invocation: boardStatInvocation(boardStatQuestion) };
+const budgetQuestion = 'What was Brooklyn Community Board 4’s adopted budget for FY2027?';
+const budgetExample: QuestionExample = { id: 'community-budget', label: budgetQuestion, question: budgetQuestion,
+  invocation: communityBudgetInvocation(budgetQuestion) };
 
 const everyday = [
   'Q14',
   questionExample('dogs', 'When are dogs allowed off leash in NYC parks?', 'law.rule_summary'),
   boardStatExample,
+  budgetExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -164,6 +176,19 @@ export const capabilities = {
     alternatePhrasings: ['Count 311 service requests in Queens Community Board 2 in 2026-10.'],
     execute: (question, executors) => executors.boardstat(question),
   },
+  'budget.community_board_adopted': {
+    id: 'budget.community_board_adopted', area: 'community-budget', label: 'Community board budget', readiness: 'available',
+    coverage: 'Adopted NYC expense budgets by community board and fiscal year.',
+    currency: { label: 'Community budget snapshot', url: '/community-budget/adopted.json' },
+    sources: [{ label: 'BetaNYC’s Community Board Budget Explorer', url: 'https://betanyc.github.io/New-York-City-Budget/agencies/boards.html' },
+      { label: 'NYC Open Data Expense Budget', url: 'https://data.cityofnewyork.us/d/mwzb-yiwb' }],
+    requiredFacts: [{ fact: 'Community board', prompt: 'Which NYC community board? Include the borough and board number.' },
+      { fact: 'Fiscal year', prompt: 'Which fiscal year should I check?' }],
+    resultKinds: ['budget', 'clarify', 'unavailable', 'unsupported', 'error'],
+    templates: [budgetExample],
+    alternatePhrasings: ['Show the adopted FY2027 budget for Brooklyn CB 4.'],
+    execute: (question, executors) => executors.budget(question),
+  },
 } satisfies Record<CapabilityId, Capability>;
 
 export function mapCapabilityExamples(area: MapArea): readonly CapabilityExample[] {
@@ -189,6 +214,7 @@ export function resolveCapability(input: string, options: {
   if (parseCitationLookup(question) || explicitLegalSource.test(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
+  if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };

@@ -58,6 +58,19 @@ python3 -m venv .cache/boardstat-tools
 
 The importer checks the public manifest, expected aggregate size, cached SHA-256 hashes, and district IDs against the boundary snapshot. Set `ASKNOWNYC_BOARDSTAT_CACHE` or `ASKNOWNYC_BOARDSTAT_OUTPUT` to select alternate paths.
 
+## Community board adopted budgets
+
+Ask **“What was Brooklyn Community Board 4’s adopted budget for FY2027?”** The reply shows **$349,003**, with $256,628 for Personal Services, $31,407 for Other Than Personal Services, and $60,968 for Rent. The export, the City’s June 30, 2026 Expense Budget data, and the official FY2027 budget book agree. [BetaNYC’s board page](https://betanyc.github.io/New-York-City-Budget/agencies/boards.html#board=474) · [City budget book, page E-115](https://www.nyc.gov/assets/omb/downloads/pdf/adopt26/adopt26-expreso.pdf#page=118)
+
+The browser uses one fixed snapshot from BetaNYC’s NYC Budget Explorer covering all 59 boards for FY2017–FY2027. The reply links to the NYC Open Data release for the selected fiscal year and board. The City adopts the expense budget before the fiscal year begins. The fiscal year ends June 30. Use “the same community board” to reuse the board from a current BoardStat result, a current budget reply, or a saved district map. The chat asks for the board or fiscal year when needed. Board and year selections stay on device. [Methodology](https://betanyc.github.io/New-York-City-Budget/agencies/boards.html) · [Snapshot provenance](public/community-budget/PROVENANCE.json)
+
+Rebuild from the pinned export with Python’s standard library. The importer checks source hashes, all 59 district IDs, fiscal year and release dates, and the sum of each board’s published expense categories. Use `--offline` for the checked, cached inputs. Set `ASKNOWNYC_COMMUNITY_BUDGET_CACHE` or `ASKNOWNYC_COMMUNITY_BUDGET_OUTPUT` to select alternate paths. [Upstream license](public/community-budget/LICENSE.txt)
+
+```sh
+python3 scripts/ingest-community-budget.py --refresh
+python3 scripts/ingest-community-budget.py --offline
+```
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.

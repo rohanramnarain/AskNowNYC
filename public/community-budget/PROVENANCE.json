@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "version": "4dae4d8a6bed080b",
+  "sourceRevision": "87270b49aca5edc440fefd61aa17fb019cb9443a",
+  "sourceRevisionDate": "2026-11-19",
+  "upstream": "https://github.com/BetaNYC/New-York-City-Budget",
+  "publishedCsv": "https://betanyc.github.io/New-York-City-Budget/agencies/data/community_boards.csv",
+  "sources": {
+    "community_boards.csv": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/New-York-City-Budget/87270b49aca5edc440fefd61aa17fb019cb9443a/viz/agencies/data/community_boards.csv",
+      "sha256": "764cca74e81a6501dbe49c454cb2b5d1323a97b428a4a4562f5a6d3c1f7a99f3",
+      "bytes": 667723
+    },
+    "LICENSE.txt": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/New-York-City-Budget/87270b49aca5edc440fefd61aa17fb019cb9443a/LICENSE",
+      "sha256": "09fe0666ba032d3bed29b6a08dd3f7afaaa9db81492709be48c50786f186ef9f",
+      "bytes": 1880
+    }
+  },
+  "attribution": "Source: NYC Mayor’s Office of Management and Budget, Expense Budget (mwzb-yiwb), via NYC Open Data. Community-board export compiled by BetaNYC.",
+  "license": "MIT for BetaNYC’s derived work; the NYC source data retains its own publisher terms.",
+  "licenseNotice": "LICENSE.txt",
+  "nycSourceTerms": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-216807",
+  "expenseBudgetDataset": "https://data.cityofnewyork.us/d/mwzb-yiwb",
+  "method": "USD whole dollars. Adopted FY Y uses financial_plan_amount in the June release tagged FY Y. Agency totals sum the separately published appropriation units and include intra-city transfers. An omitted rent unit has no separate published line.",
+  "coverage": {
+    "boards": 59,
+    "firstFiscalYear": 2017,
+    "lastFiscalYear": 2027,
+    "boardYears": 649
+  },
+  "boundaryCrosswalk": {
+    "assetSha256": "f613669a8bdd69b382e9ed691a8d492ef90645951cc71b08b8bf731331a7a9ca",
+    "release": "26c",
+    "source": "https://data.cityofnewyork.us/d/5crt-au7u"
+  },
+  "releases": {
+    "2017": "2016-06-15",
+    "2018": "2017-06-06",
+    "2019": "2018-06-14",
+    "2020": "2019-06-19",
+    "2021": "2020-06-30",
+    "2022": "2021-06-30",
+    "2023": "2022-06-14",
+    "2024": "2023-06-30",
+    "2025": "2024-06-30",
+    "2026": "2025-06-30",
+    "2027": "2026-06-30"
+  },
+  "verification": {
+    "board": "Brooklyn Community Board 4",
+    "districtId": "304",
+    "agencyCode": "474",
+    "fiscalYear": 2027,
+    "verifiedOn": "2026-12-11",
+    "sourceRows": 30,
+    "total": 349003,
+    "units": [
+      {
+        "code": "001",
+        "label": "Personal Services",
+        "amount": 256628
+      },
+      {
+        "code": "002",
+        "label": "Other Than Personal Services",
+        "amount": 31407
+      },
+      {
+        "code": "003",
+        "label": "Rent",
+        "amount": 60968
+      }
+    ],
+    "expenseBudgetQuery": "https://data.cityofnewyork.us/resource/mwzb-yiwb.json?%24select=publication_date%2Cfiscal_year%2Cagency_number%2Cagency_name%2Cunit_appropriation_number%2Cunit_appropriation_name%2Csum%28financial_plan_amount%29+AS+amount%2Ccount%28%2A%29+AS+source_rows&%24where=publication_date%3D%2720260630%27+AND+fiscal_year%3D2027+AND+agency_number%3D%27474%27&%24group=publication_date%2Cfiscal_year%2Cagency_number%2Cagency_name%2Cunit_appropriation_number%2Cunit_appropriation_name&%24order=unit_appropriation_number",
+    "ombAdoptedResolution": "https://www.nyc.gov/assets/omb/downloads/pdf/adopt26/adopt26-expreso.pdf#page=118",
+    "ombPrintedPage": "E-115"
+  },
+  "output": {
+    "path": "adopted.json",
+    "bytes": 140925,
+    "sha256": "880c05f25d21c0d49c8e2e003586729814741656258abb0a635f9fb581fb5305"
+  }
+}
