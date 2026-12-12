@@ -8,7 +8,7 @@ import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { parseCitationLookup } from '../search/citations';
-import { isOutdoorHeatQuestion } from '../urban-heat/query';
+import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
 export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure';
@@ -105,18 +105,26 @@ const everyday = [
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
-  questionExample('hot-water', 'How hot does the water in my apartment have to be?'),
+  questionExample('hot-water', 'How hot does the water in my apartment have to be?', 'law.rule_summary'),
   'Q13',
-  questionExample('bedbugs', 'Does my landlord have to disclose past bedbugs when I sign a new lease?', 'law.rule_summary'),
+  questionExample('bedbugs', 'I’m signing a vacancy lease. Does my landlord have to disclose past bedbugs?', 'law.rule_summary'),
   'Q10',
-  questionExample('vending', 'Do I need a license to sell goods on the sidewalk?'),
-  questionExample('camping', 'Can I camp in an NYC park without a permit?'),
-  questionExample('landlord-entry', 'Can my landlord enter my apartment to make legally required repairs?'),
+  questionExample('landlord-entry', 'Can my landlord enter my apartment to make legally required repairs?', 'law.rule_summary'),
+  questionExample('cash-at-stores', 'Can a NYC store refuse to take cash at the counter?', 'law.rule_summary'),
+  questionExample('construction-hours', 'What hours is construction allowed in NYC?', 'law.rule_summary'),
+  questionExample('sidewalk-bikes', 'Can you ride a regular bike on the sidewalk in NYC?', 'law.rule_summary'),
+  questionExample('freelance-contracts', 'When does a freelance client have to give me a written contract?', 'law.rule_summary'),
+  questionExample('sick-leave-care', "Can I use sick time to take my child to a doctor's appointment?", 'law.rule_summary'),
+  questionExample('park-events', 'Do I need a permit for a birthday party with 30 people in a city park?', 'law.rule_summary'),
+  questionExample('barking-dogs', 'How long can a neighbor’s dog bark before it breaks the noise rule?', 'law.rule_summary'),
+  questionExample('curbside-compost', 'Does NYC require curbside collection of food scraps citywide?', 'law.rule_summary'),
+  questionExample('vending', 'Do I need a license to sell goods on the sidewalk?', 'law.rule_summary'),
+  questionExample('camping', 'Can I camp in an NYC park without a permit?', 'law.rule_summary'),
 ].flatMap(entry => {
   if (typeof entry !== 'string') return [entry];
   const selected = benchmark.find(row => row.id === entry);
   if (!selected) return [];
-  return entry === 'Q10' ? [questionExample(selected.id, selected.question, 'law.rule_summary')] : [selected];
+  return questionExample(selected.id, selected.question, 'law.rule_summary');
 });
 
 export const questionCollections = { everyday, benchmark };
@@ -129,7 +137,7 @@ const lawData = {
 } satisfies Pick<Capability, 'coverage' | 'currency' | 'sources'>;
 const districtPrompt = 'Which NYC address or district would you like to map?';
 const neighborhoodPrompt = 'What NYC street address or covered community district should I look around?';
-const heatPrompt = 'What NYC street address should I check for outdoor heat exposure?';
+const heatPrompt = 'Which NYC street address or neighborhood should I check for outdoor heat exposure?';
 
 export const capabilities = {
   'law.search': {
@@ -162,7 +170,7 @@ export const capabilities = {
   },
   'neighborhood.records': {
     id: 'neighborhood.records', area: 'neighborhood', label: 'Nearby public records', readiness: 'available',
-    coverage: 'SLAM liquor, cannabis, outdoor dining and street events in six districts, plus citywide NYC business and outdoor dining licenses.',
+    coverage: 'City business and outdoor dining licenses at resolved NYC addresses, plus SLAM liquor, cannabis and street events in six districts.',
     currency: { label: 'SLAM snapshot provenance', url: '/neighborhood/SLAM-PROVENANCE.json' },
     sources: [{ label: 'Street License and Activity Map', url: 'https://slam.beta.nyc/' },
       { label: 'NYC Open Data license snapshot', url: '/neighborhood/CITY-LICENSES-PROVENANCE.json' }],
@@ -174,10 +182,10 @@ export const capabilities = {
   },
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
-    coverage: 'A neighborhood-level heat comparison at NYC addresses in all five boroughs.',
+    coverage: 'Historical outdoor heat exposure scores for 195 NYC neighborhoods. Search by street address or published neighborhood name.',
     currency: { label: 'Outdoor heat snapshot', url: '/urban-heat/PROVENANCE.json' },
     sources: [{ label: 'NYC Urban Heat Portal', url: 'https://urbanheat.nyc/' }],
-    requiredFacts: [{ fact: 'A NYC street address', prompt: heatPrompt }],
+    requiredFacts: [{ fact: 'A NYC street address or neighborhood', prompt: heatPrompt }],
     resultKinds: ['heat', 'unavailable', 'error'],
     templates: [heatExample],
     alternatePhrasings: ['How hot is it outside near 375 Greenwich St in summer?', 'Compare heat exposure at the same address.'],
@@ -246,11 +254,12 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
-  if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) {
+  function selectHeat(): CapabilitySelection {
     const invocation = mapInvocation('urban-heat', question, location);
-    return location || address ? { kind: 'ready', invocation }
+    return location || address || isOutdoorWeatherQuestion(question) || outdoorHeatPlace(question) ? { kind: 'ready', invocation }
       : { kind: 'missing', invocation, prompt: heatPrompt };
   }
+  if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) return selectHeat();
   const referencesPlace = !location && !address && !namedCommunityDistrict.test(question) && locationReference.test(question);
   const phrases = question.split(questionJoin);
   const placeCue = address || referencesPlace || Boolean(location);
@@ -272,6 +281,7 @@ export function resolveCapability(input: string, options: {
     }
     return { kind: 'ready', invocation };
   }
+  if (area === 'urban-heat' && !isIndoorOrLegalHeatQuestion(question)) return selectHeat();
   return { kind: 'ready', invocation: lawInvocation('law.search', question) };
 }
 

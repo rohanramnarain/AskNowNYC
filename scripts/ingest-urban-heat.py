@@ -27,6 +27,7 @@ GEOGRAPHY_FILES = {
 LICENSE_HASH = "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a"
 HEAT_REVISION = "8b6489fde30d874df4e1d749f7e04fc9840e586f"
 HEAT_CSV = f"https://raw.githubusercontent.com/BetaNYC/nyc-urban-heat/{HEAT_REVISION}/public/NTA_Outdoor_Heat_Index.csv"
+TEMPERATURE_CSV = f"https://raw.githubusercontent.com/BetaNYC/nyc-urban-heat/{HEAT_REVISION}/public/air_temp_nta.csv"
 
 
 def sha256(content):
@@ -114,6 +115,18 @@ def main():
             "reuse": "The publisher offers the dataset for download and analysis. Express republication terms were not found. AskNowNYC downloads the fixed publisher file directly in each browser and does not include it in the hosted snapshot.",
             "comparison": "Unweighted mean of all 195 scored areas, consistent with the publisher's neighborhood profile comparison.",
             "limitations": "Historical area-wide outdoor heat index. Individual addresses may have substantially different conditions. This dataset does not measure present weather, indoor temperature, or individual heat vulnerability.",
+        },
+        "summerAirTemperature": {
+            "publisher": "NYC Urban Heat Portal research team and BetaNYC",
+            "source": "https://urbanheat.nyc/#/download",
+            "publicExport": "https://urbanheat.nyc/air_temp_nta.csv",
+            "pinnedBrowserDownload": TEMPERATURE_CSV,
+            "sha256": "5b81c99cc21987eb1261ebfc8fc518438a4e9d666a3499876a05a4cc01dff11a",
+            "reuse": "The browser downloads the fixed publisher export directly. The hosted snapshot does not include a copy.",
+            "units": "Degrees Fahrenheit",
+            "coverage": "195 historical NTAs across five boroughs. The full export has 23 dates. June through August filtering leaves 17 sampled dates, from 2013-06-01 through 2023-08-09. One area has 16 values and all other areas have 17.",
+            "method": "Join the publisher's NTA_Unq_ID across both pinned exports and use only Air_temp_raster_YYYYMMDD columns from June through August. Report the minimum, maximum, and date of the highest modeled 3 p.m. neighborhood-average air temperature among valid samples.",
+            "limitations": "Modeled historical neighborhood averages at selected times. The sampled range cannot establish a typical summer range, all-time high, individual street reading or forecast.",
         },
     }
     save(OUTPUT / "neighborhoods.json", snapshot)

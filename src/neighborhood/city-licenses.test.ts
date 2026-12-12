@@ -35,16 +35,65 @@ test.each(['liquor licenses', 'cannabis licenses', 'street events', 'building pe
   },
 );
 
-test('scopes specific searches, and preserves SLAM for covered areas and historical questions', () => {
+test('scopes specific searches and keeps dated queries on the historical path', () => {
   const query = `Show outdoor dining licenses near ${location.label}`;
   expect(selectCityLicenseCategories(query, lookupNeighborhood(query, slam, confirmed))).toEqual(['dining']);
   const historical = `What was licensed near ${location.label} in 2025?`;
   expect(selectCityLicenseCategories(historical, lookupNeighborhood(historical, slam, confirmed))).toEqual([]);
-  const covered: MapLocation = { label: '375 Greenwich St, Manhattan', point: [-74.01, 40.72] };
-  const downtown = `What’s licensed near ${covered.label}?`;
-  const inside = lookupNeighborhood(downtown, slam, { address: covered, boundaries });
+});
+
+test('merges City and SLAM records within a covered district using one dining feed', () => {
+  const covered: MapLocation = { label: '375 Greenwich St, Manhattan', point: [-74.01026, 40.71963] };
+  const query = `What’s licensed near ${covered.label}?`;
+  const inside = lookupNeighborhood(query, slam, { address: covered, boundaries });
   expect(inside.district?.id).toBe('mn-cd1');
-  expect(selectCityLicenseCategories(downtown, inside)).toEqual([]);
+  expect(inside.records.some(record => record.category === 'dining')).toBe(true);
+  const categories = selectCityLicenseCategories(query, inside);
+  expect(categories).toEqual(['business', 'dining']);
+  const merged = addCityLicenseResults(inside, categories, city);
+  const cityOnly = addCityLicenseResults({ ...inside, district: undefined, counts: {}, records: [], total: 0 }, categories, city);
+  expect(merged.counts?.business).toBe(cityOnly.counts?.business);
+  expect(merged.counts?.dining).toBe(cityOnly.counts?.dining);
+  expect(merged.counts?.dining).toBeGreaterThan(0);
+  expect(merged.records.filter(record => record.category === 'dining').every(record => record.id.startsWith('city-dining:'))).toBe(true);
+  expect(merged.counts).toMatchObject({ liquor: inside.counts?.liquor, cannabis: inside.counts?.cannabis, events: inside.counts?.events });
+  expect(merged.records.map(record => record.id)).toEqual(expect.arrayContaining(
+    inside.records.filter(record => record.category !== 'dining').map(record => record.id),
+  ));
+  expect(merged.total).toBe(cityOnly.total + inside.total - (inside.counts?.dining ?? 0));
+});
+
+test.each<[string, MapLocation]>([
+  ['Manhattan', { label: '350 5 Ave, Manhattan 10118', point: [-73.98485, 40.74838] }],
+  ['Bronx', { label: '1 E 161 St, Bronx 10451', point: [-73.92742, 40.82881] }],
+  ['Brooklyn', { label: '360 Adams St, Brooklyn 11201', point: [-73.98921, 40.69390] }],
+  ['Queens', location],
+  ['Staten Island', { label: '10 Richmond Ter, Staten Island 10301', point: [-74.07572, 40.64227] }],
+])('checks City licenses at a public address in %s', (_borough, address) => {
+  const result = lookupNeighborhood(`${address.label}?`, slam, { address, boundaries });
+  const categories = selectCityLicenseCategories(`${address.label}?`, result);
+  expect(categories).toEqual(['business', 'dining']);
+  const found = addCityLicenseResults(result, categories, city);
+  expect(found.counts?.business).toBeGreaterThan(0);
+  expect(found.records.some(record => record.id.startsWith('city-business:'))).toBe(true);
+});
+
+test('keeps City records available when SLAM or its boundary data cannot load', () => {
+  for (const result of [
+    lookupNeighborhood(question, undefined, confirmed),
+    lookupNeighborhood(question, slam, { address: location }),
+  ]) {
+    expect(result).toMatchObject({ coverage: 'unavailable', location });
+    const categories = selectCityLicenseCategories(question, result);
+    expect(addCityLicenseResults(result, categories, city).records.length).toBeGreaterThan(0);
+  }
+});
+
+test('skips City license data for an explicitly out-of-city address', () => {
+  const query = 'What’s licensed near 123 Main St, Jersey City, NJ?';
+  const result = lookupNeighborhood(query, slam);
+  expect(result.kind).toBe('unmatched');
+  expect(selectCityLicenseCategories(query, result)).toEqual([]);
 });
 
 test('preserves a true zero and retains the address for district maps', () => {

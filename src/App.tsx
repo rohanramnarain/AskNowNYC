@@ -28,7 +28,7 @@ import { isCitationLookup } from './search/citations';
 import { lawResult, type ConditionContinuation, type SearchRun } from './search/law-result';
 import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
-import { isOutdoorHeatQuestion } from './urban-heat/query';
+import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/query';
 import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
 import { useUrbanHeatLookup } from './urban-heat/useUrbanHeatLookup';
 
@@ -211,6 +211,10 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
+    if (area === 'urban-heat' && isOutdoorWeatherQuestion(input)) {
+      searchLocalMap(input, area);
+      return;
+    }
     const currentDraft = question.trim() === input ? question : undefined;
     const draft = currentDraft ?? input;
     const selected = currentDraft ? addressAutocomplete.confirmedAddress : undefined;
@@ -368,9 +372,8 @@ export function App() {
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
   const activeMapExamples = searchArea !== 'laws' ? mapCapabilityExamples(searchArea) : [];
   const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?'
-    : isUrbanHeat ? 'How does summer heat around this address compare with NYC?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
+    : isUrbanHeat ? 'How hot does it get in Oakland Gardens, Queens?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
   const mapHelp = isBoundaries ? 'Search by district name, NYC address, or coordinates. The map runs on this device.'
-    : isUrbanHeat ? 'Enter a NYC street address to compare neighborhood outdoor heat.'
     : 'Search City business and dining licenses at NYC addresses. SLAM adds records in six community districts.';
   return (
     <>
@@ -397,7 +400,7 @@ export function App() {
                   <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget' && targetArea !== 'urban-heat'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
                   <button type="button" aria-pressed={isNeighborhood} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
                   <button type="button" aria-pressed={isBoundaries} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
-                  <button type="button" aria-pressed={isUrbanHeat} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
+                  <button type="button" aria-pressed={isUrbanHeat || targetArea === 'urban-heat'} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
                 </div>
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
@@ -425,7 +428,7 @@ export function App() {
                 </div>
                 <p id="mode-help" className="mode-help">{targetArea === 'community-budget' ? 'Check the adopted budget for one NYC community board and fiscal year.'
                   : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
-                  : targetArea === 'urban-heat' ? 'Downloads a public heat dataset. Your address stays on this device.'
+                  : targetArea === 'urban-heat' ? 'Type a NYC street address for suggestions, or enter a neighborhood name. Your lookup stays on this device.'
                   : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
               {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }}
@@ -513,7 +516,7 @@ export function App() {
           <h3>District maps</h3>
           <p>Explore five official NYC district layers in the browser. Inspired by <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a>.</p>
           <h3>Outdoor heat exposure</h3>
-          <p>Compare outdoor heat across NYC neighborhoods using a dated snapshot. The browser downloads a public heat dataset from the Urban Heat Portal’s repository. Your address and map lookup stay on this device. Explore more measures in the <a href="https://urbanheat.nyc/" target="_blank" rel="noreferrer">NYC Urban Heat Portal</a>.</p>
+          <p>Compare outdoor heat across NYC neighborhoods and see modeled air temperatures for selected summer afternoons. The browser downloads the same public datasets for everyone. Your address and map lookup stay on this device. Explore more measures in the <a href="https://urbanheat.nyc/" target="_blank" rel="noreferrer">NYC Urban Heat Portal</a>.</p>
           <h3>District 311 counts</h3>
           <p>Count requests BoardStat placed in a community district, by the month they were created. The local snapshot contains counts grouped by district and month. Your question stays in the browser. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a></p>
           <h3>Community board budgets</h3>

@@ -21,6 +21,14 @@ const heatQuestion = 'It is midnight and 57°F outside in January. Can my apartm
 const drivewayQuestion = 'An unoccupied car is blocking the entrance to the private driveway at the two-family home I own. Can a licensed towing company remove it if I sign the authorization?';
 
 describe('source-backed rule summaries', () => {
+  it('answers the winter heat benchmark with both time windows and the outdoor trigger', () => {
+    const question = 'How warm does my landlord have to keep my apartment in winter?';
+    const outcome = statutoryAnswer(question, heat);
+    expect(outcome?.status === 'answered' && outcome.claims[0].text).toMatch(/October 1 through May 31.*68°F from 6 a\.m\. to 10 p\.m\..*below 55°F.*62°F from 10 p\.m\. to 6 a\.m\./);
+    expect(statutoryAnswer(question, [])).toEqual({ status: 'insufficient' });
+    expect(statutoryAnswer('How soon do I have to shovel my sidewalk after it snows?', snow)?.status).toBe('answered');
+  });
+
   it.each([
     ['Must a bookstore accept a fifty-dollar bill at the cash register?', 'can refuse a $50 bill'],
     ['Can a food store refuse a $20 bill at checkout?', 'falls outside the denomination exception'],

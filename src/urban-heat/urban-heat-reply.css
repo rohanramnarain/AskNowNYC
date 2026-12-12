@@ -1,6 +1,7 @@
 .urban-heat-reply .reply-avatar { color: #763a19; background: #f7d99a; }
 .urban-heat-reply .new-question-button { margin-top: .9rem; }
 .urban-heat-answer { margin-bottom: .64rem; }
+.urban-heat-answer h3 { margin: 0 0 .3rem; color: var(--color-muted); font-size: .9rem; font-weight: 700; }
 .urban-heat-comparison { color: var(--color-forest); font: 740 clamp(1.12rem, 3.5vw, 1.48rem)/1.24 var(--font-display); }
 .urban-heat-detail { margin-top: .4rem; color: var(--color-muted); font-size: .9rem; }
 .urban-heat-source { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--color-accent); font-weight: 720; text-decoration: underline; text-underline-offset: .16em; }

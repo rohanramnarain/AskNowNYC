@@ -6,30 +6,48 @@ import type { UrbanHeatResult, UrbanHeatRun } from './types';
 import './urban-heat-reply.css';
 
 type HeatMatch = Extract<UrbanHeatResult, { kind: 'heat' }>;
+const summerDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+
+function SummerTemperature({ neighborhood, temperature }: { neighborhood: string; temperature: NonNullable<HeatMatch['summerTemperature']> }) {
+  if ('message' in temperature) return <div className="answer-card urban-heat-answer"><p role="status">{temperature.message}</p></div>;
+
+  const { sample, source } = temperature;
+  const warmest = Math.round(sample.warmest);
+  const coolest = Math.round(sample.coolest);
+  const years = sample.firstYear === sample.lastYear ? sample.firstYear : `${sample.firstYear}–${sample.lastYear}`;
+  return <div className="answer-card urban-heat-answer">
+    <h3>Historical summer air temperature</h3>
+    <p className="urban-heat-comparison" role="status">The warmest modeled summer afternoon in {neighborhood} was about {warmest}°F.</p>
+    <p className="urban-heat-detail">The warmest sample was <time dateTime={sample.warmestDate}>{summerDate.format(new Date(sample.warmestDate))}</time>.
+      {' '}The model estimates neighborhood averages at 3 p.m. on {sample.samples} June–August {sample.samples === 1 ? 'date' : 'dates'} from {years}.
+      {coolest < warmest && ` The sampled averages ranged from ${coolest}°F to ${warmest}°F.`} These samples can miss hotter days.</p>
+    <a href={source.url} className="urban-heat-source" target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={15} aria-hidden="true" /></a>
+  </div>;
+}
 
 function HeatMap({ result }: { result: HeatMatch }) {
   const mapId = useId();
   const context = { polygons: result.contextPolygons ?? [] };
   const { path, project } = boundaryProjection([], result, result.point);
-  const [x, y] = project(result.point);
+  const pin = result.point ? project(result.point) : undefined;
 
   return <figure className="district-map urban-heat-map">
     <div className="district-map-stage">
       <svg role="img" aria-labelledby={mapId} viewBox={boundaryViewBox} fillRule="evenodd">
-        <title id={mapId}>Map of {result.neighborhood} showing the searched address</title>
+        <title id={mapId}>Map of {result.neighborhood}{pin ? ' showing the searched address' : ''}</title>
         <path className="urban-heat-map-context" d={path(context)} />
         <path className="urban-heat-map-neighborhood" d={path(result)} />
-        <g className="district-map-pin" transform={`translate(${x} ${y})`}>
+        {pin && <g className="district-map-pin" transform={`translate(${pin.join(' ')})`}>
           <circle r="12" className="district-pin-halo" />
           <path d="M0 0C-3 -4 -9 -10 -9 -15A9 9 0 1 1 9 -15C9 -10 3 -4 0 0Z" />
           <circle cy="-15" r="2.8" className="district-pin-center" />
-        </g>
+        </g>}
       </svg>
       <span className="district-north" aria-hidden="true">N ↑</span>
     </div>
     <figcaption>
       <span><i className="urban-heat-map-key" aria-hidden="true" />{result.neighborhood}, {result.borough}</span>
-      <span><MapPin size={15} aria-hidden="true" />Searched address</span>
+      {pin && <span><MapPin size={15} aria-hidden="true" />Searched address</span>}
     </figcaption>
   </figure>;
 }
@@ -73,6 +91,7 @@ export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, on
       <button type="button" className="text-button" onClick={onEdit}>Edit question</button>
     </div>}
     {result?.kind === 'heat' && <>
+      {result.summerTemperature && <SummerTemperature neighborhood={result.neighborhood} temperature={result.summerTemperature} />}
       <div className="answer-card urban-heat-answer">
         <p className="urban-heat-comparison" role="status">{result.comparison}</p>
         <p className="urban-heat-detail">{result.detail}</p>

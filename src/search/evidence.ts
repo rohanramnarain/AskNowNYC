@@ -1,5 +1,9 @@
 import { planAnswer, planVerifiedAnswer } from '../ai/answer-plan';
+import { reviewedEverydayRule } from '../ai/reviewed-everyday';
 import { reviewedPublicSpaceSourceId } from '../ai/reviewed-public-space';
+import { reviewedCityRule } from '../ai/reviewed-rules';
+import { reviewedTenantRights } from '../ai/reviewed-tenant-rights';
+import { statutoryAnswer, statutoryTopic } from '../ai/statutory-answers';
 import { hasEvidence, type RankedPassage } from './retrieval';
 import { relatedSectionPassages } from './related';
 import type { Passage } from './types';
@@ -17,9 +21,18 @@ function evidenceFor<T extends ReturnType<typeof planAnswer>>(query: string, hit
     }
   }
   const requestedPassage = reviewedPublicSpaceSourceId(query);
-  if (requestedPassage && !hits.some(({ passage }) => passage.id === requestedPassage)
-    && !related.some(passage => passage.id === requestedPassage)) {
-    const passage = corpus.find(item => item.id === requestedPassage);
+  const everyday = reviewedEverydayRule(query, corpus);
+  const tenant = reviewedTenantRights(query, corpus);
+  const guards = statutoryTopic(query) === 'window-guards' ? statutoryAnswer(query, corpus) : undefined;
+  const city = reviewedCityRule(query, corpus);
+  const citedSources = [everyday, tenant, guards, city].flatMap(answer => {
+    if (answer?.status === 'clarify') return [answer.condition.sourceId];
+    return answer?.status === 'answered' ? answer.claims.map(claim => claim.sourceId) : [];
+  });
+  if (requestedPassage) citedSources.push(requestedPassage);
+  for (const id of new Set(citedSources)) {
+    if (seen.has(id)) continue;
+    const passage = corpus.find(item => item.id === id);
     if (passage) related.push(passage);
   }
   const plan = makePlan(query, [...hits.map(hit => hit.passage), ...related]);

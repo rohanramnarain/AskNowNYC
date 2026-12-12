@@ -19,6 +19,8 @@
     "ingest:addresses": "node scripts/ingest-addresses.mjs",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
+    "evaluate:tenant-rights": "vite-node scripts/evaluate-tenant-rights.ts --assert",
+    "evaluate:city-rules": "vite-node scripts/evaluate-tenant-rights.ts --city-rules --assert",
     "evaluate:pilot": "vite-node scripts/evaluate-pilot.ts"
   },
   "dependencies": {

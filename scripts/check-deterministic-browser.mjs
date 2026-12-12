@@ -6,11 +6,14 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(process.argv[2] ?? 'dist');
+const lawSuite = ['tenant-rights', 'city-rules'].find(name => process.argv.includes(`--${name}`));
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const transfer = JSON.parse(await readFile(new URL('../evaluation/b3/fresh-law-transfer-questions.json', import.meta.url), 'utf8'));
 const formerModelCases = transfer.questions.filter(({ id }) => ['K08', 'K10'].includes(id));
+const everydayLawQuestions = JSON.parse(await readFile(new URL('../evaluation/everyday-law-questions.json', import.meta.url), 'utf8'));
 const heatScoresUrl = 'https://raw.githubusercontent.com/BetaNYC/nyc-urban-heat/8b6489fde30d874df4e1d749f7e04fc9840e586f/public/NTA_Outdoor_Heat_Index.csv';
+const summerAirUrl = new URL('air_temp_nta.csv', heatScoresUrl).href;
 const heatSourceUrl = 'https://urbanheat.nyc/#/download';
 const assets = new Map([['/', resolve(root, 'index.html')]]);
 const cache = process.env.ASKNOWNYC_MODEL_CACHE;
@@ -57,6 +60,74 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let mirrorMiniLM = false;
 let serveAddressAsHttpGzip = false;
 
+async function checkLawSuite(page, context, ask, press, touch, suite) {
+  const { cases } = JSON.parse(await readFile(new URL(`../evaluation/${suite}-blind-2026-12-12.json`, import.meta.url), 'utf8'));
+  const reply = page.locator('.conversation-reply');
+  const requests = [];
+  const observe = request => requests.push(request);
+  context.on('request', observe);
+  let citations = 0;
+  const review = async (selector, facts, targets, id) => {
+    const summary = (await reply.locator(selector).innerText()).toLowerCase();
+    for (const fact of facts) assert.ok(summary.includes(fact.toLowerCase()), `${id} should state ${fact}`);
+    const buttons = await reply.locator(`${selector} .citation-button`).all();
+    const labels = [];
+    for (const button of buttons) {
+      const label = await button.innerText();
+      const citation = label.replace(/^NYC Admin\. Code § /, '').replace(/^(\d+) RCNY § /, '$1:').replace(/\s+(?=\()/g, '');
+      labels.push(citation);
+      await button[touch ? 'tap' : 'click']();
+      const source = page.locator(`details[id=${JSON.stringify(await button.getAttribute('aria-controls'))}][open]`);
+      assert.ok((await source.locator('mark').innerText()).trim(), `${id} should highlight its verified citation`);
+      const reference = source.getByRole('link', { name: 'Open legal reference' });
+      assert.match(await reference.getAttribute('href'), /^https:\/\/codelibrary\.amlegal\.com\//);
+      assert.match(await reference.getAttribute('rel'), /\bnoreferrer\b/);
+      citations++;
+    }
+    const matches = (label, target) => label === target || label.startsWith(`${target}(`);
+    assert.ok(targets.every(target => labels.some(label => matches(label, target)))
+      && labels.every(label => targets.some(target => matches(label, target))), `${id} cites ${labels}, expected ${targets}`);
+  };
+  async function checkCase({ id, question, kind, detail, facts, targets, after }) {
+    try {
+      await ask(question);
+      if (kind === 'withhold') {
+        await reply.getByText(/couldn’t verify a direct answer|don’t have enough evidence/).waitFor();
+        assert.equal(await reply.locator('.answer-content, .clarification-card').count(), 0);
+      } else {
+        if (kind === 'clarify') {
+          await reply.getByRole('heading', { name: 'One more detail' }).waitFor();
+          await review('.clarification-card', facts, targets, id);
+          await reply.getByRole('textbox', { name: 'Your detail' }).fill(detail);
+          await press('Search with detail');
+        }
+        await reply.getByRole('heading', { name: 'Rule summary' }).waitFor();
+        await review('.answer-content', after ?? facts, targets, id);
+      }
+      assert.equal(page.url(), `${origin}/`);
+    } catch (error) { throw new Error(`${suite} case ${id} failed`, { cause: error }); }
+  }
+  for (const test of cases) await checkCase(test);
+  const inlineCitations = citations;
+  const offlineCases = suite === 'city-rules' ? cases.filter(test => test.kind === 'clarify') : cases.slice(0, 1);
+  await context.setOffline(true);
+  const offlineStart = requests.length;
+  for (const test of offlineCases) await checkCase(test);
+  assert.equal(requests.length, offlineStart, 'A warm legal question makes zero requests offline');
+  context.off('request', observe);
+  for (const request of requests) {
+    assert.equal(request.method(), 'GET');
+    assert.equal(request.postData(), null);
+    assert.ok(request.url().startsWith(`${origin}/`) && assets.has(new URL(request.url()).pathname));
+    const headers = Object.values(await request.allHeaders()).join('\n').toLowerCase();
+    for (const { question, detail } of cases) {
+      assert.ok(!headers.includes(question.toLowerCase()));
+      if (detail) assert.ok(!headers.includes(detail.toLowerCase()));
+    }
+  }
+  return { cases: cases.length, citations: inlineCitations, assetRequests: requests.length, offlineReplays: offlineCases.length };
+}
+
 // Public OTI AddressPoint locations checked against the portal's original polygons and CSV.
 const heatAddresses = [
   { borough: 'Manhattan', fragment: '350 5 Av', key: 'e', label: '350 5 Ave, Manhattan 10118', neighborhood: 'Midtown-Midtown South', score: '3.4' },
@@ -71,18 +142,49 @@ async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads
   const makeQuestion = address => `How does outdoor heat around ${address} compare with the rest of NYC?`;
   const reply = page.locator('.urban-heat-reply');
   const neighborhoodMap = name => reply.getByRole('img', { name: `Map of ${name} showing the searched address`, exact: true });
-  const source = reply.locator('.urban-heat-source');
+  const source = reply.getByRole('link', { name: 'NYC Urban Heat Portal · Source data', exact: true });
   const results = [];
   const heatRequests = () => requests.filter(([, path]) => path === '/urban-heat/neighborhoods.json').length;
   const initialDownloads = heatRequests();
+  await press('Outdoor heat');
+  await prompt.fill('How');
+  assert.ok(await page.getByRole('button', { name: button, exact: true }).isVisible());
+  assert.equal(await page.getByRole('button', { name: 'Search laws', exact: true }).count(), 0);
+  await press('NYC laws');
   await prompt.fill('How does summer heat around my address compare with the rest of NYC?');
   await press(button);
-  await page.getByRole('region', { name: 'One more detail' }).getByText('What NYC street address should I check for outdoor heat exposure?', { exact: true }).waitFor();
+  await page.getByRole('region', { name: 'One more detail' }).getByText('Which NYC street address or neighborhood should I check for outdoor heat exposure?', { exact: true }).waitFor();
   assert.equal(heatRequests(), initialDownloads, 'An address prompt must not load the heat snapshot');
   assert.equal(heatDownloads.length, 0, 'The publisher is only contacted once a heat lookup can run');
 
+  await prompt.fill('How hot is it in Oakland Gardens today?');
+  await press(button);
+  await reply.getByText(/Live temperatures, dated weather, and forecasts aren’t available here/).waitFor();
+  assert.equal(heatRequests(), initialDownloads, 'A weather question must not load the heat snapshot');
+  assert.equal(heatDownloads.length, 0);
+  await press('NYC laws');
+
+  await prompt.fill('How hot does it get in Oakland Gardens, NY');
+  assert.equal(await page.getByRole('button', { name: 'Outdoor heat', exact: true }).getAttribute('aria-pressed'), 'true');
+  await press(button);
+  await reply.getByText('Oakland Gardens scored 2.2 out of 5 for outdoor heat exposure, below the NYC average of 3.0 across 195 scored areas.', { exact: true }).waitFor();
+  await reply.getByText('The warmest modeled summer afternoon in Oakland Gardens was about 89°F.', { exact: true }).waitFor();
+  await reply.getByText('July 6, 2020', { exact: true }).waitFor();
+  await reply.getByText(/model estimates neighborhood averages at 3 p\.m\. on 17 June–August dates from 2013–2023/).waitFor();
+  await reply.getByText(/sampled averages ranged from 75°F to 89°F/).waitFor();
+  assert.equal(await reply.getByRole('link', { name: 'Air temperature data · NYC Urban Heat Portal', exact: true }).getAttribute('href'),
+    'https://github.com/BetaNYC/nyc-urban-heat/blob/8b6489fde30d874df4e1d749f7e04fc9840e586f/public/air_temp_nta.csv');
+  const oaklandMap = reply.getByRole('img', { name: 'Map of Oakland Gardens', exact: true });
+  await oaklandMap.waitFor();
+  assert.match(await oaklandMap.locator('.urban-heat-map-neighborhood').getAttribute('d'), /^M/);
+  assert.equal(await oaklandMap.locator('.district-map-pin').count(), 0, 'A named neighborhood has no searched address');
+  assert.equal(await source.getAttribute('href'), heatSourceUrl);
+  await press('New question');
+  await press('NYC laws');
+
   for (const { borough, fragment, key, label, neighborhood, score } of heatAddresses) {
-    const draft = makeQuestion(fragment);
+    const addressQuestion = borough === 'Manhattan' ? address => `How hot does it get at ${address}` : makeQuestion;
+    const draft = addressQuestion(fragment);
     const caret = draft.indexOf(fragment) + fragment.length;
     await prompt.fill(draft);
     await prompt.evaluate((element, index) => element.setSelectionRange(index, index), caret);
@@ -99,7 +201,9 @@ async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads
       for (let step = 0; step <= position; step++) await prompt.press('ArrowDown');
       await prompt.press('Enter');
     }
-    assert.equal(await prompt.inputValue(), makeQuestion(label));
+    assert.equal(await prompt.inputValue(), addressQuestion(label));
+    assert.ok(await page.getByRole('button', { name: button, exact: true }).isVisible());
+    assert.equal(await page.getByRole('button', { name: 'Search laws', exact: true }).count(), 0);
     await press(button);
     const heading = reply.getByRole('heading', { name: 'Outdoor heat exposure' });
     await heading.waitFor();
@@ -108,8 +212,12 @@ async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads
     await source.waitFor();
     await reply.getByText('Searched address', { exact: true }).waitFor();
     const relation = score === '3.0' ? 'equal to' : Number(score) > 3 ? 'above' : 'below';
-    assert.equal(await reply.locator('.urban-heat-comparison').innerText(),
-      `${neighborhood} scored ${score} out of 5 for outdoor heat exposure, ${relation} the NYC average of 3.0 across 195 scored areas.`);
+    await reply.getByText(`${neighborhood} scored ${score} out of 5 for outdoor heat exposure, ${relation} the NYC average of 3.0 across 195 scored areas.`, { exact: true }).waitFor();
+    const temperatureHeading = reply.getByRole('heading', { name: 'Historical summer air temperature' });
+    if (borough === 'Manhattan') {
+      await temperatureHeading.waitFor();
+      await reply.getByText(`The warmest modeled summer afternoon in ${neighborhood} was about 89°F.`, { exact: true }).waitFor();
+    } else assert.equal(await temperatureHeading.count(), 0, 'Exposure-only questions keep the dedicated index answer');
     assert.equal(await source.getAttribute('href'), heatSourceUrl);
     assert.ok((await source.getAttribute('rel')).split(/\s+/).includes('noreferrer'));
     assert.match(await expectedMap.locator('.urban-heat-map-neighborhood').getAttribute('d'), /^M/);
@@ -119,14 +227,15 @@ async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads
     assert.equal(page.url(), `${origin}/`, 'The address is absent from the page URL');
     results.push({ borough, neighborhood, score });
   }
-  assert.equal(heatRequests(), initialDownloads + 1, 'Five lookups share one fixed local geometry download');
+  assert.equal(heatRequests(), initialDownloads + 1, 'Heat lookups share one fixed local geometry download');
 
   await press('New question');
   await context.setOffline(true);
   const offlineStart = observedRequests.length;
-  await prompt.fill(makeQuestion('the same address'));
+  await prompt.fill('How hot does it get at the same address?');
   await press(button);
   await neighborhoodMap(results.at(-1).neighborhood).waitFor();
+  await reply.getByRole('heading', { name: 'Historical summer air temperature' }).waitFor();
   assert.equal(observedRequests.length, offlineStart, 'A warm heat lookup makes no HTTP requests');
   await context.setOffline(false);
 
@@ -134,7 +243,7 @@ async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads
   await press(button);
   await reply.getByText(/close to a mapped neighborhood edge/).waitFor();
   assert.equal(await reply.locator('.urban-heat-comparison').count(), 0, 'The lookup withholds a score at a boundary');
-  return { boroughs: results, warmOffline: true, refusedBoundary: true };
+  return { boroughs: results, namedNeighborhood: 'Oakland Gardens · 89°F sampled high · 2.2 exposure', weatherScope: true, warmOffline: true, refusedBoundary: true };
 }
 
 let browser;
@@ -143,6 +252,7 @@ try {
   const sessions = [];
   const devices = [{ width: 1440, height: 960, saveData: true }, { width: 390, height: 844, saveData: false }];
   if (cache) devices.push({ width: 1440, height: 960, saveData: false, semantic: true });
+  if (cache && lawSuite) devices.push({ width: 390, height: 844, saveData: false, semantic: true });
   for (const device of devices) {
     const { width, height, saveData, semantic = false } = device;
     mirrorMiniLM = semantic;
@@ -154,7 +264,7 @@ try {
     const observedRequests = [];
     context.on('request', request => {
       observedRequests.push(request.url());
-      if (request.url() === heatScoresUrl) heatDownloads.push(request);
+      if (request.url() === heatScoresUrl || request.url() === summerAirUrl) heatDownloads.push(request);
       else if (!request.url().startsWith(`${origin}/`) || request.method() !== 'GET' || request.postData()) suspicious.push(request.url());
     });
     await context.addInitScript(({ saveData }) => {
@@ -179,6 +289,14 @@ try {
     const prompt = page.getByRole('textbox', { name: 'Your question' });
     const press = label => page.getByRole('button', { name: label, exact: true })[touch ? 'tap' : 'click']();
     const ask = async (question, button = 'Search laws') => { await prompt.fill(question); await press(button); };
+    if (lawSuite) {
+      const results = await checkLawSuite(page, context, ask, press, touch, lawSuite);
+      await page.getByText(semantic ? 'Keyword + semantic search' : saveData ? /Data Saver is on/ : /Semantic search is unavailable/).waitFor();
+      assert.deepEqual(suspicious, []);
+      sessions.push({ width, height, saveData, semantic, ...results });
+      await context.close();
+      continue;
+    }
     const cited = async (content, citation, quote) => {
       const answer = page.locator('.answer-content');
       await answer.getByText(content).first().waitFor();
@@ -221,9 +339,23 @@ try {
     await page.getByRole('textbox', { name: 'Your detail' }).fill('There is no written or other contractual agreement with this manufacturer.');
     await press('Search with detail');
     await cited(/Without a contract covering the fee/, /16-423/, /by contractual agreement/);
-    await ask('Can I camp in an NYC park without a permit?');
-    await page.getByText(/couldn’t verify a direct answer/).waitFor();
-    assert.ok(await page.locator('.source-card').count());
+    for (const { question, alternate, citation, rulesTitle, facts } of everydayLawQuestions) {
+      for (const wording of [question, alternate]) {
+        await ask(wording);
+        const answer = page.locator('.answer-content');
+        await answer.waitFor();
+        const summary = (await answer.innerText()).toLowerCase();
+        for (const fact of facts) assert.ok(summary.includes(fact.toLowerCase()), `${wording} should state ${fact}`);
+        const book = rulesTitle ? `${rulesTitle} RCNY` : 'NYC Admin. Code';
+        const reference = `${book} ${citation}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const source = answer.getByRole('button', { name: new RegExp(`^Read ${reference} `) }).first();
+        await source[touch ? 'tap' : 'click']();
+        const open = page.locator('details.source-card[open]').filter({ has: page.locator('mark') });
+        assert.ok((await open.locator('mark').innerText()).trim(), `${wording} should highlight its verified citation`);
+        assert.match(await open.getByRole('link', { name: 'Open legal reference' }).getAttribute('href'), /^https:\/\/codelibrary\.amlegal\.com\//);
+        assert.equal(page.url(), `${origin}/`);
+      }
+    }
     for (const { id, q, targets } of formerModelCases) {
       await ask(q);
       await page.getByText(/couldn’t verify a direct answer/).waitFor();
@@ -243,6 +375,11 @@ try {
     await page.getByRole('heading', { name: 'Citation lookup' }).waitFor();
     await page.locator('.source-card').first().waitFor();
 
+    const cityLicensePath = '/neighborhood/city-licenses.json';
+    const cityDownloads = () => requests.filter(([, path]) => path === cityLicensePath).length;
+    const downloadsBefore = cityDownloads();
+    const cityReply = page.locator('.neighborhood-reply');
+    const cityCitation = cityReply.getByRole('link', { name: /DCWP license record/ }).first();
     const left = 'What’s licensed near 375 Green';
     await prompt.fill(`${left} next weekend?`);
     await prompt.evaluate((element, caret) => element.setSelectionRange(caret, caret), left.length);
@@ -258,6 +395,12 @@ try {
     await page.locator('.district-map-pin').waitFor();
     await press('See nearby records');
     await page.locator('.neighborhood-map-stage').waitFor();
+    await cityCitation.waitFor();
+    await cityReply.getByText(/alongside SLAM records/).waitFor();
+    assert.ok(await cityReply.locator('.neighborhood-record[data-category="liquor"]').count());
+    const diningLinks = await cityReply.locator('.neighborhood-record[data-category="dining"] a').evaluateAll(links => links.map(link => link.href));
+    assert.ok(diningLinks.length && diningLinks.every(url => url.includes('/resource/fpeh-f7ci/')));
+    assert.equal(cityDownloads(), downloadsBefore + 1);
     const points = await page.evaluate(() => window.mapPoints);
     assert.deepEqual(points, Array(3).fill(points[0]));
     await press('New question');
@@ -285,14 +428,9 @@ try {
     assert.ok(workerNames.includes('asknownyc-search') && workerNames.includes('asknownyc-addresses'));
     assert.ok(!workerNames.includes('asknownyc-local-ai'));
 
-    const cityLicensePath = '/neighborhood/city-licenses.json';
-    const cityDownloads = () => requests.filter(([, path]) => path === cityLicensePath).length;
-    const downloadsBefore = cityDownloads();
-    const cityReply = page.locator('.neighborhood-reply');
     await ask('What’s licensed near 89-11 Merrick Blvd, Queens 11432?', 'Search nearby');
     await cityReply.getByText('Queens Community District 12', { exact: true }).waitFor();
     await cityReply.getByText(/outside SLAM’s six-district coverage/).waitFor();
-    const cityCitation = cityReply.getByRole('link', { name: /DCWP license record/ }).first();
     await cityCitation.waitFor();
     assert.match(await cityCitation.getAttribute('href'), /^https:\/\/data\.cityofnewyork\.us\/resource\/w7w3-xahh\.json\?license_nbr=/);
     assert.equal(cityDownloads(), downloadsBefore + 1);
@@ -307,15 +445,18 @@ try {
     await press('Clear saved place');
 
     const heatResults = await checkUrbanHeat(page, context, touch, press, prompt, heatDownloads, observedRequests);
-    assert.equal(heatDownloads.length, 1, 'The publisher receives one fixed CSV request per cold session');
-    const [heatDownload] = heatDownloads;
-    assert.equal(heatDownload.method(), 'GET');
-    assert.equal(heatDownload.postData(), null);
-    const heatHeaders = await heatDownload.allHeaders();
-    for (const header of ['authorization', 'cookie', 'referer']) assert.ok(!(header in heatHeaders), `Heat CSV omits ${header}`);
-    for (const { label } of heatAddresses) assert.ok(!Object.values(heatHeaders).join(' ').includes(label), 'Headers omit the address');
+    assert.deepEqual(heatDownloads.map(request => request.url()).sort(), [heatScoresUrl, summerAirUrl].sort());
+    for (const download of heatDownloads) {
+      assert.equal(download.method(), 'GET');
+      assert.equal(download.postData(), null);
+      const headers = await download.allHeaders();
+      for (const key of ['authorization', 'cookie', 'referer']) assert.ok(!(key in headers), `Heat CSV omits ${key}`);
+      for (const { label } of heatAddresses) assert.ok(!Object.values(headers).join(' ').includes(label), 'Headers omit the address');
+      assert.ok(!Object.values(headers).join(' ').includes('Oakland Gardens'), 'Headers omit the neighborhood');
+    }
     assert.deepEqual(suspicious, []);
-    sessions.push({ width, height, saveData, semantic, workerNames, cityLicenses: { warmOffline: true }, heatResults,
+    sessions.push({ width, height, saveData, semantic, workerNames, verifiedEverydayLawPrompts: everydayLawQuestions.length * 2,
+      cityLicenses: { combinedWithSlam: true, warmOffline: true }, heatResults,
       publisherDownloads: heatDownloads.length });
     await context.close();
   }

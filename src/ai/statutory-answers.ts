@@ -57,9 +57,11 @@ export function statutoryTopic(question: string) {
     const period = heatPeriod(question);
     if (period === 'overnight') return 'overnight-heat';
     if (period === 'daytime' && outdoorReading(question) !== undefined) return 'daytime-heat';
+    if (!period && /^\s*(?:how (?:warm|cold)|what (?:is the )?(?:minimum )?temperatures?)\b/i.test(question)
+      && /\b(?:must|have to|has to|required|needs? to|minimum)\b/i.test(question) && !/\b(?:cool|hot|summer)\b/i.test(question)) return 'heat-minimum';
   }
   if (/\bwindow (?:guards?|fall prevention devices?)\b/i.test(question)) return 'window-guards';
-  if (/\b(?:snow(?:fall|storm)?|ice|icy)\b/i.test(question)
+  if (/\b(?:snow(?:s|ed|ing|fall|storm)?|ice|icy)\b/i.test(question)
     && /\b(?:shovel(?:ing)?|clearing|clear|sidewalks?|pavements?|snow removal)\b/i.test(question)) return 'snow';
   if (/\b(?:idle|idling)\b/i.test(question) && /\bparks?\b/i.test(question)) return 'park-idling';
   if (/^how long (?:can|may) (?:a |the )?sidewalk shed stay up[?.!]*$|^how long does (?:a |the )?sidewalk shed permit last[?.!]*$/i.test(question.trim())) return 'shed-term';
@@ -156,11 +158,28 @@ function outdoorReading(question: string) {
   return outside.length === 1 ? outside[0].value : undefined;
 }
 
+const daytimeMinimum = /\(1\) between the hours of (\d+ a\.m\.) and (\d+ p\.m\.), a temperature of at least (\d+) degrees Fahrenheit whenever the outside temperature falls below (\d+) degrees/i;
+const overnightMinimum = /a temperature of at least (\d+) degrees Fahrenheit\.$/;
+
+function heatingMinimums(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
+  const rule = provision(passages, '§ 27-2029', nightHeatRule);
+  if (!rule) return [];
+  const legalText = readingCopy(rule.quote);
+  const daytime = daytimeMinimum.exec(legalText);
+  const night = overnightMinimum.exec(legalText)?.[1];
+  if (!daytime || !night) return [];
+  const [, start, end, day, trigger] = daytime;
+  const date = heatSeasonIn(question);
+  const season = 'October 1 through May 31';
+  const summary = `From ${season}, homes that are required to have central heat must be at least ${day}°F from ${start} to ${end} when it’s below ${trigger}°F outside, and at least ${night}°F from ${end} to ${start} at any outdoor temperature.`;
+  return [{ ...rule, kind: 'rule', text: date?.within === false ? `${date.month} falls outside this heat season. ${summary}` : summary }];
+}
+
 function daytimeHeat(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
   const rule = provision(passages, '§ 27-2029', nightHeatRule);
   const outside = outdoorReading(question);
   if (!rule || outside === undefined) return [];
-  const daytime = /\(1\) between the hours of (\d+ a\.m\.) and (\d+ p\.m\.), a temperature of at least (\d+) degrees Fahrenheit whenever the outside temperature falls below (\d+) degrees/i.exec(readingCopy(rule.quote));
+  const daytime = daytimeMinimum.exec(readingCopy(rule.quote));
   if (!daytime) return [];
   const [, start, end, minimum, trigger] = daytime;
   const season = 'October 1 through May 31';
@@ -175,7 +194,7 @@ function daytimeHeat(question: string, passages: readonly EvidencePassage[]): Gr
 function overnightHeat(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
   const rule = provision(passages, '§ 27-2029', nightHeatRule);
   if (!rule) return [];
-  const minimum = /a temperature of at least (\d+) degrees Fahrenheit\.$/.exec(readingCopy(rule.quote))?.[1];
+  const minimum = overnightMinimum.exec(readingCopy(rule.quote))?.[1];
   if (!minimum) return [];
   const season = 'October 1 through May 31';
   const scope = `The rule applies from 10 p.m. to 6 a.m. during NYC’s heat season (${season}) in homes where central heat is required, regardless of the outdoor temperature.`;
@@ -250,7 +269,7 @@ function sidewalkShedTerm(passages: readonly EvidencePassage[]): GroundedClaim[]
   const rule = provision(passages, '§ 28-105.8.1', shedTerm);
   const days = rule && shedTerm.exec(rule.quote)?.[1];
   if (!rule || !days) return [];
-  return [{ ...rule, kind: 'rule', text: `A sidewalk shed permit lasts ${days} days. For renewal, any penalties assessed for the shed occupying the public right-of-way must be paid. The total time a shed stays up can depend on renewals.` }];
+  return [{ ...rule, kind: 'rule', text: `A sidewalk shed permit lasts ${days} days. For renewal, any penalties assessed for the shed occupying the public right-of-way must be paid. The total time a shed stays up can depend on renewals.` }, ...sidewalkShedRenewal(passages)];
 }
 
 function privateDrivewayTow(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
@@ -312,6 +331,7 @@ export function statutoryAnswer(question: string, passages: readonly EvidencePas
   const claims = topic === 'park-dogs' ? offLeashHours(question, passages)
     : topic === 'overnight-heat' ? overnightHeat(question, passages)
     : topic === 'daytime-heat' ? daytimeHeat(question, passages)
+    : topic === 'heat-minimum' ? heatingMinimums(question, passages)
     : topic === 'snow' ? sidewalkSnow(question, passages)
     : topic === 'window-guards' ? windowGuards(question, passages)
     : topic === 'park-idling' ? idlingInParks(question, passages)

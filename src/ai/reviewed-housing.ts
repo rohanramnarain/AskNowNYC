@@ -138,7 +138,8 @@ function refuseCompactor(query: string, detail: string | undefined, passages: re
 export function reviewedHousing(question: string, passages: readonly EvidencePassage[]): ReviewedReply | undefined {
   const [query, detail, extra] = question.toLowerCase().replace(/[’‘]/g, "'").trim().split(/\r?\n/);
   const bedbugs = /\bbed[ -]?bugs?\b/.test(query) && /\bleases?\b/.test(query)
-    && /\b(?:notice|histor(?:y|ies)|disclos(?:e|ure)|report)\b/.test(query);
+    && /\b(?:notice|histor(?:y|ies)|disclos(?:e|ure)|report)\b/.test(query)
+    && !/\b(?:annual|yearly|building-wide) (?:bed[ -]?bugs? )?report\b/.test(query);
   const pets = /\bno[- ]pets?\b|\blease prohibits pets\b/.test(query)
     && /\b(?:waiv\w*|enforc\w*|three.month)\b/.test(query) && /\b(?:leases?|landlords?)\b/.test(query);
   const mail = /\b(?:mailboxes?|mail receptacles?)\b/.test(query) && /\b(?:apartment|multiple dwelling|landlord)\b/.test(query)

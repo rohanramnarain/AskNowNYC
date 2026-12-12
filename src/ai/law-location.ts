@@ -53,7 +53,9 @@ function locateCharterSection(question: string, passages: readonly LocationPassa
   });
   const section = direct || related;
   if (!section) return null;
-  const title = headingOf(section);
+  const heading = headingOf(section);
+  const title = /^office$/i.test(heading) && namedSection && includesWords(section.text, subject)
+    ? namedSection.trim().replace(/^the /i, '') : heading;
   const opening = charter.find(p => p.citation === section.citation && /^(?:a\.|\(a\))\s/.test(p.text.trim()));
   const evidence = opening ?? section;
   return { kind: 'location', sourceId: evidence.id, quote: evidence.text.trim(), text: `See “${title}” in the NYC Charter.` };

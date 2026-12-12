@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { lookupUrbanHeat } from './data';
+import { asksForSummerAirTemperature, isOutdoorWeatherQuestion, outdoorHeatPlace } from './query';
 import type { UrbanHeatRun } from './types';
 
 export function useUrbanHeatLookup() {
   const [run, setRun] = useState<UrbanHeatRun>();
   const sequence = useRef(0);
-  const lastRequest = useRef<{ question: string; address: MapLocation } | undefined>(undefined);
+  const lastRequest = useRef<{ question: string; address?: MapLocation } | undefined>(undefined);
 
   function clear() {
     lastRequest.current = undefined;
@@ -15,14 +16,18 @@ export function useUrbanHeatLookup() {
 
   function search(question: string, address?: MapLocation) {
     const id = ++sequence.current;
-    lastRequest.current = address ? { question, address } : undefined;
-    if (!address) {
+    const weather = isOutdoorWeatherQuestion(question);
+    const location = address ?? outdoorHeatPlace(question);
+    lastRequest.current = undefined;
+    if (weather || !location) {
       setRun({ id, question, state: 'ready', result: { kind: 'unavailable',
-        message: 'I couldn’t match a NYC street address. Enter a house number and street, then select an address suggestion.' } });
+        message: weather ? 'Outdoor heat compares historical neighborhood exposure. Live temperatures, dated weather, and forecasts aren’t available here.'
+          : 'I couldn’t match that location. Enter a house number and street for address suggestions, or try a NYC neighborhood name.' } });
       return;
     }
+    lastRequest.current = { question, address };
     setRun({ id, question, state: 'loading' });
-    void lookupUrbanHeat(address).then(result => {
+    void lookupUrbanHeat(location, asksForSummerAirTemperature(question)).then(result => {
       setRun(current => current?.id === id ? { id, question, state: 'ready', result } : current);
     }, () => {
       setRun(current => current?.id === id ? { id, question, state: 'error',

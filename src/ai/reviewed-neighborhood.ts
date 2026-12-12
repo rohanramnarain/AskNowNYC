@@ -4,7 +4,6 @@ import { readingCopy } from './quantities';
 import { findReviewedExcerpt, reviewedAnswer, reviewedClarification, reviewedInsufficient } from './reviewed-evidence';
 
 const bagReceipt = /Any sales slip, invoice, receipt or other statement of price furnished by a person required to collect tax to a customer shall separately state and make payable the paper carryout bag reduction fee and shall state the number of paper carryout bags provided to the customer\./i;
-const catchBasinCleanup = /Every owner, lessee, tenant, occupant or person in charge of any building or premises shall[^.]+\. Such persons shall also remove garbage, refuse, rubbish, litter, debris and other offensive material between the curbstone abutting the building or premises and the roadway area extending one and one-half feet from the curbstone into the street[^.]+\. Such persons shall not, however, be responsible for cleaning the garbage, refuse, rubbish, litter, debris and other offensive material which accumulates at catch basins located within the one and one-half foot distance from the curbstone into the street\./i;
 const bedbugPosting = /For each multiple dwelling, the department shall make the information contained in the most recent electronic form submitted pursuant to subdivision a of this section, including the date such form was submitted, publicly available on its website no later than 30 days after receipt of such form\./i;
 const radiatorReply = /Upon receipt of such notice, the occupant shall have the responsibility to deliver by February 15 of that year, a written response to the owner indicating whether or not a child under the age of 6 resides therein\./i;
 const residentialDistance = 'more than three hundred feet from any building that is lawfully occupied for residential use';
@@ -117,11 +116,6 @@ export function reviewedNeighborhood(question: string, passages: readonly Eviden
     && /\b(?:separat\w*|number of|how many|itemiz\w*|list|show|state)\b/i.test(initial)) {
     const excerpt = findReviewedExcerpt(passages, '§ 16-491', bagReceipt);
     return excerpt ? reviewedAnswer(excerpt, 'A seller required to collect sales tax must show the paper carryout bag fee separately on the receipt and state how many paper carryout bags it provided.') : reviewedInsufficient;
-  }
-  if (/\b(?:storm drain|catch basin)\b/i.test(initial) && /\b(?:litter|trash|debris|garbage)\b/i.test(initial)
-    && /\b(?:clean|pick up|remove)\b/i.test(initial) && /\b(?:curb|curbside|curbstone)\b/i.test(initial)) {
-    const excerpt = findReviewedExcerpt(passages, '§ 16-118', catchBasinCleanup);
-    return excerpt ? reviewedAnswer(excerpt, 'The building’s curbside cleanup duty excludes litter that collects at a catch basin within 1½ feet of the curb into the street. The duty to clean the surrounding curbside strip still applies.') : reviewedInsufficient;
   }
   if (/\bbed\s?bugs?\b/i.test(initial) && /\b(?:annual|report|filed)\b/i.test(initial)
     && /\b(?:make|publish|post)\b[^.!?]{0,95}\b(?:public|website)\b|\bmake (?:it|the report) available\b/i.test(initial)

@@ -32,6 +32,23 @@ export function passageCitationSubdivision({ subdivision, text }: { subdivision?
       }
     }
   }
+  if (quote && text.indexOf(quote) === text.lastIndexOf(quote)) {
+    const offset = text.indexOf(quote);
+    const end = offset + quote.length;
+    // Resolve child numbers only after ruling out a later lettered sibling.
+    if (/^\([a-z]\)$/.test(subdivision ?? '')) {
+      const numbered = [...text.matchAll(/(?<=[.:]\s)\((\d+)\)\s+(?=[A-Z])|(?<=[.:]\s)(\d+)\.\s+(?=[A-Z])/g)];
+      if ((numbered[0]?.[1] ?? numbered[0]?.[2]) === '1') {
+        const paragraph = numbered.find((marker, index) => marker.index <= offset && (numbered[index + 1]?.index ?? text.length) >= end);
+        if (paragraph) return `${subdivision}(${paragraph[1] ?? paragraph[2]})`;
+      }
+    }
+
+    if ((!subdivision || /^\(\d+\)$/.test(subdivision)) && /^(?:a\. |\d+\. \(a\) )/.test(text)) {
+      const next = /(?<=\.\s)(?:b\. |\(b\) )(?=[A-Z])/.exec(text);
+      if (offset >= 0 && end <= (next?.index ?? text.length)) return `${subdivision ?? ''}(a)`;
+    }
+  }
   const suffix = /\((i|\d+)\)$/.exec(subdivision ?? '');
   const nested = /\((\d+)\)\(([a-z])\)$/.exec(subdivision ?? '');
   const boundary = suffix ?? nested;

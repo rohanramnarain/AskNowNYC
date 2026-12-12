@@ -23,10 +23,12 @@ describe('registered civic capabilities', () => {
     ['How hot is it outside near 375 Greenwich St in summer?', 'heat.outdoor_exposure'],
     ['How hot is it outside my apartment at 350 5 Ave in summer?', 'heat.outdoor_exposure'],
     ['Can you compare outdoor heat around 11 Home St, Bronx?', 'heat.outdoor_exposure'],
+    ['How hot does it get in Oakland Gardens, NY', 'heat.outdoor_exposure'],
+    ['How hot can it get near 375 Greenwich St?', 'heat.outdoor_exposure'],
     ['How hot can my apartment get in summer?', 'law.search'],
     ['How hot can my apartment get in summer before my building needs to provide air conditioning?', 'law.search'],
     ['What temperature should my building stay at in the summer?', 'law.search'],
-    ['How hot is it outside near 375 Greenwich St today?', 'law.search'],
+    ['How hot is it outside near 375 Greenwich St today?', 'heat.outdoor_exposure'],
     ['How many 311 heating complaints were made in Brooklyn CD 4 in October 2026?', 'boardstat.monthly_requests'],
     ['Show the adopted budget for the same community board in FY2027.', 'budget.community_board_adopted'],
     ['What does the NYC Charter say about community board budgets?', 'law.search'],
@@ -43,7 +45,7 @@ describe('registered civic capabilities', () => {
     expect(resolve(question, 'boundaries')).toMatchObject({ kind: 'ready', invocation: { id: 'geography.districts' } });
     expect(resolve(question, 'neighborhood')).toMatchObject({ kind: 'ready', invocation: { id: 'neighborhood.records' } });
     expect(resolve('Do I need a license to sell goods on the sidewalk?', 'neighborhood')).toMatchObject({
-      kind: 'ready', invocation: { id: 'law.search' },
+      kind: 'ready', invocation: { id: 'law.rule_summary' },
     });
   });
 
@@ -65,11 +67,11 @@ describe('registered civic capabilities', () => {
     });
   });
 
-  it('checks heat once an address is available or asks for a specific street address', () => {
+  it('keeps outdoor heat selected while editing and asks for a place when it needs one', () => {
     const question = 'How exposed is my block to summer heat?';
     expect(resolve(question)).toEqual({
       kind: 'missing', invocation: mapInvocation('urban-heat', question),
-      prompt: 'What NYC street address should I check for outdoor heat exposure?',
+      prompt: 'Which NYC street address or neighborhood should I check for outdoor heat exposure?',
     });
     expect(resolveCapability(question, { area: 'laws', location: point })).toEqual({
       kind: 'ready', invocation: mapInvocation('urban-heat', question, point),
@@ -77,8 +79,13 @@ describe('registered civic capabilities', () => {
     expect(resolve('375 Greenwich St, Manhattan', 'urban-heat')).toEqual({
       kind: 'ready', invocation: mapInvocation('urban-heat', '375 Greenwich St, Manhattan'),
     });
-    expect(resolve('375 Greenwich St, Manhattan, how hot is it today?', 'urban-heat')).not.toMatchObject({
-      invocation: { id: 'heat.outdoor_exposure' },
+    expect(resolve('How', 'urban-heat')).toMatchObject({ kind: 'missing', invocation: { id: 'heat.outdoor_exposure' } });
+    expect(resolve('Oakland Gardens, Queens', 'urban-heat')).toMatchObject({ kind: 'ready', invocation: { id: 'heat.outdoor_exposure' } });
+    expect(resolveCapability('How hot near 375 Greenw', { area: 'urban-heat', hasAddressFragment: true })).toMatchObject({
+      kind: 'ready', invocation: { id: 'heat.outdoor_exposure' },
+    });
+    expect(resolve('How warm must my NYC apartment be overnight?', 'urban-heat')).toMatchObject({
+      kind: 'ready', invocation: { id: 'law.rule_summary' },
     });
     expect(resolveCapability('What’s licensed near the same address?', { area: 'urban-heat', location: point })).toMatchObject({
       kind: 'ready', invocation: { id: 'neighborhood.records' },
@@ -103,7 +110,7 @@ describe('registered civic capabilities', () => {
     expect(questionCollections.benchmark).toHaveLength(14);
     expect(questionCollections.benchmark.every(({ invocation }) => invocation.id === 'law.search')).toBe(true);
     expect(questionCollections.everyday.find(({ id }) => id === 'dogs')?.invocation.id).toBe('law.rule_summary');
-    expect(questionCollections.everyday.find(({ id }) => id === 'hot-water')?.invocation.id).toBe('law.search');
+    expect(questionCollections.everyday.find(({ id }) => id === 'hot-water')?.invocation.id).toBe('law.rule_summary');
 
     for (const { invocation } of examples) {
       const entry = capabilities[invocation.id];

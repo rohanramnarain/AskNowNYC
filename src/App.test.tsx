@@ -183,7 +183,7 @@ function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });
 }
 
-it('asks for a street address and renders a heat comparison before its map with a direct source', async () => {
+it('asks for a place and renders a heat comparison before its map with a direct source', async () => {
   const location = { label: '350 5 Ave, Manhattan 10118', point: [-73.98, 40.748] as [number, number] };
   const resolve = vi.spyOn(addressClient, 'resolveAddresses').mockResolvedValue([
     { ...location, streetAddress: '350 5 Ave', borough: 'Manhattan' },
@@ -199,11 +199,11 @@ it('asks for a street address and renders a heat comparison before its map with 
   try {
     await mount();
     await ask('How does summer heat around my address compare with the rest of NYC?');
-    expect(host.querySelector('[aria-label="One more detail"]')?.textContent).toContain('What NYC street address should I check');
+    expect(host.querySelector('[aria-label="One more detail"]')?.textContent).toContain('Which NYC street address or neighborhood should I check');
     expect(lookup).not.toHaveBeenCalled();
 
     await ask('How does summer heat around 350 5 Ave, Manhattan compare with the rest of NYC?');
-    expect(lookup).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(location));
+    expect(lookup).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(location), false);
     const reply = host.querySelector('.urban-heat-reply');
     const answer = reply?.querySelector('.urban-heat-comparison');
     const map = reply?.querySelector('svg[role="img"]');
