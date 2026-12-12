@@ -1,4 +1,5 @@
 import { outsideAddressQualifier } from './jurisdiction';
+import { nycPostalLocalities, zipsForPostalLocality } from './postal-localities';
 
 export interface AddressSpan {
   start: number;
@@ -18,9 +19,20 @@ const suffixDirection = /^\.?[ \t]+(?:NE|NW|SE|SW|N|E|S|W)(?=$|[ \t,.?!])/iu;
 const firstStreetPrefix = /^(?:avenue|ave|av|street|st|boulevard|blvd)$/iu;
 const ordinal = /^\d{1,4}(?:st|nd|rd|th)?$/iu;
 const boroughHint = /^(?:[ \t]*,[ \t]*|[ \t]+(?:in[ \t]+)?)(Manhattan|(?:the )?Bronx|Brooklyn|Queens|Staten Island|New York(?: City)?)(?![\p{L}])/iu;
+const postalNames = nycPostalLocalities.map(name =>
+  name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '[ \\t]+'),
+).join('|');
+const postalLocalityHint = new RegExp(`^[ \\t]*,[ \\t]*(${postalNames})(?=$|[ \\t,.?!;])`, 'iu');
+const barePostalLocalityHint = new RegExp(`^[ \\t]+(${postalNames})(?=[ \\t,]+(?:(?:NY|N\\.Y\\.|New York)[ \\t,]+)?\\d{5}\\b)`, 'iu');
 const commaName = /^[ \t]*,[ \t]*([\p{L}]{2,}(?:[ \t]+[\p{L}]+)?)/u;
 const boroughNames = ['manhattan', 'brooklyn', 'bronx', 'the bronx', 'queens', 'staten island', 'new york'];
+const stateHint = /^(?:[ \t]*,[ \t]*|[ \t]+)(?:NY|N\.Y\.|New York)(?=[ \t]*(?:\d{5}\b|[,?.!;]|$))/iu;
 const zipHint = /^(?:[ \t]*,[ \t]*|[ \t]+)(?:(?:NY|N\.Y\.)[ \t]+)?(\d{5})(?:-\d{4})?\b/iu;
+const unrecognizedPostalAddress = /^[ \t]*,[ \t]*[\p{L}][\p{L} .'-]*,[ \t]*(?:NY|N\.Y\.|New York)[ \t,]+\d{5}\b/iu;
+
+function locationHint(tail: string) {
+  return postalLocalityHint.exec(tail) ?? barePostalLocalityHint.exec(tail) ?? boroughHint.exec(tail);
+}
 
 interface Candidate extends AddressSpan {
   streetStart: number;
@@ -62,22 +74,25 @@ function inspect(value: string, match: RegExpMatchArray): Candidate | undefined 
   const namedAvenue = words.length > 1 && /^(?:ave|avenue|av)$/iu.test(words[0]);
   if (terminal) streetEnd += suffixDirection.exec(value.slice(streetEnd))?.[0].length ?? 0;
   const rest = value.slice(streetEnd);
-  const streetPeriod = terminal && rest[0] === '.' && boroughHint.test(rest.slice(1)) ? 1 : 0;
+  const streetPeriod = terminal && rest[0] === '.' && (locationHint(rest.slice(1)) || unrecognizedPostalAddress.test(rest.slice(1))) ? 1 : 0;
   const tail = rest.slice(streetPeriod);
   let end = streetEnd;
-  const borough = boroughHint.exec(tail);
+  const namedLocation = locationHint(tail);
   const partialBorough = commaName.exec(tail);
-  const boroughInput = borough ?? (partialBorough && boroughNames.some(name => name.startsWith(partialBorough[1].toLowerCase())) ? partialBorough : undefined);
-  if (boroughInput) end += streetPeriod + boroughInput[0].length;
+  const location = namedLocation ?? (partialBorough && boroughNames.some(name => name.startsWith(partialBorough[1].toLowerCase())) ? partialBorough : undefined);
+  if (location) end += streetPeriod + location[0].length;
+  if (namedLocation) end += stateHint.exec(value.slice(end))?.[0].length ?? 0;
   const zip = zipHint.exec(value.slice(end));
   if (zip) end += zip[0].length;
-  if (!terminal && !namedAvenue && !borough && !zip && before.trim() && !addressLead.test(before)) return;
+  if (!terminal && !namedAvenue && !namedLocation && !zip && before.trim() && !addressLead.test(before)) return;
 
-  const qualifier = [boroughInput?.[1], zip?.[1]].filter(Boolean).join(' ');
+  const locality = namedLocation && zipsForPostalLocality(namedLocation[1]);
+  const qualifier = [location?.[1], zip?.[1]].filter(Boolean).join(' ');
   const text = `${value.slice(index, streetEnd)}${qualifier ? `, ${qualifier}` : ''}`;
   return {
-    start: index, end, text, streetStart, streetEnd, qualifier, complete: terminal || namedAvenue || Boolean(borough || zip),
-    outsideNYC: outsideAddressQualifier.test(tail) || outsideAddressQualifier.test(value.slice(end)),
+    start: index, end, text, streetStart, streetEnd, qualifier, complete: terminal || namedAvenue || Boolean(namedLocation || zip),
+    outsideNYC: outsideAddressQualifier.test(tail) || outsideAddressQualifier.test(value.slice(end))
+      || (!namedLocation && unrecognizedPostalAddress.test(tail)) || Boolean(locality && zip && !locality.includes(zip[1])),
   };
 }
 

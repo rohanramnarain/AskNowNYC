@@ -1,5 +1,6 @@
 import type { MapLocation } from '../addresses/types';
 import type { BoundarySnapshot } from '../boundaries/types';
+import { addCityLicenseResults, loadCityLicenses, selectCityLicenseCategories } from './city-licenses';
 import { lookupNeighborhood } from './lookup';
 import type { NeighborhoodRequestFilters, NeighborhoodSnapshot } from './types';
 
@@ -39,9 +40,21 @@ function loadBoundaries() {
 self.addEventListener('message', async ({ data }: MessageEvent<{ id: number; question: string; address?: MapLocation; filters?: NeighborhoodRequestFilters }>) => {
   const { id, question, address, filters } = data;
   try {
-    const [activity, boundaries] = await Promise.all([loadSnapshot(), address ? loadBoundaries() : undefined]);
-    const confirmed = address && boundaries ? { address, boundaries } : undefined;
-    self.postMessage({ id, result: lookupNeighborhood(question, activity, confirmed, filters) });
+    const [activity, boundaries] = await Promise.all(address
+      ? [loadSnapshot().catch(() => undefined), loadBoundaries().catch(() => undefined)]
+      : [loadSnapshot(), undefined]);
+    const confirmed = address ? { address, boundaries } : undefined;
+    const result = lookupNeighborhood(question, activity, confirmed, filters);
+    const categories = selectCityLicenseCategories(question, result);
+    if (!categories.length) {
+      self.postMessage({ id, result });
+      return;
+    }
+    try {
+      self.postMessage({ id, result: addCityLicenseResults(result, categories, await loadCityLicenses()) });
+    } catch {
+      self.postMessage({ id, result: { ...result, cityLicenses: { state: 'unavailable' } } });
+    }
   } catch {
     self.postMessage({ id, error: 'The neighborhood snapshot couldn’t load. Try again in a moment.' });
   }

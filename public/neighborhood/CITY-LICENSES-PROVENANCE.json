@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "attribution": "NYC Open Data, NYC Department of Consumer and Worker Protection and NYC Department of Transportation.",
+  "terms": "https://www.nyc.gov/opendata/get-started/FAQs",
+  "assetSha256": "6c1d5a63f768f70d56a04254fdb04b31cdf8f4d0c6cba43635351781af65b293",
+  "scope": "Mapped DCWP premises licenses listed Active and issued DOT sidewalk and roadway dining licenses. Requires complete premises addresses and coordinates within NYC bounds. Excludes licenses past the listed expiration date as of the source release and omits personal contact fields and individual licenses. Coordinates are rounded to six decimals. This snapshot covers these two datasets, with no liquor, cannabis, event or other agency permit coverage.",
+  "sources": {
+    "business": {
+      "publisher": "NYC Department of Consumer and Worker Protection",
+      "url": "https://data.cityofnewyork.us/d/w7w3-xahh",
+      "date": "2026-11-27",
+      "metadata": {
+        "url": "https://data.cityofnewyork.us/api/views/w7w3-xahh.json",
+        "sha256": "2ae796868beec3d8a174e589f0559c5f6189caf68a1c613c0999b35099178ff9"
+      },
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/w7w3-xahh.json?%24select=license_nbr%2Cbusiness_name%2Cdba_trade_name%2Cbusiness_category%2Clicense_status%2Clic_expir_dd%2Caddress_building%2Caddress_street_name%2Caddress_borough%2Clatitude%2Clongitude&%24where=license_type+%3D+%27Premises%27+AND+address_type+%3D+%27Complete+Address%27+AND+address_state+%3D+%27NY%27+AND+license_status+%3D+%27Active%27+AND+latitude+IS+NOT+NULL+AND+longitude+IS+NOT+NULL&%24order=%3Aid&%24limit=5000&%24offset=0",
+          "sha256": "e0f7e0c9b47171f911db79c378b5c53208b83730d98c17fa811b768d71cd8047",
+          "rows": 5000
+        },
+        {
+          "url": "https://data.cityofnewyork.us/resource/w7w3-xahh.json?%24select=license_nbr%2Cbusiness_name%2Cdba_trade_name%2Cbusiness_category%2Clicense_status%2Clic_expir_dd%2Caddress_building%2Caddress_street_name%2Caddress_borough%2Clatitude%2Clongitude&%24where=license_type+%3D+%27Premises%27+AND+address_type+%3D+%27Complete+Address%27+AND+address_state+%3D+%27NY%27+AND+license_status+%3D+%27Active%27+AND+latitude+IS+NOT+NULL+AND+longitude+IS+NOT+NULL&%24order=%3Aid&%24limit=5000&%24offset=5000",
+          "sha256": "f9c1c07c157d331ef30359061c6f0246982d79b07a6f0c2e78050aa7954c2a8b",
+          "rows": 5000
+        },
+        {
+          "url": "https://data.cityofnewyork.us/resource/w7w3-xahh.json?%24select=license_nbr%2Cbusiness_name%2Cdba_trade_name%2Cbusiness_category%2Clicense_status%2Clic_expir_dd%2Caddress_building%2Caddress_street_name%2Caddress_borough%2Clatitude%2Clongitude&%24where=license_type+%3D+%27Premises%27+AND+address_type+%3D+%27Complete+Address%27+AND+address_state+%3D+%27NY%27+AND+license_status+%3D+%27Active%27+AND+latitude+IS+NOT+NULL+AND+longitude+IS+NOT+NULL&%24order=%3Aid&%24limit=5000&%24offset=10000",
+          "sha256": "d5ae1a5dd4c1f674ab4c288e56c427292b0320cd0d201ace92bafa3187f752dd",
+          "rows": 5000
+        },
+        {
+          "url": "https://data.cityofnewyork.us/resource/w7w3-xahh.json?%24select=license_nbr%2Cbusiness_name%2Cdba_trade_name%2Cbusiness_category%2Clicense_status%2Clic_expir_dd%2Caddress_building%2Caddress_street_name%2Caddress_borough%2Clatitude%2Clongitude&%24where=license_type+%3D+%27Premises%27+AND+address_type+%3D+%27Complete+Address%27+AND+address_state+%3D+%27NY%27+AND+license_status+%3D+%27Active%27+AND+latitude+IS+NOT+NULL+AND+longitude+IS+NOT+NULL&%24order=%3Aid&%24limit=5000&%24offset=15000",
+          "sha256": "f6aa23feb8a2272cb6a57a16d092ca30df2f2578a873ecc0838b5bd63b6e6423",
+          "rows": 494
+        }
+      ],
+      "sourceRows": 15494,
+      "mappedRecords": 15342
+    },
+    "dining": {
+      "publisher": "NYC Department of Transportation",
+      "url": "https://data.cityofnewyork.us/d/fpeh-f7ci",
+      "date": "2026-12-12",
+      "metadata": {
+        "url": "https://data.cityofnewyork.us/api/views/fpeh-f7ci.json",
+        "sha256": "4169e3658ea70ddca6d94e05069361ff7a954bbb1f010c5ad506219ff58f74bb"
+      },
+      "pages": [
+        {
+          "url": "https://data.cityofnewyork.us/resource/fpeh-f7ci.json?%24select=%3Aid%2Cbusiness_legal_name%2Cassumed_name_s%2Cstreet%2Cborough%2Clicense_type%2Clicense_status%2Clicense_expiration_date%2Clatitude%2Clongitude&%24where=license_status+%3D+%27Issued%27+AND+license_type+IN+%28%27Sidewalk%27%2C+%27Roadway%27%29+AND+borough+IS+NOT+NULL+AND+latitude+IS+NOT+NULL+AND+longitude+IS+NOT+NULL&%24order=%3Aid&%24limit=5000&%24offset=0",
+          "sha256": "a1a4b4d9fa5704a3ab27dc5ccbffe2cfc76e3d78025dd63d8c2d1fdf646df181",
+          "rows": 2594
+        }
+      ],
+      "sourceRows": 2594,
+      "mappedRecords": 2591
+    }
+  }
+}

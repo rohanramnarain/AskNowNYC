@@ -1,0 +1,43 @@
+{
+  "geography": {
+    "publisher": "NYC Department of City Planning, via NYC Health's Environment & Health Data Portal",
+    "dataset": "2010 Neighborhood Tabulation Areas",
+    "release": "24c",
+    "releaseDate": "2024-07-29",
+    "source": "https://github.com/nychealth/EHDP-data/blob/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/README.md",
+    "license": "https://github.com/nychealth/EHDP-data/blob/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/LICENSE",
+    "inputs": [
+      {
+        "url": "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/nynta2010_24c/nynta2010.shp",
+        "sha256": "5fe055dc5ef0f706b4fe1f2af79aa6b5510039a5b77591eba720ea208a8eb252"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/nynta2010_24c/nynta2010.shx",
+        "sha256": "aa6adafd2b8e0a04d65c3325b7c7df5ae8dd17ee612c981006640e2d728287d6"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/nynta2010_24c/nynta2010.dbf",
+        "sha256": "2892da96ae013bbaa7d37147318873254e7a98145b4a86ee8a6df81cb8bccbb8"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/nynta2010_24c/nynta2010.prj",
+        "sha256": "496a9166511a534dc8eff570dac27cdc91c817fe605e463b7ca70b25e94fbfd9"
+      }
+    ],
+    "changes": "Transformed NY Long Island State Plane to WGS84, retained all polygon rings, rounded to six decimals, and projected only identifying fields. Addresses within 30 meters of a mapped edge withhold an assignment.",
+    "areaCount": 195,
+    "assetSha256": "1ac89094da0e5c20a39facd4f23152581d8d1010bc3f19a1f41550ecc6c82d8a"
+  },
+  "heatIndex": {
+    "publisher": "NYC Urban Heat Portal research team and BetaNYC",
+    "metric": "Outdoor Heat Exposure Index (OHEI)",
+    "source": "https://urbanheat.nyc/#/download",
+    "publicReleaseDate": "2025-03-26",
+    "publicExport": "https://urban-heat-files.s3.us-east-1.amazonaws.com/NTA_Outdoor_Heat_Index.csv",
+    "pinnedBrowserDownload": "https://raw.githubusercontent.com/BetaNYC/nyc-urban-heat/8b6489fde30d874df4e1d749f7e04fc9840e586f/public/NTA_Outdoor_Heat_Index.csv",
+    "sha256": "7bba56fad413c123933035b95e14294570d3a383bc4f92b2e69d75c3d2977f73",
+    "reuse": "The publisher offers the dataset for download and analysis. Express republication terms were not found. AskNowNYC downloads the fixed publisher file directly in each browser and does not include it in the hosted snapshot.",
+    "comparison": "Unweighted mean of all 195 scored areas, consistent with the publisher's neighborhood profile comparison.",
+    "limitations": "Historical area-wide outdoor heat index. Individual addresses may have substantially different conditions. This dataset does not measure present weather, indoor temperature, or individual heat vulnerability."
+  }
+}

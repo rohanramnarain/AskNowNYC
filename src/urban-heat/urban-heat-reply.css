@@ -1,0 +1,9 @@
+.urban-heat-reply .reply-avatar { color: #763a19; background: #f7d99a; }
+.urban-heat-reply .new-question-button { margin-top: .9rem; }
+.urban-heat-answer { margin-bottom: .64rem; }
+.urban-heat-comparison { color: var(--color-forest); font: 740 clamp(1.12rem, 3.5vw, 1.48rem)/1.24 var(--font-display); }
+.urban-heat-detail { margin-top: .4rem; color: var(--color-muted); font-size: .9rem; }
+.urban-heat-source { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; color: var(--color-accent); font-weight: 720; text-decoration: underline; text-underline-offset: .16em; }
+.urban-heat-map-context { fill: #f7f4e7; stroke: #6b8274; stroke-width: 1px; stroke-linejoin: round; }
+.urban-heat-map-neighborhood { fill: #f6ce76; stroke: #8b5024; stroke-width: 2px; stroke-linejoin: round; }
+.urban-heat-map-key { display: inline-block; width: .83rem; height: .64rem; border: 1px solid #8b5024; border-radius: .16rem; background: #f6ce76; flex-shrink: 0; }

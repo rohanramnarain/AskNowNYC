@@ -1,12 +1,13 @@
-import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Plus, Utensils } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Plus, Store, Utensils } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
 import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
-import type { ActivityCategory, FoundActivity, NeighborhoodFilters, NeighborhoodResult, NeighborhoodRun } from './types';
+import type { ActivityCategory, CityLicenseSource, FoundActivity, NeighborhoodFilters, NeighborhoodResult, NeighborhoodRun } from './types';
 import './neighborhood.css';
 
 const categories = {
+  business: { label: 'Business license', icon: Store },
   liquor: { label: 'Liquor', icon: GlassWater },
   cannabis: { label: 'Cannabis', icon: Cannabis },
   dining: { label: 'Outdoor dining', icon: Utensils },
@@ -60,11 +61,12 @@ function ActivityCard({ record }: { record: FoundActivity }) {
   </li>;
 }
 
-function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
+function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }: {
   result: NeighborhoodResult;
   onSelect: (query: string) => void;
   onDistrictMap: (location: MapLocation) => void;
   onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
+  onRetry: () => void;
 }) {
   const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
   function chooseFilter(category: ActivityCategory | 'all') {
@@ -75,8 +77,14 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
   const typeList = result.categories.filter(category => result.records.some(record => record.category === category));
   const records = filter === 'all' ? result.records : result.records.filter(record => record.category === filter);
   const total = filter === 'all' ? result.total : result.counts?.[filter] ?? records.length;
+  const city = result.cityLicenses?.state === 'ready' ? result.cityLicenses : undefined;
+  const cityUnavailable = result.cityLicenses?.state === 'unavailable';
+  const slamUnavailable = result.coverage === 'unavailable';
+  const usesSlam = !!result.district && result.categories.some(category => !city?.sources.some(source => source.category === category));
+  const cityScope = city?.sources.map(source => source.category === 'business' ? 'DCWP business licenses' : 'DOT outdoor dining').join(' and ');
   const showsDistrictEvents = result.kind === 'address' && records.some(record => record.category === 'events');
-  const showsMap = result.kind === 'address' && records.some(record => record.point && record.distanceMeters !== undefined);
+  const showsMap = result.kind === 'address' && result.district
+    && records.some(record => record.point && record.distanceMeters !== undefined);
   const radius = result.radiusMeters !== undefined && filter !== 'events' && result.categories.some(category => category !== 'events')
     ? formatDistance(result.radiusMeters) : undefined;
   const districtUrl = result.district && safeSourceUrl(result.district.url);
@@ -100,9 +108,19 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
       </div>
       {radius && <span className="neighborhood-radius">Mapped licenses and dining within about {radius}</span>}
     </div>
+    {cityScope && <p className="neighborhood-scope">
+      {result.coverage === 'outside' && 'This address is outside SLAM’s six-district coverage. '}
+      {result.coverage === 'uncertain' && 'SLAM coverage is uncertain near this district boundary. '}
+      Showing {cityScope}{usesSlam ? ' alongside SLAM records.' : ' from NYC Open Data.'}
+    </p>}
     {location && <button type="button" className="map-result-action" onClick={() => onDistrictMap(location)}>
       <MapPinned size={16} aria-hidden="true" /> See district map
     </button>}
+    {(cityUnavailable || slamUnavailable) && <div className="neighborhood-error">
+      {cityUnavailable && <p role="alert">The NYC Open Data license snapshot couldn’t load.</p>}
+      {slamUnavailable && <p role="alert">SLAM coverage couldn’t be checked for this address.</p>}
+      <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
+    </div>}
     {year && !result.coverage && result.history === 'dated-records' && <p className="neighborhood-scope">
       Showing {year} start, receipt, and issue dates available in this snapshot. Historical coverage is incomplete.
     </p>}
@@ -113,7 +131,9 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
     </div>}
     {showsDistrictEvents && <p className="neighborhood-scope">Street events are listed for the whole district. SLAM does not publish coordinates for those events.</p>}
     {records.length ? <>
-      <p className="neighborhood-count" role="status">{records.length === total ? total : `${records.length} of ${total}`} public {total === 1 ? 'record' : 'records'}</p>
+      <p className="neighborhood-count" role="status">
+        {records.length === total ? total : `${records.length} of ${total}`} {city && !usesSlam ? 'city license' : 'public'} {total === 1 ? 'record' : 'records'}
+      </p>
       {showsMap && result.center && result.radiusMeters !== undefined && <NeighborhoodStreetMap
         key={filter} center={result.center} radius={result.radiusMeters} records={records} address={result.title}
         onOpenRecord={id => {
@@ -122,7 +142,10 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
           record?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }} />}
       <ul className="neighborhood-records" role="list">{records.map(record => <ActivityCard key={record.id} record={record} />)}</ul>
-    </> : <p className="neighborhood-notice" role="status">{result.coverage === 'outside'
+      {city && filter === 'all' && city.sources.some(source => source.category === 'dining') && result.counts?.dining === 0
+        && <p className="neighborhood-scope">No DOT outdoor dining licenses appear in this radius.</p>}
+    </> : !cityUnavailable && (!slamUnavailable || city) && <p className="neighborhood-notice" role="status">{city
+      ? 'No matching records appear in this radius in the available snapshots.' : result.coverage === 'outside'
       ? 'Address found. The SLAM records snapshot covers six community districts and doesn’t include this location.'
       : result.coverage === 'uncertain'
         ? 'Address found. The district boundary is too close to verify SLAM coverage here.'
@@ -130,13 +153,26 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter }: {
           ? `Historical coverage is unavailable for ${year} and these record types.`
           : year ? `No matching dated records for ${year} in this area of the snapshot.`
             : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
-    <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />
+    {city && <CityLicenseNotes sources={city.sources} />}
+    {(!city || usesSlam) && <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />}
   </>;
 }
 
-function SnapshotNotes({ date, districtUrl }: { date: string; districtUrl?: string }) {
+function CityLicenseNotes({ sources }: { sources: CityLicenseSource[] }) {
+  return <footer className="neighborhood-notes" aria-label="City license snapshot sources">
+    <ul role="list">{sources.map(source => <li key={source.url}>
+      <a className="neighborhood-link" href={source.url} target="_blank" rel="noreferrer">
+        {source.publisher}<ArrowUpRight size={14} aria-hidden="true" />
+      </a>{' · '}<time dateTime={source.date}>{formatDate(source.date)}</time>
+    </li>)}</ul>
+    <a className="neighborhood-link" href={`${import.meta.env.BASE_URL}neighborhood/CITY-LICENSES-PROVENANCE.json`}
+      target="_blank" rel="noreferrer">City snapshot provenance<ArrowUpRight size={14} aria-hidden="true" /></a>
+  </footer>;
+}
+
+function SnapshotNotes({ date, districtUrl }: { date?: string; districtUrl?: string }) {
   return <footer className="neighborhood-notes">
-    <p><strong>Snapshot</strong> <time dateTime={date}>{formatDate(date)}</time> · Check the source for updates.</p>
+    {date && <p><strong>SLAM snapshot</strong> <time dateTime={date}>{formatDate(date)}</time> · Check the source for updates.</p>}
     <div className="neighborhood-links">
       {districtUrl && <a className="neighborhood-link" href={districtUrl} target="_blank" rel="noreferrer">District in SLAM<ArrowUpRight size={14} aria-hidden="true" /></a>}
       <a className="neighborhood-link" href={coverageUrl} target="_blank" rel="noreferrer">Data and coverage at BetaNYC’s SLAM<ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -179,7 +215,8 @@ export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onD
       <p role="alert">{run.message}</p>
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
     </div>}
-    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap} onFilter={onFilter} />}
+    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap}
+      onFilter={onFilter} onRetry={onRetry} />}
     <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
   </section>;
 }

@@ -1,7 +1,8 @@
 import type { MapLocation } from '../addresses/types';
 
 export const activityCategories = ['liquor', 'cannabis', 'dining', 'events'] as const;
-export type ActivityCategory = typeof activityCategories[number];
+export type CityLicenseCategory = 'business' | 'dining';
+export type ActivityCategory = typeof activityCategories[number] | CityLicenseCategory;
 
 export type FilterOrigin = 'selected' | 'inherited' | 'default';
 
@@ -52,14 +53,24 @@ export interface NeighborhoodSnapshot {
 export type FoundActivity = ActivityRecord & { distanceMeters?: number };
 export type LocationChoice = { label: string; query: string };
 
+export interface CityLicenseSource {
+  publisher: string;
+  url: string;
+  date: string;
+}
+
+export type CityLicenseCoverage = { state: 'unavailable' } |
+  { state: 'ready'; sources: (CityLicenseSource & { category: CityLicenseCategory })[] };
+
 export interface NeighborhoodResult {
   kind: 'address' | 'district' | 'ambiguous' | 'unmatched';
   title: string;
   location?: MapLocation;
   district?: Pick<ActivityDistrict, 'id' | 'name' | 'url'>;
-  coverage?: 'outside' | 'uncertain';
+  coverage?: 'outside' | 'uncertain' | 'unavailable';
+  cityLicenses?: CityLicenseCoverage;
   otherDistrict?: string;
-  snapshotDate: string;
+  snapshotDate?: string;
   categories: ActivityCategory[];
   filters?: NeighborhoodFilters;
   history?: 'dated-records' | 'unavailable';

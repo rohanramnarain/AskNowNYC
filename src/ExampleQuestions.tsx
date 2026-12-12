@@ -1,4 +1,4 @@
-import { Building2, CarFront, ChevronLeft, ChevronRight, CircleDollarSign, Database, House, Landmark, Snowflake, Store, Trees } from 'lucide-react';
+import { Building2, CarFront, ChevronLeft, ChevronRight, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, Trees } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { questionCollections, type CapabilityInvocation } from './capabilities/registry';
 
@@ -21,6 +21,7 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
   camping: parks,
   boardstat: { label: '311 data', icon: Database },
   'community-budget': { label: 'City budget', icon: CircleDollarSign },
+  'urban-heat': { label: 'Outdoor heat', icon: ThermometerSun },
   'landlord-entry': housing,
 };
 const cityCharter = { label: 'City Charter', icon: Landmark };
@@ -75,7 +76,7 @@ export function ExampleQuestions({ onSelect }: { onSelect: (invocation: Capabili
         {questionCollections[collection].map(({ id, question, invocation }) => {
           const { label, icon: Icon } = categories[id] ?? cityCharter;
           const purpose = invocation.id === 'boardstat.monthly_requests' ? 'District count' : invocation.id === 'budget.community_board_adopted' ? 'Community board'
-            : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
+            : invocation.id === 'heat.outdoor_exposure' ? 'Neighborhood map' : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
           return (
             <button key={id} type="button" className="topic" onClick={() => onSelect(invocation)} aria-label={question}>
               <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label} · {purpose}</span>

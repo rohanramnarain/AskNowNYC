@@ -19,6 +19,15 @@ describe('registered civic capabilities', () => {
     ['Show pending liquor applications near 375 Greenwich St', 'neighborhood.records'],
     ['How many 311 service requests were made in Brooklyn CD 4 in October 2026?', 'boardstat.monthly_requests'],
     ['What was Brooklyn Community Board 4’s adopted budget for FY2027?', 'budget.community_board_adopted'],
+    ['How does summer heat around 375 Greenwich St, Manhattan compare with the rest of NYC?', 'heat.outdoor_exposure'],
+    ['How hot is it outside near 375 Greenwich St in summer?', 'heat.outdoor_exposure'],
+    ['How hot is it outside my apartment at 350 5 Ave in summer?', 'heat.outdoor_exposure'],
+    ['Can you compare outdoor heat around 11 Home St, Bronx?', 'heat.outdoor_exposure'],
+    ['How hot can my apartment get in summer?', 'law.search'],
+    ['How hot can my apartment get in summer before my building needs to provide air conditioning?', 'law.search'],
+    ['What temperature should my building stay at in the summer?', 'law.search'],
+    ['How hot is it outside near 375 Greenwich St today?', 'law.search'],
+    ['How many 311 heating complaints were made in Brooklyn CD 4 in October 2026?', 'boardstat.monthly_requests'],
     ['Show the adopted budget for the same community board in FY2027.', 'budget.community_board_adopted'],
     ['What does the NYC Charter say about community board budgets?', 'law.search'],
     ['Where is the NYC law about 311?', 'law.search'],
@@ -56,6 +65,26 @@ describe('registered civic capabilities', () => {
     });
   });
 
+  it('checks heat once an address is available or asks for a specific street address', () => {
+    const question = 'How exposed is my block to summer heat?';
+    expect(resolve(question)).toEqual({
+      kind: 'missing', invocation: mapInvocation('urban-heat', question),
+      prompt: 'What NYC street address should I check for outdoor heat exposure?',
+    });
+    expect(resolveCapability(question, { area: 'laws', location: point })).toEqual({
+      kind: 'ready', invocation: mapInvocation('urban-heat', question, point),
+    });
+    expect(resolve('375 Greenwich St, Manhattan', 'urban-heat')).toEqual({
+      kind: 'ready', invocation: mapInvocation('urban-heat', '375 Greenwich St, Manhattan'),
+    });
+    expect(resolve('375 Greenwich St, Manhattan, how hot is it today?', 'urban-heat')).not.toMatchObject({
+      invocation: { id: 'heat.outdoor_exposure' },
+    });
+    expect(resolveCapability('What’s licensed near the same address?', { area: 'urban-heat', location: point })).toMatchObject({
+      kind: 'ready', invocation: { id: 'neighborhood.records' },
+    });
+  });
+
   it('validates the question and coordinates before calling a registered executor', () => {
     const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn(), budget: vi.fn() };
     expect(resolve('   ')).toEqual({ kind: 'invalid' });
@@ -70,7 +99,7 @@ describe('registered civic capabilities', () => {
 
   it('runs every registered suggestion through its executor and labels the benchmark source-search deck honestly', () => {
     const examples = [...questionCollections.everyday, ...questionCollections.benchmark,
-      ...mapCapabilityExamples('neighborhood'), ...mapCapabilityExamples('boundaries')];
+      ...mapCapabilityExamples('neighborhood'), ...mapCapabilityExamples('boundaries'), ...mapCapabilityExamples('urban-heat')];
     expect(questionCollections.benchmark).toHaveLength(14);
     expect(questionCollections.benchmark.every(({ invocation }) => invocation.id === 'law.search')).toBe(true);
     expect(questionCollections.everyday.find(({ id }) => id === 'dogs')?.invocation.id).toBe('law.rule_summary');

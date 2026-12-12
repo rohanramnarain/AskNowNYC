@@ -51,6 +51,39 @@ describe('address fragments in questions', () => {
     expect(findAddressSpan(queens, queens.length, true)?.text).toBe('25-11 Queens Plaza N');
   });
 
+  it('includes the full postal qualifier when pasting or editing a numbered Queens address', () => {
+    const address = '8810 117th St., Richmond Hill, NY 11418';
+    const prefix = 'What’s licensed near ';
+    const question = `${prefix}${address}`;
+    const span = findAddressSpan(question, question.length);
+    expect(span).toEqual({ start: prefix.length, end: question.length, text: '8810 117th St, Richmond Hill 11418' });
+    expect(findAddressSpan(question, question.length, true)).toEqual(span);
+
+    const withProse = `${question} next weekend?`;
+    const insideStreet = withProse.indexOf('St.') + 2;
+    expect(findAddressSpan(withProse, insideStreet)).toEqual(span);
+    expect(replaceAddressSpan(withProse, span!, '88-10 117 St, Queens 11418').value)
+      .toBe(`${prefix}88-10 117 St, Queens 11418 next weekend?`);
+  });
+
+  it('preserves a follow-up after a postal qualifier without ZIP', () => {
+    const question = 'What’s licensed near 88-10 117th St, Richmond Hill, NY, and where is its community board?';
+    const span = findAddressSpan(question, question.length, true);
+    expect(span?.text).toBe('88-10 117th St, Richmond Hill');
+    expect(question.slice(span?.end)).toBe(', and where is its community board?');
+    expect(findAddressSpan('What’s licensed near 88-10 117th St, and where is its community board?', question.length, true)?.text)
+      .toBe('88-10 117th St');
+  });
+
+  it('keeps a complete postal name that begins with a borough name', () => {
+    for (const address of ['91-10 217th St, Queens Village, NY 11428', '91-10 217th St Queens Village NY 11428']) {
+      const question = `What’s licensed near ${address}?`;
+      const span = findAddressSpan(question, question.length, true);
+      expect(span?.text).toBe('91-10 217th St, Queens Village 11428');
+      expect(question.slice(span?.end)).toBe('?');
+    }
+  });
+
   it('ignores standalone numbers, temperatures, laws, completed prose and out-of-city addresses', () => {
     for (const text of [
       '375', 'Which district covers 375?', 'Is my apartment at 60°F warm enough?', 'Is 60 F warm enough?',
@@ -58,6 +91,9 @@ describe('address fragments in questions', () => {
       'What has to happen within 10 days?', 'What’s licensed near 375 Greenwich St, Jersey City?',
       'What’s licensed near 375 Greenwich St in Hoboken?', 'Which district covers 375 Greenwich St NJ?',
       'Which district covers 375 Greenwich St., Philadelphia?', 'Which district covers 375 Greenwich St, Manhattan, NJ?',
+      'Which district covers 88-10 117th St, Richmond Hill, CA 11418?',
+      'Which district covers 88-10 117th St, Albany, NY 11418?',
+      'Which district covers 88-10 117th St, Richmond Hill, NY 11373?',
     ]) {
       expect(findAddressSpan(text, text.length), text).toBeUndefined();
       expect(findAddressSpan(text, text.length, true), text).toBeUndefined();

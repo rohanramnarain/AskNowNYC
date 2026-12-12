@@ -1,0 +1,94 @@
+import { ArrowUpRight, MapPin, Plus, ThermometerSun } from 'lucide-react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { PendingLine } from '../ai/SearchControls';
+import { boundaryProjection, boundaryViewBox } from '../boundaries/boundary-map-layout';
+import type { UrbanHeatResult, UrbanHeatRun } from './types';
+import './urban-heat-reply.css';
+
+type HeatMatch = Extract<UrbanHeatResult, { kind: 'heat' }>;
+
+function HeatMap({ result }: { result: HeatMatch }) {
+  const mapId = useId();
+  const context = { polygons: result.contextPolygons ?? [] };
+  const { path, project } = boundaryProjection([], result, result.point);
+  const [x, y] = project(result.point);
+
+  return <figure className="district-map urban-heat-map">
+    <div className="district-map-stage">
+      <svg role="img" aria-labelledby={mapId} viewBox={boundaryViewBox} fillRule="evenodd">
+        <title id={mapId}>Map of {result.neighborhood} showing the searched address</title>
+        <path className="urban-heat-map-context" d={path(context)} />
+        <path className="urban-heat-map-neighborhood" d={path(result)} />
+        <g className="district-map-pin" transform={`translate(${x} ${y})`}>
+          <circle r="12" className="district-pin-halo" />
+          <path d="M0 0C-3 -4 -9 -10 -9 -15A9 9 0 1 1 9 -15C9 -10 3 -4 0 0Z" />
+          <circle cy="-15" r="2.8" className="district-pin-center" />
+        </g>
+      </svg>
+      <span className="district-north" aria-hidden="true">N ↑</span>
+    </div>
+    <figcaption>
+      <span><i className="urban-heat-map-key" aria-hidden="true" />{result.neighborhood}, {result.borough}</span>
+      <span><MapPin size={15} aria-hidden="true" />Searched address</span>
+    </figcaption>
+  </figure>;
+}
+
+export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, onEdit }: {
+  run: UrbanHeatRun;
+  editedQuestion: string;
+  onNewQuestion: () => void;
+  onRetry: () => void;
+  onEdit: () => void;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const headingId = useId();
+  useLayoutEffect(() => {
+    const title = heading.current;
+    title?.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() => {
+      if (!title) return;
+      const box = title.getBoundingClientRect();
+      if (box.top < 8 || box.bottom + 94 > (window.visualViewport?.height ?? window.innerHeight)) {
+        title.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [run.id]);
+
+  const result = run.state === 'ready' ? run.result : undefined;
+  return <section className="conversation-reply urban-heat-reply" aria-labelledby={headingId}>
+    <div className="reply-head">
+      <span className="reply-avatar" aria-hidden="true"><ThermometerSun size={19} /></span>
+      <h2 id={headingId} ref={heading} tabIndex={-1}>Outdoor heat exposure</h2>
+    </div>
+    {editedQuestion.trim() !== run.question && <p className="reply-question">Reply to “{run.question}”</p>}
+    {run.state === 'loading' && <PendingLine text="Checking outdoor heat on this device…" />}
+    {run.state === 'error' && <div className="answer-card">
+      <p role="alert">{run.message}</p>
+      <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
+    </div>}
+    {result?.kind === 'unavailable' && <div className="answer-card">
+      <p role="status">{result.message}</p>
+      <button type="button" className="text-button" onClick={onEdit}>Edit question</button>
+    </div>}
+    {result?.kind === 'heat' && <>
+      <div className="answer-card urban-heat-answer">
+        <p className="urban-heat-comparison" role="status">{result.comparison}</p>
+        <p className="urban-heat-detail">{result.detail}</p>
+        <a href={result.source.url} className="urban-heat-source" target="_blank" rel="noreferrer">
+          {result.source.label}<ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+      <HeatMap result={result} />
+      <p className="district-provenance">
+        <span>Data snapshot <time dateTime={result.snapshotDate}>{result.snapshotDate}</time></span>
+        {result.datasetNote && <span>{result.datasetNote}</span>}
+        {result.supportingSources?.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
+          {source.label}<ArrowUpRight size={14} aria-hidden="true" />
+        </a>)}
+      </p>
+    </>}
+    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+  </section>;
+}

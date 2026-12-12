@@ -15,6 +15,12 @@ npm run ingest:neighborhood-streets -- --offline
 
 Use `--offline` to reproduce both assets from raw files in `.cache/slam-neighborhood`, or `--refresh` with each command in the same order to download new data. The second command reads the activity snapshot to scope its City Centerline queries. Each importer records source update times and SHA-256 hashes in its provenance notice. `ASKNOWNYC_SLAM_CACHE` and `ASKNOWNYC_SLAM_STREETS_CACHE` select the input caches. `ASKNOWNYC_SLAM_OUTPUT` selects the shared output directory.
 
+### Citywide license records
+
+A confirmed address outside SLAM’s six districts can return City license records in the same chat. Ask what’s licensed near the address or use the Queens Central Library example in **Around your block**. The local snapshot covers active Department of Consumer and Worker Protection premises licenses and issued Department of Transportation sidewalk and roadway dining licenses. The reply lists records within about 1,000 feet in a straight line, gives each source’s date and a link to the public record, and offers the district map for the searched address. State liquor and cannabis licenses and street events use the separate SLAM coverage. [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh) · [DOT Dining Out NYC Locations](https://data.cityofnewyork.us/d/fpeh-f7ci) · [Snapshot provenance](public/neighborhood/CITY-LICENSES-PROVENANCE.json)
+
+The worker downloads a fixed same-origin file on the first City license lookup. It compares the selected coordinates and the public records in the browser. To refresh or reproduce the snapshot, run `npm run ingest:city-licenses -- --refresh` or `npm run ingest:city-licenses -- --offline`. The importer records source timestamps, the exact citywide queries, and checksums. It omits personal contact fields and individual license records.
+
 ## District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.
@@ -32,6 +38,8 @@ Use `--refresh` to fetch the latest City datasets. `ASKNOWNYC_BOUNDARIES_CACHE` 
 Start a question such as “What’s licensed near 375 Greenw” to open address suggestions beneath the question field. Selecting one keeps the rest of the sentence and leaves submission to the reader. Each choice shows its borough and available ZIP. A fully typed address can resolve on submit, and multiple exact matches ask the reader to choose. **See district map** and **See nearby records** switch views using the resolved point. SLAM distinguishes a recognized address outside its six districts from a covered search with zero records and can still open the district map for that location. If the address index fails to load, the suggestion panel offers a retry in place.
 
 The address worker searches 967,870 official OTI NYC AddressPoint records in a fixed 7.3 MB compressed asset. The browser downloads it on the first address lookup and can reuse the file from cache. The URL is the same for every query. No API key, model, remote geocoder, or user address transmission is required. The index can miss new, alternate, or interpolated addresses. [Address source and provenance](public/addresses/manifest.json)
+
+Pasted mailing addresses can include a recognized NYC postal locality, state, and ZIP. The ZIP still has to match an indexed point. A compact Queens house number can also match the City’s hyphenated form. The local postal alias table keeps 41 place names and their ZIPs from GeoNames, filtered against indexed NYC ZIPs. Rebuild it with `python3 scripts/ingest-postal-localities.py`. [GeoNames postal data](https://download.geonames.org/export/zip/readme.txt) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ```sh
 npm run ingest:addresses -- --offline
@@ -69,6 +77,21 @@ Rebuild from the pinned export with Python’s standard library. The importer ch
 ```sh
 python3 scripts/ingest-community-budget.py --refresh
 python3 scripts/ingest-community-budget.py --offline
+```
+
+## Outdoor heat
+
+Ask **“How does summer heat around 350 5 Ave, Manhattan compare with the rest of NYC?”** The chat finds the street address with local autocomplete and compares Midtown–Midtown South’s **3.4 out of 5** with the **3.0 NYC average**. It highlights the 2010 neighborhood area on a map and links to the NYC Urban Heat Portal’s data page. The comparison uses the unweighted mean across 195 scored areas in the five boroughs. The index describes historical outdoor conditions averaged across each area. A result is withheld near a neighborhood edge. [NYC Urban Heat Portal](https://urbanheat.nyc/#/download) · [Data provenance](public/urban-heat/PROVENANCE.json)
+
+The 2025 heat scores are offered for public download and analysis. AskNowNYC leaves the CSV with the publisher and downloads one byte-verified, revision-pinned copy directly from its GitHub repository. That fixed request sends no question, address, or coordinates. The browser caches the scores locally. The hosted map contains only the separately licensed NYC Department of City Planning 24c geometry. Matching, comparison, and map rendering run in the browser without a model, remote geocoder, or tile server. [Geography license](public/urban-heat/LICENSE.txt)
+
+To rebuild the geometry, use Python 3 with the versions below. The four shapefile inputs and their license are pinned by SHA-256. The script reproduces the same map from verified cached inputs with `--offline`.
+
+```sh
+python3 -m venv .cache/urban-heat-tools
+.cache/urban-heat-tools/bin/python -m pip install geopandas==1.1.1 pyogrio==0.11.1 pyproj==3.7.2 shapely==2.1.2
+.cache/urban-heat-tools/bin/python scripts/ingest-urban-heat.py --refresh
+.cache/urban-heat-tools/bin/python scripts/ingest-urban-heat.py --offline
 ```
 
 ## Status on December 1, 2026

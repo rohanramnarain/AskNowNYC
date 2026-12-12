@@ -17,7 +17,7 @@ export interface PlaceContext {
   label: string;
   location?: MapLocation;
   origin: PlaceOrigin;
-  area?: 'boundaries' | 'neighborhood';
+  area?: 'boundaries' | 'neighborhood' | 'urban-heat';
   districts: PlaceDistrict[];
   neighborhoodDistrictId?: string;
   filters?: NeighborhoodFilters;
@@ -69,7 +69,7 @@ export function acceptBoundaryPlace(previous: PlaceContext | undefined, result: 
 
 export function acceptNeighborhoodPlace(previous: PlaceContext | undefined, result: NeighborhoodResult): PlaceContext | undefined {
   const district = result.district;
-  const districts: PlaceDistrict[] = district ? [{ id: district.id, layer: 'community', label: district.name, source: 'slam',
+  const districts: PlaceDistrict[] = district && result.snapshotDate ? [{ id: district.id, layer: 'community', label: district.name, source: 'slam',
     url: district.url, date: result.snapshotDate }] : [];
   const details = { area: 'neighborhood' as const, neighborhoodDistrictId: district?.id, filters: result.filters };
   if (result.kind === 'address' && result.location) {

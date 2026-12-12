@@ -8,13 +8,14 @@ import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { parseCitationLookup } from '../search/citations';
+import { isOutdoorHeatQuestion } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries';
+export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -56,12 +57,14 @@ export function lawInvocation(id: LawCapabilityId, question: string): LawInvocat
   return { id, parameters: { question } };
 }
 
-function mapCapabilityId(area: MapArea): MapCapabilityId {
-  return area === 'boundaries' ? 'geography.districts' : 'neighborhood.records';
-}
+const mapCapabilities: Record<MapArea, MapCapabilityId> = {
+  boundaries: 'geography.districts',
+  neighborhood: 'neighborhood.records',
+  'urban-heat': 'heat.outdoor_exposure',
+};
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
-  return { id: mapCapabilityId(area),
+  return { id: mapCapabilities[area],
     parameters: { question, ...(location ? { location } : {}) } };
 }
 
@@ -89,12 +92,16 @@ const boardStatExample: QuestionExample = { id: 'boardstat', label: boardStatQue
 const budgetQuestion = 'What was Brooklyn Community Board 4’s adopted budget for FY2027?';
 const budgetExample: QuestionExample = { id: 'community-budget', label: budgetQuestion, question: budgetQuestion,
   invocation: communityBudgetInvocation(budgetQuestion) };
+const heatQuestion = 'How does summer heat around 350 5 Ave, Manhattan compare with the rest of NYC?';
+const heatExample: QuestionExample = { id: 'urban-heat', label: heatQuestion, question: heatQuestion,
+  invocation: mapInvocation('urban-heat', heatQuestion) };
 
 const everyday = [
   'Q14',
   questionExample('dogs', 'When are dogs allowed off leash in NYC parks?', 'law.rule_summary'),
   boardStatExample,
   budgetExample,
+  heatExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -122,6 +129,7 @@ const lawData = {
 } satisfies Pick<Capability, 'coverage' | 'currency' | 'sources'>;
 const districtPrompt = 'Which NYC address or district would you like to map?';
 const neighborhoodPrompt = 'What NYC street address or covered community district should I look around?';
+const heatPrompt = 'What NYC street address should I check for outdoor heat exposure?';
 
 export const capabilities = {
   'law.search': {
@@ -154,14 +162,26 @@ export const capabilities = {
   },
   'neighborhood.records': {
     id: 'neighborhood.records', area: 'neighborhood', label: 'Nearby public records', readiness: 'available',
-    coverage: 'SLAM liquor, cannabis, outdoor dining and street-event records in six community districts.',
+    coverage: 'SLAM liquor, cannabis, outdoor dining and street events in six districts, plus citywide NYC business and outdoor dining licenses.',
     currency: { label: 'SLAM snapshot provenance', url: '/neighborhood/SLAM-PROVENANCE.json' },
-    sources: [{ label: 'Street License and Activity Map', url: 'https://slam.beta.nyc/' }],
+    sources: [{ label: 'Street License and Activity Map', url: 'https://slam.beta.nyc/' },
+      { label: 'NYC Open Data license snapshot', url: '/neighborhood/CITY-LICENSES-PROVENANCE.json' }],
     requiredFacts: [{ fact: 'An address or covered community district', prompt: neighborhoodPrompt }],
     resultKinds: ['address', 'district', 'ambiguous', 'outside', 'uncertain', 'empty', 'unmatched', 'error'],
     templates: neighborhoodExamples.map(({ label, query }) => ({ label, invocation: mapInvocation('neighborhood', query) })),
     alternatePhrasings: ['Show pending liquor applications near 375 Greenwich St', 'What permits are around 375 Greenwich St?'],
     execute: (question, executors, location) => executors.map('neighborhood', question, location),
+  },
+  'heat.outdoor_exposure': {
+    id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
+    coverage: 'A neighborhood-level heat comparison at NYC addresses in all five boroughs.',
+    currency: { label: 'Outdoor heat snapshot', url: '/urban-heat/PROVENANCE.json' },
+    sources: [{ label: 'NYC Urban Heat Portal', url: 'https://urbanheat.nyc/' }],
+    requiredFacts: [{ fact: 'A NYC street address', prompt: heatPrompt }],
+    resultKinds: ['heat', 'unavailable', 'error'],
+    templates: [heatExample],
+    alternatePhrasings: ['How hot is it outside near 375 Greenwich St in summer?', 'Compare heat exposure at the same address.'],
+    execute: (question, executors, location) => executors.map('urban-heat', question, location),
   },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
@@ -192,7 +212,7 @@ export const capabilities = {
 } satisfies Record<CapabilityId, Capability>;
 
 export function mapCapabilityExamples(area: MapArea): readonly CapabilityExample[] {
-  return capabilities[mapCapabilityId(area)].templates;
+  return capabilities[mapCapabilities[area]].templates;
 }
 
 const explicitLegalSource = /\b(?:(?:nyc|city|the) charter(?!\s+(?:st(?:reet)?|av(?:e(?:nue)?)?|pl(?:ace)?|way|r(?:oa)?d))|charter\s+section|administrative code|rules of the city of new york|rcny|legal text|find (?:the )?law)\b/i;
@@ -221,7 +241,16 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  const address = hasAddressFragment || Boolean(findAddressSpan(question, question.length, true));
+  const completedAddress = findAddressSpan(question, question.length, true);
+  const address = hasAddressFragment || Boolean(completedAddress);
+  const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
+  const addressOnly = address && streetNumberLead.test(question)
+    && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
+  if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) {
+    const invocation = mapInvocation('urban-heat', question, location);
+    return location || address ? { kind: 'ready', invocation }
+      : { kind: 'missing', invocation, prompt: heatPrompt };
+  }
   const referencesPlace = !location && !address && !namedCommunityDistrict.test(question) && locationReference.test(question);
   const phrases = question.split(questionJoin);
   const placeCue = address || referencesPlace || Boolean(location);
@@ -229,7 +258,6 @@ export function resolveCapability(input: string, options: {
     || bareCoordinate.test(question) || (area === 'boundaries' && bareBorough.test(question));
   const records = phrases.some(phrase => isNeighborhoodQuestion(phrase.replace(/\bnearby\b/gi, 'near'), placeCue)
     || recordRequestWithoutPlace.test(phrase.trim()));
-  const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   if (district && records && area === 'laws') {
     return { kind: 'choose', prompt: 'Do you want the district map or nearby public records?',
       choices: [mapInvocation('boundaries', question, location), mapInvocation('neighborhood', question, location)] };

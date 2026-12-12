@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Cannabis, GlassWater, MapPin, Utensils } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Cannabis, GlassWater, MapPin, Store, Utensils } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createStreetMap, mapViewport, type GeoPoint, type StreetSnapshot } from './street-map-layout';
 import type { FoundActivity } from './types';
@@ -22,6 +22,7 @@ function loadStreets() {
 }
 
 const pinStyle = {
+  business: { label: 'Business license', Icon: Store },
   liquor: { label: 'Liquor', Icon: GlassWater },
   cannabis: { label: 'Cannabis', Icon: Cannabis },
   dining: { label: 'Outdoor dining', Icon: Utensils },

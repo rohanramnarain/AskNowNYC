@@ -1,8 +1,8 @@
-import { BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, X } from 'lucide-react';
+import { BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, ThermometerSun, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ConversationReply } from './ConversationReply';
 import { ExampleQuestions } from './ExampleQuestions';
-import { findAddressSpan } from './addresses/address-span';
+import { findAddressSpan, hasOutsideNYCAddress } from './addresses/address-span';
 import { AddressSuggestions } from './addresses/AddressSuggestions';
 import { resolveAddresses, suggestAddresses } from './addresses/client';
 import type { AddressMatch, MapLocation } from './addresses/types';
@@ -28,6 +28,9 @@ import { isCitationLookup } from './search/citations';
 import { lawResult, type ConditionContinuation, type SearchRun } from './search/law-result';
 import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
+import { isOutdoorHeatQuestion } from './urban-heat/query';
+import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
+import { useUrbanHeatLookup } from './urban-heat/useUrbanHeatLookup';
 
 function CoverageDetails({ metadata }: { metadata?: CorpusMetadata }) {
   return (
@@ -54,10 +57,11 @@ export function App() {
   const [intent, setIntent] = useState<Extract<CapabilitySelection, { kind: 'choose' | 'missing' }>>();
   const neighborhood = useNeighborhoodLookup();
   const boundaries = useBoundaryLookup();
+  const urbanHeat = useUrbanHeatLookup();
   const boardstat = useBoardStatLookup();
   const communityBudget = useCommunityBudgetLookup();
   const snapshotRun = communityBudget.run ?? boardstat.run;
-  const { place, remember, acceptBoundary, acceptNeighborhood, rememberCategory, clear: clearPlace } = usePlaceContext();
+  const { place, remember, rememberHeatLocation, acceptBoundary, acceptNeighborhood, rememberCategory, clear: clearPlace } = usePlaceContext();
   const readyDistrict = boundaries.run?.state === 'ready' ? boundaries.run.result : undefined;
   const readyRecords = neighborhood.run?.state === 'ready' ? neighborhood.run.result : undefined;
   useEffect(() => { if (readyDistrict) acceptBoundary(readyDistrict); }, [readyDistrict, acceptBoundary]);
@@ -112,8 +116,7 @@ export function App() {
     addressAutocomplete.reset();
     setSearchArea('laws');
     clearSnapshotReplies();
-    neighborhood.clear();
-    boundaries.clear();
+    clearMapReplies();
     setQuestion(query);
     const id = ++searchSequence.current;
     setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching', continuation });
@@ -139,6 +142,12 @@ export function App() {
     communityBudget.clear();
   }
 
+  function clearMapReplies() {
+    boundaries.clear();
+    neighborhood.clear();
+    urbanHeat.clear();
+  }
+
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
     const query = input.trim();
     if (!query || query.length > 500) return;
@@ -149,17 +158,20 @@ export function App() {
     setQuestion(query);
     setRun(undefined);
     clearSnapshotReplies();
+    clearMapReplies();
     if (area === 'boundaries') {
-      neighborhood.clear();
       boundaries.search(query, address);
+    } else if (area === 'urban-heat') {
+      if (address) rememberHeatLocation(address);
+      urbanHeat.search(query, address);
     } else {
-      boundaries.clear();
       neighborhood.search(query, address, filters);
     }
   }
 
   function showMapAt(area: MapArea, location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
+      : area === 'urban-heat' ? `How does summer heat around ${location.label} compare with the rest of NYC?`
       : `What’s licensed or permitted near ${location.label}?`;
     runCapability(mapInvocation(area, question, location), area === 'neighborhood' ? { inherited: inheritNeighborhoodFilters(place, location) } : undefined);
   }
@@ -179,8 +191,7 @@ export function App() {
     setIntent(undefined);
     setRun(undefined);
     clearSnapshotReplies();
-    boundaries.clear();
-    neighborhood.clear();
+    clearMapReplies();
     setSearchArea('laws');
     setQuestion(input);
   }
@@ -217,8 +228,7 @@ export function App() {
     clearPlace();
     setRun(undefined);
     clearSnapshotReplies();
-    boundaries.clear();
-    neighborhood.clear();
+    clearMapReplies();
     const controller = new AbortController();
     addressLookup.current = controller;
     setResolvingAddress(true);
@@ -252,8 +262,7 @@ export function App() {
     addressAutocomplete.dismiss();
     setRun(undefined);
     clearSnapshotReplies();
-    boundaries.clear();
-    neighborhood.clear();
+    clearMapReplies();
     setIntent(currentSelection);
   }
 
@@ -264,8 +273,7 @@ export function App() {
     setIntent(undefined);
     setRun(undefined);
     clearSnapshotReplies();
-    neighborhood.clear();
-    boundaries.clear();
+    clearMapReplies();
     const input = searchInput.current;
     input?.focus({ preventScroll: true });
     requestAnimationFrame(() => {
@@ -278,6 +286,8 @@ export function App() {
     const submitted = question.trim();
     const neighborhoodResult = neighborhood.run?.state === 'ready' && neighborhood.run.question === submitted ? neighborhood.run.result : undefined;
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
+    const heatLocation = urbanHeat.run?.state === 'ready' && urbanHeat.run.result.kind === 'heat'
+      && urbanHeat.run.question === submitted ? place?.location : undefined;
     if (next === 'boundaries' && neighborhoodResult?.location) {
       showMapAt(next, neighborhoodResult.location);
       return;
@@ -286,15 +296,23 @@ export function App() {
       showMapAt(next, { label: boundaryResult.title, point: boundaryResult.point });
       return;
     }
+    if (next === 'urban-heat') {
+      const location = neighborhoodResult?.location
+        ?? (boundaryResult?.point ? { label: boundaryResult.title, point: boundaryResult.point } : undefined);
+      if (location) { showMapAt(next, location); return; }
+    }
+    if ((next === 'boundaries' || next === 'neighborhood') && heatLocation) {
+      showMapAt(next, heatLocation);
+      return;
+    }
     cancelAddressLookup();
     addressAutocomplete.dismiss();
     setSearchArea(next);
     setIntent(undefined);
     setRun(undefined);
     clearSnapshotReplies();
-    neighborhood.clear();
-    boundaries.clear();
-    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, snapshotRun?.question].includes(submitted)) {
+    clearMapReplies();
+    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -302,8 +320,11 @@ export function App() {
 
   const followUp = placeFollowUp(question);
   const addressSpan = addressAutocomplete.span ?? findAddressSpan(question, question.length) ?? findAddressSpan(question, question.length, true);
-  const incompatiblePlace = /\b(?:district|precinct|community board)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question);
-  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear) ? place?.location : undefined;
+  const incompatiblePlace = /\b(?:district|precinct|community board|cd|cb)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question)
+    || hasOutsideNYCAddress(question);
+  const heatAtSavedPlace = isOutdoorHeatQuestion(question) && /\b(?:my|this|that) (?:address|block)\b/i.test(question);
+  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace)
+    ? place?.location : undefined;
   const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan), location: inheritedAddress });
   const bareArea = followUp.lastYear ? 'neighborhood' : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
   const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
@@ -327,26 +348,30 @@ export function App() {
   const canClearQuestion = outcome && outcome.kind !== 'pending';
   const isNeighborhood = searchArea === 'neighborhood';
   const isBoundaries = searchArea === 'boundaries';
+  const isUrbanHeat = searchArea === 'urban-heat';
   const isMapSearch = searchArea !== 'laws';
-  const mapRun = isBoundaries ? boundaries.run : neighborhood.run;
-  const hasReply = Boolean(intent || run || neighborhood.run || boundaries.run || snapshotRun);
+  const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : neighborhood.run;
+  const hasReply = Boolean(intent || run || mapRun || snapshotRun);
   const snapshotPending = snapshotRun?.outcome.kind === 'loading' && snapshotRun.question === question.trim();
   const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
-    ? capabilities[currentSelection.invocation.id].area : undefined;
-  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' ? targetArea : undefined;
+    ? capabilities[currentSelection.invocation.id].area : isUrbanHeat && !question.trim() ? 'urban-heat' : undefined;
+  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' || targetArea === 'urban-heat' ? targetArea : undefined;
   const showsMapControls = Boolean(submitArea);
   const buttonLabel = resolvingAddress ? 'Finding address…'
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
+    : submitArea === 'urban-heat' ? (buttonBusy ? 'Checking outdoor heat…' : 'Check outdoor heat')
     : targetArea === 'boardstat' ? (buttonBusy ? 'Checking 311 data…' : 'Check 311 count')
     : targetArea === 'community-budget' ? (buttonBusy ? 'Checking budget…' : 'Check adopted budget')
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
-  const activeMapExamples = mapCapabilityExamples(isBoundaries ? 'boundaries' : 'neighborhood');
-  const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
+  const activeMapExamples = searchArea !== 'laws' ? mapCapabilityExamples(searchArea) : [];
+  const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?'
+    : isUrbanHeat ? 'How does summer heat around this address compare with NYC?' : 'What’s licensed near 375 Greenwich St, Manhattan?';
   const mapHelp = isBoundaries ? 'Search by district name, NYC address, or coordinates. The map runs on this device.'
-    : 'Search a NYC address or community district. SLAM records cover six districts.';
+    : isUrbanHeat ? 'Enter a NYC street address to compare neighborhood outdoor heat.'
+    : 'Search City business and dining licenses at NYC addresses. SLAM adds records in six community districts.';
   return (
     <>
       <a className="skip-link" href="#main">Skip to search</a>
@@ -361,16 +386,18 @@ export function App() {
               <p className="hero-kicker"><LockKeyhole size={14} aria-hidden="true" /> No Data Centers Used in this Project</p>
               <h1 id="hero-title">Ask about <span>NYC</span></h1>
             </div>
-            <p className="hero-description">Look up city laws, check what’s licensed around your block, or explore district maps, 311 counts, and community board budgets. Your searches stay in your browser.</p>
+            <p className="hero-description">Look up city laws, see what’s licensed around your block, or explore outdoor heat, district maps, 311 counts, and community board budgets. Your searches stay in your browser.</p>
             <div className="hero-print" aria-hidden="true"><img src={cornerPrint} width={928} height={619} alt="" fetchPriority="high" /></div>
             <div className="composer">
               <form className="query" onSubmit={submit} aria-label={targetArea === 'community-budget' ? 'Search community board budgets'
                 : targetArea === 'boardstat' ? 'Search district 311 counts'
+                : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
                 <div className="query-area" role="group" aria-label="What to search">
-                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
+                  <button type="button" aria-pressed={!isMapSearch && targetArea !== 'boardstat' && targetArea !== 'community-budget' && targetArea !== 'urban-heat'} onClick={() => chooseSearchArea('laws')}><BookOpen size={16} aria-hidden="true" />NYC laws</button>
                   <button type="button" aria-pressed={isNeighborhood} onClick={() => chooseSearchArea('neighborhood')}><MapPin size={16} aria-hidden="true" />Around your block</button>
                   <button type="button" aria-pressed={isBoundaries} onClick={() => chooseSearchArea('boundaries')}><Map size={16} aria-hidden="true" />District maps</button>
+                  <button type="button" aria-pressed={isUrbanHeat} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
                 </div>
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
@@ -398,6 +425,7 @@ export function App() {
                 </div>
                 <p id="mode-help" className="mode-help">{targetArea === 'community-budget' ? 'Check the adopted budget for one NYC community board and fiscal year.'
                   : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
+                  : targetArea === 'urban-heat' ? 'Downloads a public heat dataset. Your address stays on this device.'
                   : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
               {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }}
@@ -432,7 +460,10 @@ export function App() {
               : neighborhood.run ? <NeighborhoodResults key={neighborhood.run.id} run={neighborhood.run} onNewQuestion={clearQuestion}
                 onSelect={input => runCapability(mapInvocation('neighborhood', input), placeFollowUp(input).lastYear ? { year: lastCalendarYear() } : undefined)}
                 onRetry={neighborhood.retry} onDistrictMap={location => showMapAt('boundaries', location)} onFilter={rememberCategory} />
-              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : 'Suggested locations'}>
+              : urbanHeat.run ? <UrbanHeatReply key={urbanHeat.run.id} run={urbanHeat.run} editedQuestion={question}
+                onNewQuestion={clearQuestion} onRetry={urbanHeat.retry}
+                onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
+              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}
@@ -476,17 +507,19 @@ export function App() {
           <h3>Corpus and coverage</h3>
           <CoverageDetails metadata={metadata} />
           <h3>Privacy and downloads</h3>
-          <p>Questions and addresses are processed in browser workers. No accounts, analytics, or question history. The site downloads fixed data files from its host. Semantic search may download MiniLM assets from Hugging Face. On Data Saver, or if that download fails, keyword search remains available. Your searches stay in the browser.</p>
+          <p>Questions and addresses are processed in your browser. No accounts, analytics, or question history. The site downloads fixed data files, including public heat scores from the publisher’s repository. Semantic search may download MiniLM assets from Hugging Face. On Data Saver, or if that download fails, keyword search remains available. Your searches stay in the browser.</p>
           <h3>Neighborhood activity</h3>
-          <p>Public records are from six community districts in <a href="https://slam.beta.nyc/about/" target="_blank" rel="noreferrer">BetaNYC’s Street License and Activity Map</a>. The dated snapshot covers active and pending liquor, cannabis, outdoor dining, and permitted street events. Check the linked public record for current status.</p>
+          <p><a href="https://slam.beta.nyc/about/" target="_blank" rel="noreferrer">BetaNYC’s Street License and Activity Map</a> covers liquor, cannabis, outdoor dining, and permitted street events in six community districts. A separate <a href={`${import.meta.env.BASE_URL}neighborhood/CITY-LICENSES-PROVENANCE.json`} target="_blank" rel="noreferrer">NYC Open Data snapshot</a> covers active premises licenses and issued outdoor dining licenses citywide. Check the linked public record for current status.</p>
           <h3>District maps</h3>
           <p>Explore five official NYC district layers in the browser. Inspired by <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a>.</p>
+          <h3>Outdoor heat exposure</h3>
+          <p>Compare outdoor heat across NYC neighborhoods using a dated snapshot. The browser downloads a public heat dataset from the Urban Heat Portal’s repository. Your address and map lookup stay on this device. Explore more measures in the <a href="https://urbanheat.nyc/" target="_blank" rel="noreferrer">NYC Urban Heat Portal</a>.</p>
           <h3>District 311 counts</h3>
           <p>Count requests BoardStat placed in a community district, by the month they were created. The local snapshot contains counts grouped by district and month. Your question stays in the browser. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a></p>
           <h3>Community board budgets</h3>
           <p>Look up a board’s adopted expense budget for one fiscal year. The browser uses a fixed snapshot from <a href="https://betanyc.github.io/New-York-City-Budget/agencies/boards.html" target="_blank" rel="noreferrer">BetaNYC’s Community Board Budget Explorer</a>.</p>
           <h3>Address suggestions</h3>
-          <p>The first address lookup downloads a 7.3 MB citywide index from this site. Matching runs in your browser. Some new addresses and alternate street names may be missing. <a href={`${import.meta.env.BASE_URL}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a></p>
+          <p>The first address lookup downloads a 7.3 MB citywide index from this site. Matching runs in your browser. Some new addresses and alternate street names may be missing. <a href={`${import.meta.env.BASE_URL}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a>. Postal locality aliases use <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
           <h3>Legal notice</h3>
           <p>This independent experimental prototype is not an official NYC service and does not provide legal advice. Check the linked legal publication for the full, current text.</p>
         </div>

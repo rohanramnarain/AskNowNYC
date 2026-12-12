@@ -10,9 +10,11 @@ const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const transfer = JSON.parse(await readFile(new URL('../evaluation/b3/fresh-law-transfer-questions.json', import.meta.url), 'utf8'));
 const formerModelCases = transfer.questions.filter(({ id }) => ['K08', 'K10'].includes(id));
+const heatScoresUrl = 'https://raw.githubusercontent.com/BetaNYC/nyc-urban-heat/8b6489fde30d874df4e1d749f7e04fc9840e586f/public/NTA_Outdoor_Heat_Index.csv';
+const heatSourceUrl = 'https://urbanheat.nyc/#/download';
 const assets = new Map([['/', resolve(root, 'index.html')]]);
 const cache = process.env.ASKNOWNYC_MODEL_CACHE;
-for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat', 'community-budget']) {
+for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat', 'community-budget', 'urban-heat']) {
   for (const name of await readdir(resolve(root, directory))) assets.set(`/${directory}/${name}`, resolve(root, directory, name));
 }
 assets.set('/favicon.ico', resolve(root, 'favicon.ico'));
@@ -36,7 +38,11 @@ const server = createServer(async (request, response) => {
   try {
     const headers = { 'Content-Type': mime[file.split('.').at(-1)] ?? 'application/octet-stream',
       // This suite verifies the real keyword fallback when remote MiniLM assets are unavailable.
-      'Content-Security-Policy': "default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; worker-src 'self' blob:" };
+      'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; worker-src 'self' blob:" };
+    if (serveAddressAsHttpGzip && request.url.startsWith('/addresses/') && request.url.endsWith('.tsv.gz')) {
+      headers['Content-Type'] = 'text/tab-separated-values';
+      headers['Content-Encoding'] = 'gzip';
+    }
     if (mirrorMiniLM && request.url.startsWith('/assets/embed-browser-')) {
       const module = (await readFile(file, 'utf8')).replaceAll('https://huggingface.co/', `${origin}/mirror/`);
       return response.writeHead(200, headers).end(module);
@@ -49,6 +55,88 @@ const server = createServer(async (request, response) => {
 await new Promise((ready, fail) => server.listen(0, '127.0.0.1', ready).on('error', fail));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let mirrorMiniLM = false;
+let serveAddressAsHttpGzip = false;
+
+// Public OTI AddressPoint locations checked against the portal's original polygons and CSV.
+const heatAddresses = [
+  { borough: 'Manhattan', fragment: '350 5 Av', key: 'e', label: '350 5 Ave, Manhattan 10118', neighborhood: 'Midtown-Midtown South', score: '3.4' },
+  { borough: 'Bronx', fragment: '1 East 16', key: '1', label: '1 E 161 St, Bronx 10451', neighborhood: 'West Concourse', score: '3.8' },
+  { borough: 'Brooklyn', fragment: '360 Adam', key: 's', label: '360 Adams St, Brooklyn 11201', neighborhood: 'DUMBO-Vinegar Hill-Downtown Brooklyn-Boerum Hill', score: '3.0' },
+  { borough: 'Queens', fragment: '89-11 Merric', key: 'k', label: '89-11 Merrick Blvd, Queens 11432', neighborhood: 'Jamaica', score: '4.4' },
+  { borough: 'Staten Island', fragment: '10 Richmon', key: 'd', label: '10 Richmond Ter, Staten Island 10301', neighborhood: 'West New Brighton-New Brighton-St. George', score: '2.0' },
+];
+
+async function checkUrbanHeat(page, context, touch, press, prompt, heatDownloads, observedRequests) {
+  const button = 'Check outdoor heat';
+  const makeQuestion = address => `How does outdoor heat around ${address} compare with the rest of NYC?`;
+  const reply = page.locator('.urban-heat-reply');
+  const neighborhoodMap = name => reply.getByRole('img', { name: `Map of ${name} showing the searched address`, exact: true });
+  const source = reply.locator('.urban-heat-source');
+  const results = [];
+  const heatRequests = () => requests.filter(([, path]) => path === '/urban-heat/neighborhoods.json').length;
+  const initialDownloads = heatRequests();
+  await prompt.fill('How does summer heat around my address compare with the rest of NYC?');
+  await press(button);
+  await page.getByRole('region', { name: 'One more detail' }).getByText('What NYC street address should I check for outdoor heat exposure?', { exact: true }).waitFor();
+  assert.equal(heatRequests(), initialDownloads, 'An address prompt must not load the heat snapshot');
+  assert.equal(heatDownloads.length, 0, 'The publisher is only contacted once a heat lookup can run');
+
+  for (const { borough, fragment, key, label, neighborhood, score } of heatAddresses) {
+    const draft = makeQuestion(fragment);
+    const caret = draft.indexOf(fragment) + fragment.length;
+    await prompt.fill(draft);
+    await prompt.evaluate((element, index) => element.setSelectionRange(index, index), caret);
+    await prompt.press(key);
+    const option = page.getByRole('option', { name: new RegExp(`^${label.replace(', ', '.*')}$`, 'i') });
+    await option.waitFor();
+    if (touch) await option.tap();
+    else {
+      // Move to the wanted option even when duplicate street names appear in another borough.
+      const options = page.getByRole('option');
+      const ids = await options.evaluateAll(elements => elements.map(element => element.id));
+      const position = ids.indexOf(await option.getAttribute('id'));
+      assert.ok(position >= 0);
+      for (let step = 0; step <= position; step++) await prompt.press('ArrowDown');
+      await prompt.press('Enter');
+    }
+    assert.equal(await prompt.inputValue(), makeQuestion(label));
+    await press(button);
+    const heading = reply.getByRole('heading', { name: 'Outdoor heat exposure' });
+    await heading.waitFor();
+    const expectedMap = neighborhoodMap(neighborhood);
+    await expectedMap.waitFor();
+    await source.waitFor();
+    await reply.getByText('Searched address', { exact: true }).waitFor();
+    const relation = score === '3.0' ? 'equal to' : Number(score) > 3 ? 'above' : 'below';
+    assert.equal(await reply.locator('.urban-heat-comparison').innerText(),
+      `${neighborhood} scored ${score} out of 5 for outdoor heat exposure, ${relation} the NYC average of 3.0 across 195 scored areas.`);
+    assert.equal(await source.getAttribute('href'), heatSourceUrl);
+    assert.ok((await source.getAttribute('rel')).split(/\s+/).includes('noreferrer'));
+    assert.match(await expectedMap.locator('.urban-heat-map-neighborhood').getAttribute('d'), /^M/);
+    assert.ok(await expectedMap.locator('.district-map-pin').isVisible(), 'The map shows the selected address');
+    assert.ok(await heading.evaluate(element => element === document.activeElement), 'The result receives keyboard focus');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Heat results fit the viewport');
+    assert.equal(page.url(), `${origin}/`, 'The address is absent from the page URL');
+    results.push({ borough, neighborhood, score });
+  }
+  assert.equal(heatRequests(), initialDownloads + 1, 'Five lookups share one fixed local geometry download');
+
+  await press('New question');
+  await context.setOffline(true);
+  const offlineStart = observedRequests.length;
+  await prompt.fill(makeQuestion('the same address'));
+  await press(button);
+  await neighborhoodMap(results.at(-1).neighborhood).waitFor();
+  assert.equal(observedRequests.length, offlineStart, 'A warm heat lookup makes no HTTP requests');
+  await context.setOffline(false);
+
+  await prompt.fill(makeQuestion('209 Joralemon St, Brooklyn 11201'));
+  await press(button);
+  await reply.getByText(/close to a mapped neighborhood edge/).waitFor();
+  assert.equal(await reply.locator('.urban-heat-comparison').count(), 0, 'The lookup withholds a score at a boundary');
+  return { boroughs: results, warmOffline: true, refusedBoundary: true };
+}
+
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.ASKNOWNYC_CHROME || undefined, args: ['--disable-gpu', '--disable-background-networking'] });
@@ -59,10 +147,15 @@ try {
     const { width, height, saveData, semantic = false } = device;
     mirrorMiniLM = semantic;
     const touch = width < 500;
+    serveAddressAsHttpGzip = touch;
     const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
     const suspicious = [];
+    const heatDownloads = [];
+    const observedRequests = [];
     context.on('request', request => {
-      if (!request.url().startsWith(`${origin}/`) || request.method() !== 'GET' || request.postData()) suspicious.push(request.url());
+      observedRequests.push(request.url());
+      if (request.url() === heatScoresUrl) heatDownloads.push(request);
+      else if (!request.url().startsWith(`${origin}/`) || request.method() !== 'GET' || request.postData()) suspicious.push(request.url());
     });
     await context.addInitScript(({ saveData }) => {
       Object.defineProperty(navigator, 'gpu', { value: undefined });
@@ -191,8 +284,39 @@ try {
     const workerNames = await page.evaluate(() => window.workerNames);
     assert.ok(workerNames.includes('asknownyc-search') && workerNames.includes('asknownyc-addresses'));
     assert.ok(!workerNames.includes('asknownyc-local-ai'));
+
+    const cityLicensePath = '/neighborhood/city-licenses.json';
+    const cityDownloads = () => requests.filter(([, path]) => path === cityLicensePath).length;
+    const downloadsBefore = cityDownloads();
+    const cityReply = page.locator('.neighborhood-reply');
+    await ask('What’s licensed near 89-11 Merrick Blvd, Queens 11432?', 'Search nearby');
+    await cityReply.getByText('Queens Community District 12', { exact: true }).waitFor();
+    await cityReply.getByText(/outside SLAM’s six-district coverage/).waitFor();
+    const cityCitation = cityReply.getByRole('link', { name: /DCWP license record/ }).first();
+    await cityCitation.waitFor();
+    assert.match(await cityCitation.getAttribute('href'), /^https:\/\/data\.cityofnewyork\.us\/resource\/w7w3-xahh\.json\?license_nbr=/);
+    assert.equal(cityDownloads(), downloadsBefore + 1);
+    await press('See district map');
+    await page.locator('.district-map-pin').waitFor();
+    await context.setOffline(true);
+    const offlineStart = observedRequests.length;
+    await press('See nearby records');
+    await cityCitation.waitFor();
+    assert.equal(observedRequests.length, offlineStart, 'A warmed City license lookup works offline');
+    await context.setOffline(false);
+    await press('Clear saved place');
+
+    const heatResults = await checkUrbanHeat(page, context, touch, press, prompt, heatDownloads, observedRequests);
+    assert.equal(heatDownloads.length, 1, 'The publisher receives one fixed CSV request per cold session');
+    const [heatDownload] = heatDownloads;
+    assert.equal(heatDownload.method(), 'GET');
+    assert.equal(heatDownload.postData(), null);
+    const heatHeaders = await heatDownload.allHeaders();
+    for (const header of ['authorization', 'cookie', 'referer']) assert.ok(!(header in heatHeaders), `Heat CSV omits ${header}`);
+    for (const { label } of heatAddresses) assert.ok(!Object.values(heatHeaders).join(' ').includes(label), 'Headers omit the address');
     assert.deepEqual(suspicious, []);
-    sessions.push({ width, height, saveData, semantic, workerNames });
+    sessions.push({ width, height, saveData, semantic, workerNames, cityLicenses: { warmOffline: true }, heatResults,
+      publisherDownloads: heatDownloads.length });
     await context.close();
   }
   assert.ok(requests.every(([method, url]) => method === 'GET' && assets.has(url)), 'Only fixed public assets may be requested');

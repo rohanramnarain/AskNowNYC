@@ -4,12 +4,14 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import * as addressClient from './addresses/client';
 import type { AddressReply, MapLocation } from './addresses/types';
 import type { BoundaryResult } from './boundaries/types';
 import type { NeighborhoodResult } from './neighborhood/types';
 import { isCitationLookup } from './search/citations';
 import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './search/types';
 import type { PerformanceReport } from './performance/report';
+import * as urbanHeatData from './urban-heat/data';
 
 class SearchWorker {
   onmessage?: (event: { data: SearchEvent }) => void;
@@ -180,6 +182,45 @@ async function ask(value: string, enter = false) {
 function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });
 }
+
+it('asks for a street address and renders a heat comparison before its map with a direct source', async () => {
+  const location = { label: '350 5 Ave, Manhattan 10118', point: [-73.98, 40.748] as [number, number] };
+  const resolve = vi.spyOn(addressClient, 'resolveAddresses').mockResolvedValue([
+    { ...location, streetAddress: '350 5 Ave', borough: 'Manhattan' },
+  ]);
+  const lookup = vi.spyOn(urbanHeatData, 'lookupUrbanHeat').mockResolvedValue({
+    kind: 'heat', neighborhood: 'Midtown-Midtown South', borough: 'Manhattan', point: location.point,
+    polygons: [[[[-73.99, 40.74], [-73.97, 40.74], [-73.98, 40.76], [-73.99, 40.74]]]],
+    comparison: 'Midtown-Midtown South scored 3.4 out of 5, above the NYC median.',
+    detail: 'This index compares historical conditions for the whole neighborhood.',
+    source: { label: 'NYC Urban Heat Portal · Source data', url: 'https://urbanheat.nyc/#/download' },
+    snapshotDate: '2025-03-26',
+  });
+  try {
+    await mount();
+    await ask('How does summer heat around my address compare with the rest of NYC?');
+    expect(host.querySelector('[aria-label="One more detail"]')?.textContent).toContain('What NYC street address should I check');
+    expect(lookup).not.toHaveBeenCalled();
+
+    await ask('How does summer heat around 350 5 Ave, Manhattan compare with the rest of NYC?');
+    expect(lookup).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(location));
+    const reply = host.querySelector('.urban-heat-reply');
+    const answer = reply?.querySelector('.urban-heat-comparison');
+    const map = reply?.querySelector('svg[role="img"]');
+    expect(answer?.textContent).toContain('3.4 out of 5');
+    expect(map?.querySelector('title')?.textContent).toBe('Map of Midtown-Midtown South showing the searched address');
+    expect(answer!.compareDocumentPosition(map!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(reply?.querySelector('.urban-heat-source')?.getAttribute('href')).toBe('https://urbanheat.nyc/#/download');
+
+    await act(() => reply?.querySelector<HTMLButtonElement>('.new-question-button')?.click());
+    await ask('How does outdoor heat around the same address compare with the rest of NYC?');
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(lookup).toHaveBeenCalledTimes(2);
+  } finally {
+    resolve.mockRestore();
+    lookup.mockRestore();
+  }
+});
 
 it('passes device Data Saver to the worker without enabling a model mode', async () => {
   await mount();

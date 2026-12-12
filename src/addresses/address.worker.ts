@@ -12,7 +12,11 @@ function loadIndex() {
     if (schema !== 1 || typeof asset !== 'string' || !/^nyc-[a-z0-9-]+\.tsv\.gz$/i.test(asset)) throw new Error('Unsupported address index');
     const response = await fetch(directory + asset);
     if (!response.ok || !response.body) throw new Error('Address download failed');
-    const text = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    // Vite can serve the TSV with HTTP gzip encoding, which fetch has already decoded.
+    const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
+      && response.headers.get('Content-Type')?.startsWith('text/tab-separated-values');
+    const decoded = decodedByFetch ? response.body : response.body.pipeThrough(new DecompressionStream('gzip'));
+    const text = await new Response(decoded).text();
     return parseAddressIndex(text);
   })().catch(error => { index = undefined; throw error; });
   return index;

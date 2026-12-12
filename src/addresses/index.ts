@@ -1,4 +1,5 @@
 import type { AddressMatch } from './types';
+import { zipsForPostalLocality } from './postal-localities';
 
 const boroughs = ['', 'Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island'];
 const streetAbbreviations: Record<string, string> = {
@@ -59,17 +60,20 @@ function parseAddressText(text: string) {
   const zip = /\b(\d{5})(?:-\d{4})?\s*$/.exec(match[2])?.[1];
   const stripZip = (value: string) => value.replace(/\b\d{5}(?:-\d{4})?\s*$/, '');
   let street = stripZip(first).trim();
-  let borough = tokens(stripZip(suffix.join(' '))).join(' ').replace(/^the\s+/, '');
+  let borough = tokens(stripZip(suffix.join(' ')).replace(/\bN\.Y\.?(?=\s|$)/gi, 'NY')).join(' ').replace(/^the\s+/, '');
+  borough = borough.replace(/\s+(?:new york|ny)$/, '');
+  if (/^(?:nyc|new york(?: city)?|ny)$/.test(borough)) borough = '';
   const bareBorough = /\b(?:the )?(Manhattan|Bronx|Brooklyn|Queens|Staten Island)\s*$/i.exec(street);
   // Require a street type before an unpunctuated borough, since e.g. Queens Boulevard is a street.
   if (!borough && bareBorough && /\b(?:street|st|avenue|ave|broadway|road|rd|boulevard|blvd|place|pl|drive|dr|lane|ln|court|ct|way|parkway|pkwy)\.?\s*$/i.test(street.slice(0, bareBorough.index))) {
     borough = bareBorough[1].toLowerCase();
     street = street.slice(0, bareBorough.index).trimEnd();
   }
-  if (/^(?:nyc|new york(?: city)?|ny)$/.test(borough)) borough = '';
-  borough = borough.replace(/\s+(?:new york|ny)$/, '');
+  const postalZips = zipsForPostalLocality(borough);
+  if (postalZips && zip && !postalZips.includes(zip)) return;
+  if (postalZips) borough = '';
   const words = streetTokens(street);
-  return words.some(word => /[a-z]/i.test(word)) ? { house, words, borough, zip } : undefined;
+  return words.some(word => /[a-z]/i.test(word)) ? { house, words, borough, zip, postalZips } : undefined;
 }
 
 function streetScore(street: string[], words: string[], exact: boolean) {
@@ -99,17 +103,23 @@ export function searchAddressIndex(index: AddressIndex, text: string, exact = fa
   }).sort((a, b) => b.score - a.score);
 
   const entries: AddressMatch[] = [];
-  const pattern = new RegExp(`^${query.house}\\t([^\\t\\n]*)\\t(-?[\\d.]+)\\t(-?[\\d.]+)\\r?$`, 'gm');
+  const housePattern = (houses: string) => new RegExp(`^(${houses})\\t([^\\t\\n]*)\\t(-?[\\d.]+)\\t(-?[\\d.]+)\\r?$`, 'gm');
+  const exactHouse = housePattern(query.house);
+  // NYC's Queens grid separates the cross-street number from the two-digit lot number.
+  const compact = /^(\d{1,3})(\d{2}[A-Z]?)$/.exec(query.house);
+  const queensHouse = compact ? housePattern(`${query.house}|${compact[1]}-${compact[2]}`) : exactHouse;
   for (const { group } of filtered) {
     const content = index.text.slice(group.start, group.end);
+    const pattern = group.borough === 'Queens' ? queensHouse : exactHouse;
     pattern.lastIndex = 0;
     for (let match = pattern.exec(content); match; match = pattern.exec(content)) {
-      const zip = match[1] || undefined;
-      if (query.zip && zip !== query.zip) continue;
-      const lon = Number(match[2]);
-      const lat = Number(match[3]);
+      const [, house, rawZip, rawLon, rawLat] = match;
+      const zip = rawZip || undefined;
+      if ((query.zip && zip !== query.zip) || (query.postalZips && (!zip || !query.postalZips.includes(zip)))) continue;
+      const lon = Number(rawLon);
+      const lat = Number(rawLat);
       if (!(lon >= -74.3 && lon <= -73.65 && lat >= 40.45 && lat <= 40.95)) continue;
-      const streetAddress = `${query.house} ${displayStreet(group.street)}`;
+      const streetAddress = `${house} ${displayStreet(group.street)}`;
       const label = `${streetAddress}, ${group.borough}${zip ? ` ${zip}` : ''}`;
       if (entries.some(result => result.label === label
         && Math.hypot(result.point[0] - lon, result.point[1] - lat) < 0.0003)) continue;

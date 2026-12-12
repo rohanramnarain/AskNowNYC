@@ -14,10 +14,9 @@ export function containsPoint(region: BoundaryRegion, point: BoundaryPoint) {
   return region.polygons.some(([outer, ...holes]) => Boolean(outer && inRing(point, outer) && !holes.some(hole => inRing(point, hole))));
 }
 
-export function nearBoundary(region: BoundaryRegion, [lon, lat]: BoundaryPoint) {
+export function nearBoundary(region: BoundaryRegion, [lon, lat]: BoundaryPoint, radius = 20) {
   const latitudeScale = 111_195;
   const longitudeScale = latitudeScale * Math.cos(lat * Math.PI / 180);
-  const radius = 20;
   return region.polygons.some(polygon => polygon.some(ring => ring.slice(1).some(([east, north], index) => {
     const [west, south] = ring[index];
     const ax = (west - lon) * longitudeScale;

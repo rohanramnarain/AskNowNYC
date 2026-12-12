@@ -5,8 +5,8 @@ import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundarySnapshot } from '../boundaries/types';
 import { activityCategories, type ActivityCategory, type ActivityDistrict, type ActivityRecord, type FoundActivity, type LocationChoice, type NeighborhoodFilters, type NeighborhoodRequestFilters, type NeighborhoodResult, type NeighborhoodSnapshot } from './types';
 
-const radiusMeters = 305;
-const resultLimit = 6;
+export const neighborhoodRadiusMeters = 305;
+export const neighborhoodResultLimit = 6;
 
 const streetWords: Record<string, string> = {
   avenue: 'ave', boulevard: 'blvd', center: 'ctr', circle: 'cir', court: 'ct', drive: 'dr', east: 'e',
@@ -27,6 +27,7 @@ function normalize(value: string) {
 }
 
 const categories: Record<ActivityCategory, RegExp> = {
+  business: /\b(?:dcwp|business licen[cs]es?|licen[cs]ed businesses|premises licen[cs]es?)\b/i,
   liquor: /\b(?:liquor|alcohol|sla)\b/i,
   cannabis: /\b(?:cannabis|dispensar(?:y|ies)|marijuana|weed|ocm)\b/i,
   dining: /\b(?:outdoor (?:dining|seating)|dining out|sidewalk caf(?:es?\b|és?(?=\W|$)))/i,
@@ -50,6 +51,7 @@ export function isNeighborhoodQuestion(question: string, hasAddressFragment = fa
 export const neighborhoodExamples = [
   { label: '375 Greenwich St, Manhattan', query: 'What’s licensed or permitted near 375 Greenwich St, Manhattan?' },
   { label: 'Brooklyn Community District 4', query: 'Brooklyn Community District 4' },
+  { label: 'Business licenses near Queens Central Library', query: 'What business licenses are near 89-11 Merrick Blvd, Queens?' },
 ] as const;
 
 interface Address {
@@ -67,7 +69,7 @@ function streetLabel(address: string) {
   return address.split(/\s+(?:a\/?k\/?a\.?|suite|ste\b|unit|apt\.?|apartment|fl\b|floor|space|#)\s*|,|\s+\d+(?:st|nd|rd|th) floor\b/iu)[0].trim();
 }
 
-function distance(a: NonNullable<ActivityRecord['point']>, b: NonNullable<ActivityRecord['point']>) {
+export function distanceBetween(a: NonNullable<ActivityRecord['point']>, b: NonNullable<ActivityRecord['point']>) {
   const radians = Math.PI / 180;
   const lat = (b[0] - a[0]) * radians;
   const lon = (b[1] - a[1]) * radians;
@@ -91,7 +93,7 @@ function addressChoices(question: string, districts: ActivityDistrict[]) {
         const zip = /\b(\d{5})(?:-\d{4})?\b/.exec(rest)?.[1];
         if ((borough && district.borough.toLowerCase() !== borough) || (zip && record.zip?.slice(0, 5) !== zip)) continue;
         if (matches.some(match => match.key === key && match.district.borough === district.borough
-          && ((record.addressId && record.addressId === match.record.addressId) || distance(record.point, match.record.point) < 32))) continue;
+          && ((record.addressId && record.addressId === match.record.addressId) || distanceBetween(record.point, match.record.point) < 32))) continue;
         matches.push({ key, label, district, record, at });
       }
     }
@@ -118,7 +120,7 @@ function districtChoice(district: ActivityDistrict): LocationChoice {
 }
 
 function resolveFilters(question: string, request?: NeighborhoodRequestFilters): NeighborhoodFilters {
-  const selected = activityCategories.filter(category => categories[category].test(question));
+  const selected = (['business', ...activityCategories] as const).filter(category => categories[category].test(question));
   const pendingLiquor = /\b(?:pending|applications?)\b/i.test(question);
   const activeLiquor = /\b(?:active|issued)\b/i.test(question);
   const inherited = request?.inherited;
@@ -157,8 +159,8 @@ function recordsAt(districts: ActivityDistrict[], home: ActivityDistrict, snapsh
       if (results.has(record.id) || !matchesFilters(record, filters)) continue;
       if (point && record.category !== 'events') {
         if (!isMapped(record)) continue;
-        const meters = distance(record.point, point);
-        if (meters <= radiusMeters) results.set(record.id, { ...record, distanceMeters: Math.round(meters) });
+        const meters = distanceBetween(record.point, point);
+        if (meters <= neighborhoodRadiusMeters) results.set(record.id, { ...record, distanceMeters: Math.round(meters) });
       } else if (record.category !== 'events' || district.id === home.id) {
         results.set(record.id, record);
       }
@@ -178,51 +180,56 @@ function recordsAt(districts: ActivityDistrict[], home: ActivityDistrict, snapsh
       }
       return a.name.localeCompare(b.name);
     });
-    return group.slice(0, resultLimit);
+    return group.slice(0, neighborhoodResultLimit);
   });
   return { total: results.size, records, counts };
 }
 
-export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnapshot,
-  confirmed?: { address: MapLocation; boundaries: BoundarySnapshot }, request?: NeighborhoodRequestFilters): NeighborhoodResult {
+export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnapshot | undefined,
+  confirmed?: { address: MapLocation; boundaries?: BoundarySnapshot }, request?: NeighborhoodRequestFilters): NeighborhoodResult {
   const filters = resolveFilters(question, request);
-  const history = filters.period ? (snapshot.districts.some(district => district.records.some(record => matchesFilters(record, filters)))
+  const history = filters.period ? (snapshot?.districts.some(district => district.records.some(record => matchesFilters(record, filters)))
     ? 'dated-records' as const : 'unavailable' as const) : undefined;
-  const base = { snapshotDate: snapshot.snapshotDate, categories: filters.categories.value, filters, history };
+  const base = { snapshotDate: snapshot?.snapshotDate, categories: filters.categories.value, filters, history };
   const noMatch = (districts: ActivityDistrict[]): NeighborhoodResult => ({ ...base, kind: 'unmatched',
     title: 'No matching address or district', records: [], total: 0, choices: districts.map(districtChoice) });
-  if (outsideNeighborhoodJurisdiction(question)) return noMatch(snapshot.districts);
+  if (outsideNeighborhoodJurisdiction(question)) return noMatch(snapshot?.districts ?? []);
 
-  const resultFor = (home: ActivityDistrict, location?: MapLocation): NeighborhoodResult => {
+  const resultFor = (activity: NeighborhoodSnapshot, home: ActivityDistrict, location?: MapLocation): NeighborhoodResult => {
     const center: ActivityRecord['point'] = location ? [location.point[1], location.point[0]] : undefined;
     return {
       ...base, kind: location ? 'address' : 'district', title: location?.label ?? home.name,
       district: { id: home.id, name: home.name, url: home.url },
-      ...(location ? { radiusMeters, center, location } : {}),
-      ...recordsAt(snapshot.districts, home, snapshot.snapshotDate.slice(0, 10), filters, center),
+      ...(location ? { radiusMeters: neighborhoodRadiusMeters, center, location } : {}),
+      ...recordsAt(activity.districts, home, activity.snapshotDate.slice(0, 10), filters, center),
     };
   };
   if (confirmed) {
     const { address, boundaries } = confirmed;
-    const regions = boundaries.layers.find(layer => layer.id === 'community')?.regions ?? [];
+    const regions = boundaries?.layers.find(layer => layer.id === 'community')?.regions ?? [];
     const matches = regions.filter(region => containsPoint(region, address.point));
     const nearDistrictLine = regions.some(region => nearBoundary(region, address.point));
-    const addressResult = { ...base, kind: 'address' as const, title: address.label, location: address, records: [], total: 0 };
+    const region = matches.length === 1 && !nearDistrictLine ? matches[0] : undefined;
+    const addressResult = { ...base, kind: 'address' as const, title: address.label,
+      location: address, records: [], total: 0, otherDistrict: region?.name };
+    if (!snapshot || !boundaries) return { ...addressResult, coverage: 'unavailable' };
     if (!regions.length || matches.length > 1 || nearDistrictLine) return { ...addressResult, coverage: 'uncertain' };
-    const region = matches[0];
     const home = region && snapshot.districts.find(district => district.borough === region.borough
       && district.number === Number(region.id) % 100);
-    if (!home) return { ...addressResult, coverage: 'outside', otherDistrict: region?.name };
-    return resultFor(home, address);
+    if (!home) return { ...addressResult, coverage: 'outside' };
+    return resultFor(snapshot, home, address);
   }
 
+  if (!snapshot) throw new Error('Neighborhood snapshot required for a district lookup');
   const districtMatch = districtPattern.exec(question);
   const district = districtMatch ? snapshot.districts.find(item => item.borough.toLowerCase() === districtMatch[1].toLowerCase()
     && item.number === Number(districtMatch[2])) : snapshot.districts.find(item => item.id === request?.districtId);
   if ((districtMatch || request?.districtId) && !district) return noMatch(snapshot.districts);
   const addresses = addressChoices(question, district ? [district] : snapshot.districts);
   if (addresses.length > 1) {
-    const labels: Record<ActivityCategory, string> = { liquor: 'liquor', cannabis: 'cannabis', dining: 'outdoor dining', events: 'street events' };
+    const labels: Record<ActivityCategory, string> = {
+      business: 'business licenses', liquor: 'liquor', cannabis: 'cannabis', dining: 'outdoor dining', events: 'street events',
+    };
     const categoryLabel = filters.categories.origin === 'selected' ? `${filters.categories.value.map(category => labels[category]).join(' and ')} near ` : '';
     const chosen = new Map(addresses.map(({ label, district: item, record }) => {
       const zip = record.zip ? ` ${record.zip.slice(0, 5)}` : '';
@@ -235,5 +242,5 @@ export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnaps
   const address = addresses[0];
   const home = address?.district ?? district;
   if (!home || (!address && streetPattern.test(question))) return noMatch(home ? [home] : snapshot.districts);
-  return resultFor(home, address && { label: `${address.label}, ${home.borough}`, point: [address.record.point[1], address.record.point[0]] });
+  return resultFor(snapshot, home, address && { label: `${address.label}, ${home.borough}`, point: [address.record.point[1], address.record.point[0]] });
 }
