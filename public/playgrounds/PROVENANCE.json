@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "version": "6eb0903a04e7c823",
+  "file": "sites-6eb0903a04e7c823.json",
+  "bytes": 247258,
+  "sha256": "6eb0903a04e7c823a261b3b55bdac7c97f884658ecce2387b6f3155013ff6fe2",
+  "checkedDate": "2026-12-12",
+  "feedLastModified": "2026-12-12T09:00:14Z",
+  "sources": [
+    {
+      "name": "NYC Parks BigApps Playground Locations",
+      "url": "https://www.nycgovparks.org/bigapps/DPR_Playgrounds_001.json",
+      "sha256": "ad5aaf7f0bad9bea9517fb83bba75268bcb13b72c1f179a4a0ac167103ce18b2"
+    },
+    {
+      "name": "NYC Parks Playground Directory",
+      "url": "https://nycgovparks.org/facilities/playgrounds",
+      "normalizedRecordsSha256": "a66cdfb8158b5379b555c5ee1a772f12100e880c66f3f453f9e87a9e5963d573"
+    }
+  ],
+  "dataDictionary": "https://www.nycgovparks.org/bigapps/desc/DPR_Playgrounds_001.txt",
+  "inspiration": "https://playgrounds.beta.nyc/",
+  "counts": {
+    "sourceRecords": 1014,
+    "listings": 1013,
+    "boroughs": {
+      "Brooklyn": 288,
+      "Manhattan": 204,
+      "Queens": 257,
+      "Staten Island": 61,
+      "Bronx": 203
+    }
+  },
+  "notes": [
+    "NYC Parks publishes the feed through BigApps. This snapshot uses factual fields and Parks source links.",
+    "Playground IDs join to numeric detail links in the directory. Same name, coordinates, location and borough form one listing. Conflicting features are unknown.",
+    "The B275 coordinates were transposed in the input and corrected. Parks borough labels are retained for border sites.",
+    "Restroom codes NotAccessible and null are unknown. Not Accessible is a published restroom without confirmed wheelchair access.",
+    "The snapshot date describes the export. Individual amenity inspection dates or current operating conditions are unavailable."
+  ]
+}

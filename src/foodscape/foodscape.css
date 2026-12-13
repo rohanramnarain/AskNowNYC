@@ -32,47 +32,6 @@
   border-left: 3px solid #7c9a69;
 }
 
-.food-map-land {
-  fill: #f9f4e5;
-  stroke: #9aada0;
-  stroke-width: 1;
-}
-
-.food-map-region {
-  fill: #edf6d8;
-  stroke: #798b6e;
-  stroke-width: 1.6;
-}
-
-.food-map-streets {
-  fill: none;
-  stroke: #a6a38f;
-  stroke-width: .8;
-  stroke-linecap: round;
-}
-
-.food-marker circle {
-  fill: #215747;
-  stroke: #fffef6;
-  stroke-width: 1.5;
-}
-
-.food-marker[data-unknown="true"] circle {
-  fill: #6d5036;
-}
-
-.food-marker[data-selected="true"] circle {
-  fill: #263f2d;
-  stroke: #d9fe62;
-  stroke-width: 4;
-}
-
-.food-marker text {
-  fill: #fff;
-  font-size: 16px;
-  font-weight: 800;
-}
-
 .food-location-list ol,
 .food-schedules,
 .food-schedules ul,

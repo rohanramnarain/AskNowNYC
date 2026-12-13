@@ -1,0 +1,137 @@
+.playground-reply .reply-avatar {
+  background: #dcf978;
+  color: #173c2e;
+}
+
+.playground-answer {
+  background: #eef5e5;
+}
+
+.playground-answer p {
+  margin: .35rem 0;
+}
+
+.playground-count {
+  color: #123b2e;
+  font-size: clamp(1.25rem, 4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.playground-filters {
+  margin: 1rem 0 .5rem;
+}
+
+.playground-filters legend {
+  margin-bottom: .35rem;
+  color: #163e30;
+  font-weight: 750;
+}
+
+.playground-filters > div, .playground-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.playground-filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  border: 1px solid #adbfaa;
+  border-radius: .5rem;
+  background: #fdfef8;
+  color: #143e31;
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 650;
+}
+
+.playground-filters label:has(input:checked) {
+  border-color: #627b55;
+  background: #dceacb;
+}
+
+.playground-filters input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #185e49;
+}
+
+.playground-list {
+  margin-top: .8rem;
+}
+
+.playground-list h3 {
+  font-weight: 800;
+}
+
+.playground-list ol {
+  padding: 0;
+  list-style: none;
+}
+
+.playground-list li {
+  padding: .6rem 0;
+  border-bottom: 1px solid #d4dfcf;
+}
+
+.playground-name {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  color: #123b2e;
+  text-align: left;
+  font-weight: 750;
+}
+
+.playground-name span {
+  display: grid;
+  flex: none;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  padding-inline: .16rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #215747;
+}
+
+.playground-name[aria-pressed="true"] span {
+  color: #173c2e;
+  background: #dcf978;
+}
+
+.playground-list p, .playground-sources p {
+  margin: .25rem 0;
+  color: #34574a;
+}
+
+.playground-list dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .9rem;
+  margin: .4rem 0;
+  font-size: .87rem;
+}
+
+.playground-list dt {
+  font-weight: 750;
+}
+
+.playground-links {
+  gap: .35rem .85rem;
+}
+
+.playground-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  min-height: 2rem;
+  font-size: .9rem;
+}

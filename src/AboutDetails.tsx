@@ -55,6 +55,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Street trees</h3>
       <p>Explore NYC Parks street-tree records within 500 feet of an address in any of the five boroughs. The browser separates confirmed trees from newer plantings using two dated Parks datasets. The first lookup downloads the same 7.6 MB citywide file for every address. <a href="https://www.beta.nyc/featured-tools/district-33-street-tree-stewardship/" target="_blank" rel="noreferrer">District 33 Street Tree Stewardship Map</a> · <a href={`${base}street-trees/PROVENANCE.json`} target="_blank" rel="noreferrer">Tree data and coverage</a></p>
 
+      <h3>Playgrounds</h3>
+      <p>Find NYC Parks playgrounds near an address in any of the five boroughs. Filter for published wheelchair access, public restrooms, and inclusive play features. Distances are straight-line estimates. The browser uses a citywide snapshot and local map files for each lookup. Inspired by <a href="https://playgrounds.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Playground Search</a>. <a href="https://www.nycgovparks.org/facilities/playgrounds" target="_blank" rel="noreferrer">NYC Parks directory</a> · <a href={`${base}playgrounds/PROVENANCE.json`} target="_blank" rel="noreferrer">Playground snapshot coverage</a></p>
+
       <h3>Address suggestions</h3>
       <p>Suggestions can appear as you type a street address inside a question. The first address lookup downloads a 7.3 MB citywide NYC AddressPoint index. Matching runs in your browser. New, alternate, or interpolated addresses may be missing. Postal locality aliases use GeoNames data under CC BY 4.0. <a href={`${base}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
 

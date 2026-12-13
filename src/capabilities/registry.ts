@@ -9,16 +9,17 @@ import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
+import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { parseCitationLookup } from '../search/citations';
 import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees';
+export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -67,6 +68,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   bikestat: 'bikestat.summonses',
   foodscape: 'foodscape.nearby',
   'street-trees': 'street_trees.nearby',
+  playgrounds: 'playgrounds.nearby',
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
@@ -111,6 +113,10 @@ const treeQuestion = 'What street trees are near 360 Adams St, Brooklyn?';
 const treeExample: QuestionExample = { id: 'street-trees', label: treeQuestion, question: treeQuestion,
   invocation: mapInvocation('street-trees', treeQuestion) };
 
+const playgroundQuestion = 'Which wheelchair-accessible playgrounds with accessible restrooms are near 360 Adams St, Brooklyn?';
+const playgroundExample: QuestionExample = { id: 'playgrounds', label: playgroundQuestion, question: playgroundQuestion,
+  invocation: mapInvocation('playgrounds', playgroundQuestion) };
+
 const everyday = [
   'Q14',
   questionExample('dogs', 'When are dogs allowed off leash in NYC parks?', 'law.rule_summary'),
@@ -120,6 +126,7 @@ const everyday = [
   bikeExample,
   foodExample,
   treeExample,
+  playgroundExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -247,6 +254,17 @@ export const capabilities = {
     alternatePhrasings: ['How many trees are around 360 Adams St, Brooklyn?', 'Map the street trees near the same address.'],
     execute: (question, executors, location) => executors.map('street-trees', question, location),
   },
+  'playgrounds.nearby': {
+    id: 'playgrounds.nearby', area: 'playgrounds', label: 'Playgrounds near you', readiness: 'available',
+    coverage: 'NYC Parks playgrounds and published accessibility features near addresses across all five boroughs.',
+    currency: { label: 'Playground snapshot provenance', url: '/playgrounds/PROVENANCE.json' },
+    sources: [{ label: 'NYC Parks playground directory', url: 'https://www.nycgovparks.org/facilities/playgrounds' }],
+    requiredFacts: [{ fact: 'NYC street address', prompt: playgroundPrompt }],
+    resultKinds: ['playgrounds', 'clarify', 'unsupported', 'error'],
+    templates: [playgroundExample],
+    alternatePhrasings: ['Find playgrounds with accessible bathrooms near 360 Adams St', 'Show inclusive playgrounds near the same address.'],
+    execute: (question, executors, location) => executors.map('playgrounds', question, location),
+  },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
     coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
@@ -323,6 +341,9 @@ export function resolveCapability(input: string, options: {
       : { kind: 'missing', invocation, prompt: heatPrompt };
   }
   if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) return selectHeat();
+  if (isPlaygroundQuestion(question) || (area === 'playgrounds' && addressOnly)) {
+    return { kind: 'ready', invocation: mapInvocation('playgrounds', question, location) };
+  }
   if (isStreetTreeQuestion(question) || (area === 'street-trees' && addressOnly)) {
     return { kind: 'ready', invocation: mapInvocation('street-trees', question, location) };
   }
@@ -356,6 +377,9 @@ export function resolveCapability(input: string, options: {
   }
   if (foodMode) {
     return { kind: 'ready', invocation: mapInvocation('foodscape', question, location) };
+  }
+  if (area === 'playgrounds' && isPlaygroundQuestion(question, true)) {
+    return { kind: 'ready', invocation: mapInvocation('playgrounds', question, location) };
   }
   if (area === 'street-trees' && isStreetTreeQuestion(question, true)) {
     return { kind: 'ready', invocation: mapInvocation('street-trees', question, location) };

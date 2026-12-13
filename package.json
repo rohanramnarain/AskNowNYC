@@ -20,6 +20,7 @@
     "ingest:bikestat": "python3 scripts/ingest-bikestat.py",
     "ingest:foodscape": "python3 scripts/ingest-foodscape.py",
     "ingest:street-trees": "python3 scripts/ingest-street-trees.py",
+    "ingest:playgrounds": "python3 scripts/ingest-playgrounds.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
     "evaluate:tenant-rights": "vite-node scripts/evaluate-tenant-rights.ts --assert",

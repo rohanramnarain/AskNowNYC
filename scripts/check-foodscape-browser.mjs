@@ -61,15 +61,15 @@ async function check(width) {
     await reply.locator('.food-lead').getByText(/Saturday · 9 AM–10:30 AM · 2nd, 3rd, and 4th of each month/).waitFor();
     const map = reply.getByRole('img', { name: /Food help map for 360 Adams St/ });
     await map.waitFor();
-    await map.locator('.food-map-streets[d^="M"]').waitFor({ state: 'attached' });
-    assert.equal(await map.locator('.food-marker').count(), 3);
+    await map.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+    assert.equal(await map.locator('.local-marker').count(), 3);
     const list = reply.getByRole('region', { name: 'Food help locations' });
     const names = list.locator('.food-location-name');
     assert.equal(await names.count(), 3);
     if (mobile) await names.first().tap();
     else await names.first().press('Enter');
     assert.equal(await names.first().getAttribute('aria-pressed'), 'true');
-    await map.locator('.food-marker[data-selected="true"]').waitFor({ state: 'attached' });
+    await map.locator('.local-marker[data-selected="true"]').waitFor({ state: 'attached' });
     assert.equal(await list.locator('a[href="tel:+17188751858"]').count(), 1);
     assert.equal(await reply.getByRole('link', { name: 'Check Food Help NYC' }).getAttribute('href'), fixedFoodHelp);
     const sources = await reply.getByRole('list', { name: 'Food help sources' }).getByRole('link').evaluateAll(links =>
@@ -89,13 +89,13 @@ async function check(width) {
     for (const [borough, district, total] of cityChecks) {
       await search(`Which food pantries serve on Saturdays in ${borough} CD ${district}?`);
       await reply.getByText(`${total} sites match the published schedule`, { exact: true }).waitFor();
-      assert.equal(await reply.locator('.food-marker').count(), total);
+      assert.equal(await reply.locator('.local-marker').count(), total);
       await reset();
     }
     await search('Which food pantries in Brooklyn CD 16 serve Saturdays?');
     await reply.getByText(/hours that couldn’t be verified/).waitFor();
     await reply.getByText(/Hours unavailable for this request/).waitFor();
-    assert.equal(await reply.locator('.food-marker[data-unknown="true"]').count(), 1);
+    assert.equal(await reply.locator('.local-marker[data-unknown="true"]').count(), 1);
     await reset();
     await search('Which food pantries serve on Saturday in CD 4?');
     await reply.getByText(/Include the borough and district number/).waitFor();
@@ -115,7 +115,7 @@ async function check(width) {
     await context.setOffline(true);
     await search('Which food pantries serve on Saturdays in Manhattan CD 10?');
     await reply.getByText('3 sites match the published schedule', { exact: true }).waitFor();
-    await reply.locator('.food-map-streets[d^="M"]').waitFor({ state: 'attached' });
+    await reply.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
     assert.equal(requests.length, pathsBefore);
     await context.setOffline(false);
 

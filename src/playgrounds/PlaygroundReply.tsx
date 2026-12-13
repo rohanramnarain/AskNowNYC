@@ -1,0 +1,144 @@
+import { ArrowUpRight, Plus, ToyBrick } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { PendingLine } from '../ai/SearchControls';
+import { LocalResultsMap } from '../boundaries/LocalResultsMap';
+import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
+import type { BoundarySnapshot } from '../boundaries/types';
+import { filterPlaygrounds, parksPlaygroundDirectory, playgroundRadii, playgroundSources, playgroundSourceUrl,
+  type PlaygroundResult, type PlaygroundSite } from './data';
+import { playgroundFilterIds, playgroundFilters, type PlaygroundFilter } from './query';
+import './playgrounds.css';
+
+type Outcome = PlaygroundResult | { kind: 'loading' } | { kind: 'clarify'; prompt: string }
+  | { kind: 'error' | 'unsupported'; message: string };
+const playLabels: Record<PlaygroundSite['play'], string> = {
+  accessible: 'Wheelchair accessible', limited: 'Limited wheelchair access', inaccessible: 'Not wheelchair accessible',
+  unknown: 'Wheelchair access unknown',
+};
+const restroomLabels: Record<PlaygroundSite['restroom'], string> = {
+  accessible: 'Wheelchair accessible', limited: 'Listed without wheelchair access', none: 'No public restroom listed',
+  unknown: 'Availability or access unknown',
+};
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const distanceLabel = (distance: number) => distance < .01 ? 'Less than 0.01 mi' : `${distance.toFixed(2)} mi`;
+const initialLimit = 10;
+
+function Results({ result }: { result: PlaygroundResult }) {
+  const [filters, setFilters] = useState(result.filters);
+  const [radius, setRadius] = useState<number>(playgroundRadii[0]);
+  const [limit, setLimit] = useState(initialLimit);
+  const [selected, setSelected] = useState<string>();
+  const [boundaries, setBoundaries] = useState<BoundarySnapshot | null>();
+  const [mapAttempt, setMapAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void loadLocalMapBoundaries().then(data => {
+      if (active) setBoundaries(data);
+    }, () => {
+      if (active) setBoundaries(null);
+    });
+    return () => { active = false; };
+  }, [mapAttempt]);
+  const matches = filterPlaygrounds(result.nearby, filters, radius);
+  const shown = matches.slice(0, limit);
+  const closest = matches[0];
+  const siteCount = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`;
+  const radiusLabel = `${radius} ${radius === 1 ? 'mile' : 'miles'}`;
+  const checked = date.format(new Date(`${result.checkedDate}T00:00:00Z`));
+
+  function toggle(filter: PlaygroundFilter) {
+    setFilters(current => current.includes(filter) ? current.filter(item => item !== filter) : [...current, filter]);
+    setLimit(initialLimit);
+    setSelected(undefined);
+  }
+
+  return <>
+    <div className="answer-card playground-answer">
+      <p>Within {radiusLabel} of {result.location.label} · Straight-line distance</p>
+      <p className="playground-count" role="status">{siteCount}{closest && <> · Closest is {closest.site.name} ({distanceLabel(closest.distance)})</>}</p>
+      <fieldset className="playground-filters">
+        <legend>Accessibility filters</legend>
+        <div>{playgroundFilterIds.map(filter => <label key={filter}>
+          <input type="checkbox" checked={filters.includes(filter)} onChange={() => toggle(filter)} />
+          {playgroundFilters[filter]}
+        </label>)}</div>
+      </fieldset>
+      {matches.length === 0 && <p>{filters.length
+        ? 'No nearby records confirm every selected feature. Records with unknown features are excluded from matching filters.'
+        : 'The NYC Parks snapshot has no playground records within this radius.'}</p>}
+      {matches.length === 0 && radius < playgroundRadii[1] && <button className="text-button" type="button"
+        onClick={() => setRadius(playgroundRadii[1])}>Search within {playgroundRadii[1]} miles</button>}
+      {radius > playgroundRadii[0] && <button className="text-button" type="button" onClick={() => {
+        setRadius(playgroundRadii[0]); setLimit(initialLimit); setSelected(undefined);
+      }}>Back to {playgroundRadii[0]} mile</button>}
+    </div>
+    {boundaries ? <LocalResultsMap boundaries={boundaries} center={result.location.point} radius={radius} showRadius
+      label={`Playgrounds map near ${result.location.label}`}
+      descriptionText="The numbered markers match the playground list below. The dashed circle is the search radius."
+      markers={shown.map(({ site }) => site)} selected={selected} />
+      : boundaries === null ? <p>Map data couldn’t load. <button className="text-button" type="button" onClick={() => {
+        setBoundaries(undefined); setMapAttempt(attempt => attempt + 1);
+      }}>Retry map</button></p> : <PendingLine text="Loading the local map…" />}
+    {shown.length > 0 && <section className="playground-list" aria-label="Matching playgrounds">
+      <h3>Matching playgrounds</h3>
+      <ol>{shown.map(({ site, distance }, index) => <li key={site.id}>
+        <button type="button" className="playground-name" aria-pressed={selected === site.id}
+          onClick={() => setSelected(current => current === site.id ? undefined : site.id)}>
+          <span>{index + 1}</span>{site.name}
+        </button>
+        <p>{[site.location, site.borough, distanceLabel(distance)].filter(Boolean).join(' · ')}</p>
+        <dl>
+          <div><dt>Play</dt><dd>{playLabels[site.play]}</dd></div>
+          <div><dt>Restroom</dt><dd>{restroomLabels[site.restroom]}</dd></div>
+          <div><dt>Inclusive features</dt><dd>{site.inclusive === null ? 'Unknown' : site.inclusive ? 'Listed' : 'Not listed'}</dd></div>
+        </dl>
+        <div className="playground-links">{site.sources.map(source =>
+          <a key={source.id} href={playgroundSourceUrl(source.detail)} target="_blank" rel="noreferrer">
+            NYC Parks details · {source.id}<ArrowUpRight size={13} aria-hidden="true" />
+          </a>)}</div>
+      </li>)}</ol>
+      {shown.length < matches.length && <button className="text-button" type="button"
+        onClick={() => setLimit(count => count + initialLimit)}>Show more playgrounds</button>}
+    </section>}
+    <div className="playground-sources">
+      <p>NYC Parks snapshot <time dateTime={result.checkedDate}>{checked}</time>. Check the Parks page for site details and current conditions.</p>
+      <div className="playground-links">{playgroundSources.map(source =>
+        <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
+    </div>
+  </>;
+}
+
+export function PlaygroundReply({ question, editedQuestion, outcome, onEdit, onNewQuestion, onRetry }: {
+  question: string; editedQuestion: string; outcome: Outcome; onEdit: () => void; onNewQuestion: () => void; onRetry: () => void;
+}) {
+  const headingId = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const element = heading.current;
+    element?.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() => {
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      if (rect.top < 8 || rect.bottom + 94 > (window.visualViewport?.height ?? window.innerHeight)) {
+        element.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <section className="conversation-reply playground-reply" aria-labelledby={headingId}>
+    <div className="reply-head">
+      <span className="reply-avatar" aria-hidden="true"><ToyBrick size={19} /></span>
+      <h2 id={headingId} ref={heading} tabIndex={-1}>Playgrounds near you</h2>
+    </div>
+    {editedQuestion.trim() !== question && <p className="reply-question">Reply to “{question}”</p>}
+    {outcome.kind === 'loading' && <PendingLine text="Checking the NYC Parks snapshot on this device…" />}
+    {outcome.kind === 'playgrounds' && <Results result={outcome} />}
+    {outcome.kind !== 'playgrounds' && outcome.kind !== 'loading' && <div className="answer-card">
+      <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
+      {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
+        : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
+      <p><a href={parksPlaygroundDirectory} target="_blank" rel="noreferrer">Open the NYC Parks playground directory</a></p>
+    </div>}
+    {outcome.kind !== 'loading' && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+  </section>;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
-import { loadFoodBoundaries, loadFoodDirectory, lookupFood, type FoodResult } from './data';
+import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
+import { loadFoodDirectory, lookupFood, type FoodResult } from './data';
 import { parseFoodQuestion } from './query';
 
 type Request = { id: number; question: string; address?: MapLocation; districtId?: string };
@@ -23,7 +24,7 @@ export function useFoodLookup() {
       return;
     }
     setRun({ ...run, state: 'loading' });
-    void Promise.all([loadFoodDirectory(), loadFoodBoundaries()]).then(([directory, boundaries]) => {
+    void Promise.all([loadFoodDirectory(), loadLocalMapBoundaries()]).then(([directory, boundaries]) => {
       if (run.id === sequence.current) setRun({ ...run, state: 'ready', result: lookupFood(directory, boundaries, query.request) });
     }).catch(() => {
       if (run.id === sequence.current) setRun({ ...run, state: 'error' });

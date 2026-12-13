@@ -1,4 +1,4 @@
-import { Building2, CarFront, ChevronLeft, ChevronRight, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, Trees } from 'lucide-react';
+import { Building2, CarFront, ChevronLeft, ChevronRight, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, ToyBrick, Trees } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { questionCollections, type CapabilityInvocation } from './capabilities/registry';
 
@@ -31,6 +31,7 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
   'community-budget': { label: 'City budget', icon: CircleDollarSign },
   'urban-heat': { label: 'Outdoor heat', icon: ThermometerSun },
   'street-trees': { label: 'Street trees', icon: Trees },
+  playgrounds: { label: 'Playgrounds', icon: ToyBrick },
   'landlord-entry': housing,
 };
 const cityCharter = { label: 'City Charter', icon: Landmark };

@@ -48,14 +48,6 @@ export const loadFoodDirectory = cache(async () => {
   return data;
 });
 
-export const loadFoodBoundaries = cache(async () => {
-  const snapshot = await staticJson<BoundarySnapshot>(`${base}boundaries/districts.json`);
-  if (snapshot.schema !== 1 || !snapshot.layers.some(layer => layer.id === 'community' && layer.regions.length === 59)) {
-    throw new Error('Community district data unavailable');
-  }
-  return snapshot;
-});
-
 export function lookupFood(directory: FoodSnapshot, boundaries: BoundarySnapshot, request: FoodRequest): FoodResult {
   const { area, days, minute } = request;
   const region = area.kind === 'district' ? boundaries.layers.find(layer => layer.id === 'community')?.regions.find(item => item.id === area.id) : undefined;

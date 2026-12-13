@@ -67,6 +67,14 @@
         ]
       },
       {
+        "source": "/playgrounds/PROVENANCE.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      },
+      {
+        "source": "/playgrounds/sites-*.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
         "regex": "^/(index\\.html|search-performance/?|search-performance/index\\.html)?$",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }

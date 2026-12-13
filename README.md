@@ -147,6 +147,23 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-street-trees-browser.mjs
 ```
 
+## Playgrounds
+
+Choose **Playgrounds** or ask **“Which wheelchair-accessible playgrounds with accessible restrooms are near 360 Adams St, Brooklyn?”** Choose an address suggestion and look for five matches, led by Van Voorhees Playground at 0.60 miles. The numbered inline map matches the list below it. Use the filters to check published wheelchair access, restrooms and inclusive play elements. The search starts at one straight-line mile and can expand to two miles when there are no matches. Check the linked Parks detail page for current conditions before visiting.
+
+The first lookup uses a 247 KB snapshot of 1,013 listings across all five boroughs, along with the shared address and map files. Address matching, distance sorting and filters run in the browser. Individual site links contain fixed Parks IDs. The lookup keeps unknown features separate from confirmed features and preserves both source links for co-located records with conflicting information. [NYC Parks BigApps](https://www.nycgovparks.org/bigapps) · [BetaNYC’s Playground Search](https://playgrounds.beta.nyc/) · [Snapshot provenance](public/playgrounds/PROVENANCE.json)
+
+Rebuild with Python 3 using the audited input files in `.cache/b8.1`. The script checks the feed SHA-256 and the hash of the directory’s normalized site records. `--download` restores missing files while the pinned sources are available.
+
+```sh
+npm run ingest:playgrounds
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/check-playgrounds-browser.mjs
+```
+
+Pass `https://asknownyc.web.app` as the script argument to replay the five-borough checks on Firebase Hosting. The live run uses regular Chrome to open the linked Parks pages.
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.

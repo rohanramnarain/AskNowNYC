@@ -1,0 +1,304 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
+const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
+const local = 'http://127.0.0.1:4196';
+const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
+const parks = 'https://www.nycgovparks.org/facilities/playgrounds';
+const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[\w.-]+\.json\.gz)$|playgrounds\/(?:PROVENANCE\.json|sites-[a-f0-9]{16}\.json)$)/;
+
+// Expected IDs and ordering come from the raw Parks feed and directory with a WGS84 distance check.
+const boroughs = [
+  { area: 'Brooklyn', short: '360 Adams St', zip: '11201', point: [-73.98921, 40.69390], closest: 'Van Voorhees Playground',
+    ids: [23, 11, 85, 18, 19] },
+  { area: 'Bronx', short: '234 E 149 St', zip: '10451', point: [-73.92410, 40.81754], closest: 'Clark Playground',
+    ids: [962, 881, 984, 866, 419, 407, 976, 864, 958, 853, 950] },
+  { area: 'Manhattan', short: '350 5 Ave', zip: '10118', point: [-73.98485, 40.74838], closest: 'Police Officer Moira Ann Smith Playground',
+    ids: [341, 472, 369, 409, 379, 404] },
+  { area: 'Queens', short: '79-50 Bell Blvd', zip: '11364', point: [-73.75557, 40.73453], closest: 'Telephone Playground',
+    ids: [668, 673] },
+  { area: 'Staten Island', short: '1150 Clove Rd', zip: '10301', point: [-74.10554, 40.61798], closest: 'Clove Lakes Park Playground',
+    ids: [753, 788, 768, 783] },
+];
+const border = { area: 'Brooklyn', short: '203 Arlington Ave', zip: '11207', point: [-73.88723, 40.68064],
+  closest: 'Lower Highland Playground', ids: [523, 524] };
+const overlap = { area: 'Manhattan', short: '131 Amsterdam Ave', zip: '10023', point: [-73.98445, 40.77445],
+  closest: 'Matthew P. Sapolin Playground', ids: [453, 350, 292, 320] };
+const widen = { area: 'Staten Island', short: '10 Richmond Ter', zip: '10301', point: [-74.07572, 40.64227],
+  closest: 'Rev. Dr. Maggie Howard Playground', ids: [780, 769] };
+
+const escapeRegExp = value => value.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
+const addressPattern = sample => new RegExp(escapeRegExp(sample.short) + '.*' + sample.area + ' ' + sample.zip, 'i');
+const sensitive = new RegExp([
+  'wheelchair.accessible playgrounds',
+  ...[...boroughs, border, overlap, widen].flatMap(({ short, point }) => [
+    escapeRegExp(short.replace('-', '')).replaceAll(' ', '[\\s+]+').replace(/^79(?=50)/, '79-?'),
+    ...point.map(value => escapeRegExp(Math.abs(value).toFixed(5).slice(0, -1))),
+  ]),
+].join('|'), 'i');
+
+function inspectPrivacy(value) {
+  assert.doesNotMatch(decodeURIComponent(value), sensitive);
+}
+
+async function check(browser, width) {
+  const mobile = width < 600;
+  const activation = mobile ? 'tap' : 'click';
+  const context = await browser.newContext({
+    viewport: { width, height: mobile ? 844 : 960 }, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block',
+  });
+  try {
+    const requests = [];
+    const errors = [];
+    let sourceTarget;
+    await context.route('**/*', route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const approvedSource = sourceTarget && request.isNavigationRequest() && url.href === sourceTarget;
+      const staticAsset = url.origin === origin && !url.search && assetPath.test(url.pathname);
+      if (request.method() !== 'GET' || (!approvedSource && !staticAsset)) return route.abort();
+      if (approvedSource && origin === local && url.origin !== origin) {
+        return route.fulfill({ contentType: 'text/html', body: '<title>Audited NYC Parks source</title>' });
+      }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    context.on('request', request => {
+      // Keep lookup traffic distinct from subresources requested by the publisher's popup.
+      try {
+        if (request.frame().page() !== page) return;
+      } catch {
+        if (request.isNavigationRequest() && request.url() !== `${origin}/`) return;
+      }
+      requests.push(request);
+    });
+    page.on('pageerror', error => errors.push(error.message));
+    page.setDefaultTimeout(20_000);
+    assert.ok((await page.goto(origin)).ok());
+    const input = page.getByRole('textbox', { name: 'Your question' });
+    const category = page.getByRole('button', { name: 'Playgrounds', exact: true });
+    const button = page.getByRole('button', { name: 'Find playgrounds', exact: true });
+    const reply = page.getByRole('region', { name: 'Playgrounds near you' });
+    const list = reply.getByRole('region', { name: 'Matching playgrounds' });
+    const map = reply.getByRole('img', { name: 'Playgrounds map near', exact: false });
+    const play = reply.getByRole('checkbox', { name: 'Wheelchair-accessible play', exact: true });
+    const restroom = reply.getByRole('checkbox', { name: 'Wheelchair-accessible restroom', exact: true });
+    const inclusive = reply.getByRole('checkbox', { name: 'Inclusive play elements', exact: true });
+    const publicRestroom = reply.getByRole('checkbox', { name: 'Public restroom listed', exact: true });
+    const count = reply.locator('.playground-count');
+    const sources = new Map();
+
+    async function reset() {
+      await reply.getByRole('button', { name: 'New question' })[activation]();
+      assert.equal(await input.inputValue(), '');
+    }
+
+    async function submit(sample, { autocomplete = true } = {}) {
+      const question = autocomplete
+        ? `Which wheelchair-accessible playgrounds near ${sample.short} have accessible restrooms?`
+        : `Which wheelchair-accessible playgrounds with accessible restrooms are near ${sample.short}, ${sample.area} ${sample.zip}?`;
+      await input.fill(question);
+      if (autocomplete) {
+        const caret = question.indexOf(' have');
+        await input.evaluate((element, offset) => element.setSelectionRange(offset, offset), caret);
+        await input.press('ArrowLeft');
+        await input.press('ArrowRight');
+        const options = page.getByRole('option');
+        const option = page.getByRole('option', { name: addressPattern(sample) });
+        await option.waitFor().catch(async error => {
+          throw new Error(`Autocomplete at ${width}px for ${sample.short} offered ${JSON.stringify(await options.allTextContents())}`, { cause: error });
+        });
+        if (mobile) await option.tap();
+        else {
+          const position = await option.evaluate(element => Array.from(element.parentElement.children).indexOf(element));
+          for (let index = 0; index <= position; index++) await input.press('ArrowDown');
+          await input.press('Enter');
+        }
+        assert.match(await input.inputValue(), addressPattern(sample));
+        assert.match(await input.inputValue(), /have accessible restrooms\?$/);
+      }
+      assert.equal(await category.getAttribute('aria-pressed'), 'true');
+      await button[activation]();
+      await count.waitFor();
+      assert.match(await reply.locator('.playground-answer').innerText(), addressPattern(sample));
+      assert.ok(await play.isChecked());
+      assert.ok(await restroom.isChecked());
+      assert.ok(!(await inclusive.isChecked()));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await map.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+      assert.equal(await map.locator('.district-map-pin').count(), 1);
+      assert.equal(await map.locator('.local-map-radius').count(), 1);
+    }
+
+    async function expectMatches(total, closest) {
+      const label = `${total} ${total === 1 ? 'match' : 'matches'}`;
+      const prefix = closest ? `${label} · Closest is ${closest} (` : label;
+      assert.ok((await count.textContent()).startsWith(prefix), await count.textContent());
+    }
+
+    async function verifySites(ids) {
+      const links = list.getByRole('link');
+      assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), ids.map(id => `${parks}/${id}`));
+      assert.ok(await links.evaluateAll(items => items.every(item => item.rel === 'noreferrer' && item.target === '_blank')));
+      const markerTitles = await map.locator('.local-marker title').allTextContents();
+      assert.equal(markerTitles.length, await list.getByRole('listitem').count());
+      for (const [index, text] of (await list.getByRole('button', { pressed: false }).allTextContents())
+        .filter(text => text !== 'Show more playgrounds').entries()) {
+        assert.equal(markerTitles[index]?.replace(/\.(?= )/, '').replaceAll(/\s+/g, ''), text.replaceAll(/\s+/g, ''));
+      }
+    }
+
+    async function openSource(id, title) {
+      const url = id === 'provenance' ? `${origin}/playgrounds/PROVENANCE.json` : `${parks}/${id}`;
+      sourceTarget = url;
+      const [popup, initial] = await Promise.all([
+        context.waitForEvent('page'),
+        context.waitForEvent('request', { predicate: request => request.isNavigationRequest() && request.url() === url }),
+        reply.locator(`a[href="${id === 'provenance' ? '/playgrounds/PROVENANCE.json' : url}"]`)[activation](),
+      ]);
+      try {
+        assert.equal(await initial.headerValue('referer'), null);
+        assert.equal(initial.postData(), null);
+        inspectPrivacy(initial.url());
+        inspectPrivacy(JSON.stringify(await initial.allHeaders()));
+        await popup.waitForURL(url, { waitUntil: 'domcontentloaded' });
+        const response = await initial.response();
+        assert.equal(response?.status(), 200, `Source ${url}`);
+        assert.equal(await popup.evaluate(() => document.referrer), '');
+        if (id === 'provenance') assert.equal((await response.json()).version, '6eb0903a04e7c823');
+        else if (origin !== local && title) assert.match(await popup.title(), new RegExp(escapeRegExp(title), 'i'));
+        sources.set(id, response.status());
+      } finally {
+        await popup.close();
+        sourceTarget = undefined;
+      }
+    }
+
+    for (const sample of boroughs) {
+      await submit(sample);
+      await expectMatches(sample.ids.length, sample.closest);
+      if (sample.ids.length > 10) {
+        await verifySites(sample.ids.slice(0, 10));
+        await list.getByRole('button', { name: 'Show more playgrounds' })[activation]();
+      }
+      await verifySites(sample.ids);
+      const first = list.getByRole('button', { name: new RegExp(escapeRegExp(sample.closest)) });
+      if (mobile) await first.tap();
+      else await first.press('Space');
+      assert.equal(await first.getAttribute('aria-pressed'), 'true');
+      assert.equal(await map.locator('.local-marker[data-selected="true"] title').textContent(), `1. ${sample.closest}`);
+      await openSource(sample.ids[0], sample.closest);
+
+      if (sample.area === 'Brooklyn') {
+        assert.match(await count.innerText(), /0\.60 mi/);
+        for (const id of sample.ids.slice(1)) await openSource(id);
+        await openSource('provenance');
+        await restroom[activation]();
+        await expectMatches(16, 'McLaughlin Park Playground');
+        const mcLaughlin = list.getByRole('listitem').filter({ hasText: 'McLaughlin Park Playground' });
+        await mcLaughlin.getByText('Listed without wheelchair access', { exact: true }).waitFor();
+        await play[activation]();
+        await expectMatches(20, 'McLaughlin Park Playground');
+        await list.getByRole('button', { name: 'Show more playgrounds' })[activation]();
+        const golconda = list.getByRole('listitem').filter({ hasText: 'Golconda Playground' });
+        await golconda.getByText('Limited wheelchair access', { exact: true }).waitFor();
+        await golconda.getByText('Availability or access unknown', { exact: true }).waitFor();
+        await publicRestroom[activation]();
+        await expectMatches(9, 'McLaughlin Park Playground');
+        assert.equal(await golconda.count(), 0);
+      }
+
+      if (sample.area === 'Queens') {
+        if (mobile) await inclusive.tap();
+        else await inclusive.press('Space');
+        await expectMatches(1, 'Alley Park Playground');
+        await verifySites([673]);
+      }
+      await reset();
+    }
+
+    await submit(border);
+    await expectMatches(2, border.closest);
+    await verifySites(border.ids);
+    assert.equal(await list.getByText(/Queens · /).count(), 2);
+    await reset();
+
+    await submit(overlap);
+    await expectMatches(4, overlap.closest);
+    await verifySites(overlap.ids);
+    await restroom[activation]();
+    await expectMatches(17, 'Samuel N. Bennerson 2nd Playground');
+    const littleEngine = list.getByRole('listitem').filter({ hasText: 'Little Engine Playground' });
+    assert.equal(await littleEngine.count(), 1);
+    await littleEngine.getByText('Availability or access unknown', { exact: true }).waitFor();
+    assert.deepEqual(await littleEngine.getByRole('link').evaluateAll(items => items.map(item => item.href)), [356, 490].map(id => `${parks}/${id}`));
+    await reset();
+
+    await submit(widen);
+    await expectMatches(0);
+    await reply.getByText(/No nearby records confirm every selected feature/).waitFor();
+    assert.equal(await map.locator('.local-marker').count(), 0);
+    await reply.getByRole('button', { name: 'Search within 2 miles' })[activation]();
+    await expectMatches(2, widen.closest);
+    await verifySites(widen.ids);
+    await reply.getByRole('button', { name: 'Back to 1 mile' })[activation]();
+    await expectMatches(0);
+    await reset();
+
+    const beforeOffline = requests.length;
+    await context.setOffline(true);
+    for (const sample of boroughs) {
+      await submit(sample, { autocomplete: false });
+      await expectMatches(sample.ids.length, sample.closest);
+      await reset();
+    }
+    assert.equal(requests.length, beforeOffline, 'Warm offline replays must make zero requests');
+    assert.equal(page.url(), `${origin}/`);
+    assert.deepEqual(errors, []);
+
+    for (const request of requests) {
+      const url = new URL(request.url());
+      assert.equal(url.origin, origin, request.url());
+      assert.ok(assetPath.test(url.pathname), request.url());
+      assert.equal(url.search, '', request.url());
+      inspectPrivacy(request.url());
+      inspectPrivacy(JSON.stringify(await request.allHeaders()));
+      assert.equal(request.method(), 'GET');
+      assert.equal(request.postData(), null);
+    }
+    const snapshots = requests.filter(request => new URL(request.url()).pathname.startsWith('/playgrounds/'));
+    assert.equal(snapshots.length, 2, 'Each browser must fetch one fixed manifest and one citywide snapshot');
+    console.log(JSON.stringify({ origin, width, boroughCounts: boroughs.map(sample => [sample.area, sample.ids.length]),
+      sourceStatus: Object.fromEntries(sources), fixedRequests: requests.length, offlineRequests: 0, edgeCases: ['border', 'shared site', 'zero and wider radius'] }));
+  } finally {
+    await context.close();
+  }
+}
+
+let browser;
+let server;
+try {
+  if (origin === local) {
+    server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4196', '--strictPort'], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    await new Promise((ready, fail) => {
+      const timer = setTimeout(() => fail(new Error('Preview did not start')), 10_000);
+      server.stdout.on('data', line => {
+        if (line.toString().includes(origin)) { clearTimeout(timer); ready(); }
+      });
+      server.once('exit', code => { clearTimeout(timer); fail(new Error(`Preview exited ${code}`)); });
+    });
+  }
+  // NYC Parks returns 403 to headless Chrome from this environment.
+  browser = await chromium.launch({ executablePath: process.env.ASKNOWNYC_CHROME || undefined,
+    headless: origin === local, args: ['--disable-background-networking'] });
+  console.log(`Chromium ${browser.version()}`);
+  for (const width of [1440, 390]) await check(browser, width);
+} finally {
+  await browser?.close();
+  server?.kill();
+}

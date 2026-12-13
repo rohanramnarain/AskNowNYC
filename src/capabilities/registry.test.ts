@@ -105,6 +105,15 @@ describe('registered civic capabilities', () => {
     expect(resolve('Which council district covers 375 Greenwich St?', 'bikestat')).toMatchObject({ kind: 'ready', invocation: { id: 'geography.districts' } });
   });
 
+  it('routes playground questions and the selected address flow while preserving legal requests', () => {
+    expect(resolve('Which wheelchair-accessible playgrounds with accessible restrooms are near 360 Adams St?'))
+      .toMatchObject({ kind: 'ready', invocation: { id: 'playgrounds.nearby' } });
+    expect(resolve('360 Adams St, Brooklyn', 'playgrounds'))
+      .toMatchObject({ kind: 'ready', invocation: { id: 'playgrounds.nearby' } });
+    expect(resolve('What NYC rules govern dogs in playgrounds?', 'playgrounds'))
+      .toMatchObject({ kind: 'ready', invocation: { id: 'law.search' } });
+  });
+
   it('validates the question and coordinates before calling a registered executor', () => {
     const executors = { law: vi.fn(), map: vi.fn(), boardstat: vi.fn(), budget: vi.fn() };
     expect(resolve('   ')).toEqual({ kind: 'invalid' });
