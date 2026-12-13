@@ -310,6 +310,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 | B10 | Building records and open housing violations | AskNowNYC | HPD violation records, local address index and shared map | Citywide lookup released to Firebase Hosting Dec 13, 2026. |
 | B11 | Citywide stormwater flooding lookup | AskNowNYC | NYC DEP stormwater flood maps, local address index and shared map | B11.1–B11.3 complete. Live on Firebase and verified across all five boroughs on Dec 13, 2026. |
 | B12 | Find free Wi-Fi near a NYC address | AskNowNYC | NYC OTI LinkNYC Kiosk Status, local address index and shared map | B12.1–B12.3 complete. Live on Firebase and verified across all five boroughs Dec 13, 2026. |
+| B13 | Find step-free subway and Staten Island Railway stations | AskNowNYC | MTA station accessibility data, local address index and shared map | Planned. B13.1 data audit is next. |
 | C1 | Two-origin WebMCP feasibility spike | Local sandbox/fork | A2 | [ ] |
 | C2 | Define evidence adapter and connect fork to AskNowNYC | Both experiment branches | C1, B2 | [ ] |
 | C3 | Comparative evaluation, demo and integration proposal | Both | C2, B3 | [ ] |
@@ -661,6 +662,16 @@ Add **Around your block → Free Wi-Fi** to the existing chat, inspired by BetaN
   **Live privacy and links.** Each viewport made 30 fixed same-origin asset GETs during the tested app flow. Request URLs, bodies, and headers contained no question text, queried address, ZIP, or coordinates. All seven lookups replayed offline in the same tab with zero requests after their assets loaded. The official LinkNYC locator, NYC Open Data, and provenance all opened with HTTP 200 and no referrer or address. Share kept the exact location out of the default link and the opt-in link reopened the result. [Browser check](scripts/check-free-wifi-browser.mjs)
 
   **Find free Wi-Fi demo.** The 30-second video shows the live 360 Adams St autocomplete, 280 Cadman Plaza West first among five kiosks on the inline map, and the click through to the official LinkNYC locator. [Demo video](AskNowNYC%20-%20Find%20free%20Wi-Fi%20demo.mp4) · [LinkNYC locator](https://link.nyc/find-a-link.html)
+
+### B13 — Find step-free stations
+
+Add **Around your block → Find step-free stations** to the existing chat for the subway and Staten Island Railway across all five boroughs. For “Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn?” reuse address autocomplete and show the nearest published match by straight-line distance, followed by an inline map and matching station list. Each result shows the line and direction covered by the published accessibility record, any limitations, and the snapshot date. Link to the MTA for current elevator and escalator status. [BetaNYC’s MTA tool](https://github.com/BetaNYC/mta-mcp) · [MTA accessible station directory](https://www.mta.info/accessibility/stations) · [MTA elevator and escalator status](https://www.mta.info/elevator-escalator-status)
+
+Ship one compact, versioned station snapshot as a fixed asset on AskNowNYC’s Firebase Hosting. The browser resolves the address, filters by line and direction, ranks stations, and displays the map. Questions, addresses, and coordinates stay on device. The official MTA links use public destinations with the referrer suppressed.
+
+- [ ] **B13.1 Audit the data.** Confirm reuse terms, source dates, stable station and complex IDs, five-borough coverage, and how the MTA records accessibility by line and direction. Check Borough Hall near 360 Adams St and an accessible Staten Island Railway station against the MTA directory. Measure the raw export and compressed snapshot size. [MTA station dataset](https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f) · [Open NY terms](https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52)
+- [ ] **B13.2 Add the chat lookup.** Serve the audited snapshot with source dates and provenance. Reuse address suggestions and the shared inline map with numbered pins and a matching list. Ask for the travel direction when it changes the result. Show partial or unknown accessibility plainly, and give readers the official MTA status link for current outages.
+- [ ] **B13.3 Verify before release.** Cross-check public address lookups in all five boroughs. Test direction-specific access, ambiguous station names, missing accessibility data, and empty results. Verify keyboard and touch navigation, source links, and offline replay after the initial download on desktop and mobile. Inspect lookup traffic for questions, addresses, and coordinates before publishing.
 
 ### Address audit follow-up — December 13, 2026
 
