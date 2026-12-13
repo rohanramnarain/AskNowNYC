@@ -10,6 +10,7 @@ import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
+import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiExample, wifiLocator } from '../free-wifi/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { parseCitationLookup } from '../search/citations';
@@ -18,11 +19,11 @@ import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'linknyc.nearby' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
+export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'free-wifi' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -70,6 +71,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   'after-hours': 'after_hours.permits',
   'building-records': 'building_records.hpd',
   stormwater: 'stormwater.depth_bands',
+  'free-wifi': 'linknyc.nearby',
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
   foodscape: 'foodscape.nearby',
@@ -247,6 +249,17 @@ export const capabilities = {
     alternatePhrasings: ['Show the stormwater flooding map near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('stormwater', question, location),
   },
+  'linknyc.nearby': {
+    id: 'linknyc.nearby', area: 'free-wifi', label: 'Find free Wi-Fi', readiness: 'available',
+    coverage: 'Dated LinkNYC kiosk and Wi-Fi status reports in all five boroughs.',
+    currency: { label: 'LinkNYC snapshot provenance', url: '/free-wifi/PROVENANCE.json' },
+    sources: [{ label: 'NYC Open Data', url: wifiDataset }, { label: 'LinkNYC locator', url: wifiLocator }],
+    requiredFacts: [{ fact: 'NYC street address', prompt: wifiAddressPrompt }],
+    resultKinds: ['wifi', 'clarify', 'unsupported', 'error'],
+    templates: [{ label: wifiExample, invocation: mapInvocation('free-wifi', wifiExample) }],
+    alternatePhrasings: ['Show LinkNYC kiosks near 360 Adams St, Brooklyn.'],
+    execute: (question, executors, location) => executors.map('free-wifi', question, location),
+  },
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
     coverage: 'Historical outdoor heat exposure scores for 195 NYC neighborhoods. Search by street address or published neighborhood name.',
@@ -364,6 +377,9 @@ export function resolveCapability(input: string, options: {
   if (isAfterHoursConstructionQuestion(question)) return { kind: 'ready', invocation: mapInvocation('after-hours', question, options.location) };
   if (isBuildingRecordsQuestion(question)) return { kind: 'ready', invocation: mapInvocation('building-records', question, options.location) };
   if (isStormwaterQuestion(question)) return { kind: 'ready', invocation: mapInvocation('stormwater', question, options.location) };
+  if (isFreeWifiQuestion(question, options.area === 'free-wifi')) {
+    return { kind: 'ready', invocation: mapInvocation('free-wifi', question, options.location) };
+  }
   if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
@@ -387,6 +403,9 @@ export function resolveCapability(input: string, options: {
   }
   if (area === 'stormwater' && (addressOnly || location || /\b(?:storm[ -]?water|flood|flooding|rainfall)\b/i.test(question))) {
     return { kind: 'ready', invocation: mapInvocation('stormwater', question, location) };
+  }
+  if (area === 'free-wifi' && (addressOnly || address && streetNumberLead.test(question) || location)) {
+    return { kind: 'ready', invocation: mapInvocation('free-wifi', question, location) };
   }
   const foodMode = area === 'foodscape' && isFoodQuestion(question, true);
   function selectHeat(): CapabilitySelection {

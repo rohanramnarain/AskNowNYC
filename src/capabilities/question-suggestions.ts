@@ -1,6 +1,7 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft } from '../building-records/query';
+import { isFreeWifiQuestion, wifiDraft } from '../free-wifi/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { capabilities, type CapabilityId } from './registry';
 
@@ -40,6 +41,10 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   stormwater: [
     { question: stormwaterDraft, keywords: 'heavy rain flooding flood risk ponding modeled storm' },
     { question: `Show the modeled flood depth bands near ${addressSlot}.`, keywords: 'stormwater flooding rainfall' },
+  ],
+  'free-wifi': [
+    { question: wifiDraft, keywords: 'wireless public internet hotspot LinkNYC' },
+    { question: `Show LinkNYC kiosks near ${addressSlot}.`, keywords: 'wifi free wi-fi connect internet' },
   ],
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
@@ -85,7 +90,8 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
 
 const commonWords = new Set('a an and are at be by can did do does for from get give had have how i in is it many me my near nyc of on or our please show so that the their there this to was were what when where which who will with would you your'.split(' '));
 const normalize = (value: string) => value.normalize('NFKD').toLowerCase().replace(/\p{M}|['’]/gu, '')
-  .replace(/\be[\p{Pd}\s]+(?=bike|scooter)/gu, 'e').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  .replace(/\be[\p{Pd}\s]+(?=bike|scooter)/gu, 'e').replace(/\bwi[\p{Pd}\s]+fi\b/gu, 'wifi')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const words = (value: string) => value.split(' ').filter(word => !commonWords.has(word) && word.length > 1);
 
 function editablePattern(question: string) {
@@ -121,7 +127,8 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
   const category = budgetDraft ? 'community-budget'
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*)\b/.test(query) ? 'building-records'
-    : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater' : area;
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
+    : (area === 'laws' || area === 'neighborhood') && isFreeWifiQuestion(query, true) ? 'free-wifi' : area;
 
   return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
     if (suggestion.area !== category || normalized === query) return [];

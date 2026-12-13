@@ -1,0 +1,20 @@
+.wifi-answer { background: #eaf4e2; }
+.wifi-answer p { margin-block: .3rem; }
+
+.wifi-headline {
+  color: #123b2e;
+  font-size: clamp(1.25rem, 4vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.wifi-source-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.wifi-answer a, .wifi-source-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
+.wifi-list { margin-block: .8rem; }
+.wifi-list h3 { font-weight: 800; }
+.wifi-list ol { list-style: none; margin: 0; padding: 0; }
+.wifi-list li { padding: .5rem; border-bottom: 1px solid #d4dfcf; }
+.wifi-list p { margin: .16rem 0; color: #34574a; font-size: .88rem; }
+.wifi-kiosk { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: #123b2e; font-weight: 750; text-align: left; }
+.wifi-kiosk span { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: white; background: #215747; }
+.wifi-kiosk[aria-pressed="true"] span { color: #123b2e; background: #dcf978; }

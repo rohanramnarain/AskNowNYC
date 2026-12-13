@@ -52,6 +52,9 @@ import { parseStreetTreeQuestion, wantsStreetTreeSavedPlace } from './street-tre
 import { searchStormwater } from './stormwater/client';
 import { parseStormwaterQuestion } from './stormwater/query';
 import { StormwaterReply } from './stormwater/StormwaterReply';
+import { searchFreeWifi } from './free-wifi/data';
+import { FreeWifiReply } from './free-wifi/FreeWifiReply';
+import { parseFreeWifiQuestion } from './free-wifi/query';
 import { StreetTreeReply } from './street-trees/StreetTreeReply';
 import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/query';
 import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
@@ -63,6 +66,7 @@ const aroundBlockTools = [
   { area: 'after-hours', label: 'After-hours construction' },
   { area: 'building-records', label: 'Building records' },
   { area: 'stormwater', label: 'Stormwater flooding' },
+  { area: 'free-wifi', label: 'Find free Wi-Fi' },
 ] as const;
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {
@@ -97,6 +101,8 @@ export function App() {
     loadError: 'The HPD building snapshot couldn’t load.' });
   const stormwater = useSnapshotLookup({ parse: parseStormwaterQuestion, lookup: searchStormwater,
     loadError: 'The City’s stormwater snapshot couldn’t load.' });
+  const freeWifi = useSnapshotLookup({ parse: parseFreeWifiQuestion, lookup: searchFreeWifi,
+    loadError: 'The LinkNYC snapshot couldn’t load.' });
   const boardstat = useBoardStatLookup();
   const communityBudget = useCommunityBudgetLookup();
   const snapshotRun = communityBudget.run ?? boardstat.run;
@@ -223,6 +229,7 @@ export function App() {
     afterHours.clear();
     buildingRecords.clear();
     stormwater.clear();
+    freeWifi.clear();
   }
 
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
@@ -260,6 +267,8 @@ export function App() {
       buildingRecords.search(query, { address, buildingId: shared?.area === 'building-records' ? shared.buildingId : undefined });
     } else if (area === 'stormwater') {
       stormwater.search(query, { address });
+    } else if (area === 'free-wifi') {
+      freeWifi.search(query, address);
     } else {
       neighborhood.search(query, address, filters);
     }
@@ -475,7 +484,8 @@ export function App() {
     clearSnapshotReplies();
     clearMapReplies();
     if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question,
-      streetTrees.run?.question, playgrounds.run?.question, afterHours.run?.question, buildingRecords.run?.question, stormwater.run?.question, snapshotRun?.question].includes(submitted)) {
+      streetTrees.run?.question, playgrounds.run?.question, afterHours.run?.question, buildingRecords.run?.question, stormwater.run?.question,
+      freeWifi.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -494,7 +504,7 @@ export function App() {
     || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace || playgroundsAtSavedPlace)
     ? place?.location : undefined;
   const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan) || addressSlotStart >= 0, location: inheritedAddress });
-  const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' || searchArea === 'playgrounds' || searchArea === 'after-hours' || searchArea === 'building-records' || searchArea === 'stormwater' ? searchArea
+  const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' || searchArea === 'playgrounds' || searchArea === 'after-hours' || searchArea === 'building-records' || searchArea === 'stormwater' || searchArea === 'free-wifi' ? searchArea
     : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
   const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
   const currentSelection: CapabilitySelection = followUp.bare
@@ -518,6 +528,7 @@ export function App() {
   const isAfterHours = searchArea === 'after-hours';
   const isBuildingRecords = searchArea === 'building-records';
   const isStormwater = searchArea === 'stormwater';
+  const isFreeWifi = searchArea === 'free-wifi';
   const isNeighborhood = aroundBlockTools.some(tool => tool.area === searchArea);
   const isBoundaries = searchArea === 'boundaries';
   const isUrbanHeat = searchArea === 'urban-heat';
@@ -527,7 +538,7 @@ export function App() {
   const isPlaygrounds = searchArea === 'playgrounds';
   const isMapSearch = searchArea !== 'laws';
   const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : isFood ? food.run : neighborhood.run;
-  const mapSnapshotRun = streetTrees.run ?? playgrounds.run ?? afterHours.run ?? buildingRecords.run ?? stormwater.run;
+  const mapSnapshotRun = streetTrees.run ?? playgrounds.run ?? afterHours.run ?? buildingRecords.run ?? stormwater.run ?? freeWifi.run;
   const mapReply = mapSnapshotRun ?? mapRun;
   const mapLoading = mapSnapshotRun ? mapSnapshotRun.outcome.kind === 'loading' : mapRun?.state === 'loading';
   const hasReply = Boolean(intent || run || mapReply || snapshotRun);
@@ -535,7 +546,7 @@ export function App() {
   const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapLoading && mapReply?.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
-    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat || isFood || isStreetTrees || isPlaygrounds || isAfterHours || isBuildingRecords || isStormwater) && !question.trim() ? searchArea : undefined;
+    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat || isFood || isStreetTrees || isPlaygrounds || isAfterHours || isBuildingRecords || isStormwater || isFreeWifi) && !question.trim() ? searchArea : undefined;
   const questionAutocomplete = useQuestionAutocomplete(question, targetArea && targetArea !== 'laws' ? targetArea : searchArea,
     addressAutocomplete.questionInputActive && !addressSpan && !buttonBusy, searchInput, suggestion => {
       cancelAddressLookup();
@@ -558,6 +569,7 @@ export function App() {
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'stormwater' ? (buttonBusy ? 'Checking stormwater…' : 'Check stormwater map')
+    : submitArea === 'free-wifi' ? (buttonBusy ? 'Checking LinkNYC…' : 'Find Wi-Fi')
     : submitArea === 'building-records' ? (buttonBusy ? 'Checking HPD records…' : 'Check building records')
     : submitArea === 'after-hours' ? (buttonBusy ? 'Checking permits…' : 'Check permits')
     : submitArea === 'urban-heat' ? (buttonBusy ? 'Checking outdoor heat…' : 'Check outdoor heat')
@@ -575,6 +587,7 @@ export function App() {
     : isFood ? 'Which food pantries near 360 Adams St serve on Saturdays?'
     : isPlaygrounds ? 'Which playgrounds with accessible restrooms are near this address?'
     : isStormwater ? 'Does the stormwater map show flooding around this address?'
+    : isFreeWifi ? 'Where can I get free Wi-Fi near 360 Adams St, Brooklyn?'
     : isBuildingRecords ? 'Does my building have any open housing violations?'
     : isAfterHours ? 'Were there after-hours construction permits near 360 Adams St on November 28?'
     : isStreetTrees ? 'What street trees are near 360 Adams St, Brooklyn?'
@@ -605,6 +618,7 @@ export function App() {
                 : targetArea === 'street-trees' ? 'Search street trees'
                 : targetArea === 'playgrounds' ? 'Search NYC playgrounds'
                 : activeAroundBlockTool?.area === 'stormwater' ? 'Search NYC stormwater flooding'
+                : activeAroundBlockTool?.area === 'free-wifi' ? 'Search LinkNYC kiosks'
                 : activeAroundBlockTool?.area === 'building-records' ? 'Search HPD building records'
                 : targetArea === 'after-hours' ? 'Search after-hours construction'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
@@ -663,6 +677,7 @@ export function App() {
                       : targetArea === 'street-trees' ? 'Check NYC Parks street trees within 500 feet of an address in any of the five boroughs.'
                       : targetArea === 'playgrounds' ? 'Find NYC Parks playgrounds by address. Filter for wheelchair access, restrooms, and inclusive play.'
                       : targetArea === 'stormwater' ? 'Check modeled rainfall depth bands at a NYC address. The map runs on this device.'
+                      : targetArea === 'free-wifi' ? 'Find nearby LinkNYC kiosks using the City’s latest downloaded Wi-Fi reports.'
                       : targetArea === 'building-records' ? 'Check open HPD housing records for one NYC building from a dated snapshot.'
                       : targetArea === 'after-hours' ? 'Look up issued DOB NOW after-hours variance windows near a NYC street address for one date.'
                       : targetArea === 'urban-heat' ? 'Type a NYC street address for suggestions, or enter a neighborhood name. Your lookup stays on this device.'
@@ -736,7 +751,10 @@ export function App() {
               : stormwater.run ? <StormwaterReply key={stormwater.run.id} outcome={stormwater.run.outcome}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (stormwater.run) stormwater.search(stormwater.run.question, stormwater.run.context); }} />
-              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : 'Suggested locations'}>
+              : freeWifi.run ? <FreeWifiReply key={freeWifi.run.id} outcome={freeWifi.run.outcome}
+                onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
+                onRetry={() => { if (freeWifi.run) freeWifi.search(freeWifi.run.question, freeWifi.run.context); }} />
+              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isFreeWifi ? 'Suggested free Wi-Fi question' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}

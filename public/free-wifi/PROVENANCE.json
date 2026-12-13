@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "5b7f1e9569c42571",
+  "file": "kiosks-5b7f1e9569c42571.json.gz",
+  "sha256": "5b7f1e9569c42571f7e25fdade1a82da31e6e90f97ba734a297836a3671c533a",
+  "bytes": 51334,
+  "decodedBytes": 328110,
+  "count": 2312,
+  "boroughCounts": {
+    "Manhattan": 1225,
+    "Bronx": 223,
+    "Brooklyn": 384,
+    "Queens": 430,
+    "Staten Island": 50
+  },
+  "capturedOn": "2026-12-13",
+  "generatedOn": "2026-11-30T21:00:00.925000",
+  "source": {
+    "publisher": "NYC Office of Technology and Innovation",
+    "dataset": "https://data.cityofnewyork.us/d/n6c5-95xh",
+    "download": "https://data.cityofnewyork.us/api/views/n6c5-95xh/rows.csv?accessType=DOWNLOAD",
+    "sha256": "fbf7ae20aae482cdbd2181ae5566df4da45ce097c16f462aed7e340fa7dea4f5",
+    "bytes": 848259
+  },
+  "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "portalTerms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
+  "operatorLocator": "https://link.nyc/find-a-link.html",
+  "inspiration": "https://www.beta.nyc/featured-tools/wifi/",
+  "transformations": "Retains site ID, borough, address, cross streets, coordinates, kiosk status, Wi-Fi status and Wi-Fi observation time. Coordinates use six decimal places and missing text values become JSON null.",
+  "limitations": "This is a dated snapshot. Kiosk and Wi-Fi status may change. Main results require Live status, Wi-Fi up, and a Wi-Fi timestamp within 24 hours of the newest source batch. The source timestamps carry no time zone."
+}

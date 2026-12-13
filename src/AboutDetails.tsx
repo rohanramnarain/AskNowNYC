@@ -40,6 +40,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Stormwater flooding</h3>
       <p>Check the City’s modeled stormwater depth bands around a street address in any borough. The browser downloads one citywide snapshot and performs the lookup locally. The map describes a rainfall scenario, and some areas were excluded from the model. <a href={`${base}stormwater/PROVENANCE.json`} target="_blank" rel="noreferrer">Stormwater snapshot coverage</a></p>
 
+      <h3>Find free Wi-Fi</h3>
+      <p>Find nearby LinkNYC kiosks in all five boroughs using a dated NYC Office of Technology and Innovation snapshot. The lookup runs in your browser and shows when Wi-Fi was last reported up. <a href="https://link.nyc/find-a-link.html" target="_blank" rel="noreferrer">LinkNYC locator</a> · <a href={`${base}free-wifi/PROVENANCE.json`} target="_blank" rel="noreferrer">LinkNYC snapshot coverage</a> · <a href="https://www.beta.nyc/featured-tools/wifi/" target="_blank" rel="noreferrer">BetaNYC’s Wi-Fi map</a></p>
+
       <h3>Building records</h3>
       <p>Check open housing records for one building using dated NYC HPD data. Address matching and counts run in your browser. Open HPD Online to check for updates. <a href={`${base}building-records/PROVENANCE.json`} target="_blank" rel="noreferrer">HPD snapshot coverage</a> · <a href="https://www.beta.nyc/featured-tools/tenants-map/" target="_blank" rel="noreferrer">BetaNYC Tenants Map</a></p>
 

@@ -67,6 +67,19 @@ npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-stormwater-browser.mjs
 ```
 
+### Find free Wi-Fi
+
+Choose **Around your block** → **Find free Wi-Fi** or ask “Where can I get free Wi-Fi near 360 Adams St, Brooklyn?” The chat maps up to five reported LinkNYC kiosks within half a mile. The November 30, 2026 snapshot puts 280 Cadman Plaza West first. Results use kiosks marked live with Wi-Fi up and an observation within 24 hours of the latest feed batch. The reply shows the observation date and links to the operator for current availability. Address matching, distance ranking, and the map all run in the browser. [NYC Open Data](https://data.cityofnewyork.us/d/n6c5-95xh) · [Snapshot provenance](public/free-wifi/PROVENANCE.json) · [BetaNYC’s Wi-Fi map](https://www.beta.nyc/featured-tools/wifi/)
+
+Run `npm run ingest:linknyc` with Python 3 and the audited CSV in `.cache/linknyc/b12.1/export.csv`. Pass `--source` to use another copy of the audited file. `--refresh` retrieves the export when the same bytes remain available and verifies the pinned SHA-256 before updating the cache.
+
+Run the desktop and mobile check against the production build with Playwright installed.
+
+```sh
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-free-wifi-browser.mjs
+```
+
 ## District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.
