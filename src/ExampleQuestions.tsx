@@ -30,6 +30,7 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
   boardstat: { label: '311 data', icon: Database },
   'community-budget': { label: 'City budget', icon: CircleDollarSign },
   'urban-heat': { label: 'Outdoor heat', icon: ThermometerSun },
+  'street-trees': { label: 'Street trees', icon: Trees },
   'landlord-entry': housing,
 };
 const cityCharter = { label: 'City Charter', icon: Landmark };
@@ -84,7 +85,8 @@ export function ExampleQuestions({ onSelect }: { onSelect: (invocation: Capabili
         {questionCollections[collection].map(({ id, question, invocation }) => {
           const { label, icon: Icon } = categories[id] ?? cityCharter;
           const purpose = invocation.id === 'boardstat.monthly_requests' ? 'District count' : invocation.id === 'budget.community_board_adopted' ? 'Community board'
-            : invocation.id === 'heat.outdoor_exposure' ? 'Neighborhood map' : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
+            : invocation.id === 'heat.outdoor_exposure' || invocation.id === 'street_trees.nearby' ? 'Neighborhood map'
+            : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
           return (
             <button key={id} type="button" className="topic" onClick={() => onSelect(invocation)} aria-label={question}>
               <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label} · {purpose}</span>

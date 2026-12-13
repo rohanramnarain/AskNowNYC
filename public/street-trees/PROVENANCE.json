@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "version": "a35153cd24bf3bc4",
+  "file": "trees-a35153cd24bf3bc4.bin.gz",
+  "bytes": 7551252,
+  "uncompressedBytes": 14372824,
+  "sha256": "b4a3f1d31ceddd430f156f6ac7763cd3faa91468f08de3abfdd9c5258974a338",
+  "auditedOn": "2026-12-12",
+  "treeUpdatedAt": "2026-12-10T15:08:42Z",
+  "spaceUpdatedAt": "2026-10-22T18:44:25Z",
+  "centerlineUpdatedAt": "2026-12-06T02:41:37Z",
+  "boundaryRevision": "26c",
+  "sources": {
+    "trees": "https://data.cityofnewyork.us/d/hn5i-inap",
+    "spaces": "https://data.cityofnewyork.us/d/82zj-84is",
+    "boroughs": "https://data.cityofnewyork.us/d/gthc-hcne",
+    "centerline": "https://data.cityofnewyork.us/d/inkn-q76z",
+    "stewardship": "https://www.beta.nyc/featured-tools/district-33-street-tree-stewardship/",
+    "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html"
+  },
+  "sourceRows": {
+    "trees": 887625,
+    "spaces": 1130942
+  },
+  "counts": {
+    "nonStreetSpace": 175149,
+    "otherStreetSpaceStatus": 24650,
+    "invalidOrOutsidePoint": 173,
+    "missingOrAmbiguousSpace": 1054,
+    "ambiguousOccupancy": 6,
+    "confirmed": 684720,
+    "newer": 1873
+  },
+  "byBorough": {
+    "Staten Island": {
+      "confirmed": 106261,
+      "newer": 193
+    },
+    "Queens": {
+      "confirmed": 238455,
+      "newer": 418
+    },
+    "Manhattan": {
+      "confirmed": 64751,
+      "newer": 127
+    },
+    "Brooklyn": {
+      "confirmed": 185299,
+      "newer": 1046
+    },
+    "Bronx": {
+      "confirmed": 89954,
+      "newer": 89
+    }
+  },
+  "credits": [
+    "NYC Parks Forestry Management System",
+    "NYC Department of City Planning",
+    "NYC Centerline",
+    "BetaNYC and Council District 33 Street Tree Stewardship Map"
+  ],
+  "method": [
+    "The Tree Points source query selects Full records with a condition other than Dead, including unknown condition.",
+    "A confirmed record matches exactly one Populated Street planting space by GUID. Only Tree Point coordinates determine distance.",
+    "Newer plantings match one Empty Street planting space and have a planting date after the Planting Spaces refresh.",
+    "Other status disagreements, duplicate eligible trees at one planting space, and unusable coordinates are excluded.",
+    "Coordinates use the five 26c shoreline boroughs with a small shoreline tolerance for piers and nearby points.",
+    "Background lines use named NYC Centerline streets. Every browser downloads the same compressed citywide file."
+  ],
+  "inputsLock": "https://github.com/rohanramnarain/AskNowNYC/blob/main/scripts/street-trees-inputs.json"
+}

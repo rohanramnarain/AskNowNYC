@@ -1,5 +1,12 @@
 import type { BoundaryPoint, BoundaryRegion } from './types';
 
+export function distanceMiles([lonA, latA]: BoundaryPoint, [lonB, latB]: BoundaryPoint) {
+  const rad = Math.PI / 180;
+  const h = Math.sin((latA - latB) * rad / 2) ** 2
+    + Math.cos(latA * rad) * Math.cos(latB * rad) * Math.sin((lonA - lonB) * rad / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+
 function inRing([lon, lat]: BoundaryPoint, ring: BoundaryPoint[]) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

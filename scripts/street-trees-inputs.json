@@ -1,0 +1,741 @@
+{
+  "auditedOn": "2026-12-12",
+  "boundaryRevision": "26c",
+  "sourceRows": {
+    "trees": 887625,
+    "spaces": 1130942
+  },
+  "updatedAt": {
+    "trees": "2026-12-10T15:08:42Z",
+    "spaces": "2026-10-22T18:44:25Z",
+    "centerline": "2026-12-06T02:41:37Z"
+  },
+  "inputs": [
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-00088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+88822+AND+objectid+%3C%3D+488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "03d2364da51dfb6d51c2cfcc88883e03fa1942bf74ef27daf7d7ad6864c35432"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-00488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+488822+AND+objectid+%3C%3D+888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "5d225d87f222619142f6b92bd9626395008f39cdd6a865dedfc56b0c33391c54"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-00888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+888822+AND+objectid+%3C%3D+1288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "91d8f2e811900aa0319b5bbc3394acda2ceaa3a8436a653c74a242ef8bbb450c"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-01288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+1288822+AND+objectid+%3C%3D+1688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "5012d0d08b4a4a660897e0b90c7b1338668f9b5390d925fdaccca10e49eb0ef6"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-01288823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+1427347+AND+objectid+%3C%3D+1688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "9ec1dd6cd85c3c71ac0a92ad9fff7dfa5de96b55d6a1376097d74f4dfcdba7ff"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-01688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+1688822+AND+objectid+%3C%3D+2088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "32d14da296e23c33d6120c0fd0d0cf80bb357d2ecd39b2afb162087a81ac06d2"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2088822+AND+objectid+%3C%3D+2488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "99dafc526241421a66688c88a79ffa3438a318b4d89003fd06f31bc592af2f7b"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02088823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2242001+AND+objectid+%3C%3D+2488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "7073a92f053b491ee27bc72e4146323d48de12e411ed84a1918359e61f5579cb"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02088823-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2413970+AND+objectid+%3C%3D+2488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "2be69d8a857d58f068a617fc8ffe77143c45dad17f62399643ad4c300aedf0d6"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2488822+AND+objectid+%3C%3D+2888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "391d1cacf7666df85c4de797a73a6f812cd58fba37ce77704926357ab5e33bf5"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02488823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2555566+AND+objectid+%3C%3D+2888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "09aba640c3194964efe87cc7792f10c75a51107c5832a1978e90f73780901459"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02488823-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2626953+AND+objectid+%3C%3D+2888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "b6c19610516cc93f8bea87ea9d5e02ab8b85c27eb989e047fb1c91cee1de439c"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-02888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+2888822+AND+objectid+%3C%3D+3288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "59d8a813713b4cd7b2fe5ff5e352945ae8dae203ea1ca19d155bb2bb0bc70f7a"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-03288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+3288822+AND+objectid+%3C%3D+3688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "98ff701b1d61626a78f98db281aadc5e17e7e4208d4c22027da26098903aa733"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-03288823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+3651063+AND+objectid+%3C%3D+3688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "57a39d85c92e0d67ef7f223027bb846f5175411db254822d8943c9508b11d52f"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-03688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+3688822+AND+objectid+%3C%3D+4088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "f4bda6cb329ff5921674b6443fe448538c452fe947a552a60d9dc2c6b9ff3a74"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-03688823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+3769116+AND+objectid+%3C%3D+4088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "4aee0854f80bb49e99f179e99afbe2a4c6ddede98ab971bd8300d8065bbbe609"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-03688823-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4021080+AND+objectid+%3C%3D+4088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "f2af224bc51e4a841bed4a79dc1da8dfeaa1086fe9a99abc9ff12bbc1fe18ad0"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4088822+AND+objectid+%3C%3D+4488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "5180224845a73cc6e4521aef6330d3e9945ad005f9eacd0e2ab4fbb48ccaea44"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4488822+AND+objectid+%3C%3D+4888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "e5cee6fb0c00733e562d4cfa3939ade3a193685c7e2f79a87c94b5cbfe4b20ba"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04488823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4650002+AND+objectid+%3C%3D+4888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "28ca3f8b0f08046173ae0dbb18c8c1227f9f57f274ad0e81fad96b10ad18f013"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04488823-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4695613+AND+objectid+%3C%3D+4888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "b35bb084d90297f88fc0c8c804fb413b3734c71787f4722d915b2a2f6e6debde"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+4888822+AND+objectid+%3C%3D+5288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "1bdd029364f48a3f5e4e5c744d3d2bc78bc37b28fdbb3176b76c5163c3158647"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-04888823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+5061779+AND+objectid+%3C%3D+5288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "f1c7e4ee4abb5eb571f5d4a7f0422d8beaf10bbce3995b48562aa1bd6e4438ea"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-05288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+5288822+AND+objectid+%3C%3D+5688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "145222b094dddf92b5310483967210ff149dd947385903e1eda7354edc6cd97d"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-05288823-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+5431428+AND+objectid+%3C%3D+5688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "735f388e5653033cf68b7779976d164f5896f616da263ee946c5673ee23f169c"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-05288823-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+5596153+AND+objectid+%3C%3D+5688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "c786102d9b007ec0a986c82a82e302e60056f7be1d0e2bc571c84926b289889f"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-05688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+5688822+AND+objectid+%3C%3D+6088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "5292823263d5934af914be6c3f6107988ace61593c6e80af4299a91c0d127788"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-06088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+6088822+AND+objectid+%3C%3D+6488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "2d0ea11134619ccc5248cdbf9ad924f47720337656dd992bbe63e71f3518926b"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-06488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+6488822+AND+objectid+%3C%3D+6888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "13a998fdecd02cd341eee01ef161e53c99e641303fae7857ade1aa96295fe709"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-09688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+9688822+AND+objectid+%3C%3D+10088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "c8664b8340f1648524a7074d4dec6f38a571cfb5e4cbb78d5c7caa73705ed65d"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-10088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+10088822+AND+objectid+%3C%3D+10488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "7a44a7778bac41475783fbeddf8dd5703eba37b716fbbe3faacae4089708533c"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-10488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+10488822+AND+objectid+%3C%3D+10888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "71d977954cc4aa994a95d90a1bee03eae2dd66e4eff6047d4826851e25eabd84"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-10888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+10888822+AND+objectid+%3C%3D+11288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "70bb3e60081723290ca5e2d71b6be4b5098243c72e7f74268ad0199e0090d4fc"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-11288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+11288822+AND+objectid+%3C%3D+11688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "ddfdfea8728229ce84c1934af2f9b168b8f24eab3b2e1e307063e4a4413ed980"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-11688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+11688822+AND+objectid+%3C%3D+12088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "880db03ef74ab7ba3593aa4da8b318d064d944d8612cc637d3e40b50a4988ce3"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-12088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+12088822+AND+objectid+%3C%3D+12488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "d9b39d3fd0261e8fc12cc158c865530bd96ba4c8d6f0f39b786ce012f85a4790"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-12488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+12488822+AND+objectid+%3C%3D+12888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "aed9ab471f3400a7c70b4c7161edd1510e1796e2099e9929659357cb742ce2a4"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-12888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+12888822+AND+objectid+%3C%3D+13288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "ec17195a47163543a54c713046579119f290bbfa4d4c3bc61a288d0233bf9bb5"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-13288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+13288822+AND+objectid+%3C%3D+13688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "7c2f27066db56ce8e38bf4b9a2805c1117f557a3a4f607306d353b1416b2718e"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-13688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+13688822+AND+objectid+%3C%3D+14088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "70671d9664aaea0024315a9c26289f0496dbb75aad1e1c5c8d715717c2016afd"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-14088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+14088822+AND+objectid+%3C%3D+14488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "a1236785ef25f35af7e738602789b547476cbdd3b913d90f94a65c62cc4de68e"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-14488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+14488822+AND+objectid+%3C%3D+14888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "05f8d4278647980f449f890fbc6c6078561e80b3aeab49245b359dc02d8c73df"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-14888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+14888822+AND+objectid+%3C%3D+15288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "236662c10ff8f60e445905b6d74a1b82f0e48301c8f5bdabf1fe169b638e406f"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-15288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+15288822+AND+objectid+%3C%3D+15688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "3bff366b0a36df0448d09ba1d40e7ed4f4011f23e38b859debb5b8f7e3cb5480"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-15688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+15688822+AND+objectid+%3C%3D+16088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "4ef9e6f38c2dc95186ed7e17b4026804bf73447d3eed31d7e6db4aacf22f1dd1"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-16088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+16088822+AND+objectid+%3C%3D+16488822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "4209da6b652fc7a262cfbb450f2e33965920e59f5b14bea74ddd51b29f184b7c"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-16488823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+16488822+AND+objectid+%3C%3D+16888822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "1f18e45a5fa733f86fa36480fd8d72a564c52dd681eb05cb94996ef3514e78ba"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-16888823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+16888822+AND+objectid+%3C%3D+17288822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "d0316dd1d97451fa64dd56d69af592c4ee9b4ebbe6e93b8acd7c7b38df8ca840"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-17288823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+17288822+AND+objectid+%3C%3D+17688822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "57e4bc41041b1644bcfbdee6252e9313f8aef353f0506b929ff5622797363403"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-17688823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+17688822+AND+objectid+%3C%3D+18088822+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "2cf935d4f4ee3cb408fdcd3c4fa78f8ceeb3182877e6eacf6cbaa20d7d23110f"
+    },
+    {
+      "group": "trees",
+      "path": "street-trees-citywide/trees-18088823-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/hn5i-inap.csv?%24select=objectid%2Cplantingspaceglobalid%2Ctpcondition%2Cgenusspecies%2Cplanteddate%2Clocation&%24where=objectid+%3E+18088822+AND+objectid+%3C%3D+18238979+AND+%28tpstructure+%3D+%27Full%27+AND+%28tpcondition+IS+NULL+OR+tpcondition+%21%3D+%27Dead%27%29%29&%24order=objectid&%24limit=35000",
+      "sha256": "405c78d2df1075a3ef45a3bc075544d40d621a6131016de57fed1cba231efe63"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-00118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+118421+AND+objectid+%3C%3D+518421&%24order=objectid&%24limit=35000",
+      "sha256": "4ce4d006c3c033ea9b19411cb0716a6c02a357cfd11bb5d136f5691974cf45f4"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-00118422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+492531+AND+objectid+%3C%3D+518421&%24order=objectid&%24limit=35000",
+      "sha256": "19414ae48fa5bc6c4a378cb1e952519c41dd50da0a5b524297c65f1c0fa76bc7"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-00518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+518421+AND+objectid+%3C%3D+918421&%24order=objectid&%24limit=35000",
+      "sha256": "c36d0969d4d28a10d84eec87bd4edc58b5e31d25d9df686bfd15c0385eb855dd"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-00918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+918421+AND+objectid+%3C%3D+1318421&%24order=objectid&%24limit=35000",
+      "sha256": "2e65ce24c49222a26877fc09cf1a696e6204b8eed39d44f715962c4753d061ac"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-01318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+1318421+AND+objectid+%3C%3D+1718421&%24order=objectid&%24limit=35000",
+      "sha256": "f7d030b2cfdf3bc7215a40947e007ec757934c5b4a10dd41c7a4a07f2a0a58a4"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-01318422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+1587392+AND+objectid+%3C%3D+1718421&%24order=objectid&%24limit=35000",
+      "sha256": "aed13fd6a4f2cfa7ff674a42c2b57b515c7b7ca16328b4f0a40c452ae7ba3fc2"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-01318422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+1622609+AND+objectid+%3C%3D+1718421&%24order=objectid&%24limit=35000",
+      "sha256": "22f3d1cda17a300899b67cb66a65bf57cf8be1d7a02ca60bc2df511294bdc2f1"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-01718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+1718421+AND+objectid+%3C%3D+2118421&%24order=objectid&%24limit=35000",
+      "sha256": "35a6fbf0f4d113f1635721b3cefcd0d264e44b4220e3e7923ed449fc584ebf67"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2118421+AND+objectid+%3C%3D+2518421&%24order=objectid&%24limit=35000",
+      "sha256": "a3f58d69987cd29e396f51ed31fdf1fcbe8abf9f813b833866551721e7c7f565"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02118422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2338242+AND+objectid+%3C%3D+2518421&%24order=objectid&%24limit=35000",
+      "sha256": "0b9705b165203d042648d4beabba93fc934b55d8178c2fe430c2a6a0bf2fbbe4"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02118422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2465499+AND+objectid+%3C%3D+2518421&%24order=objectid&%24limit=35000",
+      "sha256": "f671f2cb675d206b4e00f98de187efcd7639849f884ca3c472a4cdc858e1ea87"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2518421+AND+objectid+%3C%3D+2918421&%24order=objectid&%24limit=35000",
+      "sha256": "80f5886b03727206b8fd1c20d0d7e792b542fe334c00752d7d65d86386068d36"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02518422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2658985+AND+objectid+%3C%3D+2918421&%24order=objectid&%24limit=35000",
+      "sha256": "b7e5921fbb37adcc253a547272428dc37337a196b7779dadbb30d04330f075f9"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02518422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2768102+AND+objectid+%3C%3D+2918421&%24order=objectid&%24limit=35000",
+      "sha256": "fd0c8d289f438cf911d7e31d4f554507d0650bf39ba87fadb13019eb4a429c33"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02518422-03.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2833092+AND+objectid+%3C%3D+2918421&%24order=objectid&%24limit=35000",
+      "sha256": "79a6988d4211ab5ba62d0a47da3ab5bb1f0f47b3a2ece08209296473b0814180"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02518422-04.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2868229+AND+objectid+%3C%3D+2918421&%24order=objectid&%24limit=35000",
+      "sha256": "2cb4869b6bfb8bc2cb759f58b930981db4ccc7bba1e4aadbaf39d7037dd13cf4"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+2918421+AND+objectid+%3C%3D+3318421&%24order=objectid&%24limit=35000",
+      "sha256": "fd37cbea321e2bc273a8e26dddd4205d5c3d63fd5b9db54b3afd2902e6942257"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-02918422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+3189580+AND+objectid+%3C%3D+3318421&%24order=objectid&%24limit=35000",
+      "sha256": "ebe0b83938a217722a109b53edc9151b14574b685b574a5de7e6b65ee38a5e4c"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-03318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+3318421+AND+objectid+%3C%3D+3718421&%24order=objectid&%24limit=35000",
+      "sha256": "cff35b7004bf33e83661497cc31bba31b7d4734d1fe3f40d176544af801f0401"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-03718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+3718421+AND+objectid+%3C%3D+4118421&%24order=objectid&%24limit=35000",
+      "sha256": "b4fd324568930d386ea7d02ba5515026a37cc137230aa7cd95d2c894800858b6"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-03718422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4013677+AND+objectid+%3C%3D+4118421&%24order=objectid&%24limit=35000",
+      "sha256": "66a06cacfe316e6c7b9297543347a8b30f94ba340476c29e5ed8628a91072dbc"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-03718422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4049000+AND+objectid+%3C%3D+4118421&%24order=objectid&%24limit=35000",
+      "sha256": "b848b690292de989c41c686bf174613b2671ab405deaedb808686af289ced0fe"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4118421+AND+objectid+%3C%3D+4518421&%24order=objectid&%24limit=35000",
+      "sha256": "673d858b1f7534b55c76608498edcadb3fd036afdfbd418ca22b9d20e468eba3"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04118422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4309129+AND+objectid+%3C%3D+4518421&%24order=objectid&%24limit=35000",
+      "sha256": "994eda86110853bb9664156481e995ce7007e1bfeddc9e2637ab3ad38fcc0a22"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04118422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4428187+AND+objectid+%3C%3D+4518421&%24order=objectid&%24limit=35000",
+      "sha256": "3abf1c6879f8362d1c3cbddc183fc0a6ce58b00e9a3feb0c2f43df96b37f6c6e"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4518421+AND+objectid+%3C%3D+4918421&%24order=objectid&%24limit=35000",
+      "sha256": "030e754207da7b189e375d8cfd79b2be408d034d7dd2e0cf462261291ab81c19"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4918421+AND+objectid+%3C%3D+5318421&%24order=objectid&%24limit=35000",
+      "sha256": "678e74df17786b04228b268fe2233dc550c03891bbb67fa90747cc69fb0739c3"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04918422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+4968545+AND+objectid+%3C%3D+5318421&%24order=objectid&%24limit=35000",
+      "sha256": "37da9c2398c114606d948df4850548a2bcfb17e8041b4936fa004c8523db0606"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-04918422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+5004349+AND+objectid+%3C%3D+5318421&%24order=objectid&%24limit=35000",
+      "sha256": "18d07d8240ed3f3725003db54f2e9cdf773a9395cd458af084fac6d0fa74d1ee"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-05318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+5318421+AND+objectid+%3C%3D+5718421&%24order=objectid&%24limit=35000",
+      "sha256": "16ab89127a8cc2263552ebdad7264639549581524f1c08fc3eade1409eba53fb"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-05318422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+5546937+AND+objectid+%3C%3D+5718421&%24order=objectid&%24limit=35000",
+      "sha256": "30c020b4d0edd52a0196b8150bf26bae7aee8178eb96541bcacbbd27a6ea250f"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-05318422-02.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+5687880+AND+objectid+%3C%3D+5718421&%24order=objectid&%24limit=35000",
+      "sha256": "ef30e65735259517ef1332aff108ebdbf4bf140788effafb68d3026ffb850853"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-05718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+5718421+AND+objectid+%3C%3D+6118421&%24order=objectid&%24limit=35000",
+      "sha256": "796392dad9aefba242358adf4ebfbf6e2451f9a12cc2569a38253bd49d9bd3cd"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-05718422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+6053215+AND+objectid+%3C%3D+6118421&%24order=objectid&%24limit=35000",
+      "sha256": "2050b47bc9c18166f92463a15e5c60bd7beefbdb0c1d02bee2b4d6b0d145483c"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-06118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+6118421+AND+objectid+%3C%3D+6518421&%24order=objectid&%24limit=35000",
+      "sha256": "59dbe5320e935408658857d0679e585713ba4d7429efd228a161ee4570777a36"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-06118422-01.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+6343860+AND+objectid+%3C%3D+6518421&%24order=objectid&%24limit=35000",
+      "sha256": "c1b1546a41408a3d9b0fe46de9ca65b5918f8cddaa78081e6811cb735b18b7aa"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-06518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+6518421+AND+objectid+%3C%3D+6918421&%24order=objectid&%24limit=35000",
+      "sha256": "585984b9ed960084628d571847e83f7ad397a1fde704a031c8b4abf34bdd90fc"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-06918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+6918421+AND+objectid+%3C%3D+7318421&%24order=objectid&%24limit=35000",
+      "sha256": "dc70f88fe0a6ddea14ba55d13f4dab3baf5839bb9b7757c4d0a29ad8d1e9ea44"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-07318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+7318421+AND+objectid+%3C%3D+7718421&%24order=objectid&%24limit=35000",
+      "sha256": "6afebdb88754465edd257c8518ec266eff2a056f4326fbc6cc76ea24faef11c9"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-07718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+7718421+AND+objectid+%3C%3D+8118421&%24order=objectid&%24limit=35000",
+      "sha256": "3b180a887466a18d7b1eb048c235edbe9acc6a4dac8c3e6f358485ff397b304e"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-08118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+8118421+AND+objectid+%3C%3D+8518421&%24order=objectid&%24limit=35000",
+      "sha256": "b502f48b08968cc6dedbe72e376bb92bbcf780a352e1c762e8fa12b866a3cf7e"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-08518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+8518421+AND+objectid+%3C%3D+8918421&%24order=objectid&%24limit=35000",
+      "sha256": "89a59e0e0a467535c7540bf9c0697f2ed5943d3f336f1a83e0aef49f97dd9e1a"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-08918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+8918421+AND+objectid+%3C%3D+9318421&%24order=objectid&%24limit=35000",
+      "sha256": "6282296e36f2451bc9c1e7f9b3eea4e6f32ccbfeac25f02819b30fe1535e6bf7"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-09318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+9318421+AND+objectid+%3C%3D+9718421&%24order=objectid&%24limit=35000",
+      "sha256": "e9f913bff61ec14cff2f890dfa5cd21b8fe1a4811f5e05ac6666742db2230622"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-09718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+9718421+AND+objectid+%3C%3D+10118421&%24order=objectid&%24limit=35000",
+      "sha256": "65a6536d669eb98ea58298e5b3a294f6e303d8e8fa8a2b022c1d047254485218"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-10118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+10118421+AND+objectid+%3C%3D+10518421&%24order=objectid&%24limit=35000",
+      "sha256": "abbd5ba0b14ab2b788d1bf769cbed5af94fb630ff47475596f9145e1602dcd0b"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-10518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+10518421+AND+objectid+%3C%3D+10918421&%24order=objectid&%24limit=35000",
+      "sha256": "d951aa58b0bff858cf4d7c131e1a87304c9423d57dc1c2e335acbf5be8fe95aa"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-10918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+10918421+AND+objectid+%3C%3D+11318421&%24order=objectid&%24limit=35000",
+      "sha256": "41933d6a249b551daeb3c9eb8f1b0f9528a40788f094b9d51b5cf497dafd81ee"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-11318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+11318421+AND+objectid+%3C%3D+11718421&%24order=objectid&%24limit=35000",
+      "sha256": "fb94141676d0ce3e2593064c9d85b5a05eae761b11e7f650e13653389054d6c2"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-11718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+11718421+AND+objectid+%3C%3D+12118421&%24order=objectid&%24limit=35000",
+      "sha256": "fb6f9b8c7147c252960cebc49a307d3316890cfc90f952a4bf102d3c36a05966"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-12118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+12118421+AND+objectid+%3C%3D+12518421&%24order=objectid&%24limit=35000",
+      "sha256": "a08a7b49adcaeb9a06afb11ae737709f536dac3f980e5cb1c22ce4e39b693a2e"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-12518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+12518421+AND+objectid+%3C%3D+12918421&%24order=objectid&%24limit=35000",
+      "sha256": "8474d937ca4f59cb0f39c9c0b30a1b8db84bdf4b19fe99ea68cf8283ac188432"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-12918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+12918421+AND+objectid+%3C%3D+13318421&%24order=objectid&%24limit=35000",
+      "sha256": "091834459cbea3becb16d47bc2fb21d6f05f4185c6c08e7ac869a610545fd30d"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-13318422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+13318421+AND+objectid+%3C%3D+13718421&%24order=objectid&%24limit=35000",
+      "sha256": "7eadf33e65989b524ed81beea65c738e7b24e4a31d9e6990d491b763b8e7e30b"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-13718422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+13718421+AND+objectid+%3C%3D+14118421&%24order=objectid&%24limit=35000",
+      "sha256": "7dd32e977f618ce05c58a9f56eb0c26ba402204ecea2e6793ab1095935b5181d"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-14118422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+14118421+AND+objectid+%3C%3D+14518421&%24order=objectid&%24limit=35000",
+      "sha256": "1d78574240f75b1fe0313aef4f99db7c19dd26106131c107536ca5ccc443f127"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-14518422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+14518421+AND+objectid+%3C%3D+14918421&%24order=objectid&%24limit=35000",
+      "sha256": "f760b960d1187a97d5ef157a040906275f7c716f4eccd414f61e3deb381e53cf"
+    },
+    {
+      "group": "spaces",
+      "path": "street-trees-citywide/spaces-14918422-00.csv",
+      "url": "https://data.cityofnewyork.us/resource/82zj-84is.csv?%24select=objectid%2Cglobalid%2Cpssite%2Cpsstatus&%24where=objectid+%3E+14918421+AND+objectid+%3C%3D+15083210&%24order=objectid&%24limit=35000",
+      "sha256": "26f241d749f6fd5ca20a4d07b7c24ae33eeb8fbd94ec3f61b69663b24a8b7a56"
+    },
+    {
+      "group": "boroughs",
+      "path": "nyc-boundaries/borough.geojson",
+      "url": "https://data.cityofnewyork.us/resource/gthc-hcne.geojson?$limit=10",
+      "sha256": "be770a4463b68c2bacc0b0443380fe77936be0fb9c1835b5e9de53ff21effc34"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-01.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+-1&%24order=objectid&%24limit=12000",
+      "sha256": "da5c57f7ce5685f36d22b5b1b72beb4983524f76499fea2d6e8e6b357c9d25cc"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-02.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+13465&%24order=objectid&%24limit=12000",
+      "sha256": "7b0b524d54da88ae844d44677c6714ee7f1e53e2b256b5f68d8feabf641cee86"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-03.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+26589&%24order=objectid&%24limit=12000",
+      "sha256": "59d1b3a541f1dec723bcf11cd0e8b4a4a1bc514e2d652744fea887460a3be6aa"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-04.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+39593&%24order=objectid&%24limit=12000",
+      "sha256": "802e90a86c293b66e745a6d0ea05fa2a2587efb578a5c4671d1cc10cd10b4cbd"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-05.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+52252&%24order=objectid&%24limit=12000",
+      "sha256": "616a7b1fec7d894f7653771bde8b75e16ea87c98f1cd5d6cdbbe39f2853403f5"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-06.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+65459&%24order=objectid&%24limit=12000",
+      "sha256": "9eed400f6d29a7b06e16d51b448877a2e02285dd592e736a848b33e7cf2ce81f"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-07.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+78617&%24order=objectid&%24limit=12000",
+      "sha256": "529586cbf79746a8277d06c4916861d37f091b356584db6138ddf41e90f90064"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-08.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+91930&%24order=objectid&%24limit=12000",
+      "sha256": "9866a9c86c7ff2d7cd42caff2ab018031be44be295791c0c035df658c53b7a97"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-09.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+105459&%24order=objectid&%24limit=12000",
+      "sha256": "415170f004a76ba5e39f451f9fc1c80209db117b7dd2fef7cfe9ad92509e51f5"
+    },
+    {
+      "group": "centerline",
+      "path": "bikestat-b5.1/centerline-10.json",
+      "url": "https://data.cityofnewyork.us/resource/inkn-q76z.json?%24select=objectid%2Cfull_street_name%2Cstname_label%2Crw_type%2Cstreetwidth%2Cnumber_travel_lanes%2Cthe_geom&%24where=status+%3D+%272%27+AND+rw_type+in+%281%2C2%2C3%2C4%2C5%2C6%2C7%2C10%29+AND+objectid+%3E+120057&%24order=objectid&%24limit=12000",
+      "sha256": "8e73f23c5a06ccb2f3c90a2894e3fbd0d818e9b2268983f7b44f9428dc797ab5"
+    }
+  ]
+}

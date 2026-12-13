@@ -52,6 +52,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Find food near you</h3>
       <p>Find listed food pantries and community kitchens near a NYC address or in a community district. The directory uses BetaNYC’s Foodscape release and published NYC HRA records from all five boroughs. Check published schedules with the site before visiting. The same directory and map files load for every search. <a href="https://finder.nyc.gov/foodhelp/?mView=map" target="_blank" rel="noreferrer">Food Help NYC</a> · <a href={`${base}foodscape/PROVENANCE.json`} target="_blank" rel="noreferrer">Food directory data and coverage</a></p>
 
+      <h3>Street trees</h3>
+      <p>Explore NYC Parks street-tree records within 500 feet of an address in any of the five boroughs. The browser separates confirmed trees from newer plantings using two dated Parks datasets. The first lookup downloads the same 7.6 MB citywide file for every address. <a href="https://www.beta.nyc/featured-tools/district-33-street-tree-stewardship/" target="_blank" rel="noreferrer">District 33 Street Tree Stewardship Map</a> · <a href={`${base}street-trees/PROVENANCE.json`} target="_blank" rel="noreferrer">Tree data and coverage</a></p>
+
       <h3>Address suggestions</h3>
       <p>Suggestions can appear as you type a street address inside a question. The first address lookup downloads a 7.3 MB citywide NYC AddressPoint index. Matching runs in your browser. New, alternate, or interpolated addresses may be missing. Postal locality aliases use GeoNames data under CC BY 4.0. <a href={`${base}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
 

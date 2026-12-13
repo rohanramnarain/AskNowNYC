@@ -1,4 +1,4 @@
-import { containsPoint } from '../boundaries/geometry';
+import { containsPoint, distanceMiles } from '../boundaries/geometry';
 import type { BoundaryPoint, BoundaryRegion, BoundarySnapshot } from '../boundaries/types';
 import type { FoodRequest, FoodService } from './query';
 
@@ -55,13 +55,6 @@ export const loadFoodBoundaries = cache(async () => {
   }
   return snapshot;
 });
-
-export function distanceMiles([lonA, latA]: BoundaryPoint, [lonB, latB]: BoundaryPoint) {
-  const rad = Math.PI / 180;
-  const h = Math.sin((latA - latB) * rad / 2) ** 2
-    + Math.cos(latA * rad) * Math.cos(latB * rad) * Math.sin((lonA - lonB) * rad / 2) ** 2;
-  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
-}
 
 export function lookupFood(directory: FoodSnapshot, boundaries: BoundarySnapshot, request: FoodRequest): FoodResult {
   const { area, days, minute } = request;

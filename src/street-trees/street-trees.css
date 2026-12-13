@@ -1,0 +1,42 @@
+.street-tree-reply .reply-avatar { background: #dcedc7; color: #214c36; }
+.street-tree-answer > p { margin: .35rem 0; }
+.street-tree-scope { color: #37584a; font-size: .88rem; }
+.street-tree-answer .street-tree-count { font-size: clamp(1.5rem, 4.5vw, 2.3rem); line-height: 1.15; font-weight: 800; color: #143c2c; }
+.street-tree-species { display: flex; flex-wrap: wrap; gap: .35rem .5rem; padding: 0; margin: .75rem 0; list-style: none; }
+.street-tree-species li { border: 1px solid #c2d7b8; border-radius: .4rem; padding: .15rem .48rem; background: #fcfff7; font-size: .86rem; }
+.street-tree-newer { margin-top: .85rem; border-left: 3px solid #a46416; padding: .35rem .65rem; color: #533b14; }
+.street-tree-newer p { margin: .14rem 0; }
+.street-tree-map .district-map-stage { background: #e1e7e4; }
+.street-tree-land { fill: #f5f2e2; stroke: #759384; stroke-width: 1.3; }
+.street-tree-roads { fill: none; stroke: #9c9c86; stroke-width: 2.8; stroke-linecap: round; }
+.street-tree-radius { stroke: #55765e; stroke-width: 1.8; stroke-dasharray: 6 5; fill: #d5eccc33; pointer-events: none; }
+.street-tree-road-labels { fill: #3e4c42; stroke: #faf9f0; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; text-anchor: middle; font-size: 14px; font-weight: 700; pointer-events: none; }
+.street-tree-marker { cursor: pointer; }
+.street-tree-marker circle { fill: #236747; stroke: #fffdf2; stroke-width: 1.45; }
+.street-tree-marker path { fill: #f5c45a; stroke: #795214; stroke-width: 1.3; }
+.street-tree-marker-count { fill: #fff; font-size: 12px; font-weight: 800; pointer-events: none; }
+.street-tree-marker[data-status="newer"] .street-tree-marker-count { fill: #52320d; }
+.street-tree-marker:hover circle { fill: #103e2c; stroke: #dbfa75; stroke-width: 2.5; }
+.street-tree-marker:hover path { fill: #ffdba0; stroke-width: 2.5; }
+.street-tree-marker .street-tree-selected { fill: none; stroke: #173e2f; stroke-width: 2; stroke-dasharray: 2.5 1.3; pointer-events: none; }
+.street-tree-scale { fill: #213a30; font-size: 14px; font-weight: 700; }
+.street-tree-scale path { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.tree-key { display: inline-block; width: .66rem; height: .66rem; margin-inline: .12rem; }
+.tree-key-confirmed { border-radius: 50%; background: #236747; }
+.tree-key-newer { background: #f5c45a; border: 1px solid #795214; transform: rotate(45deg); }
+.street-tree-selection { margin: .65rem 0; color: #284b3a; }
+.street-tree-list { margin: .9rem 0; }
+.street-tree-list summary { padding: .45rem 0; font-weight: 750; cursor: pointer; }
+.street-tree-list h3 { margin: .65rem 0 .35rem; font-size: 1rem; }
+.street-tree-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.street-tree-list button { display: flex; flex-direction: column; align-items: start; width: 100%; min-height: 2.75rem; padding: .34rem .5rem; text-align: left; border: 1px solid #c5d9b8; border-radius: .42rem; }
+.street-tree-list button[aria-pressed="true"] { background: #def0ce; border-color: #779673; }
+.street-tree-list button span { color: #385748; font-size: .81rem; }
+.street-tree-sources { margin: .85rem 0; font-size: .88rem; }
+.street-tree-sources ul { display: flex; flex-wrap: wrap; gap: .25rem .85rem; padding: 0; margin: .45rem 0 0; list-style: none; }
+.street-tree-sources a { display: inline-flex; align-items: center; gap: .25rem; }
+
+@media (max-width: 580px) {
+  .street-tree-road-labels { font-size: 22px; }
+  .street-tree-scale { font-size: 21px; }
+}

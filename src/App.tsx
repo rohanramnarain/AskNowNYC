@@ -1,4 +1,4 @@
-import { Bike, BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, ThermometerSun, Utensils, X } from 'lucide-react';
+import { Bike, BookOpen, Building2, ChevronDown, CircleHelp, LoaderCircle, LockKeyhole, Map, MapPin, Search, ThermometerSun, Trees, Utensils, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
 import { ConversationReply } from './ConversationReply';
@@ -35,9 +35,13 @@ import { isCitationLookup } from './search/citations';
 import { lawResult, type ConditionContinuation, type SearchRun } from './search/law-result';
 import type { CorpusMetadata, SearchEvent, SearchRequest } from './search/types';
 import { SiteHeader } from './SiteHeader';
+import { searchStreetTrees } from './street-trees/client';
+import { parseStreetTreeQuestion, wantsStreetTreeSavedPlace } from './street-trees/query';
+import { StreetTreeReply } from './street-trees/StreetTreeReply';
 import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/query';
 import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
 import { useUrbanHeatLookup } from './urban-heat/useUrbanHeatLookup';
+import { useSnapshotLookup } from './useSnapshotLookup';
 
 export function App() {
   const [question, setQuestion] = useState('');
@@ -51,6 +55,8 @@ export function App() {
   const urbanHeat = useUrbanHeatLookup();
   const bikeStat = useBikeStatLookup();
   const food = useFoodLookup();
+  const streetTrees = useSnapshotLookup({ parse: parseStreetTreeQuestion, lookup: searchStreetTrees,
+    loadError: 'The street-tree snapshot couldn’t load.' });
   const boardstat = useBoardStatLookup();
   const communityBudget = useCommunityBudgetLookup();
   const snapshotRun = communityBudget.run ?? boardstat.run;
@@ -141,6 +147,7 @@ export function App() {
     urbanHeat.clear();
     bikeStat.clear();
     food.clear();
+    streetTrees.clear();
   }
 
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters) {
@@ -166,6 +173,8 @@ export function App() {
     } else if (area === 'foodscape') {
       const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
       food.search(query, address, districtId);
+    } else if (area === 'street-trees') {
+      streetTrees.search(query, address);
     } else {
       neighborhood.search(query, address, filters);
     }
@@ -318,7 +327,8 @@ export function App() {
     setRun(undefined);
     clearSnapshotReplies();
     clearMapReplies();
-    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question, snapshotRun?.question].includes(submitted)) {
+    if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question,
+      streetTrees.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -330,10 +340,13 @@ export function App() {
     || hasOutsideNYCAddress(question);
   const heatAtSavedPlace = isOutdoorHeatQuestion(question) && /\b(?:my|this|that) (?:address|block)\b/i.test(question);
   const foodAtSavedPlace = wantsFoodSavedPlace(question, searchArea === 'foodscape');
-  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace || wantsBikeSavedPlace(question) || foodAtSavedPlace)
+  const treesAtSavedPlace = wantsStreetTreeSavedPlace(question, searchArea === 'street-trees');
+  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace
+    || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace)
     ? place?.location : undefined;
   const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan), location: inheritedAddress });
-  const bareArea = followUp.lastYear ? 'neighborhood' : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
+  const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' ? searchArea
+    : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
   const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
   const currentSelection: CapabilitySelection = followUp.bare
     ? barePlace ? { kind: 'ready', invocation: mapInvocation(bareArea, question, inheritedAddress) }
@@ -358,16 +371,20 @@ export function App() {
   const isUrbanHeat = searchArea === 'urban-heat';
   const isBikeStat = searchArea === 'bikestat';
   const isFood = searchArea === 'foodscape';
+  const isStreetTrees = searchArea === 'street-trees';
   const isMapSearch = searchArea !== 'laws';
-  const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : isFood ? food.run : neighborhood.run;
-  const hasReply = Boolean(intent || run || mapRun || snapshotRun);
+  const mapRun = isStreetTrees ? undefined : isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : isFood ? food.run : neighborhood.run;
+  const mapReply = streetTrees.run ?? mapRun;
+  const mapLoading = isStreetTrees ? streetTrees.run?.outcome.kind === 'loading' : mapRun?.state === 'loading';
+  const hasReply = Boolean(intent || run || mapReply || snapshotRun);
   const snapshotPending = snapshotRun?.outcome.kind === 'loading' && snapshotRun.question === question.trim();
-  const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapRun?.state === 'loading' && mapRun.question === question.trim()
+  const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapLoading && mapReply?.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
-    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat || isFood) && !question.trim() ? searchArea : undefined;
-  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' || targetArea === 'urban-heat' || targetArea === 'bikestat' || targetArea === 'foodscape' ? targetArea : undefined;
-  const isCivicToggle = targetArea === 'foodscape' || targetArea === 'bikestat';
+    ? capabilities[currentSelection.invocation.id].area : (isUrbanHeat || isBikeStat || isFood || isStreetTrees) && !question.trim() ? searchArea : undefined;
+  const submitArea = targetArea === 'boundaries' || targetArea === 'neighborhood' || targetArea === 'urban-heat' || targetArea === 'bikestat'
+    || targetArea === 'foodscape' || targetArea === 'street-trees' ? targetArea : undefined;
+  const isCivicToggle = targetArea === 'foodscape' || targetArea === 'bikestat' || targetArea === 'street-trees';
   const showsMapControls = Boolean(submitArea);
   const buttonLabel = resolvingAddress ? 'Finding address…'
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
@@ -375,6 +392,7 @@ export function App() {
     : submitArea === 'urban-heat' ? (buttonBusy ? 'Checking outdoor heat…' : 'Check outdoor heat')
     : submitArea === 'bikestat' ? (buttonBusy ? 'Checking BikeStat…' : 'Check BikeStat')
     : submitArea === 'foodscape' ? (buttonBusy ? 'Checking food sites…' : 'Find food sites')
+    : submitArea === 'street-trees' ? (buttonBusy ? 'Checking street trees…' : 'Map street trees')
     : targetArea === 'boardstat' ? (buttonBusy ? 'Checking 311 data…' : 'Check 311 count')
     : targetArea === 'community-budget' ? (buttonBusy ? 'Checking budget…' : 'Check adopted budget')
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
@@ -383,6 +401,7 @@ export function App() {
     : isUrbanHeat ? 'How hot does it get in Oakland Gardens, Queens?'
     : isBikeStat ? 'How many e-bike summonses were reported in Brooklyn CD 4 in 2025?'
     : isFood ? 'Which food pantries near 360 Adams St serve on Saturdays?'
+    : isStreetTrees ? 'What street trees are near 360 Adams St, Brooklyn?'
     : 'What’s licensed near 375 Greenwich St, Manhattan?';
   const mapHelp = isBoundaries ? 'Search by district name, NYC address, or coordinates. The map runs on this device.'
     : 'Search City business and dining licenses at NYC addresses. SLAM adds records in six community districts.';
@@ -407,6 +426,7 @@ export function App() {
                 : targetArea === 'boardstat' ? 'Search district 311 counts'
                 : targetArea === 'bikestat' ? 'Search BikeStat summonses'
                 : targetArea === 'foodscape' ? 'Search food help'
+                : targetArea === 'street-trees' ? 'Search street trees'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
                 <div className="query-area" role="group" aria-label="What to search">
@@ -416,6 +436,7 @@ export function App() {
                   <button type="button" aria-pressed={(isUrbanHeat && !isCivicToggle) || targetArea === 'urban-heat'} onClick={() => chooseSearchArea('urban-heat')}><ThermometerSun size={16} aria-hidden="true" />Outdoor heat</button>
                   <button type="button" aria-pressed={targetArea === 'bikestat'} onClick={() => chooseSearchArea('bikestat')}><Bike size={16} aria-hidden="true" />BikeStat</button>
                   <button type="button" aria-pressed={targetArea === 'foodscape'} onClick={() => chooseSearchArea('foodscape')}><Utensils size={16} aria-hidden="true" />Find food</button>
+                  <button type="button" aria-pressed={targetArea === 'street-trees'} onClick={() => chooseSearchArea('street-trees')}><Trees size={16} aria-hidden="true" />Street trees</button>
                 </div>
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
@@ -431,7 +452,7 @@ export function App() {
                       event.currentTarget.form?.requestSubmit();
                     }
                   }} />
-                  {(canClearQuestion || (mapRun && mapRun.state !== 'loading') || (snapshotRun && snapshotRun.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
+                  {(canClearQuestion || (mapReply && !mapLoading) || (snapshotRun && snapshotRun.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
                 <div className="query-tools">
@@ -445,6 +466,7 @@ export function App() {
                   : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
                   : targetArea === 'bikestat' ? 'Map reported bike summonses in one NYC community district for a calendar month or year.'
                   : targetArea === 'foodscape' ? 'Look up food pantries and community kitchens by NYC address or community district. Add a weekday to check published hours.'
+                  : targetArea === 'street-trees' ? 'Check NYC Parks street trees within 500 feet of an address in any of the five boroughs.'
                   : targetArea === 'urban-heat' ? 'Type a NYC street address for suggestions, or enter a neighborhood name. Your lookup stays on this device.'
                   : showsMapControls ? (isMapSearch ? mapHelp : 'Addresses and maps stay on this device.') : modeHelp}</p>
               </form>
@@ -487,7 +509,11 @@ export function App() {
                 onNewQuestion={clearQuestion} onRetry={bikeStat.retry} onClarify={bikeStat.clarify} onAcceptDistrict={bikeStat.acceptDistrict} />
               : food.run ? <FoodReply key={food.run.id} run={food.run} question={question} onNewQuestion={clearQuestion}
                 onRetry={food.retry} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
-              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : 'Suggested locations'}>
+              : streetTrees.run ? <StreetTreeReply key={streetTrees.run.id} question={streetTrees.run.question} editedQuestion={question}
+                outcome={streetTrees.run.outcome} onNewQuestion={clearQuestion}
+                onRetry={() => { if (streetTrees.run) streetTrees.search(streetTrees.run.question, streetTrees.run.context); }}
+                onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
+              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}

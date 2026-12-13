@@ -10,14 +10,15 @@ import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { parseCitationLookup } from '../search/citations';
+import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape';
+export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -65,6 +66,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
   foodscape: 'foodscape.nearby',
+  'street-trees': 'street_trees.nearby',
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
@@ -105,6 +107,9 @@ const bikeExample: QuestionExample = { id: 'bikestat', label: bikeQuestion, ques
 const foodQuestion = 'Which food pantries near 360 Adams St, Brooklyn, serve on Saturdays?';
 const foodExample: QuestionExample = { id: 'foodscape', label: foodQuestion, question: foodQuestion,
   invocation: mapInvocation('foodscape', foodQuestion) };
+const treeQuestion = 'What street trees are near 360 Adams St, Brooklyn?';
+const treeExample: QuestionExample = { id: 'street-trees', label: treeQuestion, question: treeQuestion,
+  invocation: mapInvocation('street-trees', treeQuestion) };
 
 const everyday = [
   'Q14',
@@ -114,6 +119,7 @@ const everyday = [
   heatExample,
   bikeExample,
   foodExample,
+  treeExample,
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -229,6 +235,18 @@ export const capabilities = {
     alternatePhrasings: ['Find a community kitchen in Queens CD 9', 'Where can I get free groceries near the same address?'],
     execute: (question, executors, location) => executors.map('foodscape', question, location),
   },
+  'street_trees.nearby': {
+    id: 'street_trees.nearby', area: 'street-trees', label: 'Street trees near you', readiness: 'available',
+    coverage: 'NYC Parks street-tree records within 500 feet of an address in any of the five boroughs.',
+    currency: { label: 'Street tree snapshot provenance', url: '/street-trees/PROVENANCE.json' },
+    sources: [{ label: 'NYC Parks Tree Points', url: 'https://data.cityofnewyork.us/d/hn5i-inap' },
+      { label: 'NYC Parks Planting Spaces', url: 'https://data.cityofnewyork.us/d/82zj-84is' }],
+    requiredFacts: [{ fact: 'NYC street address', prompt: streetTreePrompt }],
+    resultKinds: ['trees', 'clarify', 'unsupported', 'error'],
+    templates: [treeExample],
+    alternatePhrasings: ['How many trees are around 360 Adams St, Brooklyn?', 'Map the street trees near the same address.'],
+    execute: (question, executors, location) => executors.map('street-trees', question, location),
+  },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
     coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
@@ -305,6 +323,9 @@ export function resolveCapability(input: string, options: {
       : { kind: 'missing', invocation, prompt: heatPrompt };
   }
   if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) return selectHeat();
+  if (isStreetTreeQuestion(question) || (area === 'street-trees' && addressOnly)) {
+    return { kind: 'ready', invocation: mapInvocation('street-trees', question, location) };
+  }
   if (foodMode && (addressOnly || isFoodDistrictShorthand(question))) {
     return { kind: 'ready', invocation: mapInvocation('foodscape', question, location) };
   }
@@ -335,6 +356,9 @@ export function resolveCapability(input: string, options: {
   }
   if (foodMode) {
     return { kind: 'ready', invocation: mapInvocation('foodscape', question, location) };
+  }
+  if (area === 'street-trees' && isStreetTreeQuestion(question, true)) {
+    return { kind: 'ready', invocation: mapInvocation('street-trees', question, location) };
   }
   return { kind: 'ready', invocation: lawInvocation('law.search', question) };
 }

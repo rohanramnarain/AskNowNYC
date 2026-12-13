@@ -132,6 +132,21 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-foodscape-browser.mjs
 ```
 
+## Street trees
+
+Choose **Street trees** or ask **“What street trees are near 360 Adams St, Brooklyn?”** The on-device lookup covers 500 feet around a NYC address in any borough. The example returns 78 confirmed street trees and seven newer plantings. The newer tree file records those seven as planted on December 4. The older planting-space file still lists their sites as empty. The reply displays a street map, a list of records, and both update dates. A zero means the snapshot has no matching records within the search radius.
+
+The 7.6 MB compressed file contains 684,720 confirmed records and 1,873 newer plantings, with shoreline geography and named NYC Centerline streets. The browser fetches the same citywide file for every lookup. A local worker reads only the nearby tree cells and returns the relevant street lines for the map. A warmed lookup works offline while the page is open. [Snapshot provenance](public/street-trees/PROVENANCE.json) · [District 33 Stewardship Map](https://www.beta.nyc/featured-tools/district-33-street-tree-stewardship/)
+
+Rebuild with Python 3 and `shapely==2.1.2`. The command uses cached files under `.cache` and checks every SHA-256 in the [input lock](scripts/street-trees-inputs.json). Use `--download` to restore missing inputs while their pinned bytes are still available from NYC Open Data. If a live source has changed, restore the pinned copy from the audit cache.
+
+```sh
+npm run ingest:street-trees
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  node scripts/check-street-trees-browser.mjs
+```
+
 ## Status on December 1, 2026
 
 The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.
