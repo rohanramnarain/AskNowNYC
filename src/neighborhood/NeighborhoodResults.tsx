@@ -1,7 +1,11 @@
 import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Store, Utensils } from 'lucide-react';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
+import { LocalResultsMap } from '../boundaries/LocalResultsMap';
+import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
+import type { BoundarySnapshot } from '../boundaries/types';
+import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import type { SharedQuestion } from '../shared-question';
 import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
@@ -36,6 +40,48 @@ function formatDistance(meters: number) {
 function safeSourceUrl(url: string) {
   try { return new URL(url).protocol === 'https:' ? url : undefined; }
   catch { return undefined; }
+}
+
+type MappedActivity = FoundActivity & { point: NonNullable<FoundActivity['point']>; distanceMeters: number };
+
+function isMappedActivity(record: FoundActivity): record is MappedActivity {
+  return record.category !== 'events' && !!record.point && record.distanceMeters !== undefined;
+}
+
+function CityLicenseMap({ center: [latitude, longitude], radius, records, address }: {
+  center: MappedActivity['point']; radius: number; records: MappedActivity[]; address: string;
+}) {
+  const interaction = useMapPreview<string>();
+  const [boundaries, setBoundaries] = useState<BoundarySnapshot | null>();
+  const [mapAttempt, setMapAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void loadLocalMapBoundaries().then(data => {
+      if (active) setBoundaries(data);
+    }, () => {
+      if (active) setBoundaries(null);
+    });
+    return () => { active = false; };
+  }, [mapAttempt]);
+
+  if (boundaries === null) return <p>Map data couldn’t load. <button className="text-button" type="button" onClick={() => {
+    setBoundaries(undefined);
+    setMapAttempt(attempt => attempt + 1);
+  }}>Retry map</button></p>;
+  if (!boundaries) return <PendingLine text="Loading the local map…" />;
+
+  // Neighborhood records use latitude first. The shared map uses longitude first.
+  return <LocalResultsMap boundaries={boundaries} center={[longitude, latitude]} radius={radius / 1609.344} showRadius
+    label={`City license map near ${address}`}
+    descriptionText="Select a pin for the license details and public record. The dashed circle is the search radius."
+    markerCountLabel={`${records.length} mapped ${records.length === 1 ? 'record' : 'records'}`}
+    markers={records.map(record => {
+      const [lat, lon] = record.point;
+      const source = safeSourceUrl(record.sourceUrl);
+      return { id: record.id, name: record.name, point: [lon, lat],
+        summary: <p>{[categories[record.category].label, record.status, record.address].filter(Boolean).join(' · ')}</p>,
+        sources: source ? [{ label: record.sourceLabel, url: source }] : [] };
+    })} interaction={interaction} />;
 }
 
 function ActivityCard({ record }: { record: FoundActivity }) {
@@ -90,8 +136,7 @@ function ActivityResults({ result, question, initialView, onSelect, onDistrictMa
   const usesSlam = !!result.district && result.categories.some(category => !city?.sources.some(source => source.category === category));
   const cityScope = city?.sources.map(source => source.category === 'business' ? 'DCWP business licenses' : 'DOT outdoor dining').join(' and ');
   const showsDistrictEvents = result.kind === 'address' && records.some(record => record.category === 'events');
-  const showsMap = result.kind === 'address' && result.district
-    && records.some(record => record.point && record.distanceMeters !== undefined);
+  const mappedRecords = result.kind === 'address' ? records.filter(isMappedActivity) : [];
   const radius = result.radiusMeters !== undefined && filter !== 'events' && result.categories.some(category => category !== 'events')
     ? formatDistance(result.radiusMeters) : undefined;
   const districtUrl = result.district && safeSourceUrl(result.district.url);
@@ -143,13 +188,14 @@ function ActivityResults({ result, question, initialView, onSelect, onDistrictMa
       <p className="neighborhood-count" role="status">
         {records.length === total ? total : `${records.length} of ${total}`} {recordLabel}
       </p>
-      {showsMap && result.center && result.radiusMeters !== undefined && <NeighborhoodStreetMap
-        key={filter} center={result.center} radius={result.radiusMeters} records={records} address={result.title}
-        onOpenRecord={id => {
-          const record = document.getElementById(recordElementId(id));
-          record?.focus({ preventScroll: true });
-          record?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        }} />}
+      {mappedRecords.length > 0 && result.center && result.radiusMeters !== undefined && (result.district
+        ? <NeighborhoodStreetMap key={filter} center={result.center} radius={result.radiusMeters} records={mappedRecords} address={result.title}
+          onOpenRecord={id => {
+            const record = document.getElementById(recordElementId(id));
+            record?.focus({ preventScroll: true });
+            record?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          }} />
+        : <CityLicenseMap key={filter} center={result.center} radius={result.radiusMeters} records={mappedRecords} address={result.title} />)}
       <ul className="neighborhood-records" role="list">{records.map(record => <ActivityCard key={record.id} record={record} />)}</ul>
       {city && filter === 'all' && city.sources.some(source => source.category === 'dining') && result.counts?.dining === 0
         && <p className="neighborhood-scope">No DOT outdoor dining licenses appear in this radius.</p>}

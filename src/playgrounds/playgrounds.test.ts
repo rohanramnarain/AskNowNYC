@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { MapLocation } from '../addresses/types';
-import { filterPlaygrounds, lookupPlaygrounds, playgroundSourceUrl } from './data';
+import { filterPlaygrounds, lookupPlaygrounds, playgroundSiteSources, playgroundSourceUrl } from './data';
 import { parsePlaygroundQuestion } from './query';
 
 const artifacts = new URL('../../public/playgrounds/', import.meta.url);
@@ -41,6 +41,15 @@ describe('citywide Parks playground snapshot', () => {
       .map(detail => `https://www.nycgovparks.org/facilities/playgrounds/${detail}`));
     expect(result.nearby[0].site).toMatchObject({ id: 'B061', play: 'accessible', restroom: 'limited' });
     expect(matches.every(({ site }) => site.play === 'accessible' && site.restroom === 'accessible')).toBe(true);
+  });
+
+  it('links each Parks site ID to its own NYC Open Data record', () => {
+    const site = snapshot.sites.find(item => item.id === 'M071-02')!;
+    const links = playgroundSiteSources(site);
+    expect(links.filter(link => link.label.startsWith('NYC Parks'))).toHaveLength(2);
+    const fallback = links.filter(link => link.label.startsWith('NYC Open Data')).map(link => new URL(link.url));
+    expect(fallback.map(link => link.origin + link.pathname)).toEqual(Array(2).fill('https://data.cityofnewyork.us/resource/buk3-3qpr.json'));
+    expect(fallback.map(link => link.searchParams.get('prop_id'))).toEqual(['M071-02', 'M353-01']);
   });
 
   it('keeps unknown, limited, and yes distinct and combines inclusive play with other filters', () => {

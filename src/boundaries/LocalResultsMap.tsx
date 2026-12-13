@@ -51,9 +51,10 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, showRadius, overlays }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
+  markerCountLabel?: string;
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
 }) {
   const title = useId();
@@ -165,7 +166,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
       </>}
     </section>
     <figcaption>
-      {markers.length > 0 && <span>{markers.length} listed {markers.length === 1 ? 'site' : 'sites'}</span>}
+      {markers.length > 0 && <span>{markerCountLabel ?? `${markers.length} listed ${markers.length === 1 ? 'site' : 'sites'}`}</span>}
       {pin && <span><MapPin size={15} aria-hidden="true" />Searched address</span>}
       {streets?.length === 0 && <span>Street backdrop unavailable</span>}
     </figcaption>

@@ -7,7 +7,7 @@ import type { BoundarySnapshot } from '../boundaries/types';
 import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import type { SharedQuestion } from '../shared-question';
-import { filterPlaygrounds, parksPlaygroundDirectory, playgroundRadii, playgroundSources, playgroundSourceUrl,
+import { filterPlaygrounds, parksOpenDataDirectory, parksPlaygroundDirectory, playgroundRadii, playgroundSiteSources, playgroundSources,
   type PlaygroundResult, type PlaygroundSite } from './data';
 import { playgroundFilterIds, playgroundFilters, type PlaygroundFilter } from './query';
 import './playgrounds.css';
@@ -95,7 +95,7 @@ function Results({ result, question, initialView, onNewQuestion }: {
       markers={shown.map(({ site, distance }) => ({
         ...site,
         summary: <><p>{distanceLabel(distance)} away</p><PlaygroundAccess site={site} /></>,
-        sources: site.sources.map(source => ({ label: `NYC Parks details · ${source.id}`, url: playgroundSourceUrl(source.detail) })),
+        sources: playgroundSiteSources(site),
       }))} interaction={map} />
       : boundaries === null ? <p>Map data couldn’t load. <button className="text-button" type="button" onClick={() => {
         setBoundaries(undefined); setMapAttempt(attempt => attempt + 1);
@@ -109,16 +109,16 @@ function Results({ result, question, initialView, onNewQuestion }: {
         </button>
         <p>{[site.location, site.borough, distanceLabel(distance)].filter(Boolean).join(' · ')}</p>
         <PlaygroundAccess site={site} />
-        <div className="playground-links">{site.sources.map(source =>
-          <a key={source.id} href={playgroundSourceUrl(source.detail)} target="_blank" rel="noreferrer">
-            NYC Parks details · {source.id}<ArrowUpRight size={13} aria-hidden="true" />
+        <div className="playground-links">{playgroundSiteSources(site).map(source =>
+          <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
+            {source.label}<ArrowUpRight size={13} aria-hidden="true" />
           </a>)}</div>
       </li>)}</ol>
       {shown.length < matches.length && <button className="text-button" type="button"
         onClick={() => setLimit(count => count + initialLimit)}>Show more playgrounds</button>}
     </section>}
     <div className="playground-sources">
-      <p>NYC Parks snapshot <time dateTime={result.checkedDate}>{checked}</time>. Check the Parks page for site details and current conditions.</p>
+      <p>NYC Parks snapshot <time dateTime={result.checkedDate}>{checked}</time>. NYC Open Data provides a second source for site records. Check NYC Parks for current conditions and accessibility details.</p>
       <div className="playground-links">{playgroundSources.map(source =>
         <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
     </div>
@@ -160,7 +160,8 @@ export function PlaygroundReply({ question, editedQuestion, outcome, initialView
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
         : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
-      <p><a href={parksPlaygroundDirectory} target="_blank" rel="noreferrer">Open the NYC Parks playground directory</a></p>
+      <p><a href={parksPlaygroundDirectory} target="_blank" rel="noreferrer">Open the NYC Parks playground directory</a>
+        {' · '}<a href={parksOpenDataDirectory} target="_blank" rel="noreferrer">NYC Open Data · Parks sites</a></p>
     </div>}
     {outcome.kind !== 'loading' && outcome.kind !== 'playgrounds' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;

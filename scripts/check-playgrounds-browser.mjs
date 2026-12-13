@@ -9,6 +9,7 @@ const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href :
 const local = 'http://127.0.0.1:4196';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
 const parks = 'https://www.nycgovparks.org/facilities/playgrounds';
+const parksOpenData = 'https://data.cityofnewyork.us/resource/buk3-3qpr.json';
 const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[\w.-]+\.json\.gz)$|playgrounds\/(?:PROVENANCE\.json|sites-[a-f0-9]{16}\.json)$)/;
 
 // Expected IDs and ordering come from the raw Parks feed and directory with a WGS84 distance check.
@@ -61,9 +62,6 @@ async function check(browser, width) {
       const approvedSource = sourceTarget && request.isNavigationRequest() && url.href === sourceTarget;
       const staticAsset = url.origin === origin && !url.search && assetPath.test(url.pathname);
       if (request.method() !== 'GET' || (!approvedSource && !staticAsset)) return route.abort();
-      if (approvedSource && origin === local && url.origin !== origin) {
-        return route.fulfill({ contentType: 'text/html', body: '<title>Audited NYC Parks source</title>' });
-      }
       return route.continue();
     });
     const page = await context.newPage();
@@ -143,7 +141,15 @@ async function check(browser, width) {
 
     async function verifySites(ids) {
       const links = list.getByRole('link');
-      assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), ids.map(id => `${parks}/${id}`));
+      const primary = list.getByRole('link', { name: /^NYC Parks details/ });
+      assert.deepEqual(await primary.evaluateAll(items => items.map(item => item.href)), ids.map(id => `${parks}/${id}`));
+      const fallback = await list.getByRole('link', { name: /^NYC Open Data/ }).evaluateAll(items => items.map(item => item.href));
+      const propertyIds = (await primary.allTextContents()).map(label => label.split(' · ')[1]);
+      assert.deepEqual(fallback.map(href => {
+        const url = new URL(href);
+        assert.equal(url.origin + url.pathname, parksOpenData);
+        return url.searchParams.get('prop_id');
+      }), propertyIds);
       assert.ok(await links.evaluateAll(items => items.every(item => item.rel === 'noreferrer' && item.target === '_blank')));
       const markerTitles = await figure.locator('.local-marker').evaluateAll(markers => markers.map(marker => marker.getAttribute('aria-label')));
       assert.equal(markerTitles.length, await list.getByRole('listitem').count());
@@ -153,13 +159,13 @@ async function check(browser, width) {
       }
     }
 
-    async function openSource(id, title) {
-      const url = id === 'provenance' ? `${origin}/playgrounds/PROVENANCE.json` : `${parks}/${id}`;
+    async function openSource(link, { propertyId, title } = {}) {
+      const url = new URL(await link.getAttribute('href'), origin).href;
       sourceTarget = url;
       const [popup, initial] = await Promise.all([
         context.waitForEvent('page'),
         context.waitForEvent('request', { predicate: request => request.isNavigationRequest() && request.url() === url }),
-        (id === 'provenance' ? reply.locator('a[href="/playgrounds/PROVENANCE.json"]') : list.locator(`a[href="${url}"]`))[activation](),
+        link[activation](),
       ]);
       try {
         assert.equal(await initial.headerValue('referer'), null);
@@ -170,9 +176,11 @@ async function check(browser, width) {
         const response = await initial.response();
         assert.equal(response?.status(), 200, `Source ${url}`);
         assert.equal(await popup.evaluate(() => document.referrer), '');
-        if (id === 'provenance') assert.equal((await response.json()).version, '6eb0903a04e7c823');
-        else if (origin !== local && title) assert.match(await popup.title(), new RegExp(escapeRegExp(title), 'i'));
-        sources.set(id, response.status());
+        const data = await response.json();
+        if (propertyId) {
+          assert.ok(data.some(site => site.prop_id === propertyId && (!title || site.site_name === title)), JSON.stringify(data));
+        } else assert.equal(data.version, '6eb0903a04e7c823');
+        sources.set(propertyId ?? 'provenance', response.status());
       } finally {
         await popup.close();
         sourceTarget = undefined;
@@ -196,12 +204,15 @@ async function check(browser, width) {
       else await first.press('Space');
       assert.equal(await first.getAttribute('aria-pressed'), 'true');
       assert.equal(await figure.locator('.local-marker[data-selected="true"]').getAttribute('aria-label'), `1. ${sample.closest}`);
-      await openSource(sample.ids[0], sample.closest);
+      const openDataLink = figure.locator('.local-map-details').getByRole('link', { name: /^NYC Open Data/ }).first();
+      const propertyId = (await openDataLink.textContent()).split(' · ')[1];
+      await openSource(openDataLink, { propertyId, title: sample.area === 'Brooklyn' ? 'Van Voorhees Playground' : undefined });
 
       if (sample.area === 'Brooklyn') {
         assert.match(await count.innerText(), /0\.60 mi/);
-        for (const id of sample.ids.slice(1)) await openSource(id);
-        await openSource('provenance');
+        const commodoreBarry = list.getByRole('link', { name: 'NYC Open Data · B021-01' });
+        await openSource(commodoreBarry, { propertyId: 'B021-01' });
+        await openSource(reply.getByRole('link', { name: 'Snapshot provenance' }));
         await restroom[activation]();
         await expectMatches(16, 'McLaughlin Park Playground');
         assert.equal(await figure.getByRole('button', { name: 'Close map details' }).count(), 0);
@@ -241,7 +252,7 @@ async function check(browser, width) {
     const littleEngine = list.getByRole('listitem').filter({ hasText: 'Little Engine Playground' });
     assert.equal(await littleEngine.count(), 1);
     await littleEngine.getByText('Availability or access unknown', { exact: true }).waitFor();
-    assert.deepEqual(await littleEngine.getByRole('link').evaluateAll(items => items.map(item => item.href)), [356, 490].map(id => `${parks}/${id}`));
+    assert.deepEqual(await littleEngine.getByRole('link', { name: /^NYC Parks details/ }).evaluateAll(items => items.map(item => item.href)), [356, 490].map(id => `${parks}/${id}`));
     await reset();
 
     await submit(widen);
@@ -301,7 +312,6 @@ try {
       server.once('exit', code => { clearTimeout(timer); fail(new Error(`Preview exited ${code}`)); });
     });
   }
-  // NYC Parks returns 403 to headless Chrome from this environment.
   browser = await chromium.launch({ executablePath: process.env.ASKNOWNYC_CHROME || undefined,
     headless: origin === local, args: ['--disable-background-networking'] });
   console.log(`Chromium ${browser.version()}`);

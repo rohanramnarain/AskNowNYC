@@ -6,8 +6,10 @@ import type { PlaygroundFilter } from './query';
 const base = import.meta.env.BASE_URL;
 export const playgroundProvenanceUrl = `${base}playgrounds/PROVENANCE.json`;
 export const parksPlaygroundDirectory = 'https://www.nycgovparks.org/facilities/playgrounds';
+export const parksOpenDataDirectory = 'https://data.cityofnewyork.us/d/buk3-3qpr';
 export const playgroundSources = [
   { label: 'NYC Parks playground directory', url: parksPlaygroundDirectory },
+  { label: 'NYC Open Data · Parks sites', url: parksOpenDataDirectory },
   { label: 'Snapshot provenance', url: playgroundProvenanceUrl },
 ];
 export type PlaygroundSite = {
@@ -31,6 +33,18 @@ export type PlaygroundResult = PlaygroundRequest & {
 };
 export const playgroundRadii = [1, 2] as const;
 export const playgroundSourceUrl = (detail: number) => `${parksPlaygroundDirectory}/${detail}`;
+
+export function playgroundSiteSources(site: PlaygroundSite) {
+  return site.sources.flatMap(({ id, detail }) => {
+    const openData = new URL('https://data.cityofnewyork.us/resource/buk3-3qpr.json');
+    openData.searchParams.set('prop_id', id);
+    openData.searchParams.set('$select', 'prop_id,site_name,site_location,publicrestroom');
+    return [
+      { label: `NYC Parks details · ${id}`, url: playgroundSourceUrl(detail) },
+      { label: `NYC Open Data · ${id}`, url: openData.href },
+    ];
+  });
+}
 
 async function readJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { redirect: 'error' });
