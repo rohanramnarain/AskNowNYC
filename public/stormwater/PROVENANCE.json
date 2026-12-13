@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "version": "54f2435e9858d004",
+  "file": "flood-54f2435e9858d004.json.gz",
+  "sha256": "54f2435e9858d004a43318dddb31f644006308a2941d234a77d6de156a00f9b1",
+  "bytes": 6590838,
+  "counts": {
+    "lookup": 24998,
+    "display": 24998
+  },
+  "scenario": {
+    "rainfallInchesPerHour": 2.13,
+    "seaLevels": "Current",
+    "depthBands": {
+      "1": "4 inches to under 1 foot",
+      "2": "1 foot or more"
+    }
+  },
+  "source": {
+    "publisher": "NYC Department of Environmental Protection",
+    "attribution": "Arcadis",
+    "dataset": "https://data.cityofnewyork.us/d/9i7c-xyvv",
+    "download": "https://nyc3.digitaloceanspaces.com/ceqr-data-hub/latest/dep_stormwater_moderate_current.shp.zip",
+    "sha256": "fe3c633f1a9886681a92b2dc9eb527bff5b7c8166eb14f6262611ef5c723a771",
+    "cityPlanningVersion": "2025-04-22",
+    "cityPlanningCatalog": "https://nycplanning.github.io/ceqr-data-hub/pages/datasets.html",
+    "cityCatalogUpdatedAt": "2024-10-17",
+    "cityMap": "https://experience.arcgis.com/experience/6f5482ced986448a8ba86a0e9bb8ad88/",
+    "attributionSource": "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/Moderate_Current_Sea_Levels/FeatureServer/0"
+  },
+  "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "limitations": "Informational model of rainfall ponding. It excludes actual conditions, coastal flooding, property-specific factors, exact depths, and areas outside the published model. The source export contains the two depth bands and omits the viewer\u2019s analysis mask.",
+  "transformations": "Reprojected EPSG:2263 to EPSG:4326. Full unsimplified lookup rings use 9 decimal places. Display rings use topology-preserving simplification at 3 US survey feet in the source projection and 7 decimal places. Rings too small to round are retained at full precision."
+}

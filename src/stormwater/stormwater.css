@@ -1,0 +1,28 @@
+.stormwater-answer { background: #eaf3f6; }
+.stormwater-answer p { margin-block: .3rem; }
+.stormwater-headline {
+  color: #13445c;
+  font-size: clamp(1.25rem, 4vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.stormwater-band-1 { --stormwater-fill: #91cbea; --stormwater-stroke: #327ca2; }
+.stormwater-band-2 { --stormwater-fill: #216eab; --stormwater-stroke: #124a78; }
+.stormwater-reply svg > :is(.stormwater-band-1, .stormwater-band-2) {
+  fill: var(--stormwater-fill);
+  stroke: var(--stormwater-stroke);
+  stroke-width: .55;
+  pointer-events: none;
+}
+.stormwater-legend, .stormwater-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.stormwater-legend { list-style: none; padding: 0; margin: .55rem 0 .9rem; }
+.stormwater-legend li, .stormwater-links a { display: inline-flex; align-items: center; gap: .35rem; }
+.stormwater-legend li, .stormwater-sources { color: #34574a; font-size: .88rem; }
+.stormwater-swatch {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--stormwater-stroke);
+  border-radius: .2rem;
+  background: var(--stormwater-fill);
+}
+.stormwater-links a { min-height: 2.75rem; }

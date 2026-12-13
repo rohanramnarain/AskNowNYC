@@ -7,6 +7,7 @@ describe('local question suggestions', () => {
     ['laws', 'landlord heat', /landlord.*winter/i],
     ['neighborhood', 'dining', /outdoor dining licenses/i],
     ['building-records', 'hpd', /(?:HPD|open housing) violations/i],
+    ['stormwater', 'stormwater', /stormwater map/i],
     ['after-hours', 'construction variance', /after-hours/i],
     ['boundaries', 'police prec', /police precinct/i],
     ['urban-heat', 'hottest historical', /how hot/i],

@@ -47,6 +47,26 @@ npm run ingest:building-records
 
 Refresh queries public sources at build time and captures HPD’s update timestamps and aggregate counts. The second command rebuilds from the checksum-verified capture under `.cache/building-records`. The public export includes building identifiers, addresses, and class counts.
 
+### Stormwater flooding
+
+Choose **Around your block** → **Stormwater flooding** or ask “Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn?” The reply maps the City’s two modeled depth bands for 2.13 inches of rainfall per hour at current sea levels. The City omitted some areas from the analysis. A point outside the published depth polygons returns “No published depth band at this pin in this scenario.”
+
+The browser downloads one citywide snapshot on first use. A worker looks up the pin against unsimplified polygons and passes nearby display polygons to the inline map. Questions and addresses stay in the browser. Shared links leave out the exact location by default. [NYC DEP data](https://data.cityofnewyork.us/d/9i7c-xyvv) · [Provenance and attribution](public/stormwater/PROVENANCE.json)
+
+Run the importer with Python and GeoPandas installed. The refresh command downloads the pinned, audited City Planning shapefile. The second command rebuilds the snapshot from that local copy.
+
+```sh
+npm run ingest:stormwater -- --refresh
+npm run ingest:stormwater
+```
+
+Run the browser check against the production build with Playwright installed. It checks both depth bands, a pin outside the bands, the City link, offline replays, and address-sharing consent on desktop and mobile.
+
+```sh
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-stormwater-browser.mjs
+```
+
 ## District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.

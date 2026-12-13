@@ -51,9 +51,10 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, showRadius }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, showRadius, overlays }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
+  overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
 }) {
   const title = useId();
   const description = useId();
@@ -86,6 +87,8 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
     return () => { active = false; };
   }, [layout]);
   const streetPath = useMemo(() => layout && streets ? packedLinework(streets, layout.project) : undefined, [layout, streets]);
+  const overlayPaths = useMemo(() => layout && overlays?.flatMap(shape => shape.polygons.length
+    ? [{ className: shape.className, path: layout.path(shape) }] : []), [layout, overlays]);
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element) return;
@@ -122,6 +125,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
         <desc id={description}>{descriptionText}</desc>
         <path className="local-map-land" d={layout.landPath} />
         {layout.regionPath && <path className="local-map-region" d={layout.regionPath} />}
+        {overlayPaths?.map(({ className, path }) => <path key={className} className={className} d={path} />)}
         {streetPath && <path className="local-map-streets" d={streetPath} />}
         {showRadius && pin && rim && <circle className="local-map-radius" cx={pin[0]} cy={pin[1]} r={pin[1] - rim[1]} />}
         {positions.flatMap(({ marker, leader }) => leader ? <path className="local-map-leader" key={marker.id} d={leader} /> : [])}

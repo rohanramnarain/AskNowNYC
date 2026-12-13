@@ -37,6 +37,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>After-hours construction</h3>
       <p>Choose After-hours construction under Around your block to look up issued DOB NOW permit windows by address and date. The browser searches a dated citywide snapshot. Check DOB for current status. <a href="https://www.nyc.gov/assets/buildings/html/active-after-hour-variance.html" target="_blank" rel="noreferrer">DOB live variance map</a> · <a href={`${base}after-hours/PROVENANCE.json`} target="_blank" rel="noreferrer">Permit snapshot coverage</a></p>
 
+      <h3>Stormwater flooding</h3>
+      <p>Check the City’s modeled stormwater depth bands around a street address in any borough. The browser downloads one citywide snapshot and performs the lookup locally. The map describes a rainfall scenario, and some areas were excluded from the model. <a href={`${base}stormwater/PROVENANCE.json`} target="_blank" rel="noreferrer">Stormwater snapshot coverage</a></p>
+
       <h3>Building records</h3>
       <p>Check open housing records for one building using dated NYC HPD data. Address matching and counts run in your browser. Open HPD Online to check for updates. <a href={`${base}building-records/PROVENANCE.json`} target="_blank" rel="noreferrer">HPD snapshot coverage</a> · <a href="https://www.beta.nyc/featured-tools/tenants-map/" target="_blank" rel="noreferrer">BetaNYC Tenants Map</a></p>
 
