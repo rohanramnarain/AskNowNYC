@@ -1,0 +1,15 @@
+.step-free-answer p { margin-block: .3rem; }
+.step-free-headline { color: #123b2e; font-size: clamp(1.25rem, 4vw, 1.85rem); font-weight: 800; line-height: 1.2; }
+
+.step-free-source-links, .step-free-actions { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+.step-free-answer a, .step-free-source-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
+
+.step-free-list { margin-block: .8rem; }
+.step-free-list h3 { font-weight: 800; }
+.step-free-list ol, .step-free-services { margin: 0; padding: 0; list-style: none; }
+.step-free-list ol > li { padding: .5rem; border-bottom: 1px solid #d4dfcf; }
+.step-free-list p, .step-free-services { margin: .16rem 0; color: #34574a; font-size: .88rem; }
+
+.step-free-station { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: #123b2e; font-weight: 750; text-align: left; }
+.step-free-station span { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: white; background: #215747; }
+.step-free-station[aria-pressed="true"] span { color: #123b2e; background: #dcf978; }

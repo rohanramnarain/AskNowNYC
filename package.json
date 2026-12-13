@@ -25,6 +25,7 @@
     "ingest:building-records": "python3 scripts/ingest-building-records.py",
     "ingest:stormwater": "python3 scripts/ingest-stormwater.py",
     "ingest:linknyc": "python3 scripts/ingest-linknyc.py",
+    "ingest:step-free": "python3 scripts/ingest-step-free.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
     "evaluate:tenant-rights": "vite-node scripts/evaluate-tenant-rights.ts --assert",

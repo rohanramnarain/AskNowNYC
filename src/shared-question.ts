@@ -7,6 +7,7 @@ import { buildingQuestionDraft, validHpdBuildingId } from './building-records/qu
 import { wifiDraft } from './free-wifi/query';
 import { communityDistrictLabel } from './locations/community-districts';
 import { activityCategories, type ActivityCategory } from './neighborhood/types';
+import { stationsDraft } from './step-free/query';
 import { stormwaterDraft } from './stormwater/query';
 import { playgroundFilterIds, type PlaygroundFilter } from './playgrounds/query';
 
@@ -25,7 +26,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number }
   | { area: 'stormwater' }
-  | { area: 'free-wifi' }
+  | { area: 'free-wifi' | 'step-free' }
   | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
@@ -69,7 +70,7 @@ function valid(value: unknown): value is SharedQuestion {
       && (value.asOf === undefined || finiteWithin(value.asOf, 0, 4_102_444_800_000));
     case 'after-hours': return typeof value.date === 'string' && isPermitDate(value.date)
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));
-    case 'stormwater': case 'free-wifi': return value.edit === true ? value.place === undefined : location(value.place);
+    case 'stormwater': case 'free-wifi': case 'step-free': return value.edit === true ? value.place === undefined : location(value.place);
     case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
       : location(value.place) && validHpdBuildingId(value.buildingId);
     case 'street-trees': case 'urban-heat': return true;
@@ -119,13 +120,14 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     neighborhood: 'What is licensed near [NYC address]?', boundaries: 'Which districts cover [NYC address]?',
     stormwater: stormwaterDraft,
     'free-wifi': wifiDraft,
+    'step-free': stationsDraft,
     'building-records': buildingQuestionDraft,
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
     'urban-heat': 'How hot does it get near [NYC address]?', bikestat: 'Find reported bike summonses',
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',
   }[replay.area];
   if (replay.area === 'laws') return { area: 'laws', question, edit: true };
-  if (replay.area === 'building-records' || replay.area === 'stormwater' || replay.area === 'free-wifi') return { area: replay.area, question, edit: true };
+  if (replay.area === 'building-records' || replay.area === 'stormwater' || replay.area === 'free-wifi' || replay.area === 'step-free') return { area: replay.area, question, edit: true };
   if (replay.area === 'neighborhood') return { ...replay, question, place: undefined, district: undefined, edit: true };
   return { ...replay, question, place: undefined, edit: true };
 }

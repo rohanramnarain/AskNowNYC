@@ -2,6 +2,7 @@ import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft } from '../building-records/query';
 import { isFreeWifiQuestion, wifiDraft } from '../free-wifi/query';
+import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { capabilities, type CapabilityId } from './registry';
 
@@ -45,6 +46,11 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'free-wifi': [
     { question: wifiDraft, keywords: 'wireless public internet hotspot LinkNYC' },
     { question: `Show LinkNYC kiosks near ${addressSlot}.`, keywords: 'wifi free wi-fi connect internet' },
+  ],
+  'step-free': [
+    { question: stationsDraft, keywords: 'wheelchair accessible subway train stations ADA elevator no stairs' },
+    { question: `Where can I catch a Manhattan-bound 4 train without stairs near ${addressSlot}?`, keywords: 'subway 4 5 borough hall northbound' },
+    { question: `Find a step-free Staten Island Railway station near ${addressSlot}.`, keywords: 'SIR accessible train st george ferry' },
   ],
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
@@ -128,7 +134,8 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
-    : (area === 'laws' || area === 'neighborhood') && isFreeWifiQuestion(query, true) ? 'free-wifi' : area;
+    : (area === 'laws' || area === 'neighborhood') && isFreeWifiQuestion(query, true) ? 'free-wifi'
+    : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free' : area;
 
   return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
     if (suggestion.area !== category || normalized === query) return [];

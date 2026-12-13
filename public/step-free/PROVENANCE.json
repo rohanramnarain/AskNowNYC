@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "196d437f370b9592",
+  "file": "stations-196d437f370b9592.json.gz",
+  "sha256": "196d437f370b95927675592a9fe064279dbef8e786c5df73904f469ce716c673",
+  "bytes": 14506,
+  "decodedBytes": 118297,
+  "count": 496,
+  "boroughCounts": {
+    "M": 153,
+    "Bx": 70,
+    "Bk": 169,
+    "Q": 83,
+    "SI": 21
+  },
+  "capturedOn": "2026-12-13",
+  "sourceUpdatedAt": "2026-12-13T05:23:48+00:00",
+  "source": {
+    "publisher": "Metropolitan Transportation Authority",
+    "dataset": "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f",
+    "download": "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD",
+    "sha256": "d5094fc7b3678cb84cc686912ca30def57115a78a197dd5d69b00dccd52bd4c6",
+    "bytes": 69292
+  },
+  "terms": "https://data.ny.gov/download/77gx-ii52/application/pdf",
+  "inspiration": "https://github.com/BetaNYC/mta-mcp",
+  "stationGuide": "https://www.mta.info/accessibility/stations",
+  "elevatorStatus": "https://www.mta.info/elevator-escalator-status",
+  "transformations": "Retains each GTFS stop, station and complex IDs, borough, system, station coordinates, weekday daytime routes, accessibility codes, direction flags, labels, and published notes.",
+  "limitations": "Dated station accessibility inventory. Distances use station coordinates. Current elevator availability, service changes, accessible transfers, and walking directions are outside this dataset."
+}
