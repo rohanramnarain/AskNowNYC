@@ -5,6 +5,7 @@ import { afterHoursAddressPrompt, afterHoursDatePrompt, isAfterHoursConstruction
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
+import { buildingAddressPrompt, buildingQuestion, isBuildingRecordsQuestion } from '../building-records/query';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
@@ -16,11 +17,11 @@ import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'after-hours' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
+export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -66,6 +67,7 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   boundaries: 'geography.districts',
   neighborhood: 'neighborhood.records',
   'after-hours': 'after_hours.permits',
+  'building-records': 'building_records.hpd',
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
   foodscape: 'foodscape.nearby',
@@ -220,6 +222,18 @@ export const capabilities = {
     alternatePhrasings: ['Show after-hours variances near 360 Adams St, Brooklyn on 2026-11-28.'],
     execute: (question, executors, location) => executors.map('after-hours', question, location),
   },
+  'building_records.hpd': {
+    id: 'building_records.hpd', area: 'building-records', label: 'Building records', readiness: 'available',
+    coverage: 'Dated HPD snapshot of open housing records at active, addressable buildings in all five boroughs.',
+    currency: { label: 'HPD building snapshot', url: '/building-records/PROVENANCE.json' },
+    sources: [{ label: 'HPD violations', url: 'https://data.cityofnewyork.us/d/wvxf-dwi5' },
+      { label: 'HPD Online', url: 'https://hpdonline.nyc.gov/hpdonline/' }],
+    requiredFacts: [{ fact: 'NYC street address', prompt: buildingAddressPrompt }],
+    resultKinds: ['building', 'ambiguous', 'unmatched', 'clarify', 'unsupported', 'error'],
+    templates: [{ label: buildingQuestion, invocation: mapInvocation('building-records', buildingQuestion) }],
+    alternatePhrasings: ['Check open HPD violations at 101 Post Ave, Manhattan.'],
+    execute: (question, executors, location) => executors.map('building-records', question, location),
+  },
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
     coverage: 'Historical outdoor heat exposure scores for 195 NYC neighborhoods. Search by street address or published neighborhood name.',
@@ -335,6 +349,7 @@ export function resolveCapability(input: string, options: {
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
   if (isBikeStatQuestion(question)) return { kind: 'ready', invocation: mapInvocation('bikestat', question, options.location) };
   if (isAfterHoursConstructionQuestion(question)) return { kind: 'ready', invocation: mapInvocation('after-hours', question, options.location) };
+  if (isBuildingRecordsQuestion(question)) return { kind: 'ready', invocation: mapInvocation('building-records', question, options.location) };
   if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
@@ -352,6 +367,9 @@ export function resolveCapability(input: string, options: {
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
   if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {
     return { kind: 'ready', invocation: mapInvocation('after-hours', question, location) };
+  }
+  if (area === 'building-records' && (addressOnly || location)) {
+    return { kind: 'ready', invocation: mapInvocation('building-records', question, location) };
   }
   const foodMode = area === 'foodscape' && isFoodQuestion(question, true);
   function selectHeat(): CapabilitySelection {
@@ -389,6 +407,9 @@ export function resolveCapability(input: string, options: {
       return { kind: 'missing', invocation, prompt: capabilities[invocation.id].requiredFacts[0].prompt };
     }
     return { kind: 'ready', invocation };
+  }
+  if (area === 'building-records' && /^(?:open|hpd|building(?: records?)?|housing|violations?)\b/i.test(question)) {
+    return { kind: 'ready', invocation: mapInvocation('building-records', question, location) };
   }
   if (area === 'urban-heat' && !isIndoorOrLegalHeatQuestion(question)) return selectHeat();
   if (bikeMode) {

@@ -6,6 +6,7 @@ describe('local question suggestions', () => {
   const examples: readonly [area: SuggestionArea, input: string, expected: RegExp][] = [
     ['laws', 'landlord heat', /landlord.*winter/i],
     ['neighborhood', 'dining', /outdoor dining licenses/i],
+    ['building-records', 'hpd', /(?:HPD|open housing) violations/i],
     ['after-hours', 'construction variance', /after-hours/i],
     ['boundaries', 'police prec', /police precinct/i],
     ['urban-heat', 'hottest historical', /how hot/i],

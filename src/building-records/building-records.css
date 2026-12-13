@@ -1,0 +1,17 @@
+.building-record-answer { background: #eef5e5; }
+.building-record-answer p { margin-block: .3rem; }
+.building-record-count { color: #123b2e; font-size: clamp(1.25rem, 4vw, 1.85rem); font-weight: 800; line-height: 1.2; }
+.building-record-classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .5rem;
+  margin: .9rem 0;
+}
+.building-record-classes div { padding: .65rem .8rem; border: 1px solid #c7dbc0; border-radius: .6rem; background: #f9fbf5; }
+.building-record-classes dt { font-size: .86rem; }
+.building-record-classes dd { margin: .16rem 0 0; font-size: 1.35rem; font-weight: 800; }
+.building-record-sources { margin-top: .8rem; color: #34574a; font-size: .88rem; }
+.building-record-sources div { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
+.building-record-answer a, .building-record-sources a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .3rem; }
+.building-record-choices { display: grid; gap: .4rem; padding: 0; margin: .6rem 0 0; list-style: none; }
+.building-record-choices button { min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #91af97; border-radius: .45rem; text-align: left; }

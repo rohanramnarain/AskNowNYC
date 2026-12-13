@@ -22,6 +22,7 @@
     "ingest:street-trees": "python3 scripts/ingest-street-trees.py",
     "ingest:playgrounds": "python3 scripts/ingest-playgrounds.py",
     "ingest:after-hours": "python3 scripts/ingest-after-hours.py",
+    "ingest:building-records": "python3 scripts/ingest-building-records.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
     "evaluate:tenant-rights": "vite-node scripts/evaluate-tenant-rights.ts --assert",

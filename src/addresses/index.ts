@@ -17,7 +17,7 @@ function tokens(value: string) {
   return value.normalize('NFKD').toLowerCase().replace(/\p{M}|[’']/gu, '').replace(/[^a-z0-9 -]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 }
 
-function streetTokens(value: string) {
+export function streetTokens(value: string) {
   const words = tokens(value);
   return words.map((word, i) => {
     const numericStreet = /^(?:street|st|avenue|ave)$/i.test(words[i + 1] ?? '');

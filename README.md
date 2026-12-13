@@ -34,6 +34,19 @@ npm run ingest:after-hours -- --refresh --from 2026-11-01 --through 2026-12-12
 
 The first command reproduces the snapshot from the checksum-verified capture in `.cache/after-hours-construction`. The refresh command queries the current City feed, so revisions may change the result even for the same dates. Use `--cache` or `--output` to select alternate directories.
 
+### Building records
+
+Choose **Around your block** → **Building records** or ask “Does the building at 101 Post Ave, Manhattan have any open housing violations?” The chat matches one NYC street address to HPD’s building directory and shows the count of open records by class and the dates of both source snapshots. An address may need a building selection. For current records, open the selected building’s HPD Online page.
+
+The browser downloads one fixed, versioned citywide file for the lookup. The snapshot counts distinct records marked Open in NYC Open Data and matches HPD’s published house numbers and listed range endpoints. It leaves out unit-level data and contacts. A verified zero means an active building matched the directory and had no open rows in the captured violations feed. [Dataset and coverage](public/building-records/PROVENANCE.json) · [HPD documentation](https://www.nyc.gov/site/hpd/about/open-data.page) · [BetaNYC Tenants Map](https://www.beta.nyc/featured-tools/tenants-map/)
+
+```sh
+npm run ingest:building-records -- --refresh
+npm run ingest:building-records
+```
+
+Refresh queries public sources at build time and captures HPD’s update timestamps and aggregate counts. The second command rebuilds from the checksum-verified capture under `.cache/building-records`. The public export includes building identifiers, addresses, and class counts.
+
 ## District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.

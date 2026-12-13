@@ -3,6 +3,7 @@ import type { MapLocation } from './addresses/types';
 import { isPermitDate, isPermitTime } from './after-hours/query';
 import { bikeVehicles, type BikeFilter } from './bikestat/query';
 import { boundaryLayerIds, type BoundaryLayerId } from './boundaries/types';
+import { buildingQuestionDraft, validHpdBuildingId } from './building-records/query';
 import { communityDistrictLabel } from './locations/community-districts';
 import { activityCategories, type ActivityCategory } from './neighborhood/types';
 import { playgroundFilterIds, type PlaygroundFilter } from './playgrounds/query';
@@ -21,6 +22,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'boundaries'; layer: BoundaryLayerId; region?: string; citywide: boolean }
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number }
+  | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
 );
@@ -63,6 +65,8 @@ function valid(value: unknown): value is SharedQuestion {
       && (value.asOf === undefined || finiteWithin(value.asOf, 0, 4_102_444_800_000));
     case 'after-hours': return typeof value.date === 'string' && isPermitDate(value.date)
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));
+    case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
+      : location(value.place) && validHpdBuildingId(value.buildingId);
     case 'street-trees': case 'urban-heat': return true;
     default: return false;
   }
@@ -108,11 +112,13 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     laws: 'Ask about an NYC law', 'street-trees': 'What street trees are near [NYC address]?',
     playgrounds: 'Find playgrounds near [NYC address]', foodscape: 'Find food near [NYC address]',
     neighborhood: 'What is licensed near [NYC address]?', boundaries: 'Which districts cover [NYC address]?',
+    'building-records': buildingQuestionDraft,
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
     'urban-heat': 'How hot does it get near [NYC address]?', bikestat: 'Find reported bike summonses',
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',
   }[replay.area];
   if (replay.area === 'laws') return { area: 'laws', question, edit: true };
+  if (replay.area === 'building-records') return { area: 'building-records', question, edit: true };
   if (replay.area === 'neighborhood') return { ...replay, question, place: undefined, district: undefined, edit: true };
   return { ...replay, question, place: undefined, edit: true };
 }

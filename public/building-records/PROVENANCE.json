@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "63e42c2e8779dedf",
+  "file": "buildings-63e42c2e8779dedf.json.gz",
+  "sha256": "63e42c2e8779dedf52b824106b7d3bdbb74566c396641b692601156cc42cd707",
+  "bytes": 3744234,
+  "publisher": "NYC Department of Housing Preservation and Development",
+  "buildingsUpdatedAt": "2026-12-02T20:29:31+00:00",
+  "violationsUpdatedAt": "2026-12-13T16:01:13+00:00",
+  "sources": {
+    "kj4p-ruqc": {
+      "sourceUpdatedAt": "2026-12-02T20:29:31+00:00",
+      "rows": 352139,
+      "sha256": "d2622724db636808d9cbe9e3bb5d62ab9b883df5f9eadcff96c3c11f23ec8bcf",
+      "query": {
+        "$where": "recordstatus = 'Active' AND lifecycle = 'Building'",
+        "$select": "buildingid,boroid,housenumber,lowhousenumber,highhousenumber,streetname,zip,bin",
+        "$order": "buildingid",
+        "$limit": 500000
+      },
+      "url": "https://data.cityofnewyork.us/d/kj4p-ruqc"
+    },
+    "wvxf-dwi5": {
+      "sourceUpdatedAt": "2026-12-13T16:01:13+00:00",
+      "rows": 373621,
+      "sha256": "1356ada69a478cff588a1d44aea96f35823d12a7d684acc8bb5f28ab1d6a7338",
+      "query": {
+        "$where": "violationstatus = 'Open'",
+        "$select": "buildingid,class,count(violationid) as n",
+        "$group": "buildingid,class",
+        "$order": "buildingid,class",
+        "$limit": 500000
+      },
+      "distinctOpenViolations": 2948476,
+      "url": "https://data.cityofnewyork.us/d/wvxf-dwi5"
+    }
+  },
+  "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "inspiration": "https://www.beta.nyc/featured-tools/tenants-map/",
+  "coverage": "Count of distinct violations listed as Open for active, addressable buildings in the HPD jurisdiction file. The browser matches the published house number and listed range endpoints only. Unit details, contact information, and violation descriptions are omitted.",
+  "counts": {
+    "streets": 7962,
+    "byBorough": {
+      "Manhattan": {
+        "buildings": 35583,
+        "open": 453673,
+        "zero": 14334,
+        "other": 0
+      },
+      "Bronx": {
+        "buildings": 46025,
+        "open": 672562,
+        "zero": 20401,
+        "other": 0
+      },
+      "Brooklyn": {
+        "buildings": 138521,
+        "open": 1232981,
+        "zero": 64539,
+        "other": 0
+      },
+      "Queens": {
+        "buildings": 110303,
+        "open": 508918,
+        "zero": 65853,
+        "other": 0
+      },
+      "Staten Island": {
+        "buildings": 20850,
+        "open": 71215,
+        "zero": 14342,
+        "other": 0
+      }
+    },
+    "unusableBuildingAddresses": 857,
+    "excludedOpenViolations": 9127
+  }
+}

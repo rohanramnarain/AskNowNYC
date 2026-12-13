@@ -1,0 +1,110 @@
+import { streetTokens } from '../addresses/index';
+import type { MapLocation } from '../addresses/types';
+import { validHpdBuildingId } from './query';
+
+const base = `${import.meta.env.BASE_URL}building-records/`;
+export const hpdProvenanceUrl = `${base}PROVENANCE.json`;
+export const hpdViolationsDataset = 'https://data.cityofnewyork.us/d/wvxf-dwi5';
+export const hpdOnline = 'https://hpdonline.nyc.gov/hpdonline/';
+export const hpdBuildingUrl = (id: number) => `${hpdOnline}building/${id}/violations`;
+const boroughs = ['Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island'];
+const streetKey = (borough: string, street: string) => `${borough} ${streetTokens(street).join(' ')}`;
+
+export type Counts = readonly [a: number, b: number, c: number, i: number, other: number];
+type PublishedBuilding = [house: string, zip: number, id: number, bin: number, aliases: string[], counts: Counts];
+type Snapshot = { schema: 1; streets: Record<string, PublishedBuilding[]> };
+export type BuildingMatch = { id: number; bin: number; address: string; counts: Counts };
+export type BuildingRecordsRequest = { address: MapLocation; buildingId?: number };
+type Provenance = { buildingsUpdatedAt: string; violationsUpdatedAt: string };
+type Base = Provenance & { location: MapLocation };
+export type BuildingRecordsResult = Base & (
+  | { kind: 'building'; building: BuildingMatch }
+  | { kind: 'ambiguous'; choices: BuildingMatch[] }
+  | { kind: 'unmatched' }
+);
+
+function indexSnapshot(data: Snapshot) {
+  const streets = new Map<string, { name: string; rows: PublishedBuilding[] }[]>();
+  for (const [group, rows] of Object.entries(data.streets)) {
+    const name = group.slice(2);
+    const key = streetKey(group[0], name);
+    const entries = streets.get(key) ?? [];
+    entries.push({ name, rows });
+    streets.set(key, entries);
+  }
+  return streets;
+}
+
+function addressParts(label: string) {
+  const match = /^(\d+[A-Z]?(?:[-–]\d+[A-Z]?)?)\s+([^,]+),\s*(Manhattan|Bronx|Brooklyn|Queens|Staten Island)(?:\s+(\d{5}))?$/i.exec(label);
+  if (!match) return;
+  const [, house, street, borough, zip] = match;
+  const boroughIndex = boroughs.findIndex(name => name.toLowerCase() === borough.toLowerCase());
+  return { house: house.toUpperCase().replace('–', '-'), street, borough: boroughs[boroughIndex], code: String(boroughIndex + 1), zip: Number(zip ?? 0) };
+}
+
+export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>, provenance: Provenance,
+  { address, buildingId }: BuildingRecordsRequest): BuildingRecordsResult {
+  const base = { ...provenance, location: address };
+  const parts = addressParts(address.label);
+  if (!parts) return { ...base, kind: 'unmatched' };
+  const { house, street, borough, code, zip } = parts;
+  const buckets = streets.get(streetKey(code, street)) ?? [];
+  const verySameHouse = (candidate: string) => candidate === house || code === '4' && candidate.replace('-', '') === house.replace('-', '');
+  const matches = new Map<number, BuildingMatch>();
+  for (const bucket of buckets) {
+    for (const [listedHouse, listedZip, id, bin, aliases, counts] of bucket.rows) {
+      if (zip && listedZip && zip !== listedZip) continue;
+      if (!verySameHouse(listedHouse) && !aliases.some(verySameHouse)) continue;
+      const name = bucket.name.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
+      matches.set(id, { id, bin, address: `${listedHouse} ${name}, ${borough}${listedZip ? ` ${listedZip}` : ''}`, counts });
+    }
+  }
+  const choices = [...matches.values()].sort((a, b) => a.id - b.id);
+  const building = buildingId === undefined ? choices.length === 1 ? choices[0] : undefined : matches.get(buildingId);
+  if (building) return { ...base, kind: 'building', building };
+  return choices.length ? { ...base, kind: 'ambiguous', choices } : { ...base, kind: 'unmatched' };
+}
+
+async function download(url: string) {
+  const response = await fetch(url, { redirect: 'error' });
+  if (!response.ok || !response.body) throw new Error('HPD snapshot download failed');
+  return response;
+}
+
+async function load() {
+  const manifest: Provenance & { schema: number; version: string; file: string; counts: { streets: number } }
+    = await (await download(hpdProvenanceUrl)).json();
+  if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
+    || manifest.file !== `buildings-${manifest.version}.json.gz`
+    || ![manifest.buildingsUpdatedAt, manifest.violationsUpdatedAt].every(value => typeof value === 'string' && Number.isFinite(Date.parse(value)))) {
+    throw new Error('Invalid HPD snapshot manifest');
+  }
+  const response = await download(base + manifest.file);
+  const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
+    && response.headers.get('Content-Type')?.startsWith('application/json');
+  const stream = decodedByFetch ? response.body : response.body!.pipeThrough(new DecompressionStream('gzip'));
+  const data: Snapshot = await new Response(stream).json();
+  if (data.schema !== 1 || !data.streets || Object.keys(data.streets).length !== manifest.counts.streets) {
+    throw new Error('Invalid HPD snapshot');
+  }
+  for (const [key, rows] of Object.entries(data.streets)) {
+    if (!/^[1-5] .+/.test(key) || !Array.isArray(rows) || !rows.every(row => Array.isArray(row)
+      && typeof row[0] === 'string' && Number.isInteger(row[1]) && validHpdBuildingId(row[2])
+      && Number.isInteger(row[3]) && Array.isArray(row[4]) && row[4].every(alias => typeof alias === 'string')
+      && Array.isArray(row[5]) && row[5].length === 5 && row[5].every(count => Number.isSafeInteger(count) && count >= 0))) {
+      throw new Error('Invalid HPD building records');
+    }
+  }
+  const { buildingsUpdatedAt, violationsUpdatedAt } = manifest;
+  return { streets: indexSnapshot(data), provenance: { buildingsUpdatedAt, violationsUpdatedAt } };
+}
+
+let loading: ReturnType<typeof load> | undefined;
+export async function searchBuildingRecords(request: BuildingRecordsRequest) {
+  loading ??= load().catch(error => { loading = undefined; throw error; });
+  const { streets, provenance } = await loading;
+  return lookupBuildingRecords(streets, provenance, request);
+}
+
+export { indexSnapshot };

@@ -161,7 +161,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
       </>}
     </section>
     <figcaption>
-      <span>{markers.length} listed {markers.length === 1 ? 'site' : 'sites'}</span>
+      {markers.length > 0 && <span>{markers.length} listed {markers.length === 1 ? 'site' : 'sites'}</span>}
       {pin && <span><MapPin size={15} aria-hidden="true" />Searched address</span>}
       {streets?.length === 0 && <span>Street backdrop unavailable</span>}
     </figcaption>

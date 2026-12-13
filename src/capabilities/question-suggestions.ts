@@ -1,5 +1,6 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
+import { buildingQuestionDraft } from '../building-records/query';
 import { capabilities, type CapabilityId } from './registry';
 
 export type SuggestionArea = (typeof capabilities)[CapabilityId]['area'];
@@ -30,6 +31,10 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'after-hours': [
     { question: `Were there after-hours construction permits near ${addressSlot} on November 28, 2026?`, keywords: 'DOB variance AHV weekend Saturday noise work hours' },
     { question: `Which after-hours variance permits were listed near ${addressSlot} on November 28, 2026 at 8 AM?`, keywords: 'DOB construction time window' },
+  ],
+  'building-records': [
+    { question: buildingQuestionDraft, keywords: 'HPD violations housing code landlord apartment building records' },
+    { question: `How many open HPD violations are at ${addressSlot}?`, keywords: 'building record counts severity' },
   ],
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
@@ -105,11 +110,12 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
   const query = normalize(value);
   if (query.length < 2 || value.includes(addressSlot)) return [];
   const terms = words(query);
-  // The two civic lookups without category buttons can still be reached by topic from the default composer.
+  // Civic lookups are also discoverable by topic from the default composer.
   const budgetDraft = (area === 'laws' || area === 'boundaries')
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
   const category = budgetDraft ? 'community-budget'
-    : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat' : area;
+    : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*)\b/.test(query) ? 'building-records' : area;
 
   return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
     if (suggestion.area !== category || normalized === query) return [];
