@@ -1,7 +1,8 @@
-import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Plus, Store, Utensils } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Cannabis, GlassWater, MapPin, MapPinned, Store, Utensils } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
 import type { ActivityCategory, CityLicenseSource, FoundActivity, NeighborhoodFilters, NeighborhoodResult, NeighborhoodRun } from './types';
 import './neighborhood.css';
@@ -61,12 +62,13 @@ function ActivityCard({ record }: { record: FoundActivity }) {
   </li>;
 }
 
-function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }: {
+function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry, onNewQuestion }: {
   result: NeighborhoodResult;
   onSelect: (query: string) => void;
   onDistrictMap: (location: MapLocation) => void;
   onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
   onRetry: () => void;
+  onNewQuestion: () => void;
 }) {
   const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
   function chooseFilter(category: ActivityCategory | 'all') {
@@ -89,6 +91,7 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }:
     ? formatDistance(result.radiusMeters) : undefined;
   const districtUrl = result.district && safeSourceUrl(result.district.url);
   const year = result.filters?.period?.year;
+  const recordLabel = `${city && !usesSlam ? 'city license' : 'public'} ${total === 1 ? 'record' : 'records'}`;
   if (result.kind === 'ambiguous' || result.kind === 'unmatched') return <>
     <p className="neighborhood-notice" role="status">{result.kind === 'ambiguous'
       ? 'Which location did you mean?' : 'I couldn’t match that location in this snapshot. Try a full street address with its borough or a covered community district.'}</p>
@@ -98,6 +101,7 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }:
       </li>)}
     </ul>}
     <SnapshotNotes date={result.snapshotDate} />
+    <ReplyActions onNewQuestion={onNewQuestion} />
   </>;
 
   return <>
@@ -132,7 +136,7 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }:
     {showsDistrictEvents && <p className="neighborhood-scope">Street events are listed for the whole district. SLAM does not publish coordinates for those events.</p>}
     {records.length ? <>
       <p className="neighborhood-count" role="status">
-        {records.length === total ? total : `${records.length} of ${total}`} {city && !usesSlam ? 'city license' : 'public'} {total === 1 ? 'record' : 'records'}
+        {records.length === total ? total : `${records.length} of ${total}`} {recordLabel}
       </p>
       {showsMap && result.center && result.radiusMeters !== undefined && <NeighborhoodStreetMap
         key={filter} center={result.center} radius={result.radiusMeters} records={records} address={result.title}
@@ -155,6 +159,21 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry }:
             : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
     {city && <CityLicenseNotes sources={city.sources} />}
     {(!city || usesSlam) && <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />}
+    <ReplyActions onNewQuestion={onNewQuestion} share={records.length ? {
+      title: 'Neighborhood activity',
+      text: [
+        `${total} ${recordLabel}${filter === 'all' ? '' : ` · ${categories[filter].label}`}${year ? ` · ${year} dated records` : ''} in the available snapshots.`,
+        ...(showsDistrictEvents ? ['Street events are listed for the whole district.'] : []),
+        ...(cityUnavailable || slamUnavailable ? ['Some data sources were unavailable.'] : []),
+      ].join('\n'),
+      sources: [
+        ...records.slice(0, 3).map(record => ({
+          label: [categories[record.category].label, record.status].filter(Boolean).join(' · '), url: record.sourceUrl,
+        })),
+        ...(city?.sources.map(source => ({ label: `${source.publisher} · ${formatDate(source.date)}`, url: source.url })) ?? []),
+        ...(!city || usesSlam ? [{ label: 'BetaNYC SLAM data and coverage', url: coverageUrl }] : []),
+      ],
+    } : undefined} />
   </>;
 }
 
@@ -216,7 +235,7 @@ export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onD
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
     </div>}
     {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap}
-      onFilter={onFilter} onRetry={onRetry} />}
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+      onFilter={onFilter} onRetry={onRetry} onNewQuestion={onNewQuestion} />}
+    {run.state !== 'ready' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

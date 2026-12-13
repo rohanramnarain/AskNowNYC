@@ -1,15 +1,17 @@
-import { ChartNoAxesColumnIncreasing, Plus } from 'lucide-react';
+import { ChartNoAxesColumnIncreasing } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import type { BoardStatCitation, BoardStatOutcome } from './types';
 import './boardstat-reply.css';
 
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const numberFormat = new Intl.NumberFormat('en-US');
+const monthLabel = (month: string) => monthFormat.format(new Date(`${month}-01T00:00:00Z`));
 
 function Month({ month }: { month: string }) {
-  return <time dateTime={month}>{monthFormat.format(new Date(`${month}-01T00:00:00Z`))}</time>;
+  return <time dateTime={month}>{monthLabel(month)}</time>;
 }
 
 function Sources({ citation }: { citation: BoardStatCitation }) {
@@ -102,6 +104,10 @@ export function BoardStatReply({ question, editedQuestion = question, outcome, o
       </div>
       <Sources citation={outcome.citation} />
     </>}
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+    <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'count' ? {
+      title: 'District 311 activity',
+      text: `${numberFormat.format(outcome.count)} 311 service ${outcome.count === 1 ? 'request' : 'requests'} created · ${outcome.districtLabel} · ${monthLabel(outcome.month)}. Counts use BoardStat’s district assignments.`,
+      sources: [{ label: outcome.citation.label, url: outcome.citation.sourceUrl }, { label: 'Snapshot provenance', url: outcome.citation.provenanceUrl }],
+    } : undefined} />
   </section>;
 }

@@ -1,6 +1,7 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
+import { bikeNeighborhood } from './neighborhood';
 
 export const bikeVehicles = ['BIKE', 'EBIKE', 'ESCOOTER', 'DBIKE', 'MOPED'] as const;
 export type BikeVehicle = typeof bikeVehicles[number];
@@ -18,25 +19,24 @@ const monthAndYear = new RegExp(`\\b(${monthNames.join('|')})\\.?,?\\s+(?:of\\s+
 const monthWithoutYear = new RegExp(`\\b(?:in|during|for|this|last)\\s+(?:${monthNames.join('|')})\\b`, 'i');
 const dayOfMonth = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${monthNames.join('|')})\\b|(?:${monthNames.join('|')})\\s+\\d{1,2}(?:st|nd|rd|th)?\\b)`, 'i');
 const dateRange = /\b(?:19|20)\d{2}\s*(?:to|[-–—]|and|or)\s*(?:19|20)\d{2}\b|\b(?:\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d\d?-\d\d?)\b/;
-const districtRequest = /\b(?:community (?:district|board)|district|c[db])\b/i;
 const addressReference = /\b(?:(?:my|our|this|the same|same|that) (?:address|block|location|place)|nearby|where I live|(?:near|around) me)\b/i;
 const sameDistrictReference = /\b(?:same|my|this|that)\s+(?:community\s+)?(?:district|board)\b/i;
 const nycMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' });
 
-export const bikeDistrictPrompt = 'Which NYC community district? Enter the borough and district number, for example Brooklyn CD 4.';
+export const bikeDistrictPrompt = 'Which NYC address, neighborhood, or community district should I check?';
 export const bikePeriodPrompt = 'Which calendar month and year, or which year? For example, March 2025 or 2025.';
 const unsupported = { kind: 'unsupported' as const, message: 'BikeStat can show reported moving-violation summonses for one NYC community district and one calendar month or year.' };
 export type BikeStatContext = {
   address?: MapLocation;
   districtId?: string;
-  acceptDistrict?: boolean;
   detail?: { district?: string; period?: string };
 };
 export type BikePeriod = { year: number; month?: number };
-export type BikeParameters = { districtId?: string; period: BikePeriod; vehicle: BikeFilter };
+export type BikeParameters = { period: BikePeriod; vehicle: BikeFilter };
+type BikePlace = { districtId: string; neighborhood?: string } | { address: MapLocation } | { addressText: string };
 export type BikeStatQuery = typeof unsupported
-  | { kind: 'clarify'; missing: 'district' | 'period'; prompt: string }
-  | { kind: 'ready'; parameters: BikeParameters; useAddress: boolean; confirmDistrict: boolean };
+  | { kind: 'clarify'; missing: 'district'; prompt: string; districts?: string[] }
+  | { kind: 'ready'; place: BikePlace; period?: BikePeriod; vehicle: BikeFilter };
 
 export function isBikeStatQuestion(text: string, selected = false) {
   text = text.replace(/[‐‑‒–]/g, '-');
@@ -90,10 +90,6 @@ function extractPeriods(text: string, now: Date) {
   return { values, rest, invalid };
 }
 
-function clarify(missing: 'district' | 'period'): BikeStatQuery {
-  return { kind: 'clarify', missing, prompt: missing === 'district' ? bikeDistrictPrompt : bikePeriodPrompt };
-}
-
 export function parseBikeStatQuestion(question: string, context: BikeStatContext = {}, now = new Date()): BikeStatQuery {
   if (!isBikeStatQuestion(question, true)) return unsupported;
   const address = findAddressSpan(question, question.length, true) ?? findAddressSpan(question, question.length);
@@ -102,24 +98,41 @@ export function parseBikeStatQuestion(question: string, context: BikeStatContext
   const district = parseCommunityDistricts(text, context.districtId, true);
   if (unsupportedMetric.test(text) || dateRange.test(district.rest) || dayOfMonth.test(district.rest)) return unsupported;
   const requested = extractPeriods(district.rest, now);
+  const name = !address && !district.values.size && !district.incomplete ? bikeNeighborhood(requested.rest) : undefined;
   if (!isBikeStatQuestion(question)) {
-    const hasPlaceOrDate = address || district.values.size || district.incomplete || requested.values.length;
+    const hasPlaceOrDate = address || name || district.values.size || district.incomplete || requested.values.length;
     const remaining = requested.rest.replace(/\b(?:in|near|at|for|around|during|the)\b/gi, '');
-    if (!hasPlaceOrDate || !/^[\s.,?!]*$/.test(remaining)) return unsupported;
+    if (!hasPlaceOrDate || (!name && !/^[\s.,?!]*$/.test(remaining))) return unsupported;
   }
   if (!vehicle || district.values.size > 1 || requested.values.length > 1) return unsupported;
 
-  const districtId = context.detail?.district !== undefined ? parseCommunityDistrictDetail(context.detail.district, context.districtId, true)
+  const locationDetail = context.detail?.district;
+  const districtId = locationDetail !== undefined ? parseCommunityDistrictDetail(locationDetail, context.districtId, true)
     : district.incomplete ? undefined : district.values.values().next().value;
-  const useAddress = context.detail?.district === undefined && !district.values.size && Boolean(context.address)
-    && !hasOutsideNYCAddress(question);
-  if (!districtId && !useAddress) return clarify('district');
-  if (address && !context.address && context.detail?.district === undefined && district.values.size === 0) return clarify('district');
+  const neighborhood = locationDetail !== undefined ? bikeNeighborhood(locationDetail) : name;
+  let place: BikePlace | undefined;
+  if (districtId) place = { districtId };
+  else if (neighborhood) {
+    if (neighborhood.districts.length > 1) return {
+      kind: 'clarify', missing: 'district', districts: neighborhood.districts,
+      prompt: `${neighborhood.name} is listed in more than one community district. Choose a district or enter a street address.`,
+    };
+    place = { districtId: neighborhood.districts[0], neighborhood: neighborhood.name };
+  } else if (locationDetail !== undefined && !hasOutsideNYCAddress(locationDetail)) {
+    const detailAddress = findAddressSpan(locationDetail, locationDetail.length, true);
+    if (detailAddress?.start === 0 && /^[\s.!?]*$/.test(locationDetail.slice(detailAddress.end))) {
+      place = { addressText: detailAddress.text };
+    }
+  } else if (locationDetail === undefined && context.address && !hasOutsideNYCAddress(question)) {
+    place = { address: context.address };
+  }
+  if (!place) return {
+    kind: 'clarify', missing: 'district',
+    prompt: address || locationDetail ? 'I couldn’t match that place to a district. Try a full NYC address with borough or ZIP code, or enter a community district.' : bikeDistrictPrompt,
+  };
 
   const detail = context.detail?.period !== undefined ? extractPeriods(context.detail.period, now) : undefined;
   const period = detail ? !detail.invalid && detail.values.length === 1 && /^[\s.,?!]*$/.test(detail.rest) ? detail.values[0] : undefined
     : !requested.invalid && !monthWithoutYear.test(requested.rest) ? requested.values[0] : undefined;
-  if (!period) return clarify('period');
-  return { kind: 'ready', parameters: { districtId, period, vehicle }, useAddress,
-    confirmDistrict: useAddress && !context.acceptDistrict && !districtRequest.test(text) };
+  return { kind: 'ready', place, period, vehicle };
 }

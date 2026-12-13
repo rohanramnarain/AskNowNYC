@@ -1,5 +1,5 @@
-import { Building2, CarFront, ChevronLeft, ChevronRight, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, ToyBrick, Trees } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Building2, CarFront, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, ToyBrick, Trees } from 'lucide-react';
+import { useState } from 'react';
 import { questionCollections, type CapabilityInvocation } from './capabilities/registry';
 
 const construction = { label: 'Construction', icon: Building2 };
@@ -37,52 +37,16 @@ const categories: Record<string, { label: string; icon: typeof House }> = {
 const cityCharter = { label: 'City Charter', icon: Landmark };
 
 export function ExampleQuestions({ onSelect }: { onSelect: (invocation: CapabilityInvocation) => void }) {
-  const track = useRef<HTMLDivElement>(null);
   const [collection, setCollection] = useState<keyof typeof questionCollections>('everyday');
-  const [available, setAvailable] = useState({ previous: false, next: true });
-
-  function updateControls(element: HTMLDivElement) {
-    const previous = element.scrollLeft > 1;
-    const next = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
-    setAvailable(current => current.previous === previous && current.next === next ? current : { previous, next });
-  }
-
-  useLayoutEffect(() => {
-    const element = track.current;
-    if (!element) return;
-    element.scrollTo({ left: 0, behavior: 'instant' });
-    updateControls(element);
-    const observer = new ResizeObserver(() => updateControls(element));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [collection]);
-
-  function move(direction: -1 | 1) {
-    const element = track.current;
-    if (!element || !(direction === -1 ? available.previous : available.next)) return;
-    element.scrollBy({ left: direction * element.clientWidth });
-  }
 
   return (
     <section aria-labelledby="topics-title" className="primary-content">
-      <div className="examples-heading">
-        <div>
-          <h2 id="topics-title">Try a question</h2>
-          <div className="example-collections" role="group" aria-label="Example questions">
-            <button type="button" aria-pressed={collection === 'everyday'} aria-controls="example-slides" onClick={() => setCollection('everyday')}>Everyday NYC</button>
-            <button type="button" aria-pressed={collection === 'benchmark'} aria-controls="example-slides" onClick={() => setCollection('benchmark')}>Benchmark ({questionCollections.benchmark.length})</button>
-          </div>
-        </div>
-        <div className="topic-controls">
-          <button type="button" aria-label="Previous questions" aria-controls="example-slides" aria-disabled={!available.previous} onClick={() => move(-1)}>
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="Next questions" aria-controls="example-slides" aria-disabled={!available.next} onClick={() => move(1)}>
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </div>
+      <h2 id="topics-title">Try a question</h2>
+      <div className="example-collections" role="group" aria-label="Example questions">
+        <button type="button" aria-pressed={collection === 'everyday'} aria-controls="example-grid" onClick={() => setCollection('everyday')}>Everyday NYC</button>
+        <button type="button" aria-pressed={collection === 'benchmark'} aria-controls="example-grid" onClick={() => setCollection('benchmark')}>Benchmark ({questionCollections.benchmark.length})</button>
       </div>
-      <div className="topic-grid" id="example-slides" ref={track} onScroll={event => updateControls(event.currentTarget)}>
+      <div className="topic-grid" id="example-grid">
         {questionCollections[collection].map(({ id, question, invocation }) => {
           const { label, icon: Icon } = categories[id] ?? cityCharter;
           const purpose = invocation.id === 'boardstat.monthly_requests' ? 'District count' : invocation.id === 'budget.community_board_adopted' ? 'Community board'

@@ -1,5 +1,5 @@
 .district-reply .reply-avatar { color: var(--color-forest); background: var(--color-lime); }
-.district-reply .new-question-button { margin-top: .9rem; }
+.district-reply .reply-actions { margin-top: .9rem; }
 
 .district-answer {
   display: flex;

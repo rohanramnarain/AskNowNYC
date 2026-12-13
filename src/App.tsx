@@ -410,7 +410,7 @@ export function App() {
   const activeMapExamples = searchArea !== 'laws' ? mapCapabilityExamples(searchArea) : [];
   const mapPlaceholder = isBoundaries ? 'Which City Council district covers this address?'
     : isUrbanHeat ? 'How hot does it get in Oakland Gardens, Queens?'
-    : isBikeStat ? 'How many e-bike summonses were reported in Brooklyn CD 4 in 2025?'
+    : isBikeStat ? 'How many e-bike summonses were there near 360 Adams St in 2025?'
     : isFood ? 'Which food pantries near 360 Adams St serve on Saturdays?'
     : isPlaygrounds ? 'Which playgrounds with accessible restrooms are near this address?'
     : isStreetTrees ? 'What street trees are near 360 Adams St, Brooklyn?'
@@ -477,7 +477,7 @@ export function App() {
                     <span className="query-local"><LockKeyhole size={15} aria-hidden="true" />On-device lookup</span>
                     <p id="mode-help" className="mode-help">{targetArea === 'community-budget' ? 'Check the adopted budget for one NYC community board and fiscal year.'
                       : targetArea === 'boardstat' ? 'Check one community district and calendar month from a local 311 snapshot.'
-                      : targetArea === 'bikestat' ? 'Map reported bike summonses in one NYC community district for a calendar month or year.'
+                      : targetArea === 'bikestat' ? 'Enter a NYC address, neighborhood, or community district. BikeStat maps district totals by month or year.'
                       : targetArea === 'foodscape' ? 'Look up food pantries and community kitchens by NYC address or community district. Add a weekday to check published hours.'
                       : targetArea === 'street-trees' ? 'Check NYC Parks street trees within 500 feet of an address in any of the five boroughs.'
                       : targetArea === 'playgrounds' ? 'Find NYC Parks playgrounds by address. Filter for wheelchair access, restrooms, and inclusive play.'
@@ -522,7 +522,7 @@ export function App() {
                 onNewQuestion={clearQuestion} onRetry={urbanHeat.retry}
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
               : bikeStat.run ? <BikeStatReply key={bikeStat.run.id} run={bikeStat.run} editedQuestion={question}
-                onNewQuestion={clearQuestion} onRetry={bikeStat.retry} onClarify={bikeStat.clarify} onAcceptDistrict={bikeStat.acceptDistrict} />
+                onNewQuestion={clearQuestion} onRetry={bikeStat.retry} onClarify={bikeStat.clarify} />
               : food.run ? <FoodReply key={food.run.id} run={food.run} question={question} onNewQuestion={clearQuestion}
                 onRetry={food.retry} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }} />
               : streetTrees.run ? <StreetTreeReply key={streetTrees.run.id} question={streetTrees.run.question} editedQuestion={question}

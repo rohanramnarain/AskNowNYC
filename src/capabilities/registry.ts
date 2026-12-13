@@ -223,7 +223,7 @@ export const capabilities = {
     sources: [{ label: 'BetaNYC BikeStat', url: 'https://bikestat.beta.nyc/' },
       { label: 'NYPD historic summonses', url: 'https://data.cityofnewyork.us/d/bme5-7ty4' },
       { label: 'NYPD year-to-date summonses', url: 'https://data.cityofnewyork.us/d/57p3-pdcj' }],
-    requiredFacts: [{ fact: 'NYC community district or address', prompt: bikeDistrictPrompt },
+    requiredFacts: [{ fact: 'NYC address, neighborhood, or community district', prompt: bikeDistrictPrompt },
       { fact: 'Calendar month or year', prompt: bikePeriodPrompt }],
     resultKinds: ['count', 'map', 'clarify', 'unavailable', 'unsupported', 'error'],
     templates: [bikeExample],

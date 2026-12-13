@@ -1,6 +1,8 @@
-import { ArrowUpRight, Bike, Plus } from 'lucide-react';
+import { ArrowUpRight, Bike } from 'lucide-react';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { communityDistrictLabel } from '../locations/community-districts';
+import { ReplyActions } from '../ReplyActions';
 import { BikeStatMap } from './BikeStatMap';
 import { bikeProvenanceUrl, bikeSources, bikeVehicleLabels, bikeVehiclePrefixes, countBikeSummonses } from './data';
 import { bikeVehicles, type BikeFilter } from './query';
@@ -27,26 +29,33 @@ function DataLinks() {
   </div>;
 }
 
-function DistrictReply({ run, result }: {
-  run: BikeStatRun;
+function DistrictReply({ result, onNewQuestion }: {
   result: Extract<Extract<BikeStatRun, { state: 'ready' }>['result'], { kind: 'district' }>;
+  onNewQuestion: () => void;
 }) {
   const [vehicle, setVehicle] = useState<BikeFilter>(result.parameters.vehicle);
   const outcome = useMemo(() => countBikeSummonses(result.counts, result.parameters.period, vehicle, result.manifest), [result, vehicle]);
   const { year, month } = result.parameters.period;
   const period = month ? formatMonth(`${year}-${String(month).padStart(2, '0')}`) : String(year);
+  const coverage = formatCoverage(outcome.coverage.from, outcome.coverage.through);
+  const summonsText = outcome.kind === 'count'
+    ? `${bikeVehiclePrefixes[vehicle]}${outcome.count === 1 ? 'summons' : 'summonses'} reported`
+    : undefined;
   return <>
     <div className="answer-card bikestat-answer">
       <div role="status">
         <p className="bikestat-eyebrow">{result.label} · {period}</p>
         {outcome.kind === 'count' ? <>
-          <p className="bikestat-count"><strong>{outcome.count.toLocaleString('en-US')}</strong> {bikeVehiclePrefixes[vehicle]}{outcome.count === 1 ? 'summons' : 'summonses'} reported</p>
-          <p className="bikestat-period">{outcome.partial ? 'Partial period · ' : ''}{formatCoverage(outcome.coverage.from, outcome.coverage.through)}{outcome.partial ? ' is available in this snapshot.' : '.'}</p>
+          <p className="bikestat-count"><strong>{outcome.count.toLocaleString('en-US')}</strong> {summonsText}</p>
+          <p className="bikestat-period">{outcome.partial ? 'Partial period · ' : ''}{coverage}{outcome.partial ? ' is available in this snapshot.' : '.'}</p>
         </> : <>
           <p className="bikestat-count">No data for this period</p>
           <p className="bikestat-period">{bikeVehicleLabels[vehicle]} coverage runs from {formatCoverage(outcome.coverage.from, outcome.coverage.through)}.</p>
         </>}
       </div>
+      {(result.address || result.neighborhood) && <p className="bikestat-period">
+        {result.neighborhood ? `${result.neighborhood} is listed in ${result.label}. ` : ''}These figures cover the whole community district.
+      </p>}
       <p className="bikestat-source-inline"><a href={bikeSources[0][1]} target="_blank" rel="noreferrer">BetaNYC BikeStat<ArrowUpRight size={14} aria-hidden="true" /></a></p>
     </div>
     <label className="bikestat-filter">
@@ -56,8 +65,13 @@ function DistrictReply({ run, result }: {
       </select>
     </label>
     {outcome.kind === 'count' && <BikeStatMap region={result.region} label={result.label} markers={outcome.markers}
-      address={result.parameters.districtId ? undefined : run.context.address} />}
+      address={result.address} />}
     <DataLinks />
+    <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'count' ? {
+      title: 'BikeStat summonses',
+      text: `${result.label} · ${period}: ${outcome.count.toLocaleString('en-US')} ${summonsText}. ${outcome.partial ? 'Partial period. ' : ''}Snapshot coverage: ${coverage}. Counts describe reported enforcement activity.`,
+      sources: bikeSources.map(([label, url]) => ({ label, url })),
+    } : undefined} />
   </>;
 }
 
@@ -67,13 +81,20 @@ function Clarification({ result, onClarify }: {
 }) {
   const [detail, setDetail] = useState('');
   const explanation = useId();
+  const districts = result.missing === 'district' ? result.districts : undefined;
   return <div className="answer-card clarification-card">
     <p id={explanation} role="status">{result.prompt}</p>
+    {districts && <div className="neighborhood-choices" role="group" aria-label="Matching community districts">
+      {districts.map(id => {
+        const label = communityDistrictLabel(id);
+        return label && <button key={id} type="button" onClick={() => onClarify(label)}>{label}</button>;
+      })}
+    </div>}
     <form onSubmit={event => { event.preventDefault(); if (detail.trim()) onClarify(detail.trim()); }}>
       <label>
-        {result.missing === 'district' ? 'Community district' : 'Month or year'}
+        {result.missing === 'district' ? 'Address, neighborhood, or district' : 'Month or year'}
         <input aria-describedby={explanation} value={detail} maxLength={120} autoComplete="off" spellCheck={false}
-          placeholder={result.missing === 'district' ? 'Brooklyn CD 4' : 'March 2025'}
+          placeholder={result.missing === 'district' ? '360 Adams St, Brooklyn' : 'March 2025'}
           onChange={event => setDetail(event.target.value)} />
       </label>
       <button type="submit" className="search-button" disabled={!detail.trim()}>Check BikeStat</button>
@@ -81,11 +102,10 @@ function Clarification({ result, onClarify }: {
   </div>;
 }
 
-export function BikeStatReply({ run, editedQuestion, onClarify, onAcceptDistrict, onRetry, onNewQuestion }: {
+export function BikeStatReply({ run, editedQuestion, onClarify, onRetry, onNewQuestion }: {
   run: BikeStatRun;
   editedQuestion: string;
   onClarify: (detail: string) => void;
-  onAcceptDistrict: () => void;
   onRetry: () => void;
   onNewQuestion: () => void;
 }) {
@@ -116,13 +136,8 @@ export function BikeStatReply({ run, editedQuestion, onClarify, onAcceptDistrict
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
     </div>}
     {result?.kind === 'clarify' && <Clarification result={result} onClarify={onClarify} />}
-    {result?.kind === 'confirmDistrict' && <div className="answer-card">
-      <p role="status">I found that address in {result.label}. Would you like a count for the whole district?</p>
-      <p>BikeStat in AskNowNYC currently looks up district totals.</p>
-      <button className="search-button" type="button" onClick={onAcceptDistrict}>Show district total</button>
-    </div>}
     {result?.kind === 'unsupported' && <p className="inline-note" role="status">{result.message}</p>}
-    {result?.kind === 'district' && <DistrictReply run={run} result={result} />}
-    {run.state !== 'loading' && <button className="new-question-button" type="button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+    {result?.kind === 'district' && <DistrictReply result={result} onNewQuestion={onNewQuestion} />}
+    {run.state !== 'loading' && result?.kind !== 'district' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

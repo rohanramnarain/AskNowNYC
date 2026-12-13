@@ -1,6 +1,7 @@
-import { ArrowUpRight, Plus, Trees } from 'lucide-react';
+import { ArrowUpRight, Trees } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import { cityTreeInventoryUrl, commonTreeName, treeRadiusFeet, treeSources, type StreetTree, type StreetTreeResult } from './data';
 import { StreetTreeMap } from './StreetTreeMap';
 import './street-trees.css';
@@ -11,7 +12,7 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
 const day = (value: string) => date.format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 const label = (tree: StreetTree) => commonTreeName(tree.species);
 
-function Results({ result }: { result: StreetTreeResult }) {
+function Results({ result, onNewQuestion }: { result: StreetTreeResult; onNewQuestion: () => void }) {
   const [selected, setSelected] = useState<number>();
   const active = [...result.confirmed, ...result.newer].find(tree => tree.id === selected);
   const count = result.confirmed.length;
@@ -51,6 +52,11 @@ function Results({ result }: { result: StreetTreeResult }) {
         <a href={source.url} rel="noreferrer" target="_blank">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>
       </li>)}</ul>
     </div>
+    <ReplyActions onNewQuestion={onNewQuestion} share={{
+      title: 'Street trees near you',
+      text: `Within ${treeRadiusFeet} feet of the searched location, NYC Parks listed ${count} confirmed street ${count === 1 ? 'tree' : 'trees'} and ${newer} newer ${newer === 1 ? 'planting' : 'plantings'}. Tree Points updated ${day(treeUpdatedAt)}. Planting Spaces updated ${day(spaceUpdatedAt)}.`,
+      sources: treeSources,
+    }} />
   </>;
 }
 
@@ -78,13 +84,13 @@ export function StreetTreeReply({ question, editedQuestion, outcome, onEdit, onN
     </div>
     {editedQuestion.trim() !== question && <p className="reply-question">Reply to “{question}”</p>}
     {outcome.kind === 'loading' && <PendingLine text="Checking the street-tree snapshot on this device…" />}
-    {outcome.kind === 'trees' && <Results result={outcome} />}
+    {outcome.kind === 'trees' && <Results result={outcome} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'trees' && outcome.kind !== 'loading' && <div className="answer-card">
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
         : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
       <p><a href={cityTreeInventoryUrl} target="_blank" rel="noreferrer">Open NYC Parks’ citywide tree inventory</a></p>
     </div>}
-    {outcome.kind !== 'loading' && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+    {outcome.kind !== 'loading' && outcome.kind !== 'trees' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

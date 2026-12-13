@@ -1,9 +1,10 @@
-import { ArrowUpRight, Plus, ToyBrick } from 'lucide-react';
+import { ArrowUpRight, ToyBrick } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import type { BoundarySnapshot } from '../boundaries/types';
+import { ReplyActions } from '../ReplyActions';
 import { filterPlaygrounds, parksPlaygroundDirectory, playgroundRadii, playgroundSources, playgroundSourceUrl,
   type PlaygroundResult, type PlaygroundSite } from './data';
 import { playgroundFilterIds, playgroundFilters, type PlaygroundFilter } from './query';
@@ -23,7 +24,7 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
 const distanceLabel = (distance: number) => distance < .01 ? 'Less than 0.01 mi' : `${distance.toFixed(2)} mi`;
 const initialLimit = 10;
 
-function Results({ result }: { result: PlaygroundResult }) {
+function Results({ result, onNewQuestion }: { result: PlaygroundResult; onNewQuestion: () => void }) {
   const [filters, setFilters] = useState(result.filters);
   const [radius, setRadius] = useState<number>(playgroundRadii[0]);
   const [limit, setLimit] = useState(initialLimit);
@@ -45,6 +46,7 @@ function Results({ result }: { result: PlaygroundResult }) {
   const siteCount = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`;
   const radiusLabel = `${radius} ${radius === 1 ? 'mile' : 'miles'}`;
   const checked = date.format(new Date(`${result.checkedDate}T00:00:00Z`));
+  const sharedMatches = matches.slice(0, 5);
 
   function toggle(filter: PlaygroundFilter) {
     setFilters(current => current.includes(filter) ? current.filter(item => item !== filter) : [...current, filter]);
@@ -105,6 +107,18 @@ function Results({ result }: { result: PlaygroundResult }) {
       <div className="playground-links">{playgroundSources.map(source =>
         <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
     </div>
+    <ReplyActions onNewQuestion={onNewQuestion} share={{
+      title: 'Playgrounds near you',
+      text: [
+        `${siteCount} within ${radiusLabel} of the searched location (straight-line distance).`,
+        filters.length ? `Filters: ${filters.map(filter => playgroundFilters[filter]).join(', ')}.` : '',
+        ...sharedMatches.map(({ site, distance }, index) => `${index + 1}. ${site.name} (${distanceLabel(distance)})`),
+        `NYC Parks snapshot: ${checked}.`,
+      ].filter(Boolean).join('\n'),
+      sources: [...sharedMatches.flatMap(({ site }) => site.sources.map(source => ({
+        label: `${site.name} · NYC Parks ${source.id}`, url: playgroundSourceUrl(source.detail),
+      }))), ...playgroundSources],
+    }} />
   </>;
 }
 
@@ -132,13 +146,13 @@ export function PlaygroundReply({ question, editedQuestion, outcome, onEdit, onN
     </div>
     {editedQuestion.trim() !== question && <p className="reply-question">Reply to “{question}”</p>}
     {outcome.kind === 'loading' && <PendingLine text="Checking the NYC Parks snapshot on this device…" />}
-    {outcome.kind === 'playgrounds' && <Results result={outcome} />}
+    {outcome.kind === 'playgrounds' && <Results result={outcome} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'playgrounds' && outcome.kind !== 'loading' && <div className="answer-card">
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
         : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
       <p><a href={parksPlaygroundDirectory} target="_blank" rel="noreferrer">Open the NYC Parks playground directory</a></p>
     </div>}
-    {outcome.kind !== 'loading' && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+    {outcome.kind !== 'loading' && outcome.kind !== 'playgrounds' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

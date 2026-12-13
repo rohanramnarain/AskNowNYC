@@ -1,7 +1,8 @@
-import { ArrowUpRight, Focus, Map, MapPin, Plus } from 'lucide-react';
+import { ArrowUpRight, Focus, Map, MapPin } from 'lucide-react';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import { boundaryLabelPoint, boundaryProjection, boundaryViewBox } from './boundary-map-layout';
 import type { BoundaryLayerId, BoundaryResult, BoundaryRun } from './types';
 import './boundaries.css';
@@ -29,7 +30,9 @@ function dateLabel(value: string) {
   return Number.isFinite(date) ? dateFormatter.format(date) : value;
 }
 
-function BoundaryMap({ result, onNearbyRecords }: { result: BoundaryResult; onNearbyRecords: (location: MapLocation) => void }) {
+function BoundaryMap({ result, onNearbyRecords, onNewQuestion }: {
+  result: BoundaryResult; onNearbyRecords: (location: MapLocation) => void; onNewQuestion: () => void;
+}) {
   const [layerId, setLayerId] = useState(result.layerId);
   const [regionId, setRegionId] = useState(result.regionId);
   const [citywide, setCitywide] = useState(!(result.regionId || result.focusBoroughId));
@@ -41,6 +44,7 @@ function BoundaryMap({ result, onNearbyRecords }: { result: BoundaryResult; onNe
   const selected = layer.regions.find(region => region.id === regionId);
   const boroughs = regions.find(item => item.id === 'borough')?.regions ?? layer.regions;
   const focusedBorough = boroughs.find(region => region.id === result.focusBoroughId);
+  const layerScope = focusedBorough && !citywide ? `${layer.label} in ${focusedBorough.name}` : layer.label;
   const searchedLocation = result.point && { label: result.title, point: result.point };
   const blocks = useMemo(() => {
     const projection = boundaryProjection(boroughs, citywide ? undefined : selected ?? focusedBorough, citywide ? undefined : result.point);
@@ -80,7 +84,7 @@ function BoundaryMap({ result, onNearbyRecords }: { result: BoundaryResult; onNe
   return <>
     <div className="district-answer" aria-live="polite">
       <div><span className="district-answer-label">{selected ? layer.label : 'NYC boundaries'}</span>
-        <h3>{selected?.name ?? (result.kind === 'overview' ? (focusedBorough && !citywide ? `${layer.label} in ${focusedBorough.name}` : layer.label) : result.title)}</h3>
+        <h3>{selected?.name ?? (result.kind === 'overview' ? layerScope : result.title)}</h3>
         {result.kind === 'address' && selected && <p><MapPin size={16} aria-hidden="true" />{result.title}</p>}
         {result.detail && !result.point && <p>{result.detail}</p>}
       </div>
@@ -151,6 +155,11 @@ function BoundaryMap({ result, onNearbyRecords }: { result: BoundaryResult; onNe
       <a href={layer.sourceUrl} target="_blank" rel="noreferrer">NYC Open Data source <ArrowUpRight size={14} aria-hidden="true" /></a>
       <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC Boundaries Map <ArrowUpRight size={14} aria-hidden="true" /></a>
     </p>
+    <ReplyActions onNewQuestion={onNewQuestion} share={{
+      title: 'NYC district map',
+      text: `${selected?.name ?? layerScope}. Boundary snapshot: ${dateLabel(result.snapshot.snapshotDate)}.`,
+      sources: [{ label: 'NYC Open Data', url: layer.sourceUrl }, { label: 'BetaNYC Boundaries Map', url: 'https://boundaries.beta.nyc/' }],
+    }} />
   </>;
 }
 
@@ -178,6 +187,7 @@ export function BoundaryResults({ run, onNewQuestion, onRetry, onSelect, onNearb
     return () => cancelAnimationFrame(frame);
   }, [run.id]);
 
+  const mapped = run.state === 'ready' && run.result.kind !== 'unmatched' && run.result.kind !== 'ambiguous';
   return <section className="conversation-reply district-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><Map size={19} /></span>
@@ -193,7 +203,7 @@ export function BoundaryResults({ run, onNewQuestion, onRetry, onSelect, onNearb
           <button type="button" onClick={() => onSelect(choice.query)}>{choice.label}</button>
         </li>)}</ul>}
       </div>
-      : <BoundaryMap key={run.id} result={run.result} onNearbyRecords={onNearbyRecords} />)}
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+      : <BoundaryMap key={run.id} result={run.result} onNearbyRecords={onNearbyRecords} onNewQuestion={onNewQuestion} />)}
+    {!mapped && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

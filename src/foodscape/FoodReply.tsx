@@ -1,7 +1,8 @@
-import { ArrowUpRight, Plus, Utensils } from 'lucide-react';
+import { ArrowUpRight, Utensils } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { communityDistrictLabel } from '../locations/community-districts';
+import { ReplyActions } from '../ReplyActions';
 import { foodHelpUrl, foodRadiusMiles, foodServiceNames, foodSources, type FoodMatch, type FoodResult } from './data';
 import { FoodMap } from './FoodMap';
 import { foodDays, type FoodRequest } from './query';
@@ -20,6 +21,16 @@ function time(minute: number) {
   return `${hours % 12 || 12}${rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`} ${hours < 12 ? 'AM' : 'PM'}`;
 }
 
+function dailyHours(schedule: FoodMatch['matching'][number]['schedule'], day: number, at?: number) {
+  const published = schedule.days[day];
+  if (published === null) return 'Hours unavailable';
+  const windows = at === undefined ? published : published?.filter(([a, b]) => a <= at && at < b);
+  if (!windows?.length) return;
+  const weeks = schedule.weeks?.[day];
+  return windows.map(([a, b]) => `${time(a)}–${time(b)}`).join(', ')
+    + (weeks?.length ? ` · ${weekList.format(weeks.map(week => ordinals[week]))} of each month` : '');
+}
+
 function Schedule({ match, request }: { match: FoodMatch; request: FoodRequest }) {
   const at = request.minute;
   const days = request.days ?? foodDays.map((_, i) => i);
@@ -28,13 +39,8 @@ function Schedule({ match, request }: { match: FoodMatch; request: FoodRequest }
       <strong>{foodServiceNames[kind]}</strong>
       <ul>
         {days.flatMap(day => {
-          const all = schedule.days[day];
-          const weeks = schedule.weeks?.[day];
-          const windows = at === undefined ? all : all?.filter(([a, b]) => a <= at && at < b);
-          if (all === null) return <li key={day}>{foodDays[day]} · Hours unavailable</li>;
-          if (!windows?.length) return [];
-          return <li key={day}>{foodDays[day]} · {windows.map(([a, b]) => `${time(a)}–${time(b)}`).join(', ')}
-            {weeks?.length ? ` · ${weekList.format(weeks.map(week => ordinals[week]))} of each month` : ''}</li>;
+          const hours = dailyHours(schedule, day, at);
+          return hours ? <li key={day}>{foodDays[day]} · {hours}</li> : [];
         })}
       </ul>
       {schedule.confirm && <p>Published schedule has conditions or exceptions. Confirm which dates apply.</p>}
@@ -48,20 +54,27 @@ function Phone({ phone }: { phone?: string }) {
   return <a href={`tel:+1${phone}`}>{`(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`}</a>;
 }
 
-function Results({ result }: { result: FoodResult }) {
+function Results({ result, onNewQuestion }: { result: FoodResult; onNewQuestion: () => void }) {
   const [selected, setSelected] = useState<number>();
   const { request, directory, region, matches, unknown, shown } = result;
   const label = request.area.kind === 'address' ? request.area.location.label : communityDistrictLabel(request.area.id) ?? region?.name ?? 'the requested district';
   const scope = request.area.kind === 'address' ? `Within ${foodRadiusMiles} mile of ${label} · straight-line distance` : `Within ${label}`;
   const schedule = request.days ? `Published schedule for ${dayList.format(request.days.map(day => foodDays[day]))}${request.minute === undefined ? '' : ` at ${time(request.minute)}`}` : 'Published weekly schedules';
   const lead = matches[0];
+  const matchSummary = matches.length ? `${matches.length} ${matches.length === 1 ? 'site matches' : 'sites match'} the published schedule`
+    : 'No matching hours in this snapshot';
+  const sharedSites = matches.slice(0, 3).map(({ site, matching }) => {
+    const hours = matching.flatMap(({ kind, schedule }) => (request.days ?? []).flatMap(day => {
+      const published = dailyHours(schedule, day, request.minute);
+      return published ? [`${foodServiceNames[kind]} · ${foodDays[day]} ${published}`] : [];
+    }));
+    return [site.name, ...hours].join(' · ');
+  });
   const stale = Date.now() - Date.parse(directory.checkedDate) > 30 * 24 * 60 * 60 * 1000;
   return <>
     <div className="answer-card food-answer">
       <p className="food-eyebrow">{scope}</p>
-      <p className="food-result-title" role="status">{matches.length
-        ? `${matches.length} ${matches.length === 1 ? 'site matches' : 'sites match'} the published schedule`
-        : 'No matching hours in this snapshot'}</p>
+      <p className="food-result-title" role="status">{matchSummary}</p>
       <p>{schedule}</p>
       {lead && request.area.kind === 'address' && <div className="food-lead">
         <p><strong>Closest match · {lead.site.name}</strong></p>
@@ -92,6 +105,15 @@ function Results({ result }: { result: FoodResult }) {
       <ul aria-label="Food help sources">{foodSources.map(({label, url}) =>
         <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={13} aria-hidden="true" /></a></li>)}</ul>
     </div>
+    <ReplyActions onNewQuestion={onNewQuestion} share={{
+      title: 'Food help near you',
+      text: [
+        `${matchSummary}. ${request.area.kind === 'district' ? scope : `Within ${foodRadiusMiles} mile of the searched location`}. ${schedule}.`,
+        ...sharedSites,
+        `Directory checked ${dayLabel(directory.checkedDate)}. Confirm hours before going.`,
+      ].join('\n'),
+      sources: [foodSources[0], foodSources[1]],
+    }} />
   </>;
 }
 
@@ -128,7 +150,7 @@ export function FoodReply({ run, question, onEdit, onNewQuestion, onRetry }: {
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
       <p><a href={foodHelpUrl} target="_blank" rel="noreferrer">Open Food Help NYC</a></p>
     </div>}
-    {run.state === 'ready' && <Results result={run.result} />}
-    {run.state !== 'loading' && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+    {run.state === 'ready' && <Results result={run.result} onNewQuestion={onNewQuestion} />}
+    {run.state !== 'loading' && run.state !== 'ready' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

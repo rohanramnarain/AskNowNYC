@@ -122,17 +122,12 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .content-layout { padding-block: clamp(1.85rem, 3.8vw, 3.15rem) 2.6rem; }
 .primary-content { min-width: 0; }
 .primary-content h2, .performance h2 { font-size: clamp(1.85rem, 3.4vw, 2.75rem); line-height: 1.06; overflow-wrap: anywhere; }
-.examples-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .example-collections { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
 .example-collections button { min-height: 2.75rem; padding: .35rem .65rem; color: var(--color-forest); border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-card); font-size: .875rem; font-weight: 680; }
 .example-collections button[aria-pressed="true"] { color: #f4ffdd; border-color: var(--color-forest); background: var(--color-forest); }
 .example-collections button:hover[aria-pressed="false"] { border-color: #699b78; background: #eef6e9; }
-.topic-controls { display: flex; gap: .4rem; flex-shrink: 0; }
-.topic-controls button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-card); color: var(--color-forest); }
-.topic-controls button:hover:not([aria-disabled="true"]) { border-color: #699b78; background: #eef6e9; }
-.topic-controls button[aria-disabled="true"] { opacity: .5; cursor: default; }
-.topic-grid { margin: .8rem -.3rem 0; padding: .3rem; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 1.6rem) / 3); gap: .8rem; overflow-x: auto; scroll-padding-inline: .3rem; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #a7bca9 transparent; }
-.topic { display: flex; flex-direction: column; align-items: start; gap: .85rem; min-width: 0; scroll-snap-align: start; text-align: left; background: var(--color-card); border: 1px solid var(--color-line); border-radius: .7rem; padding: 1rem; transition: border-color .16s, background-color .16s; }
+.topic-grid { margin-top: 1.1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .8rem; }
+.topic { display: flex; flex-direction: column; align-items: start; gap: .85rem; min-width: 0; text-align: left; background: var(--color-card); border: 1px solid var(--color-line); border-radius: .7rem; padding: 1rem; transition: border-color .16s, background-color .16s; }
 .topic:hover { border-color: #699b78; background: #f5fbe9; }
 .topic-category { display: flex; align-items: center; gap: .5rem; color: #385440; font-size: .875rem; font-weight: 670; }
 .topic-icon { display: grid; place-items: center; flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: .42rem; color: #24533a; background: #daf1c3; }
@@ -209,8 +204,15 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .answer-content:empty { display: none; }
 .conversation-reply .answer-point { max-width: 72ch; font-size: 1.04rem; line-height: 1.55; }
 .conversation-reply .answer-point:first-of-type { font-weight: 575; }
-.new-question-button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .45rem; padding: .35rem .75rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #b9cab8; border-radius: .46rem; font-size: .92rem; font-weight: 700; }
-.new-question-button:hover { background: #e1efd8; border-color: #699b78; }
+.reply-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem; margin-top: .45rem; }
+.new-question-button, .share-answer-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .35rem .75rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #b9cab8; border-radius: .46rem; font-size: .92rem; font-weight: 700; }
+.share-answer-button { background: var(--color-card); }
+.new-question-button:hover, .share-answer-button:not(:disabled):hover { background: #e1efd8; border-color: #699b78; }
+.share-answer-button:disabled { opacity: .65; }
+.share-feedback, .share-copy { flex-basis: 100%; min-width: 0; color: var(--color-muted); font-size: .88rem; }
+.share-feedback:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.share-copy label { display: block; margin-bottom: .3rem; font-weight: 700; }
+.share-copy textarea { display: block; width: 100%; padding: .55rem .65rem; resize: vertical; border: 1px solid var(--color-line); border-radius: .46rem; background: var(--color-card); color: var(--color-ink); }
 .map-result-action { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin: .45rem 0; padding: .35rem .7rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #b9cab8; border-radius: .46rem; font-size: .87rem; font-weight: 750; }
 .map-result-action:hover { background: #e1efd8; border-color: #699b78; }
 .catalog-references { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--color-line); }
@@ -268,7 +270,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
   .query-area { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .query-area button { min-height: 2.75rem; }
   .footer-inner { flex-wrap: wrap; }
-  .topic-grid { grid-auto-columns: calc((100% - .8rem) / 2); }
+  .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 35rem) {
   .brand { font-size: 1.35rem; gap: .4rem; }
@@ -281,7 +283,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
   .query-tools { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'submit' 'info'; gap: .65rem; }
   .query textarea { min-height: 4.6rem; padding: .65rem .7rem; }
   .topic { padding: .75rem; gap: .65rem; }
-  .topic-grid { grid-auto-columns: 85%; gap: .55rem; }
+  .topic-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   .topic-category { font-size: .82rem; gap: .35rem; }
   .corpus-summary { grid-template-columns: auto minmax(0, 1fr); gap: .4rem .65rem; }
   .coverage-toggle { grid-column: 2; }
@@ -304,6 +306,5 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
-  .topic-grid { scroll-behavior: auto; }
   .topic { transition: none; }
 }

@@ -59,6 +59,7 @@ function assertLocal(requests, origin) {
     assert.equal(request.method(), 'GET');
     assert.equal(request.postData(), null);
     assert.match(url.pathname, /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|data\/[\w.-]+$|boundaries\/districts\.json$|bikestat\/[\w.-]+$)/);
+    assert.doesNotMatch(JSON.stringify(request.headers()), /Oakland Gardens|219-?55 67|350 5 Ave/i);
   }
 }
 
@@ -151,7 +152,7 @@ async function checkBrowser(origin, mobile) {
     await reset();
 
     await ask('Show me e-bike summonses in CD 4');
-    await reply.getByRole('textbox', { name: 'Community district' }).fill('Brooklyn CD 4');
+    await reply.getByRole('textbox', { name: 'Address, neighborhood, or district' }).fill('Brooklyn CD 4');
     await reply.getByRole('button', { name: 'Check BikeStat', exact: true })[action]();
     await reply.getByRole('textbox', { name: 'Month or year' }).fill('April 2025');
     await reply.getByRole('button', { name: 'Check BikeStat', exact: true })[action]();
@@ -181,14 +182,44 @@ async function checkBrowser(origin, mobile) {
     await prompt.press('End');
     await prompt.pressSequentially(' in 2025?');
     await search[action]();
-    await reply.getByText(/I found that address in Manhattan Community District 5/).waitFor();
-    assert.equal(await reply.locator('figure').count(), 0);
-    await reply.getByRole('button', { name: 'Show district total' })[action]();
     await reply.getByText('363 e-bike summonses reported', { exact: true }).waitFor();
+    await reply.getByText('Manhattan Community District 5 · 2025', { exact: true }).waitFor();
+    await reply.getByText('These figures cover the whole community district.', { exact: true }).waitFor();
     await reply.getByText('Searched address', { exact: true }).waitFor();
     await reset();
     await ask('Map e-bike summonses in the community district at the same address in 2025');
     await reply.getByText('363 e-bike summonses reported', { exact: true }).waitFor();
+    await reset();
+
+    async function supplyYear() {
+      await reply.getByRole('textbox', { name: 'Month or year' }).fill('2025');
+      await reply.getByRole('button', { name: 'Check BikeStat', exact: true })[action]();
+      await reply.getByText('Queens Community District 11 · 2025', { exact: true }).waitFor();
+      await reply.getByText('40 e-bike summonses reported', { exact: true }).waitFor();
+    }
+    await ask('how many e-bike summons were there in oakland gardens');
+    await reply.getByText(/Oakland Gardens is listed in Queens Community District 11. Which calendar month/).waitFor();
+    await supplyYear();
+    await reset();
+
+    await ask('How many e-bike tickets were there near 21955 67th Ave, Oakland Gardens, NY 11364?');
+    await reply.getByText(/That address is in Queens Community District 11. Which calendar month/).waitFor();
+    await supplyYear();
+    await reply.getByText('Searched address', { exact: true }).waitFor();
+    await reset();
+
+    await ask('How many e-bike tickets were there in 2025?');
+    await reply.getByRole('textbox', { name: 'Address, neighborhood, or district' }).fill('21955 67th Ave, Oakland Gardens, NY 11364');
+    await reply.getByRole('button', { name: 'Check BikeStat', exact: true })[action]();
+    await reply.getByText('40 e-bike summonses reported', { exact: true }).waitFor();
+    await reply.getByText('Searched address', { exact: true }).waitFor();
+    await reset();
+
+    await ask('How many e-bike tickets were there in Richmond Hill, Queens in 2025?');
+    const choices = reply.getByRole('group', { name: 'Matching community districts' });
+    await choices.getByRole('button', { name: 'Queens Community District 10', exact: true }).waitFor();
+    await choices.getByRole('button', { name: 'Queens Community District 9', exact: true })[action]();
+    await reply.getByText('91 e-bike summonses reported', { exact: true }).waitFor();
     await reset();
 
     await context.setOffline(true);

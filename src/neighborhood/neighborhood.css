@@ -1,5 +1,5 @@
 .neighborhood-reply .reply-avatar { color: var(--color-forest); background: var(--color-lime); }
-.neighborhood-reply .new-question-button { margin-top: .9rem; }
+.neighborhood-reply .reply-actions { margin-top: .9rem; }
 
 .neighborhood-location {
   display: flex;

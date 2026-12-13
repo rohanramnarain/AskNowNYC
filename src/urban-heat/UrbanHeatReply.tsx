@@ -1,12 +1,15 @@
-import { ArrowUpRight, MapPin, Plus, ThermometerSun } from 'lucide-react';
+import { ArrowUpRight, MapPin, ThermometerSun } from 'lucide-react';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import { boundaryProjection, boundaryViewBox } from '../boundaries/boundary-map-layout';
 import type { UrbanHeatResult, UrbanHeatRun } from './types';
 import './urban-heat-reply.css';
 
 type HeatMatch = Extract<UrbanHeatResult, { kind: 'heat' }>;
 const summerDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const warmestAfternoon = (neighborhood: string, warmest: number) =>
+  `The warmest modeled summer afternoon in ${neighborhood} was about ${Math.round(warmest)}°F.`;
 
 function SummerTemperature({ neighborhood, temperature }: { neighborhood: string; temperature: NonNullable<HeatMatch['summerTemperature']> }) {
   if ('message' in temperature) return <div className="answer-card urban-heat-answer"><p role="status">{temperature.message}</p></div>;
@@ -17,7 +20,7 @@ function SummerTemperature({ neighborhood, temperature }: { neighborhood: string
   const years = sample.firstYear === sample.lastYear ? sample.firstYear : `${sample.firstYear}–${sample.lastYear}`;
   return <div className="answer-card urban-heat-answer">
     <h3>Historical summer air temperature</h3>
-    <p className="urban-heat-comparison" role="status">The warmest modeled summer afternoon in {neighborhood} was about {warmest}°F.</p>
+    <p className="urban-heat-comparison" role="status">{warmestAfternoon(neighborhood, sample.warmest)}</p>
     <p className="urban-heat-detail">The warmest sample was <time dateTime={sample.warmestDate}>{summerDate.format(new Date(sample.warmestDate))}</time>.
       {' '}The model estimates neighborhood averages at 3 p.m. on {sample.samples} June–August {sample.samples === 1 ? 'date' : 'dates'} from {years}.
       {coolest < warmest && ` The sampled averages ranged from ${coolest}°F to ${warmest}°F.`} These samples can miss hotter days.</p>
@@ -75,6 +78,8 @@ export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, on
   }, [run.id]);
 
   const result = run.state === 'ready' ? run.result : undefined;
+  const temperature = result?.kind === 'heat' ? result.summerTemperature : undefined;
+  const modeled = temperature && 'sample' in temperature ? temperature : undefined;
   return <section className="conversation-reply urban-heat-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><ThermometerSun size={19} /></span>
@@ -108,6 +113,14 @@ export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, on
         </a>)}
       </p>
     </>}
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+    <ReplyActions onNewQuestion={onNewQuestion} share={result?.kind === 'heat' ? {
+      title: 'Outdoor heat exposure',
+      text: [
+        modeled ? `${warmestAfternoon(result.neighborhood, modeled.sample.warmest)} The warmest sample was ${summerDate.format(new Date(modeled.sample.warmestDate))}. These samples can miss hotter days.` : '',
+        result.comparison,
+        result.detail,
+      ].filter(Boolean).join('\n\n'),
+      sources: [result.source, ...(modeled ? [modeled.source] : [])],
+    } : undefined} />
   </section>;
 }

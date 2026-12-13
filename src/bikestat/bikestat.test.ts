@@ -24,33 +24,48 @@ describe('BikeStat queries', () => {
   ])('routes and parses %s', (question, districtId, year, month, vehicle) => {
     expect(isBikeStatQuestion(question)).toBe(true);
     expect(parseBikeStatQuestion(question, {}, new Date('2026-12-12T12:00:00Z'))).toMatchObject({
-      kind: 'ready', parameters: { districtId, period: { year, ...(month !== undefined ? { month } : {}) }, vehicle },
+      kind: 'ready', place: { districtId }, period: { year, ...(month !== undefined ? { month } : {}) }, vehicle,
     });
   });
 
   it('asks for a district and a date and carries the valid answer to each follow-up', () => {
     const question = 'Show me e-bike summonses in CD 4';
     expect(parseBikeStatQuestion(question)).toMatchObject({ kind: 'clarify', missing: 'district' });
-    expect(parseBikeStatQuestion(question, { detail: { district: 'Brooklyn CD 4' } })).toMatchObject({ kind: 'clarify', missing: 'period' });
+    expect(parseBikeStatQuestion(question, { detail: { district: 'Brooklyn CD 4' } })).toMatchObject({ kind: 'ready', place: { districtId: '304' }, period: undefined });
     expect(parseBikeStatQuestion(question, { detail: { district: 'Brooklyn CD 4', period: 'July 2025' } })).toMatchObject({
-      kind: 'ready', parameters: { districtId: '304', period: { year: 2025, month: 7 }, vehicle: 'EBIKE' },
+      kind: 'ready', place: { districtId: '304' }, period: { year: 2025, month: 7 }, vehicle: 'EBIKE',
     });
     expect(parseBikeStatQuestion('Show e-bike tickets in the same district in 2025', { districtId: '304' }))
-      .toMatchObject({ kind: 'ready', parameters: { districtId: '304' } });
-    expect(parseBikeStatQuestion('Map e-bike tickets in Queens CD 9 in March')).toMatchObject({ kind: 'clarify', missing: 'period' });
+      .toMatchObject({ kind: 'ready', place: { districtId: '304' } });
+    expect(parseBikeStatQuestion('Map e-bike tickets in Queens CD 9 in March')).toMatchObject({ kind: 'ready', period: undefined });
   });
 
-  it('asks for consent before replacing a near-address question with a district total', () => {
+  it('retains a resolved address for the district total and for a missing period', () => {
     const question = 'Can you map e-bike summonses near 350 5 Ave, Manhattan 10118 in 2025?';
     expect(parseBikeStatQuestion(question)).toMatchObject({ kind: 'clarify', missing: 'district' });
     expect(parseBikeStatQuestion(question, { address })).toMatchObject({
-      kind: 'ready', confirmDistrict: true, useAddress: true, parameters: { period: { year: 2025 } },
+      kind: 'ready', place: { address }, period: { year: 2025 },
     });
-    expect(parseBikeStatQuestion(question, { address, acceptDistrict: true })).toMatchObject({ kind: 'ready', confirmDistrict: false });
-    expect(parseBikeStatQuestion('Map e-bike summonses in the community district around 350 5 Ave in 2025', { address }))
-      .toMatchObject({ kind: 'ready', confirmDistrict: false, useAddress: true });
+    expect(parseBikeStatQuestion('Map e-bike summonses near 350 5 Ave', { address }))
+      .toMatchObject({ kind: 'ready', place: { address }, period: undefined });
+    expect(parseBikeStatQuestion('Show e-bike summonses in 2025', { detail: { district: '350 5 Ave, Manhattan 10118' } }))
+      .toMatchObject({ kind: 'ready', place: { addressText: '350 5 Ave, Manhattan 10118' }, period: { year: 2025 } });
     expect(bikeAddressDistrict(regions, address)?.id).toBe('105');
     expect(bikeAddressDistrict(regions, { label: 'Outside NYC', point: [0, 0] })).toBeUndefined();
+  });
+
+  it('resolves named places, keeps unprovided dates blank, and asks about neighborhoods spanning districts', () => {
+    const question = 'how many e-bike summons were there in oakland gardens';
+    expect(parseBikeStatQuestion(question)).toMatchObject({ kind: 'ready', place: { districtId: '411', neighborhood: 'Oakland Gardens' }, period: undefined });
+    expect(parseBikeStatQuestion(question, { detail: { period: '2025' } })).toMatchObject({
+      kind: 'ready', place: { districtId: '411' }, period: { year: 2025 }, vehicle: 'EBIKE',
+    });
+    expect(parseBikeStatQuestion("How many e-bike tickets in Richmond Hill, Queens in 2025?"))
+      .toMatchObject({ kind: 'clarify', missing: 'district', districts: ['409', '410'] });
+    expect(parseBikeStatQuestion('Bay Terrace, Staten Island, in July 2025'))
+      .toMatchObject({ kind: 'ready', place: { districtId: '503' }, period: { year: 2025, month: 7 } });
+    expect(parseBikeStatQuestion('How many bicycle tickets in Oakland Gardens, Manhattan in 2025?'))
+      .toMatchObject({ kind: 'clarify', missing: 'district' });
   });
 
   it.each([

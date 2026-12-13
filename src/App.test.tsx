@@ -49,53 +49,39 @@ afterEach(async () => {
 
 async function mount() { await act(() => root.render(<App />)); }
 
-it('leads with everyday questions and offers all covered benchmark questions in the same carousel', async () => {
+it('shows everyday questions and all covered benchmark questions in the same grid', async () => {
   const report: PerformanceReport = JSON.parse(readFileSync('public/data/search-performance.json', 'utf8'));
   const expected = report.questions.filter(row => row.scope === 'covered').map(row => row.question);
   await mount();
-  const track = host.querySelector<HTMLDivElement>('#example-slides')!;
+  const grid = host.querySelector<HTMLDivElement>('#example-grid')!;
   const everyday = host.querySelector<HTMLButtonElement>('.example-collections button:first-child')!;
   const benchmark = host.querySelector<HTMLButtonElement>('.example-collections button:last-child')!;
   expect(everyday.getAttribute('aria-pressed')).toBe('true');
-  expect(track.textContent).toContain('When are dogs allowed off leash in NYC parks?');
-  expect(track.textContent).toContain('How many 311 requests were made in Brooklyn Community District 4 in October 2026?');
-  expect(track.textContent).toContain('What was Brooklyn Community Board 4’s adopted budget for FY2027?');
-  expect(track.textContent).toContain('How hot does the water in my apartment have to be?');
-  expect(track.textContent).not.toContain('rulemaking');
+  expect(grid.textContent).toContain('When are dogs allowed off leash in NYC parks?');
+  expect(grid.textContent).toContain('How many 311 requests were made in Brooklyn Community District 4 in October 2026?');
+  expect(grid.textContent).toContain('What was Brooklyn Community Board 4’s adopted budget for FY2027?');
+  expect(grid.textContent).toContain('How hot does the water in my apartment have to be?');
+  expect(grid.textContent).not.toContain('rulemaking');
   await act(() => benchmark.click());
   expect(benchmark.getAttribute('aria-pressed')).toBe('true');
-  const cards = Array.from(track.querySelectorAll('button'));
+  const cards = Array.from(grid.querySelectorAll('button'));
   expect(cards).toHaveLength(14);
   expect(cards.map(card => card.querySelector('strong')?.textContent).sort()).toEqual(expected.sort());
-
-  Object.defineProperties(track, { clientWidth: { value: 300 }, scrollWidth: { value: 4200 } });
-  const next = host.querySelector<HTMLButtonElement>('[aria-label="Next questions"]')!;
-  const previous = host.querySelector<HTMLButtonElement>('[aria-label="Previous questions"]')!;
-  const scroll = vi.spyOn(track, 'scrollBy');
-  await act(() => track.dispatchEvent(new Event('scroll')));
-  expect(previous.getAttribute('aria-disabled')).toBe('true');
-  await act(() => next.click());
-  expect(scroll).toHaveBeenCalledWith({ left: 300 });
-  await act(() => { track.scrollLeft = 3900; track.dispatchEvent(new Event('scroll')); });
-  expect(next.getAttribute('aria-disabled')).toBe('true');
-  await act(() => previous.click());
-  expect(scroll).toHaveBeenCalledWith({ left: -300 });
 
   await act(() => cards.at(-1)!.click());
   expect(worker.postMessage).toHaveBeenCalledWith({ type: 'search', id: 1, query: cards.at(-1)!.querySelector('strong')?.textContent });
   expect(host.querySelectorAll('.topic')).toHaveLength(14);
 
   await act(() => everyday.click());
-  expect(track.scrollLeft).toBe(0);
-  expect(track.textContent).toContain('When are dogs allowed off leash in NYC parks?');
+  expect(grid.textContent).toContain('When are dogs allowed off leash in NYC parks?');
 });
 
-it('identifies the optional semantic retrieval model in About', async () => {
+it('explains local search in About without model branding', async () => {
   await mount();
   await act(() => host.querySelector<HTMLButtonElement>('[aria-label="About and coverage"]')!.click());
   const dialog = host.querySelector<HTMLDialogElement>('dialog[open]');
-  expect(dialog?.querySelector('a[href$="all-MiniLM-L6-v2"]')?.textContent).toBe('MiniLM-L6-v2');
-  expect(dialog?.textContent).not.toMatch(/Qwen|900 MB|WebGPU/);
+  expect(dialog?.textContent).toContain('Search for NYC laws by question or citation');
+  expect(dialog?.textContent).not.toMatch(/MiniLM|MiniSearch|Hugging Face|Qwen|900 MB|WebGPU/i);
 });
 
 it('hands an address from SLAM to district maps and back without a second address lookup', async () => {
@@ -499,6 +485,7 @@ describe('deterministic law results', () => {
     expect(host.querySelector('.result-state')?.textContent).toContain('Keyword matches');
     expect(host.querySelector('.source-card')?.textContent).toContain('Budget office');
     expect(host.querySelector('.answer-point')).toBeNull();
+    expect(host.querySelector('.share-answer-button')).toBeNull();
   });
 
   it('puts a verified rule before its sources and highlights its exact supporting words', async () => {
@@ -525,12 +512,61 @@ describe('deterministic law results', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('copies the cited answer beside New question without the original question', async () => {
+    const writeText = vi.fn(async (_text: string) => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    await mount();
+    await ask(snowQuestion);
+    expect(host.querySelector('.share-answer-button')).toBeNull();
+    await act(() => publish(1, snowPassages));
+    const actions = host.querySelector('.reply-actions')!;
+    expect(actions.querySelector('.new-question-button')?.textContent).toBe('New question');
+    await act(() => actions.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
+    const text = writeText.mock.calls[0][0];
+    expect(text).toContain('4 hours after the snow stops');
+    expect(text).toContain(snowPassages[0].sourceUrl);
+    expect(text).toContain('https://asknownyc.web.app/');
+    expect(text).not.toContain(snowQuestion);
+    expect(actions.querySelector('[role="status"]')?.textContent).toBe('Answer copied with source links.');
+  });
+
+  it.each([false, true])('uses native sharing and respects cancellation (%s)', async abort => {
+    const nativeShare = vi.fn(async (_data: ShareData) => {
+      if (abort) throw new DOMException('Share cancelled', 'AbortError');
+    });
+    const writeText = vi.fn();
+    vi.stubGlobal('navigator', { share: nativeShare, canShare: () => true, clipboard: { writeText } });
+    await mount();
+    await ask(snowQuestion);
+    await act(() => publish(1, snowPassages));
+    await act(() => host.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
+    expect(nativeShare).toHaveBeenCalledExactlyOnceWith({
+      title: 'Rule summary · AskNowNYC',
+      text: expect.stringContaining(snowPassages[0].sourceUrl),
+      url: 'https://asknownyc.web.app/',
+    });
+    expect(writeText).not.toHaveBeenCalled();
+    expect(host.querySelector('.share-copy')).toBeNull();
+  });
+
+  it('offers a selectable answer when clipboard access is denied', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } });
+    await mount();
+    await ask(snowQuestion);
+    await act(() => publish(1, snowPassages));
+    await act(() => host.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
+    const field = host.querySelector<HTMLTextAreaElement>('.share-copy textarea')!;
+    expect(field.readOnly).toBe(true);
+    expect(field.value).toContain(snowPassages[0].sourceUrl);
+    expect(document.activeElement).toBe(field);
+  });
+
   it.each(['.clear-question', '.new-question-button'])('starts a fresh search with %s and restores focus', async selector => {
     await mount();
     await ask(snowQuestion);
     expect(host.querySelector(selector)).toBeNull();
     await act(() => publish(1, snowPassages));
-    expect(host.querySelector('.answer-content')?.nextElementSibling?.textContent).toBe('New question');
+    expect(host.querySelector('.answer-content')?.nextElementSibling?.querySelector('.new-question-button')?.textContent).toBe('New question');
     await act(() => host.querySelector<HTMLButtonElement>(selector)!.click());
     const input = host.querySelector('textarea')!;
     expect(input.value).toBe('');

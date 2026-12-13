@@ -1,7 +1,8 @@
-import { BookOpen, ChevronDown, FileSearch, Plus } from 'lucide-react';
+import { BookOpen, ChevronDown, FileSearch } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { GroundedClaim } from './ai/grounding';
 import { PendingLine } from './ai/SearchControls';
+import { ReplyActions, type ShareAnswer } from './ReplyActions';
 import type { LawOutcome, SearchRun } from './search/law-result';
 import { passageCitationSubdivision } from './search/passage-citation';
 import type { RankedPassage } from './search/retrieval';
@@ -74,6 +75,22 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
     : outcome.kind === 'answer' ? 'Rule summary' : (outcome.kind === 'citation' || run.lookup) ? 'Citation lookup'
     : outcome.kind === 'sources' && outcome.reason === 'unresolved' ? 'More information needed'
     : outcome.kind === 'error' ? 'Search unavailable' : 'Legal sources';
+  const citedClaims = claims.flatMap(claim => {
+    const passage = sources.find(source => source.passage.id === claim.sourceId)?.passage;
+    if (!passage) return [];
+    const label = legalReference(passage, claim.quote);
+    return [{
+      text: `${claim.text} (${label})`,
+      source: { label, url: claim.kind === 'location' && passage.chapter ? passage.chapter.sourceUrl : passage.sourceUrl },
+    }];
+  });
+  const exactReferences = outcome.kind === 'citation' ? [
+    ...run.hits.map(({ passage }) => ({ label: legalReference(passage), url: passage.sourceUrl })),
+    ...(run.references ?? []).map(reference => ({ label: `${reference.citation} · ${reference.title}`, url: reference.sourceUrl })),
+  ] : [];
+  const share: ShareAnswer | undefined = citedClaims.length
+    ? { title, text: citedClaims.map(claim => claim.text).join('\n\n'), sources: citedClaims.map(claim => claim.source) }
+    : exactReferences.length ? { title, text: 'Matching NYC legal references', sources: exactReferences } : undefined;
 
   // Move focus once on submission. Reading a source or editing the next question keeps its own focus.
   useLayoutEffect(() => {
@@ -156,7 +173,7 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
           </p>;
         })}
       </div>}
-      {onNewQuestion && <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>}
+      {onNewQuestion && <ReplyActions onNewQuestion={onNewQuestion} share={share} />}
       {run.notice && outcome.kind !== 'error' && <p className="inline-note" role="status">{run.notice}</p>}
       {sources.length > 0 && <div className="reply-sources">
         <button className="sources-toggle" type="button" aria-expanded={expanded} aria-controls={sourceListId} onClick={() => setSourcesExpanded(!expanded)}>

@@ -1,6 +1,7 @@
-import { Landmark, Plus } from 'lucide-react';
+import { Landmark } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { ReplyActions } from '../ReplyActions';
 import type { CommunityBudgetOutcome } from './types';
 import './community-budget-reply.css';
 
@@ -107,6 +108,11 @@ export function CommunityBudgetReply({ question, editedQuestion = question, outc
       </table>
       <BudgetSources citation={outcome.citation} />
     </>}
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+    <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'budget' ? {
+      title: 'Community board budget',
+      text: `${outcome.boardLabel}’s FY${outcome.fiscalYear} adopted expense budget was ${dollars.format(outcome.adoptedTotal)}.`,
+      sources: [{ label: outcome.citation.label, url: outcome.citation.sourceUrl },
+        { label: 'NYC Open Data expense budget', url: outcome.citation.releaseUrl ?? outcome.citation.dataUrl }],
+    } : undefined} />
   </section>;
 }
