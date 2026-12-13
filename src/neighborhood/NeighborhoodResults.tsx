@@ -219,7 +219,7 @@ function ActivityResults({ result, question, initialView, onSelect, onDistrictMa
 }
 
 function CityLicenseNotes({ sources }: { sources: CityLicenseSource[] }) {
-  return <footer className="neighborhood-notes" aria-label="City license snapshot sources">
+  return <section className="neighborhood-notes" aria-label="City license snapshot sources">
     <ul role="list">{sources.map(source => <li key={source.url}>
       <a className="neighborhood-link" href={source.url} target="_blank" rel="noreferrer">
         {source.publisher}<ArrowUpRight size={14} aria-hidden="true" />
@@ -227,7 +227,7 @@ function CityLicenseNotes({ sources }: { sources: CityLicenseSource[] }) {
     </li>)}</ul>
     <a className="neighborhood-link" href={`${import.meta.env.BASE_URL}neighborhood/CITY-LICENSES-PROVENANCE.json`}
       target="_blank" rel="noreferrer">City snapshot provenance<ArrowUpRight size={14} aria-hidden="true" /></a>
-  </footer>;
+  </section>;
 }
 
 function SnapshotNotes({ date, districtUrl }: { date?: string; districtUrl?: string }) {

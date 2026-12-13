@@ -105,7 +105,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .neighborhood-examples button { display: inline-flex; gap: .38rem; align-items: center; min-height: 2.75rem; padding: .28rem .62rem; color: #f0ffc7; background: #1a4c39; border: 1px solid #63876d; border-radius: .5rem; text-align: left; font-size: .83rem; font-weight: 650; }
 .neighborhood-examples button:hover { background: #2a5840; }
 .question-label { display: block; margin-bottom: .4rem; color: var(--color-accent); font-size: .9rem; font-weight: 750; }
-.question-field { display: flex; align-items: flex-start; gap: .3rem; background: #f6f9f2; border: 1px solid #bbcbb9; border-radius: .68rem; }
+.question-field { display: flex; align-items: flex-start; gap: .3rem; background: #f6f9f2; border: 1px solid #6a836e; border-radius: .68rem; }
 .question-field:focus-within { border-color: #287d57; box-shadow: 0 0 0 2px #287d5733; }
 .question-field .clear-question { width: 2.75rem; height: 2.75rem; color: var(--color-forest); }
 .query textarea { display: block; width: 100%; min-width: 0; min-height: 5.4rem; max-height: 12rem; line-height: 1.4; font-weight: 500; font-size: clamp(1.06rem, 2.2vw, 1.3rem); padding: .75rem .9rem; resize: vertical; }

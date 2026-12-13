@@ -5,7 +5,7 @@
 **Project owners:** AskNowNYC — Rohan Ramnarain and Marilyn Echeverria; BetaNYC retains ownership and approval authority over Law Reader.  
 **Purpose:** Give Codex an incremental, test-driven plan for improving AskNowNYC, contributing WebMCP to Law Reader, and investigating a privacy-preserving connection between them.
 
-**Current work, December 13, 2026.** Part 1 remains active. The Law Reader WebMCP contribution shipped through #105 and G1 is complete. The latest AskNowNYC Firebase release adds citywide Building records under Around your block. B3 remains open for independent review and coverage on unseen questions. B4’s broader device and accessibility audit is pending. [Latest release](#current-release) · [B3 remaining work](#b3--on-device-evidence-and-answer-reliability)
+**Current work, December 13, 2026.** Part 1 remains active. The Law Reader WebMCP contribution shipped through #105 and G1 is complete. B3 remains open for independent review and coverage on unseen questions. The three B4 accessibility fixes are live and verified in desktop and mobile browser layouts. [Latest accessibility release](#accessibility-audit-follow-up) · [B3 remaining work](#b3--on-device-evidence-and-answer-reliability)
 
 **December 2 baseline.** P0 and A1–A3 were completed locally. The Law Reader branch passed the full browser suite and both tools ran through Chrome DevTools. [Engineering progress](docs/engineering-progress.md)
 
@@ -424,6 +424,14 @@ The goal is robust **generalization**, not a hardcoded list of supported questio
 - [ ] Re-run tests, evaluation and production build; intentionally regenerate public search report only for a documented corpus/ranking change. Prepare an independent release candidate and rollback note. Deployment to Firebase is a separate explicit owner decision.
 
 **Done when:** AskNowNYC is useful without WebMCP, maintains its local-first guarantees, has reproducible evaluation and honest limitations, and is ready for the owner to review.
+
+#### Accessibility audit follow-up
+
+- [x] Check the live homepage, Search Performance page, and representative lookup states with axe, keyboard navigation, Chrome's accessibility tree, and narrow viewport checks. At mobile width, WebKit skipped the scrollable legal text in the tab order. The question field's border had about 1.7:1 contrast against its surrounding card. Chrome exposed the city license links but omitted their group name.
+- [x] Give each open legal text panel a labeled region and a keyboard tab stop. Darken the question field border while keeping a distinct focus indicator. Expose **City license snapshot sources** as a named region containing the agency links and provenance.
+- [x] Retest the local production build in Chrome 158 and WebKit 27.2 at 1440 px desktop and 390 px and 320 px touch widths. Tab reached the heating-law passage in all six configurations. Page Down scrolled the passage at both touch widths, where it overflowed. Back to answer returned focus to the citation. The question border measured 3.88:1 against the field and 4.12:1 against the surrounding card. Both engines exposed the named license sources region at 360 Adams St and 1 Centre St. The targeted axe checks, all 657 unit tests, and the production build passed.
+- [x] **Firebase release and live retest, December 13, 2026.** The deployed homepage, Search Performance page, app bundle `home-CAOk13Ro.js`, shared styles, and search worker matched the build byte for byte. Chrome 158 and WebKit 27.2 passed at 1440 px desktop and 390 px and 320 px touch emulation. Tab entered the cited heating-law text, Page Down scrolled it at both touch widths and at desktop with the reading text enlarged to 200%, and Back to answer restored citation focus. The question border retained 3.88:1 contrast against the field and 4.12:1 against the card, with a distinct focus state. Both engines exposed **City license snapshot sources** as a named region with both agency links and the provenance link at 360 Adams St and 1 Centre St. Targeted axe checks passed for the legal text and source labels. [Live AskNowNYC](https://asknownyc.web.app/)
+- [ ] Test end-to-end announcements and navigation with VoiceOver and TalkBack on physical devices.
 
 #### Map previews and selection
 

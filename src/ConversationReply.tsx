@@ -21,16 +21,19 @@ function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; inde
   const highlight = evidence?.quote;
   const subdivision = passageCitationSubdivision(passage, highlight);
   const offset = highlight ? passage.text.indexOf(highlight) : -1;
+  const reference = legalReference(passage);
   return (
     <details className="source-card" id={`source-${passage.id}`}>
       <summary>
         <span className="source-index" aria-label={`Source ${index + 1}`}>{index + 1}</span>
-        <span className="source-heading"><span className="source-citation">{legalReference(passage)}</span><strong>{passage.title}</strong></span>
+        <span className="source-heading"><span className="source-citation">{reference}</span><strong>{passage.title}</strong></span>
         <ChevronDown size={18} className="source-chevron" aria-hidden="true" />
       </summary>
       <div className="source-body">
         {subdivision && <p className="source-subdivision">{subdivision}</p>}
-        <p className="legal-text">{highlight && offset >= 0 ? <>{passage.text.slice(0, offset)}<mark>{highlight}</mark>{passage.text.slice(offset + highlight.length)}</> : passage.text}</p>
+        <section className="legal-text" tabIndex={0} aria-label={`Legal text for ${reference}`}>
+          <p>{highlight && offset >= 0 ? <>{passage.text.slice(0, offset)}<mark>{highlight}</mark>{passage.text.slice(offset + highlight.length)}</> : passage.text}</p>
+        </section>
         <div className="source-foot">
           <span>{passage.versionDate ? `Snapshot ${passage.versionDate} · ` : ''}{passage.sourceId}</span>
           {highlight && <button type="button" className="text-button" onClick={onBack}>Back to answer</button>}

@@ -505,7 +505,10 @@ describe('deterministic law results', () => {
     await act(() => citation.click());
     expect(card.open).toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(card.querySelector('mark')?.textContent).toContain('after the snow ceases to fall');
+    const legalText = card.querySelector<HTMLElement>('section.legal-text')!;
+    expect(legalText.tabIndex).toBe(0);
+    expect(legalText.getAttribute('aria-label')).toMatch(/^Legal text for NYC Admin\. Code § 16-123/);
+    expect(legalText.querySelector('mark')?.textContent).toContain('after the snow ceases to fall');
     expect(card.querySelector('a')?.getAttribute('href')).toBe(snowPassages[0].sourceUrl);
     const back = card.querySelector<HTMLButtonElement>('button')!;
     expect(back.textContent).toBe('Back to answer');
