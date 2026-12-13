@@ -4,7 +4,9 @@ import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import type { BoundarySnapshot } from '../boundaries/types';
+import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
+import type { SharedQuestion } from '../shared-question';
 import { filterPlaygrounds, parksPlaygroundDirectory, playgroundRadii, playgroundSources, playgroundSourceUrl,
   type PlaygroundResult, type PlaygroundSite } from './data';
 import { playgroundFilterIds, playgroundFilters, type PlaygroundFilter } from './query';
@@ -24,11 +26,24 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
 const distanceLabel = (distance: number) => distance < .01 ? 'Less than 0.01 mi' : `${distance.toFixed(2)} mi`;
 const initialLimit = 10;
 
-function Results({ result, onNewQuestion }: { result: PlaygroundResult; onNewQuestion: () => void }) {
-  const [filters, setFilters] = useState(result.filters);
-  const [radius, setRadius] = useState<number>(playgroundRadii[0]);
+function PlaygroundAccess({ site }: { site: PlaygroundSite }) {
+  return <dl className="playground-access">
+    <div><dt>Play</dt><dd>{playLabels[site.play]}</dd></div>
+    <div><dt>Restroom</dt><dd>{restroomLabels[site.restroom]}</dd></div>
+    <div><dt>Inclusive features</dt><dd>{site.inclusive === null ? 'Unknown' : site.inclusive ? 'Listed' : 'Not listed'}</dd></div>
+  </dl>;
+}
+
+type PlaygroundView = Extract<SharedQuestion, { area: 'playgrounds' }>;
+
+function Results({ result, question, initialView, onNewQuestion }: {
+  result: PlaygroundResult; question: string; initialView?: PlaygroundView; onNewQuestion: () => void;
+}) {
+  const [filters, setFilters] = useState(initialView?.filters ?? result.filters);
+  const [radius, setRadius] = useState<number>(initialView?.radius ?? playgroundRadii[0]);
   const [limit, setLimit] = useState(initialLimit);
-  const [selected, setSelected] = useState<string>();
+  const map = useMapPreview<string>();
+  const highlighted = map.preview ?? map.selected;
   const [boundaries, setBoundaries] = useState<BoundarySnapshot | null>();
   const [mapAttempt, setMapAttempt] = useState(0);
   useEffect(() => {
@@ -46,12 +61,12 @@ function Results({ result, onNewQuestion }: { result: PlaygroundResult; onNewQue
   const siteCount = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`;
   const radiusLabel = `${radius} ${radius === 1 ? 'mile' : 'miles'}`;
   const checked = date.format(new Date(`${result.checkedDate}T00:00:00Z`));
-  const sharedMatches = matches.slice(0, 5);
+  const view = { area: 'playgrounds', filters, radius } as const;
 
   function toggle(filter: PlaygroundFilter) {
     setFilters(current => current.includes(filter) ? current.filter(item => item !== filter) : [...current, filter]);
     setLimit(initialLimit);
-    setSelected(undefined);
+    map.close();
   }
 
   return <>
@@ -71,29 +86,29 @@ function Results({ result, onNewQuestion }: { result: PlaygroundResult; onNewQue
       {matches.length === 0 && radius < playgroundRadii[1] && <button className="text-button" type="button"
         onClick={() => setRadius(playgroundRadii[1])}>Search within {playgroundRadii[1]} miles</button>}
       {radius > playgroundRadii[0] && <button className="text-button" type="button" onClick={() => {
-        setRadius(playgroundRadii[0]); setLimit(initialLimit); setSelected(undefined);
+        setRadius(playgroundRadii[0]); setLimit(initialLimit); map.close();
       }}>Back to {playgroundRadii[0]} mile</button>}
     </div>
     {boundaries ? <LocalResultsMap boundaries={boundaries} center={result.location.point} radius={radius} showRadius
       label={`Playgrounds map near ${result.location.label}`}
       descriptionText="The numbered markers match the playground list below. The dashed circle is the search radius."
-      markers={shown.map(({ site }) => site)} selected={selected} />
+      markers={shown.map(({ site, distance }) => ({
+        ...site,
+        summary: <><p>{distanceLabel(distance)} away</p><PlaygroundAccess site={site} /></>,
+        sources: site.sources.map(source => ({ label: `NYC Parks details · ${source.id}`, url: playgroundSourceUrl(source.detail) })),
+      }))} interaction={map} />
       : boundaries === null ? <p>Map data couldn’t load. <button className="text-button" type="button" onClick={() => {
         setBoundaries(undefined); setMapAttempt(attempt => attempt + 1);
       }}>Retry map</button></p> : <PendingLine text="Loading the local map…" />}
     {shown.length > 0 && <section className="playground-list" aria-label="Matching playgrounds">
       <h3>Matching playgrounds</h3>
-      <ol>{shown.map(({ site, distance }, index) => <li key={site.id}>
-        <button type="button" className="playground-name" aria-pressed={selected === site.id}
-          onClick={() => setSelected(current => current === site.id ? undefined : site.id)}>
+      <ol>{shown.map(({ site, distance }, index) => <li key={site.id} className="local-map-result"
+        data-active={highlighted === site.id} {...map.hoverProps(site.id)}>
+        <button type="button" className="playground-name" {...map.buttonProps(site.id)}>
           <span>{index + 1}</span>{site.name}
         </button>
         <p>{[site.location, site.borough, distanceLabel(distance)].filter(Boolean).join(' · ')}</p>
-        <dl>
-          <div><dt>Play</dt><dd>{playLabels[site.play]}</dd></div>
-          <div><dt>Restroom</dt><dd>{restroomLabels[site.restroom]}</dd></div>
-          <div><dt>Inclusive features</dt><dd>{site.inclusive === null ? 'Unknown' : site.inclusive ? 'Listed' : 'Not listed'}</dd></div>
-        </dl>
+        <PlaygroundAccess site={site} />
         <div className="playground-links">{site.sources.map(source =>
           <a key={source.id} href={playgroundSourceUrl(source.detail)} target="_blank" rel="noreferrer">
             NYC Parks details · {source.id}<ArrowUpRight size={13} aria-hidden="true" />
@@ -108,22 +123,16 @@ function Results({ result, onNewQuestion }: { result: PlaygroundResult; onNewQue
         <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
     </div>
     <ReplyActions onNewQuestion={onNewQuestion} share={{
-      title: 'Playgrounds near you',
-      text: [
-        `${siteCount} within ${radiusLabel} of the searched location (straight-line distance).`,
-        filters.length ? `Filters: ${filters.map(filter => playgroundFilters[filter]).join(', ')}.` : '',
-        ...sharedMatches.map(({ site, distance }, index) => `${index + 1}. ${site.name} (${distanceLabel(distance)})`),
-        `NYC Parks snapshot: ${checked}.`,
-      ].filter(Boolean).join('\n'),
-      sources: [...sharedMatches.flatMap(({ site }) => site.sources.map(source => ({
-        label: `${site.name} · NYC Parks ${source.id}`, url: playgroundSourceUrl(source.detail),
-      }))), ...playgroundSources],
+      replay: { ...view, question, place: result.location },
+      withoutAddress: { ...view, edit: true, question: `Find playgrounds near [NYC address]${filters.length
+        ? ` with ${filters.map(filter => playgroundFilters[filter].toLowerCase()).join(' and ')}` : ''}.` },
     }} />
   </>;
 }
 
-export function PlaygroundReply({ question, editedQuestion, outcome, onEdit, onNewQuestion, onRetry }: {
-  question: string; editedQuestion: string; outcome: Outcome; onEdit: () => void; onNewQuestion: () => void; onRetry: () => void;
+export function PlaygroundReply({ question, editedQuestion, outcome, initialView, onEdit, onNewQuestion, onRetry }: {
+  question: string; editedQuestion: string; outcome: Outcome; initialView?: PlaygroundView;
+  onEdit: () => void; onNewQuestion: () => void; onRetry: () => void;
 }) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -146,7 +155,7 @@ export function PlaygroundReply({ question, editedQuestion, outcome, onEdit, onN
     </div>
     {editedQuestion.trim() !== question && <p className="reply-question">Reply to “{question}”</p>}
     {outcome.kind === 'loading' && <PendingLine text="Checking the NYC Parks snapshot on this device…" />}
-    {outcome.kind === 'playgrounds' && <Results result={outcome} onNewQuestion={onNewQuestion} />}
+    {outcome.kind === 'playgrounds' && <Results result={outcome} question={question} initialView={initialView} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'playgrounds' && outcome.kind !== 'loading' && <div className="answer-card">
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>

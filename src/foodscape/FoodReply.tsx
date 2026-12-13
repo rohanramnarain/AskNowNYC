@@ -1,10 +1,11 @@
 import { ArrowUpRight, Utensils } from 'lucide-react';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { PendingLine } from '../ai/SearchControls';
+import { LocalResultsMap } from '../boundaries/LocalResultsMap';
+import { useMapPreview } from '../boundaries/useMapPreview';
 import { communityDistrictLabel } from '../locations/community-districts';
 import { ReplyActions } from '../ReplyActions';
 import { foodHelpUrl, foodRadiusMiles, foodServiceNames, foodSources, type FoodMatch, type FoodResult } from './data';
-import { FoodMap } from './FoodMap';
 import { foodDays, type FoodRequest } from './query';
 import type { FoodRun } from './useFoodLookup';
 import './foodscape.css';
@@ -54,8 +55,9 @@ function Phone({ phone }: { phone?: string }) {
   return <a href={`tel:+1${phone}`}>{`(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`}</a>;
 }
 
-function Results({ result, onNewQuestion }: { result: FoodResult; onNewQuestion: () => void }) {
-  const [selected, setSelected] = useState<number>();
+function Results({ result, question, asOf, onNewQuestion }: { result: FoodResult; question: string; asOf: number; onNewQuestion: () => void }) {
+  const map = useMapPreview<number>();
+  const highlighted = map.preview ?? map.selected;
   const { request, directory, region, matches, unknown, shown } = result;
   const label = request.area.kind === 'address' ? request.area.location.label : communityDistrictLabel(request.area.id) ?? region?.name ?? 'the requested district';
   const scope = request.area.kind === 'address' ? `Within ${foodRadiusMiles} mile of ${label} · straight-line distance` : `Within ${label}`;
@@ -63,13 +65,10 @@ function Results({ result, onNewQuestion }: { result: FoodResult; onNewQuestion:
   const lead = matches[0];
   const matchSummary = matches.length ? `${matches.length} ${matches.length === 1 ? 'site matches' : 'sites match'} the published schedule`
     : 'No matching hours in this snapshot';
-  const sharedSites = matches.slice(0, 3).map(({ site, matching }) => {
-    const hours = matching.flatMap(({ kind, schedule }) => (request.days ?? []).flatMap(day => {
-      const published = dailyHours(schedule, day, request.minute);
-      return published ? [`${foodServiceNames[kind]} · ${foodDays[day]} ${published}`] : [];
-    }));
-    return [site.name, ...hours].join(' · ');
-  });
+  const savedDay = request.days?.map(day => foodDays[day]).join(' and ');
+  const sharedServices = request.services.map(kind => kind === 'pantry' ? 'food pantries' : 'community kitchens').join(' and ');
+  const fallbackQuestion = `Find ${sharedServices} near [NYC address]${savedDay ? ` on ${savedDay}` : ''}${request.minute === undefined
+    ? '' : ` at ${time(request.minute)}`}.`;
   const stale = Date.now() - Date.parse(directory.checkedDate) > 30 * 24 * 60 * 60 * 1000;
   return <>
     <div className="answer-card food-answer">
@@ -84,12 +83,25 @@ function Results({ result, onNewQuestion }: { result: FoodResult; onNewQuestion:
       <p>{stale ? 'This snapshot was checked more than 30 days ago. ' : ''}{request.dateSensitive ? 'Holiday and one-off changes may differ from this weekly schedule. ' : ''}Confirm hours before going. <a href={foodHelpUrl} target="_blank" rel="noreferrer">Check Food Help NYC<ArrowUpRight size={14} aria-hidden="true" /></a></p>
     </div>
     {shown.length > 0 && <>
-      <FoodMap result={result} label={label} selected={selected} />
+      <LocalResultsMap boundaries={result.boundaries} region={region}
+        center={request.area.kind === 'address' ? request.area.location.point : undefined} radius={foodRadiusMiles}
+        label={`Food help map for ${label}`} descriptionText="The numbered sites match the location list below the map."
+        markers={shown.map(item => ({
+          ...item.site,
+          unknown: !item.matching.length,
+          summary: <>
+            {item.distance !== undefined && <p>{item.distance.toFixed(2)} mi away</p>}
+            {request.days || !item.matching.length ? <Schedule match={item} request={request} />
+              : <p>See the site’s published weekly hours in the list.</p>}
+          </>,
+          sources: [foodSources[0], { label: 'NYC HRA directory data', url: foodSources[1].url }],
+        }))} interaction={map} />
       <section aria-label="Food help locations" className="food-location-list">
         {shown.length < matches.length + unknown.length && <p>Showing {shown.length} of {matches.length + unknown.length} directory sites.</p>}
-        <ol>{shown.map((item, index) => <li key={item.site.id}>
+        <ol>{shown.map((item, index) => <li key={item.site.id} className="local-map-result"
+          data-active={highlighted === item.site.id} {...map.hoverProps(item.site.id)}>
           <div>
-            <button type="button" className="food-location-name" aria-pressed={selected === item.site.id} onClick={() => setSelected(current => current === item.site.id ? undefined : item.site.id)}>
+            <button type="button" className="food-location-name" {...map.buttonProps(item.site.id)}>
               <span aria-hidden="true">{index + 1}</span><strong>{item.site.name}</strong>
             </button>
             <p>{item.site.address}{new RegExp(`\\b${item.site.zip}\\b`).test(item.site.address) ? '' : `, ${item.site.borough} ${item.site.zip}`}
@@ -106,13 +118,9 @@ function Results({ result, onNewQuestion }: { result: FoodResult; onNewQuestion:
         <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={13} aria-hidden="true" /></a></li>)}</ul>
     </div>
     <ReplyActions onNewQuestion={onNewQuestion} share={{
-      title: 'Food help near you',
-      text: [
-        `${matchSummary}. ${request.area.kind === 'district' ? scope : `Within ${foodRadiusMiles} mile of the searched location`}. ${schedule}.`,
-        ...sharedSites,
-        `Directory checked ${dayLabel(directory.checkedDate)}. Confirm hours before going.`,
-      ].join('\n'),
-      sources: [foodSources[0], foodSources[1]],
+      replay: { area: 'foodscape', question, place: request.area.kind === 'address' ? request.area.location : undefined,
+        district: request.area.kind === 'district' ? request.area.id : undefined, asOf: request.dateSensitive ? asOf : undefined },
+      withoutAddress: request.area.kind === 'address' ? { area: 'foodscape', edit: true, question: fallbackQuestion } : undefined,
     }} />
   </>;
 }
@@ -150,7 +158,7 @@ export function FoodReply({ run, question, onEdit, onNewQuestion, onRetry }: {
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
       <p><a href={foodHelpUrl} target="_blank" rel="noreferrer">Open Food Help NYC</a></p>
     </div>}
-    {run.state === 'ready' && <Results result={run.result} onNewQuestion={onNewQuestion} />}
+    {run.state === 'ready' && <Results result={run.result} question={run.question} asOf={run.asOf} onNewQuestion={onNewQuestion} />}
     {run.state !== 'loading' && run.state !== 'ready' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

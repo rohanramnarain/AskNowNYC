@@ -21,6 +21,19 @@ Ask what’s licensed near any street address resolved by the local NYC address 
 
 The worker downloads fixed same-origin snapshots and compares the selected coordinates with the public records in the browser. If a snapshot fails to load, the reply shows available results from the other source and offers a retry. The site uses dated snapshots, so a resolved address can have zero records in the selected categories. To refresh or reproduce the City snapshot, run `npm run ingest:city-licenses -- --refresh` or `npm run ingest:city-licenses -- --offline`. The importer records source timestamps, the exact citywide queries, and checksums. It omits personal contact fields and individual license records.
 
+### After-hours construction
+
+Choose **Around your block** → **After-hours construction** or ask “Were there after-hours construction permits near 360 Adams St on November 28, 2026?” The chat finds issued DOB NOW work windows within about 1,000 feet of an address, for one NYC date and an optional time. Select a map pin to read that site’s permit numbers, published dates and hours. Each permit opens the original NYC Open Data records.
+
+The 244 KB snapshot covers November 1–December 12, 2026 and contains 38,107 mapped work windows at 1,878 sites across all five boroughs. It uses local calendar times and includes applicable overnight windows. The City publishes live status separately. The snapshot covers mapped DOB NOW records marked issued, and excludes BIS-only permits. The browser downloads the same static data for every query. Questions, dates, addresses, and distance calculations stay on device. [DOB live map](https://www.nyc.gov/assets/buildings/html/active-after-hour-variance.html) · [BetaNYC’s original dashboard](https://www.beta.nyc/featured-tools/ahv-dashboard/) · [Snapshot provenance](public/after-hours/PROVENANCE.json)
+
+```sh
+npm run ingest:after-hours
+npm run ingest:after-hours -- --refresh --from 2026-11-01 --through 2026-12-12
+```
+
+The first command reproduces the snapshot from the checksum-verified capture in `.cache/after-hours-construction`. The refresh command queries the current City feed, so revisions may change the result even for the same dates. Use `--cache` or `--output` to select alternate directories.
+
 ## District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.

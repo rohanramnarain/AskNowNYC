@@ -13,9 +13,9 @@ export function useSnapshotLookup<Context, Parameters, Fact extends string, Resu
   const [run, setRun] = useState<{ id: number; question: string; context: Context; outcome: Outcome; parameters?: Parameters }>();
   const sequence = useRef(0);
 
-  function search(question: string, context: Context) {
+  function search(question: string, context: Context, restoredParameters?: Parameters) {
     const id = ++sequence.current;
-    const parsed = parse(question, context);
+    const parsed = restoredParameters === undefined ? parse(question, context) : { kind: 'ready', parameters: restoredParameters } as const;
     if (parsed.kind !== 'ready') {
       setRun({ id, question, context, outcome: parsed });
       return;

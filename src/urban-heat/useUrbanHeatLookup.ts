@@ -26,9 +26,9 @@ export function useUrbanHeatLookup() {
       return;
     }
     lastRequest.current = { question, address };
-    setRun({ id, question, state: 'loading' });
+    setRun({ id, question, address, state: 'loading' });
     void lookupUrbanHeat(location, asksForSummerAirTemperature(question)).then(result => {
-      setRun(current => current?.id === id ? { id, question, state: 'ready', result } : current);
+      setRun(current => current?.id === id ? { id, question, address, state: 'ready', result } : current);
     }, () => {
       setRun(current => current?.id === id ? { id, question, state: 'error',
         message: 'The outdoor heat data couldn’t load on this device. Try the lookup again.' } : current);

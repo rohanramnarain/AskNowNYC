@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkMapPreview } from './check-map-preview.mjs';
 
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
@@ -84,6 +85,7 @@ async function check(browser, width) {
     const reply = page.getByRole('region', { name: 'Playgrounds near you' });
     const list = reply.getByRole('region', { name: 'Matching playgrounds' });
     const map = reply.getByRole('img', { name: 'Playgrounds map near', exact: false });
+    const figure = reply.locator('.local-results-map');
     const play = reply.getByRole('checkbox', { name: 'Wheelchair-accessible play', exact: true });
     const restroom = reply.getByRole('checkbox', { name: 'Wheelchair-accessible restroom', exact: true });
     const inclusive = reply.getByRole('checkbox', { name: 'Inclusive play elements', exact: true });
@@ -143,7 +145,7 @@ async function check(browser, width) {
       const links = list.getByRole('link');
       assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), ids.map(id => `${parks}/${id}`));
       assert.ok(await links.evaluateAll(items => items.every(item => item.rel === 'noreferrer' && item.target === '_blank')));
-      const markerTitles = await map.locator('.local-marker title').allTextContents();
+      const markerTitles = await figure.locator('.local-marker').evaluateAll(markers => markers.map(marker => marker.getAttribute('aria-label')));
       assert.equal(markerTitles.length, await list.getByRole('listitem').count());
       for (const [index, text] of (await list.getByRole('button', { pressed: false }).allTextContents())
         .filter(text => text !== 'Show more playgrounds').entries()) {
@@ -157,7 +159,7 @@ async function check(browser, width) {
       const [popup, initial] = await Promise.all([
         context.waitForEvent('page'),
         context.waitForEvent('request', { predicate: request => request.isNavigationRequest() && request.url() === url }),
-        reply.locator(`a[href="${id === 'provenance' ? '/playgrounds/PROVENANCE.json' : url}"]`)[activation](),
+        (id === 'provenance' ? reply.locator('a[href="/playgrounds/PROVENANCE.json"]') : list.locator(`a[href="${url}"]`))[activation](),
       ]);
       try {
         assert.equal(await initial.headerValue('referer'), null);
@@ -185,11 +187,15 @@ async function check(browser, width) {
         await list.getByRole('button', { name: 'Show more playgrounds' })[activation]();
       }
       await verifySites(sample.ids);
+      if (sample.area === 'Brooklyn') {
+        await checkMapPreview({ page, context, map: figure, list, name: sample.closest, summary: [/0\.60 mi/, /Play\s+Wheelchair accessible/, /Restroom\s+Wheelchair accessible/],
+          source: `${parks}/23`, mobile, requests });
+      }
       const first = list.getByRole('button', { name: new RegExp(escapeRegExp(sample.closest)) });
       if (mobile) await first.tap();
       else await first.press('Space');
       assert.equal(await first.getAttribute('aria-pressed'), 'true');
-      assert.equal(await map.locator('.local-marker[data-selected="true"] title').textContent(), `1. ${sample.closest}`);
+      assert.equal(await figure.locator('.local-marker[data-selected="true"]').getAttribute('aria-label'), `1. ${sample.closest}`);
       await openSource(sample.ids[0], sample.closest);
 
       if (sample.area === 'Brooklyn') {
@@ -198,6 +204,7 @@ async function check(browser, width) {
         await openSource('provenance');
         await restroom[activation]();
         await expectMatches(16, 'McLaughlin Park Playground');
+        assert.equal(await figure.getByRole('button', { name: 'Close map details' }).count(), 0);
         const mcLaughlin = list.getByRole('listitem').filter({ hasText: 'McLaughlin Park Playground' });
         await mcLaughlin.getByText('Listed without wheelchair access', { exact: true }).waitFor();
         await play[activation]();
@@ -240,7 +247,7 @@ async function check(browser, width) {
     await submit(widen);
     await expectMatches(0);
     await reply.getByText(/No nearby records confirm every selected feature/).waitFor();
-    assert.equal(await map.locator('.local-marker').count(), 0);
+    assert.equal(await figure.locator('.local-marker').count(), 0);
     await reply.getByRole('button', { name: 'Search within 2 miles' })[activation]();
     await expectMatches(2, widen.closest);
     await verifySites(widen.ids);
@@ -272,7 +279,8 @@ async function check(browser, width) {
     const snapshots = requests.filter(request => new URL(request.url()).pathname.startsWith('/playgrounds/'));
     assert.equal(snapshots.length, 2, 'Each browser must fetch one fixed manifest and one citywide snapshot');
     console.log(JSON.stringify({ origin, width, boroughCounts: boroughs.map(sample => [sample.area, sample.ids.length]),
-      sourceStatus: Object.fromEntries(sources), fixedRequests: requests.length, offlineRequests: 0, edgeCases: ['border', 'shared site', 'zero and wider radius'] }));
+      sourceStatus: Object.fromEntries(sources), fixedRequests: requests.length, offlineRequests: 0, mapPreview: true,
+      edgeCases: ['border', 'shared site', 'zero and wider radius'] }));
   } finally {
     await context.close();
   }

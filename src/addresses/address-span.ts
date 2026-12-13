@@ -100,9 +100,21 @@ export function hasOutsideNYCAddress(value: string) {
   return [...value.matchAll(houseNumbers)].some(match => inspect(value, match)?.outsideNYC);
 }
 
+// Sharing needs to detect multiple addresses and addresses outside the local index, too.
+export function hasAddressText(value: string) {
+  const normalized = value.normalize('NFKC').replace(/[‐‑‒—−]/g, '-');
+  return [...normalized.matchAll(houseNumbers)].some(match => Boolean(inspect(normalized, match)));
+}
+
 export function findAddressSpan(value: string, caret: number, includeCompleted = false): AddressSpan | undefined {
   const candidates = [...value.matchAll(houseNumbers)].flatMap(match => {
     const candidate = inspect(value, match);
+    // A partial 311 request is a topic until the reader supplies a street qualifier.
+    if (candidate && match[2] === '311') {
+      const topic = value.slice(candidate.streetStart, candidate.streetEnd).toLowerCase();
+      if (['service requests', 'requests', 'complaints'].some(phrase => phrase.startsWith(topic)
+        || !candidate.complete && topic.startsWith(`${phrase} `))) return [];
+    }
     return candidate && !candidate.outsideNYC ? [candidate] : [];
   });
   const distinct = candidates.filter((candidate, index) => !candidates.slice(0, index).some(previous => previous.end >= candidate.end));

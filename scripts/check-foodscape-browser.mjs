@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkMapPreview } from './check-map-preview.mjs';
 
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
@@ -60,16 +61,19 @@ async function check(width) {
     await reply.getByText(/Closest match.*NEXT STEP COMMUNITY CHURCH/).waitFor();
     await reply.locator('.food-lead').getByText(/Saturday · 9 AM–10:30 AM · 2nd, 3rd, and 4th of each month/).waitFor();
     const map = reply.getByRole('img', { name: /Food help map for 360 Adams St/ });
+    const figure = reply.locator('.local-results-map');
     await map.waitFor();
     await map.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
-    assert.equal(await map.locator('.local-marker').count(), 3);
+    assert.equal(await figure.locator('.local-marker').count(), 3);
     const list = reply.getByRole('region', { name: 'Food help locations' });
     const names = list.locator('.food-location-name');
     assert.equal(await names.count(), 3);
+    await checkMapPreview({ page, context, map: figure, list, name: 'NEXT STEP COMMUNITY CHURCH',
+      summary: [/Saturday · 9 AM–10:30 AM · 2nd, 3rd, and 4th of each month/], source: fixedFoodHelp, mobile, requests });
     if (mobile) await names.first().tap();
     else await names.first().press('Enter');
     assert.equal(await names.first().getAttribute('aria-pressed'), 'true');
-    await map.locator('.local-marker[data-selected="true"]').waitFor({ state: 'attached' });
+    await figure.locator('.local-marker[data-selected="true"]').waitFor({ state: 'attached' });
     assert.equal(await list.locator('a[href="tel:+17188751858"]').count(), 1);
     assert.equal(await reply.getByRole('link', { name: 'Check Food Help NYC' }).getAttribute('href'), fixedFoodHelp);
     const sources = await reply.getByRole('list', { name: 'Food help sources' }).getByRole('link').evaluateAll(links =>
@@ -95,7 +99,10 @@ async function check(width) {
     await search('Which food pantries in Brooklyn CD 16 serve Saturdays?');
     await reply.getByText(/hours that couldn’t be verified/).waitFor();
     await reply.getByText(/Hours unavailable for this request/).waitFor();
-    assert.equal(await reply.locator('.local-marker[data-unknown="true"]').count(), 1);
+    const unknownMarker = reply.locator('.local-marker[data-unknown="true"]');
+    assert.equal(await unknownMarker.count(), 1);
+    await unknownMarker[action]();
+    await figure.getByRole('region').getByText(/Hours unavailable for this request/).waitFor();
     await reset();
     await search('Which food pantries serve on Saturday in CD 4?');
     await reply.getByText(/Include the borough and district number/).waitFor();
@@ -126,6 +133,7 @@ async function check(width) {
       assert.equal(url.search, '');
       assert.equal(request.method(), 'GET');
       assert.equal(request.postData(), null);
+      assert.doesNotMatch(JSON.stringify(await request.allHeaders()), /360 Adams St|40\.6939|73\.9892|which food pantries/i);
       assert.match(url.pathname, /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|foodscape\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|bikestat\/(?:PROVENANCE\.json|map-[\da-f]{16}\.json\.gz)$)/);
       if (url.pathname.startsWith('/foodscape/')) snapshotFiles.push(url.pathname);
     }
@@ -133,7 +141,7 @@ async function check(width) {
     assert.equal(snapshotFiles.length, 2);
     assert.equal(page.url(), origin + '/');
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ width, nearby: 3, districts: cityChecks, offlineRequests: 0, snapshotFiles, requests: requests.length }));
+    console.log(JSON.stringify({ width, nearby: 3, districts: cityChecks, offlineRequests: 0, mapPreview: true, snapshotFiles, requests: requests.length }));
   } finally {
     await context.close();
   }

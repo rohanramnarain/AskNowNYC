@@ -29,14 +29,18 @@ function DataLinks() {
   </div>;
 }
 
-function DistrictReply({ result, onNewQuestion }: {
+function DistrictReply({ result, question, initialVehicle, onNewQuestion }: {
   result: Extract<Extract<BikeStatRun, { state: 'ready' }>['result'], { kind: 'district' }>;
+  question: string;
+  initialVehicle?: BikeFilter;
   onNewQuestion: () => void;
 }) {
-  const [vehicle, setVehicle] = useState<BikeFilter>(result.parameters.vehicle);
+  const [vehicle, setVehicle] = useState<BikeFilter>(initialVehicle ?? result.parameters.vehicle);
   const outcome = useMemo(() => countBikeSummonses(result.counts, result.parameters.period, vehicle, result.manifest), [result, vehicle]);
   const { year, month } = result.parameters.period;
   const period = month ? formatMonth(`${year}-${String(month).padStart(2, '0')}`) : String(year);
+  const sharePeriod = month ? `${year}-${String(month).padStart(2, '0')}` : String(year);
+  const view = { area: 'bikestat', district: result.region.id, period: sharePeriod, vehicle } as const;
   const coverage = formatCoverage(outcome.coverage.from, outcome.coverage.through);
   const summonsText = outcome.kind === 'count'
     ? `${bikeVehiclePrefixes[vehicle]}${outcome.count === 1 ? 'summons' : 'summonses'} reported`
@@ -68,9 +72,8 @@ function DistrictReply({ result, onNewQuestion }: {
       address={result.address} />}
     <DataLinks />
     <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'count' ? {
-      title: 'BikeStat summonses',
-      text: `${result.label} · ${period}: ${outcome.count.toLocaleString('en-US')} ${summonsText}. ${outcome.partial ? 'Partial period. ' : ''}Snapshot coverage: ${coverage}. Counts describe reported enforcement activity.`,
-      sources: bikeSources.map(([label, url]) => ({ label, url })),
+      replay: { ...view, question, place: result.address },
+      withoutAddress: { ...view, question: `How many BikeStat summonses were reported in ${result.label} in ${period}?` },
     } : undefined} />
   </>;
 }
@@ -102,9 +105,10 @@ function Clarification({ result, onClarify }: {
   </div>;
 }
 
-export function BikeStatReply({ run, editedQuestion, onClarify, onRetry, onNewQuestion }: {
+export function BikeStatReply({ run, editedQuestion, initialVehicle, onClarify, onRetry, onNewQuestion }: {
   run: BikeStatRun;
   editedQuestion: string;
+  initialVehicle?: BikeFilter;
   onClarify: (detail: string) => void;
   onRetry: () => void;
   onNewQuestion: () => void;
@@ -137,7 +141,7 @@ export function BikeStatReply({ run, editedQuestion, onClarify, onRetry, onNewQu
     </div>}
     {result?.kind === 'clarify' && <Clarification result={result} onClarify={onClarify} />}
     {result?.kind === 'unsupported' && <p className="inline-note" role="status">{result.message}</p>}
-    {result?.kind === 'district' && <DistrictReply result={result} onNewQuestion={onNewQuestion} />}
+    {result?.kind === 'district' && <DistrictReply result={result} question={run.question} initialVehicle={initialVehicle} onNewQuestion={onNewQuestion} />}
     {run.state !== 'loading' && result?.kind !== 'district' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

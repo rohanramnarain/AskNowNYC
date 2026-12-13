@@ -1,0 +1,121 @@
+import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
+import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
+import { capabilities, type CapabilityId } from './registry';
+
+export type SuggestionArea = (typeof capabilities)[CapabilityId]['area'];
+export type QuestionSuggestion = { question: string; area: SuggestionArea };
+export const addressSlot = '[NYC address]';
+
+type Pattern = { question: string; keywords?: string };
+
+const patterns: Record<SuggestionArea, readonly Pattern[]> = {
+  laws: [
+    { question: 'How warm does my landlord have to keep my apartment in winter?', keywords: 'heat heating turn on radiators minimum temperature' },
+    { question: 'How warm must my NYC apartment be overnight?', keywords: 'heat heating night midnight temperature' },
+    { question: 'Where is smoking banned in NYC?', keywords: 'smoke cigarette tobacco ban' },
+    { question: 'How soon do I have to shovel my sidewalk after it snows?', keywords: 'snow removal ice clear shoveling' },
+    { question: 'When are dogs allowed off leash in NYC parks?', keywords: 'offleash dogs leash hours' },
+    { question: 'Can I double park my personal car beside a parked car on a NYC street to unload a couple boxes if I turn on my hazard lights?', keywords: 'parking unloading curb' },
+    { question: 'Can my NYC boss cut my shifts because I asked about using protected paid sick leave?', keywords: 'sick time retaliation worker rights' },
+    { question: 'My apartment building has an elevator without a viewing mirror. Does the landlord have to put one in?', keywords: 'tenant rights elevator mirror self-service' },
+    ...everydayLawQuestions.map(({ question, alternate }) => ({ question, keywords: alternate })),
+  ],
+  neighborhood: [
+    { question: `What business licenses are near ${addressSlot}?`, keywords: 'licensed permitted stores businesses DCWP' },
+    { question: `Which outdoor dining licenses are near ${addressSlot}?`, keywords: 'sidewalk cafe restaurant patios seating' },
+    { question: 'Which pending liquor license applications are in Manhattan Community District 1?', keywords: 'alcohol bars licenses applications' },
+    { question: 'Which cannabis licenses are in Manhattan Community District 6?', keywords: 'dispensary dispensaries marijuana' },
+    { question: 'Which street events are in Brooklyn Community District 4?', keywords: 'SLAM block party parades street fairs permits' },
+  ],
+  'after-hours': [
+    { question: `Were there after-hours construction permits near ${addressSlot} on November 28, 2026?`, keywords: 'DOB variance AHV weekend Saturday noise work hours' },
+    { question: `Which after-hours variance permits were listed near ${addressSlot} on November 28, 2026 at 8 AM?`, keywords: 'DOB construction time window' },
+  ],
+  boundaries: [
+    { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
+    { question: `Which City Council district covers ${addressSlot}?`, keywords: 'councilmember council person representative' },
+    { question: `Which police precinct covers ${addressSlot}?`, keywords: 'NYPD precinct number' },
+    { question: `Which school district covers ${addressSlot}?`, keywords: 'education school zone district number' },
+    { question: `Which borough covers ${addressSlot}?` },
+  ],
+  'urban-heat': [
+    { question: `How hot does it get near ${addressSlot} in summer?`, keywords: 'outdoor heat degrees Fahrenheit air temperature hottest historical' },
+    { question: 'How hot does it get in Oakland Gardens, Queens?', keywords: 'degrees Fahrenheit air temperature hottest historical' },
+    { question: `How does summer heat around ${addressSlot} compare with the rest of NYC?`, keywords: 'heat exposure score index city average heat island' },
+  ],
+  bikestat: [
+    { question: `How many e-bike summonses were reported near ${addressSlot} in 2025?`, keywords: 'ebike electric bicycle tickets violations' },
+    { question: 'How many e-scooter summonses were reported in Queens Community District 9 in March 2026?', keywords: 'escooter electric scooter tickets violations' },
+    { question: 'How many moped summonses were reported in Manhattan Community District 5 in 2025?', keywords: 'mopeds tickets' },
+    { question: 'How many dirt bike summonses were reported in Bronx Community District 2 in 2025?', keywords: 'dirtbike tickets' },
+    { question: 'How many pedal bike summonses were reported in Brooklyn Community District 4 in 2025?', keywords: 'regular bicycle tickets cycling' },
+  ],
+  foodscape: [
+    { question: `Which food pantries near ${addressSlot} serve on Saturdays?`, keywords: 'food bank free groceries pantry opens hours weekend open' },
+    { question: `Which community kitchens near ${addressSlot} serve on weekdays?`, keywords: 'soup kitchens free hot meals hours open' },
+    { question: 'Which food pantries in Brooklyn Community District 4 serve on Saturdays at 10 AM?', keywords: 'food bank pantry groceries schedule hours open' },
+  ],
+  'street-trees': [
+    { question: `What street trees are near ${addressSlot}?`, keywords: 'NYC Parks tree species inventory' },
+    { question: `How many street trees are around ${addressSlot}?`, keywords: 'count new recent plantings street tree' },
+  ],
+  playgrounds: [
+    { question: `Which wheelchair-accessible playgrounds with accessible restrooms are near ${addressSlot}?`, keywords: 'ADA bathrooms toilets mobility' },
+    { question: `Which playgrounds with inclusive play elements are near ${addressSlot}?`, keywords: 'sensory friendly adaptive play wheelchair play' },
+    { question: `Which playgrounds with public restrooms are near ${addressSlot}?`, keywords: 'bathrooms toilets public comfort station' },
+    { question: `Which wheelchair-accessible playgrounds are near ${addressSlot}?`, keywords: 'ADA access wheelchair play equipment' },
+  ],
+  boardstat: [
+    { question: 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?', keywords: 'BoardStat service complaints monthly count' },
+  ],
+  'community-budget': [
+    { question: 'What was Brooklyn Community Board 4’s adopted budget for FY2027?', keywords: 'allocation adopted expenses fiscal year budget' },
+  ],
+};
+
+const commonWords = new Set('a an and are at be by can did do does for from get give had have how i in is it many me my near nyc of on or our please show so that the their there this to was were what when where which who will with would you your'.split(' '));
+const normalize = (value: string) => value.normalize('NFKD').toLowerCase().replace(/\p{M}|['’]/gu, '')
+  .replace(/\be[\p{Pd}\s]+(?=bike|scooter)/gu, 'e').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const words = (value: string) => value.split(' ').filter(word => !commonWords.has(word) && word.length > 1);
+
+function editablePattern(question: string) {
+  if (/\b(?:the same|this|that|my) (?:address|block|place)\b/i.test(question)) return;
+  const span = findAddressSpan(question, question.length, true);
+  return span ? replaceAddressSpan(question, span, addressSlot).value.replace(`${addressSlot}, `, `${addressSlot} `) : question;
+}
+
+const catalog = Object.entries(patterns).flatMap(([key, entries]) => {
+  const area = key as SuggestionArea;
+  const seen = new Set<string>();
+  const examples = Object.values(capabilities).filter(capability => capability.area === area).flatMap(capability =>
+    [...capability.templates.map(item => item.invocation.parameters.question), ...capability.alternatePhrasings]
+      .flatMap((example): Pattern[] => {
+        const question = area === 'laws' ? example : editablePattern(example);
+        return question ? [{ question }] : [];
+      }));
+  return [...entries, ...examples].flatMap(({ question, keywords }) => {
+    const normalized = normalize(question);
+    if (seen.has(normalized)) return [];
+    seen.add(normalized);
+    return [{ suggestion: { area, question }, normalized, terms: words(normalize(`${question.replace(addressSlot, '')} ${keywords ?? ''}`)) }];
+  });
+});
+
+export function suggestQuestions(value: string, area: SuggestionArea): QuestionSuggestion[] {
+  const query = normalize(value);
+  if (query.length < 2 || value.includes(addressSlot)) return [];
+  const terms = words(query);
+  // The two civic lookups without category buttons can still be reached by topic from the default composer.
+  const budgetDraft = (area === 'laws' || area === 'boundaries')
+    && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
+  const category = budgetDraft ? 'community-budget'
+    : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat' : area;
+
+  return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
+    if (suggestion.area !== category || normalized === query) return [];
+    if (normalized.startsWith(query)) return [{ suggestion, score: 100 + terms.length }];
+    if (!terms.length || !terms.every(term => candidates.some(candidate => candidate.startsWith(term)))) return [];
+    const exact = terms.filter(term => candidates.includes(term)).length;
+    return [{ suggestion, score: (normalized.includes(query) ? 10 : 0) + exact }];
+  }).sort((a, b) => b.score - a.score).slice(0, 5).map(result => result.suggestion);
+}

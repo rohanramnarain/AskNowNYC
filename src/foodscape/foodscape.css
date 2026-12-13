@@ -42,7 +42,7 @@
 }
 
 .food-location-list li > div {
-  padding: .64rem 0;
+  padding: .64rem .45rem;
 }
 
 .food-location-list ol > li + li {

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "version": "057528f6fa88663b",
+  "file": "permits-057528f6fa88663b.json.gz",
+  "sha256": "057528f6fa88663b3894801c259414644207681c356313287baf7e29e5037b70",
+  "bytes": 244077,
+  "coverage": {
+    "from": "2026-11-01",
+    "through": "2026-12-12"
+  },
+  "sourceUpdatedAt": "2026-12-12T20:29:46+00:00",
+  "dataset": "https://data.cityofnewyork.us/d/g76y-dcqj",
+  "api": "https://data.cityofnewyork.us/resource/g76y-dcqj.json",
+  "terms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
+  "liveMap": "https://www.nyc.gov/assets/buildings/html/active-after-hour-variance.html",
+  "publisher": "NYC Department of Buildings",
+  "sourceCapture": {
+    "sourceUpdatedAt": "2026-12-12T20:29:46+00:00",
+    "rows": 40691,
+    "sha256": "a69f3fb37e3395cc054fb6642817c6bc76b4b4b924da9c2b4613f9dc67051aae",
+    "from": "2026-11-01",
+    "through": "2026-12-12",
+    "query": {
+      "$select": ":id AS row_id,bin,housenumber,streetname,borough,ahv_permit_number,ahvpermitstatus,variance_start_date_time,variance_end_date_time,latitude,longitude",
+      "$where": "variance_start_date_time < '2026-12-13T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+      "captureRanges": [
+        "variance_start_date_time < '2026-11-01T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-01T00:00:00' AND variance_start_date_time < '2026-11-04T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-04T00:00:00' AND variance_start_date_time < '2026-11-07T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-07T00:00:00' AND variance_start_date_time < '2026-11-10T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-10T00:00:00' AND variance_start_date_time < '2026-11-13T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-13T00:00:00' AND variance_start_date_time < '2026-11-16T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-16T00:00:00' AND variance_start_date_time < '2026-11-19T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-19T00:00:00' AND variance_start_date_time < '2026-11-22T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-22T00:00:00' AND variance_start_date_time < '2026-11-25T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-25T00:00:00' AND variance_start_date_time < '2026-11-28T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-11-28T00:00:00' AND variance_start_date_time < '2026-12-01T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-12-01T00:00:00' AND variance_start_date_time < '2026-12-04T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-12-04T00:00:00' AND variance_start_date_time < '2026-12-07T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-12-07T00:00:00' AND variance_start_date_time < '2026-12-10T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'",
+        "variance_start_date_time >= '2026-12-10T00:00:00' AND variance_start_date_time < '2026-12-13T00:00:00' AND variance_end_date_time > '2026-11-01T00:00:00'"
+      ]
+    }
+  },
+  "statusesInSource": {
+    "AHV Permit Cancelled": 62,
+    "AHV Permit Issued": 38306,
+    "AHV Permit Rejected": 1690,
+    "Approved": 367,
+    "Cancelled": 2,
+    "Full Demolition Signed-off": 42,
+    "On Hold - Pending Supersede of Applicant of Record": 19,
+    "On Hold - Pending Withdrawal of Site Safety Manager": 120,
+    "On Hold - Technical Review": 21,
+    "On Hold-No Good Check": 52,
+    "Pending QA Assignment": 1,
+    "QA Review": 9
+  },
+  "counts": {
+    "sites": 1878,
+    "windows": 38107,
+    "byBorough": {
+      "Bronx": 4068,
+      "Brooklyn": 8766,
+      "Manhattan": 17815,
+      "Queens": 6358,
+      "Staten Island": 1100
+    },
+    "invalidWindow": 13,
+    "unmappedIssuedRows": 186
+  },
+  "method": "DOB NOW rows whose published time windows overlap the coverage dates in NYC local time. Only AHV Permit Issued rows are mapped. Identical permit, site and time rows are combined. Windows with an identical non-issued site and time record are omitted. Missing or unusable coordinates and invalid windows are omitted. Coordinates are rounded to six decimal places.",
+  "limitations": "This is a dated DOB NOW snapshot. It excludes BIS-only permits and does not establish current status or whether work occurred."
+}

@@ -17,7 +17,7 @@ export type UrbanHeatResult = { kind: 'unavailable'; message: string } | {
   datasetNote?: string;
 };
 
-export type UrbanHeatRun = { id: number; question: string } & (
+export type UrbanHeatRun = { id: number; question: string; address?: MapLocation } & (
   | { state: 'loading' }
   | { state: 'error'; message: string }
   | { state: 'ready'; result: UrbanHeatResult }

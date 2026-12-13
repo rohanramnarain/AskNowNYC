@@ -76,7 +76,7 @@
 }
 
 .playground-list li {
-  padding: .6rem 0;
+  padding: .6rem .45rem;
   border-bottom: 1px solid #d4dfcf;
 }
 
@@ -112,7 +112,7 @@
   color: #34574a;
 }
 
-.playground-list dl {
+.playground-access {
   display: flex;
   flex-wrap: wrap;
   gap: .35rem .9rem;
@@ -120,7 +120,7 @@
   font-size: .87rem;
 }
 
-.playground-list dt {
+.playground-access dt {
   font-weight: 750;
 }
 

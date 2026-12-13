@@ -78,8 +78,6 @@ export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, on
   }, [run.id]);
 
   const result = run.state === 'ready' ? run.result : undefined;
-  const temperature = result?.kind === 'heat' ? result.summerTemperature : undefined;
-  const modeled = temperature && 'sample' in temperature ? temperature : undefined;
   return <section className="conversation-reply urban-heat-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><ThermometerSun size={19} /></span>
@@ -114,13 +112,10 @@ export function UrbanHeatReply({ run, editedQuestion, onNewQuestion, onRetry, on
       </p>
     </>}
     <ReplyActions onNewQuestion={onNewQuestion} share={result?.kind === 'heat' ? {
-      title: 'Outdoor heat exposure',
-      text: [
-        modeled ? `${warmestAfternoon(result.neighborhood, modeled.sample.warmest)} The warmest sample was ${summerDate.format(new Date(modeled.sample.warmestDate))}. These samples can miss hotter days.` : '',
-        result.comparison,
-        result.detail,
-      ].filter(Boolean).join('\n\n'),
-      sources: [result.source, ...(modeled ? [modeled.source] : [])],
+      replay: { area: 'urban-heat', question: run.question, place: run.address },
+      withoutAddress: { area: 'urban-heat', question: result.summerTemperature
+        ? `How hot does it get in ${result.neighborhood}, ${result.borough}?`
+        : `Compare outdoor heat exposure in ${result.neighborhood}, ${result.borough}.` },
     } : undefined} />
   </section>;
 }

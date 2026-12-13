@@ -1,8 +1,8 @@
 type Point = [longitude: number, latitude: number];
 type Polygons = Point[][][];
 
-const mapWidth = 660;
-const mapHeight = 440;
+export const mapWidth = 660;
+export const mapHeight = 440;
 export const boundaryViewBox = `0 0 ${mapWidth} ${mapHeight}`;
 
 type Shape = { polygons: Polygons };

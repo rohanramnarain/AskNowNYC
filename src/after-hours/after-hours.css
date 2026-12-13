@@ -1,0 +1,12 @@
+.after-hours-answer { background: #eef5e5; }
+.after-hours-answer p { margin-block: .3rem; }
+.after-hours-count { color: #123b2e; font-size: clamp(1.25rem, 4vw, 1.85rem); font-weight: 800; line-height: 1.2; }
+.after-hours-sites, .after-hours-notes { margin-top: .8rem; }
+.after-hours-sites > ol, .after-hours-windows { padding: 0; margin: 0; list-style: none; }
+.after-hours-sites > ol > li { padding: .55rem .45rem; border-bottom: 1px solid #d4dfcf; }
+.after-hours-site-name { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 750; text-align: left; }
+.after-hours-site-name span { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #215747; color: #fff; }
+.after-hours-windows li { display: grid; gap: .08rem; margin-top: .3rem; }
+.after-hours-windows a, .after-hours-links a { display: inline-flex; min-height: 2rem; align-items: center; gap: .24rem; justify-self: start; }
+.after-hours-notes, .after-hours-sites > ol > li > p { color: #34574a; font-size: .88rem; }
+.after-hours-links { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }

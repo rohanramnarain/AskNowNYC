@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
 import { ReplyActions } from '../ReplyActions';
+import type { SharedQuestion } from '../shared-question';
 import { NeighborhoodStreetMap } from './NeighborhoodStreetMap';
 import type { ActivityCategory, CityLicenseSource, FoundActivity, NeighborhoodFilters, NeighborhoodResult, NeighborhoodRun } from './types';
 import './neighborhood.css';
@@ -62,15 +63,19 @@ function ActivityCard({ record }: { record: FoundActivity }) {
   </li>;
 }
 
-function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry, onNewQuestion }: {
+type NeighborhoodView = Extract<SharedQuestion, { area: 'neighborhood' }>;
+
+function ActivityResults({ result, question, initialView, onSelect, onDistrictMap, onFilter, onRetry, onNewQuestion }: {
   result: NeighborhoodResult;
+  question: string;
+  initialView?: NeighborhoodView;
   onSelect: (query: string) => void;
   onDistrictMap: (location: MapLocation) => void;
   onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
   onRetry: () => void;
   onNewQuestion: () => void;
 }) {
-  const [filter, setFilter] = useState<ActivityCategory | 'all'>('all');
+  const [filter, setFilter] = useState<ActivityCategory | 'all'>(initialView?.filter ?? 'all');
   function chooseFilter(category: ActivityCategory | 'all') {
     setFilter(category);
     onFilter?.(category, result.filters);
@@ -159,21 +164,11 @@ function ActivityResults({ result, onSelect, onDistrictMap, onFilter, onRetry, o
             : 'No matching records in this snapshot. New or unlisted activity may be missing.'}</p>}
     {city && <CityLicenseNotes sources={city.sources} />}
     {(!city || usesSlam) && <SnapshotNotes date={result.snapshotDate} districtUrl={districtUrl} />}
-    <ReplyActions onNewQuestion={onNewQuestion} share={records.length ? {
-      title: 'Neighborhood activity',
-      text: [
-        `${total} ${recordLabel}${filter === 'all' ? '' : ` · ${categories[filter].label}`}${year ? ` · ${year} dated records` : ''} in the available snapshots.`,
-        ...(showsDistrictEvents ? ['Street events are listed for the whole district.'] : []),
-        ...(cityUnavailable || slamUnavailable ? ['Some data sources were unavailable.'] : []),
-      ].join('\n'),
-      sources: [
-        ...records.slice(0, 3).map(record => ({
-          label: [categories[record.category].label, record.status].filter(Boolean).join(' · '), url: record.sourceUrl,
-        })),
-        ...(city?.sources.map(source => ({ label: `${source.publisher} · ${formatDate(source.date)}`, url: source.url })) ?? []),
-        ...(!city || usesSlam ? [{ label: 'BetaNYC SLAM data and coverage', url: coverageUrl }] : []),
-      ],
-    } : undefined} />
+    <ReplyActions onNewQuestion={onNewQuestion} share={{ replay: {
+      area: 'neighborhood', question, filter, year, place: location, district: location ? undefined : result.district?.id,
+      categories: result.filters?.categories.origin === 'default' ? undefined : result.filters?.categories.value,
+      liquor: result.filters?.liquor.origin === 'default' ? undefined : result.filters?.liquor.value,
+    } }} />
   </>;
 }
 
@@ -202,6 +197,7 @@ function SnapshotNotes({ date, districtUrl }: { date?: string; districtUrl?: str
 
 interface NeighborhoodResultsProps {
   run: NeighborhoodRun;
+  initialView?: NeighborhoodView;
   onNewQuestion: () => void;
   onRetry: () => void;
   onSelect: (query: string) => void;
@@ -209,7 +205,7 @@ interface NeighborhoodResultsProps {
   onFilter?: (category: ActivityCategory | 'all', applied?: NeighborhoodFilters) => void;
 }
 
-export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onDistrictMap, onFilter }: NeighborhoodResultsProps) {
+export function NeighborhoodResults({ run, initialView, onNewQuestion, onRetry, onSelect, onDistrictMap, onFilter }: NeighborhoodResultsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   useLayoutEffect(() => {
@@ -234,7 +230,7 @@ export function NeighborhoodResults({ run, onNewQuestion, onRetry, onSelect, onD
       <p role="alert">{run.message}</p>
       <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>
     </div>}
-    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} onSelect={onSelect} onDistrictMap={onDistrictMap}
+    {run.state === 'ready' && <ActivityResults key={run.id} result={run.result} question={run.question} initialView={initialView} onSelect={onSelect} onDistrictMap={onDistrictMap}
       onFilter={onFilter} onRetry={onRetry} onNewQuestion={onNewQuestion} />}
     {run.state !== 'ready' && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;

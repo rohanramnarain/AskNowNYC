@@ -4,7 +4,7 @@ import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import { loadFoodDirectory, lookupFood, type FoodResult } from './data';
 import { parseFoodQuestion } from './query';
 
-type Request = { id: number; question: string; address?: MapLocation; districtId?: string };
+type Request = { id: number; question: string; address?: MapLocation; districtId?: string; asOf: number };
 export type FoodRun = Request & (
   | { state: 'loading' | 'error' }
   | { state: 'detail'; message: string }
@@ -16,9 +16,9 @@ export function useFoodLookup() {
   const sequence = useRef(0);
   useEffect(() => () => { sequence.current++; }, []);
 
-  function search(question: string, address?: MapLocation, districtId?: string) {
-    const run = { id: ++sequence.current, question, address, districtId };
-    const query = parseFoodQuestion(question, address, districtId);
+  function search(question: string, address?: MapLocation, districtId?: string, asOf = Date.now()) {
+    const run = { id: ++sequence.current, question, address, districtId, asOf };
+    const query = parseFoodQuestion(question, address, districtId, new Date(asOf));
     if (query.kind === 'detail') {
       setRun({ ...run, state: 'detail', message: query.message });
       return;
@@ -34,6 +34,6 @@ export function useFoodLookup() {
   return {
     run, search,
     clear() { sequence.current++; setRun(undefined); },
-    retry() { if (run) search(run.question, run.address, run.districtId); },
+    retry() { if (run) search(run.question, run.address, run.districtId, run.asOf); },
   };
 }

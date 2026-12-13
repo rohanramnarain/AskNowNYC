@@ -29,9 +29,13 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Privacy and downloads</h3>
       <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads public files to search and display laws, maps, and other datasets. Opening a source link takes you to the publisher.</p>
+      <p>Share builds a result link in your browser. Recipients can read the included question and run it against the current snapshots. You choose whether a link includes an exact location.</p>
 
       <h3>Neighborhood activity</h3>
       <p>Find mapped liquor and cannabis records, outdoor dining, and permitted street events around an address in six districts covered by BetaNYC’s Street License and Activity Map. Citywide, a separate NYC Open Data snapshot adds active DCWP premises licenses and issued DOT outdoor dining licenses. Check the linked records for current status. <a href="https://slam.beta.nyc/about/" target="_blank" rel="noreferrer">BetaNYC’s SLAM coverage</a> · <a href={`${base}neighborhood/CITY-LICENSES-PROVENANCE.json`} target="_blank" rel="noreferrer">Citywide license data</a></p>
+
+      <h3>After-hours construction</h3>
+      <p>Choose After-hours construction under Around your block to look up issued DOB NOW permit windows by address and date. The browser searches a dated citywide snapshot. Check DOB for current status. <a href="https://www.nyc.gov/assets/buildings/html/active-after-hour-variance.html" target="_blank" rel="noreferrer">DOB live variance map</a> · <a href={`${base}after-hours/PROVENANCE.json`} target="_blank" rel="noreferrer">Permit snapshot coverage</a></p>
 
       <h3>District maps</h3>
       <p>Look up an address or district and switch among five mapped layers covering boroughs, community districts, City Council districts, police precincts, and school districts. School district boundaries describe administrative areas. Use the linked official sources for boundary decisions and school assignments. <a href={`${base}boundaries/PROVENANCE.json`} target="_blank" rel="noreferrer">Boundary sources</a> · <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a></p>

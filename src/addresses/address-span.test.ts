@@ -105,4 +105,12 @@ describe('address fragments in questions', () => {
     expect(findAddressSpan(question, question.length, true)).toBeUndefined();
     expect(findAddressSpan(question, question.length)?.text).toBe('30 Broad St');
   });
+
+  it('keeps 311 request drafts available for question suggestions without disabling real addresses', () => {
+    for (const text of ['311 re', '311 service requests', '311 requests in Brooklyn']) {
+      expect(findAddressSpan(text, text.length)).toBeUndefined();
+    }
+    const address = 'Which district covers 311 West Broadway, Manhattan?';
+    expect(findAddressSpan(address, address.length, true)?.text).toBe('311 West Broadway, Manhattan');
+  });
 });

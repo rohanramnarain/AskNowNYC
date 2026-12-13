@@ -10,6 +10,7 @@ import type { BoundaryResult } from './boundaries/types';
 import type { NeighborhoodResult } from './neighborhood/types';
 import { isCitationLookup } from './search/citations';
 import type { CorpusManifest, Passage, SearchEvent, SearchRequest } from './search/types';
+import { readSharedQuestion } from './shared-question';
 import type { PerformanceReport } from './performance/report';
 import * as urbanHeatData from './urban-heat/data';
 
@@ -512,7 +513,7 @@ describe('deterministic law results', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('copies the cited answer beside New question without the original question', async () => {
+  it('copies a local replay link beside New question', async () => {
     const writeText = vi.fn(async (_text: string) => {});
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     await mount();
@@ -522,12 +523,10 @@ describe('deterministic law results', () => {
     const actions = host.querySelector('.reply-actions')!;
     expect(actions.querySelector('.new-question-button')?.textContent).toBe('New question');
     await act(() => actions.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
-    const text = writeText.mock.calls[0][0];
-    expect(text).toContain('4 hours after the snow stops');
-    expect(text).toContain(snowPassages[0].sourceUrl);
-    expect(text).toContain('https://asknownyc.web.app/');
-    expect(text).not.toContain(snowQuestion);
-    expect(actions.querySelector('[role="status"]')?.textContent).toBe('Answer copied with source links.');
+    const url = new URL(writeText.mock.calls[0][0]);
+    expect(url.search).toBe('');
+    expect(readSharedQuestion(url.hash)).toEqual({ area: 'laws', question: snowQuestion });
+    expect(actions.querySelector('[role="status"]')?.textContent).toBe('Link copied.');
   });
 
   it.each([false, true])('uses native sharing and respects cancellation (%s)', async abort => {
@@ -540,16 +539,16 @@ describe('deterministic law results', () => {
     await ask(snowQuestion);
     await act(() => publish(1, snowPassages));
     await act(() => host.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
-    expect(nativeShare).toHaveBeenCalledExactlyOnceWith({
-      title: 'Rule summary · AskNowNYC',
-      text: expect.stringContaining(snowPassages[0].sourceUrl),
-      url: 'https://asknownyc.web.app/',
-    });
+    expect(nativeShare).toHaveBeenCalledOnce();
+    const payload = nativeShare.mock.calls[0][0];
+    expect(payload.title).toBe('AskNowNYC result');
+    expect(payload.text).toBeUndefined();
+    expect(readSharedQuestion(new URL(payload.url!).hash)).toEqual({ area: 'laws', question: snowQuestion });
     expect(writeText).not.toHaveBeenCalled();
     expect(host.querySelector('.share-copy')).toBeNull();
   });
 
-  it('offers a selectable answer when clipboard access is denied', async () => {
+  it('offers a selectable link when clipboard access is denied', async () => {
     vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } });
     await mount();
     await ask(snowQuestion);
@@ -557,7 +556,7 @@ describe('deterministic law results', () => {
     await act(() => host.querySelector<HTMLButtonElement>('.share-answer-button')!.click());
     const field = host.querySelector<HTMLTextAreaElement>('.share-copy textarea')!;
     expect(field.readOnly).toBe(true);
-    expect(field.value).toContain(snowPassages[0].sourceUrl);
+    expect(readSharedQuestion(new URL(field.value).hash)).toEqual({ area: 'laws', question: snowQuestion });
     expect(document.activeElement).toBe(field);
   });
 

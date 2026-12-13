@@ -2,7 +2,7 @@ import { Landmark } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { ReplyActions } from '../ReplyActions';
-import type { CommunityBudgetOutcome } from './types';
+import type { CommunityBudgetOutcome, CommunityBudgetParameters } from './types';
 import './community-budget-reply.css';
 
 type BudgetCitation = Extract<CommunityBudgetOutcome, { kind: 'budget' }>['citation'];
@@ -52,12 +52,13 @@ interface CommunityBudgetReplyProps {
   question: string;
   editedQuestion?: string;
   outcome: CommunityBudgetOutcome;
+  parameters?: CommunityBudgetParameters;
   onClarify: (detail: string) => void;
   onRetry: () => void;
   onNewQuestion: () => void;
 }
 
-export function CommunityBudgetReply({ question, editedQuestion = question, outcome, onClarify, onRetry, onNewQuestion }: CommunityBudgetReplyProps) {
+export function CommunityBudgetReply({ question, editedQuestion = question, outcome, parameters, onClarify, onRetry, onNewQuestion }: CommunityBudgetReplyProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   useLayoutEffect(() => {
@@ -108,11 +109,10 @@ export function CommunityBudgetReply({ question, editedQuestion = question, outc
       </table>
       <BudgetSources citation={outcome.citation} />
     </>}
-    <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'budget' ? {
-      title: 'Community board budget',
-      text: `${outcome.boardLabel}’s FY${outcome.fiscalYear} adopted expense budget was ${dollars.format(outcome.adoptedTotal)}.`,
-      sources: [{ label: outcome.citation.label, url: outcome.citation.sourceUrl },
-        { label: 'NYC Open Data expense budget', url: outcome.citation.releaseUrl ?? outcome.citation.dataUrl }],
+    <ReplyActions onNewQuestion={onNewQuestion} share={parameters && outcome.kind === 'budget' ? {
+      replay: { area: 'community-budget', question, district: parameters.boardId, year: outcome.fiscalYear },
+      withoutAddress: { area: 'community-budget', question: `What was the FY${outcome.fiscalYear} adopted budget for ${outcome.boardLabel}?`,
+        district: parameters.boardId, year: outcome.fiscalYear },
     } : undefined} />
   </section>;
 }

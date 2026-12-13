@@ -12,7 +12,7 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
 const day = (value: string) => date.format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 const label = (tree: StreetTree) => commonTreeName(tree.species);
 
-function Results({ result, onNewQuestion }: { result: StreetTreeResult; onNewQuestion: () => void }) {
+function Results({ result, question, onNewQuestion }: { result: StreetTreeResult; question: string; onNewQuestion: () => void }) {
   const [selected, setSelected] = useState<number>();
   const active = [...result.confirmed, ...result.newer].find(tree => tree.id === selected);
   const count = result.confirmed.length;
@@ -53,9 +53,7 @@ function Results({ result, onNewQuestion }: { result: StreetTreeResult; onNewQue
       </li>)}</ul>
     </div>
     <ReplyActions onNewQuestion={onNewQuestion} share={{
-      title: 'Street trees near you',
-      text: `Within ${treeRadiusFeet} feet of the searched location, NYC Parks listed ${count} confirmed street ${count === 1 ? 'tree' : 'trees'} and ${newer} newer ${newer === 1 ? 'planting' : 'plantings'}. Tree Points updated ${day(treeUpdatedAt)}. Planting Spaces updated ${day(spaceUpdatedAt)}.`,
-      sources: treeSources,
+      replay: { area: 'street-trees', question, place: result.location },
     }} />
   </>;
 }
@@ -84,7 +82,7 @@ export function StreetTreeReply({ question, editedQuestion, outcome, onEdit, onN
     </div>
     {editedQuestion.trim() !== question && <p className="reply-question">Reply to “{question}”</p>}
     {outcome.kind === 'loading' && <PendingLine text="Checking the street-tree snapshot on this device…" />}
-    {outcome.kind === 'trees' && <Results result={outcome} onNewQuestion={onNewQuestion} />}
+    {outcome.kind === 'trees' && <Results result={outcome} question={question} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'trees' && outcome.kind !== 'loading' && <div className="answer-card">
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry lookup</button>

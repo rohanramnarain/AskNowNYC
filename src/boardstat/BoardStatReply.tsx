@@ -2,7 +2,7 @@ import { ChartNoAxesColumnIncreasing } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { ReplyActions } from '../ReplyActions';
-import type { BoardStatCitation, BoardStatOutcome } from './types';
+import type { BoardStatCitation, BoardStatOutcome, BoardStatParameters } from './types';
 import './boardstat-reply.css';
 
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -54,12 +54,13 @@ interface BoardStatReplyProps {
   question: string;
   editedQuestion?: string;
   outcome: BoardStatOutcome;
+  parameters?: BoardStatParameters;
   onClarify: (detail: string) => void;
   onRetry: () => void;
   onNewQuestion: () => void;
 }
 
-export function BoardStatReply({ question, editedQuestion = question, outcome, onClarify, onRetry, onNewQuestion }: BoardStatReplyProps) {
+export function BoardStatReply({ question, editedQuestion = question, outcome, parameters, onClarify, onRetry, onNewQuestion }: BoardStatReplyProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   useLayoutEffect(() => {
@@ -104,10 +105,10 @@ export function BoardStatReply({ question, editedQuestion = question, outcome, o
       </div>
       <Sources citation={outcome.citation} />
     </>}
-    <ReplyActions onNewQuestion={onNewQuestion} share={outcome.kind === 'count' ? {
-      title: 'District 311 activity',
-      text: `${numberFormat.format(outcome.count)} 311 service ${outcome.count === 1 ? 'request' : 'requests'} created · ${outcome.districtLabel} · ${monthLabel(outcome.month)}. Counts use BoardStat’s district assignments.`,
-      sources: [{ label: outcome.citation.label, url: outcome.citation.sourceUrl }, { label: 'Snapshot provenance', url: outcome.citation.provenanceUrl }],
+    <ReplyActions onNewQuestion={onNewQuestion} share={parameters && outcome.kind === 'count' ? {
+      replay: { area: 'boardstat', question, district: parameters.districtId, month: outcome.month },
+      withoutAddress: { area: 'boardstat', question: `How many 311 requests were made in ${outcome.districtLabel} in ${monthLabel(outcome.month)}?`,
+        district: parameters.districtId, month: outcome.month },
     } : undefined} />
   </section>;
 }

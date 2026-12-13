@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { PendingLine } from '../ai/SearchControls';
 import { ReplyActions } from '../ReplyActions';
+import type { SharedQuestion } from '../shared-question';
 import { boundaryLabelPoint, boundaryProjection, boundaryViewBox } from './boundary-map-layout';
 import type { BoundaryLayerId, BoundaryResult, BoundaryRun } from './types';
 import './boundaries.css';
@@ -30,12 +31,15 @@ function dateLabel(value: string) {
   return Number.isFinite(date) ? dateFormatter.format(date) : value;
 }
 
-function BoundaryMap({ result, onNearbyRecords, onNewQuestion }: {
-  result: BoundaryResult; onNearbyRecords: (location: MapLocation) => void; onNewQuestion: () => void;
+type BoundaryView = Extract<SharedQuestion, { area: 'boundaries' }>;
+
+function BoundaryMap({ result, question, initialView, onNearbyRecords, onNewQuestion }: {
+  result: BoundaryResult; question: string; initialView?: BoundaryView;
+  onNearbyRecords: (location: MapLocation) => void; onNewQuestion: () => void;
 }) {
-  const [layerId, setLayerId] = useState(result.layerId);
-  const [regionId, setRegionId] = useState(result.regionId);
-  const [citywide, setCitywide] = useState(!(result.regionId || result.focusBoroughId));
+  const [layerId, setLayerId] = useState(initialView?.layer ?? result.layerId);
+  const [regionId, setRegionId] = useState(initialView ? initialView.region : result.regionId);
+  const [citywide, setCitywide] = useState(initialView?.citywide ?? !(result.regionId || result.focusBoroughId));
   const mapId = useId();
   const mapDescriptionId = useId();
   const regionSelectId = useId();
@@ -46,6 +50,7 @@ function BoundaryMap({ result, onNearbyRecords, onNewQuestion }: {
   const focusedBorough = boroughs.find(region => region.id === result.focusBoroughId);
   const layerScope = focusedBorough && !citywide ? `${layer.label} in ${focusedBorough.name}` : layer.label;
   const searchedLocation = result.point && { label: result.title, point: result.point };
+  const view = { area: 'boundaries', layer: layer.id, region: selected?.id, citywide } as const;
   const blocks = useMemo(() => {
     const projection = boundaryProjection(boroughs, citywide ? undefined : selected ?? focusedBorough, citywide ? undefined : result.point);
     const pin = result.point ? projection.project(result.point) : undefined;
@@ -156,22 +161,22 @@ function BoundaryMap({ result, onNearbyRecords, onNewQuestion }: {
       <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC Boundaries Map <ArrowUpRight size={14} aria-hidden="true" /></a>
     </p>
     <ReplyActions onNewQuestion={onNewQuestion} share={{
-      title: 'NYC district map',
-      text: `${selected?.name ?? layerScope}. Boundary snapshot: ${dateLabel(result.snapshot.snapshotDate)}.`,
-      sources: [{ label: 'NYC Open Data', url: layer.sourceUrl }, { label: 'BetaNYC Boundaries Map', url: 'https://boundaries.beta.nyc/' }],
+      replay: { ...view, question, place: searchedLocation },
+      withoutAddress: { ...view, question: `Show NYC ${layer.label.toLowerCase()}.` },
     }} />
   </>;
 }
 
 interface BoundaryResultsProps {
   run: BoundaryRun;
+  initialView?: BoundaryView;
   onNewQuestion: () => void;
   onRetry: () => void;
   onSelect: (query: string) => void;
   onNearbyRecords: (location: MapLocation) => void;
 }
 
-export function BoundaryResults({ run, onNewQuestion, onRetry, onSelect, onNearbyRecords }: BoundaryResultsProps) {
+export function BoundaryResults({ run, initialView, onNewQuestion, onRetry, onSelect, onNearbyRecords }: BoundaryResultsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   useLayoutEffect(() => {
@@ -203,7 +208,8 @@ export function BoundaryResults({ run, onNewQuestion, onRetry, onSelect, onNearb
           <button type="button" onClick={() => onSelect(choice.query)}>{choice.label}</button>
         </li>)}</ul>}
       </div>
-      : <BoundaryMap key={run.id} result={run.result} onNearbyRecords={onNearbyRecords} onNewQuestion={onNewQuestion} />)}
+      : <BoundaryMap key={run.id} result={run.result} question={run.question} initialView={initialView}
+        onNearbyRecords={onNearbyRecords} onNewQuestion={onNewQuestion} />)}
     {!mapped && <ReplyActions onNewQuestion={onNewQuestion} />}
   </section>;
 }

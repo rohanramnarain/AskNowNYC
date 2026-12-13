@@ -1,6 +1,7 @@
 import benchmarkQuestions from 'virtual:benchmark-questions';
 import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { afterHoursAddressPrompt, afterHoursDatePrompt, isAfterHoursConstructionQuestion } from '../after-hours/query';
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
@@ -15,11 +16,11 @@ import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
+export type MapArea = 'neighborhood' | 'after-hours' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -64,6 +65,7 @@ export function lawInvocation(id: LawCapabilityId, question: string): LawInvocat
 const mapCapabilities: Record<MapArea, MapCapabilityId> = {
   boundaries: 'geography.districts',
   neighborhood: 'neighborhood.records',
+  'after-hours': 'after_hours.permits',
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
   foodscape: 'foodscape.nearby',
@@ -116,6 +118,7 @@ const treeExample: QuestionExample = { id: 'street-trees', label: treeQuestion, 
 const playgroundQuestion = 'Which wheelchair-accessible playgrounds with accessible restrooms are near 360 Adams St, Brooklyn?';
 const playgroundExample: QuestionExample = { id: 'playgrounds', label: playgroundQuestion, question: playgroundQuestion,
   invocation: mapInvocation('playgrounds', playgroundQuestion) };
+const afterHoursQuestion = 'Were there after-hours construction permits near 360 Adams St, Brooklyn on November 28, 2026?';
 
 const everyday = [
   'Q14',
@@ -204,6 +207,18 @@ export const capabilities = {
     templates: neighborhoodExamples.map(({ label, query }) => ({ label, invocation: mapInvocation('neighborhood', query) })),
     alternatePhrasings: ['Show pending liquor applications near 375 Greenwich St', 'What permits are around 375 Greenwich St?'],
     execute: (question, executors, location) => executors.map('neighborhood', question, location),
+  },
+  'after_hours.permits': {
+    id: 'after_hours.permits', area: 'after-hours', label: 'After-hours construction', readiness: 'available',
+    coverage: 'Dated DOB NOW snapshot of issued after-hours variance windows at mapped sites across all five boroughs.',
+    currency: { label: 'DOB permit snapshot', url: '/after-hours/PROVENANCE.json' },
+    sources: [{ label: 'NYC Open Data permits', url: 'https://data.cityofnewyork.us/d/g76y-dcqj' },
+      { label: 'DOB live variance map', url: 'https://www.nyc.gov/assets/buildings/html/active-after-hour-variance.html' }],
+    requiredFacts: [{ fact: 'NYC street address', prompt: afterHoursAddressPrompt }, { fact: 'Work date', prompt: afterHoursDatePrompt }],
+    resultKinds: ['permits', 'outside-window', 'clarify', 'unsupported', 'error'],
+    templates: [{ label: afterHoursQuestion, invocation: mapInvocation('after-hours', afterHoursQuestion) }],
+    alternatePhrasings: ['Show after-hours variances near 360 Adams St, Brooklyn on 2026-11-28.'],
+    execute: (question, executors, location) => executors.map('after-hours', question, location),
   },
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
@@ -319,6 +334,7 @@ export function resolveCapability(input: string, options: {
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
   if (isBikeStatQuestion(question)) return { kind: 'ready', invocation: mapInvocation('bikestat', question, options.location) };
+  if (isAfterHoursConstructionQuestion(question)) return { kind: 'ready', invocation: mapInvocation('after-hours', question, options.location) };
   if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
@@ -334,6 +350,9 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
+  if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {
+    return { kind: 'ready', invocation: mapInvocation('after-hours', question, location) };
+  }
   const foodMode = area === 'foodscape' && isFoodQuestion(question, true);
   function selectHeat(): CapabilitySelection {
     const invocation = mapInvocation('urban-heat', question, location);

@@ -39,6 +39,8 @@ export function useAddressAutocomplete(value: string, setValue: (value: string) 
   const searchText = key ? span?.text : undefined;
   const shown = query && query.key === key ? query : undefined;
   const addresses = offer?.addresses ?? (shown?.state === 'done' ? shown.addresses : []);
+  const questionInputActive = Boolean(editing?.focused && editing.value === value && editing.caret === value.length
+    && !span && !confirmedAddress);
   const optionId = (index: number) => `${listId}-address-${index}`;
 
   useEffect(() => {
@@ -167,7 +169,7 @@ export function useAddressAutocomplete(value: string, setValue: (value: string) 
     onCompositionEnd: (event: SyntheticEvent<HTMLTextAreaElement>) => { composition.current = false; onEdit(event.currentTarget); },
   };
   return { inputProps, onEdit, onKeyDown, dismiss, reset, showMatches, confirmedAddress, span, listId, optionId, addresses, active,
-    state: offer ? 'done' : shown?.state, choose, indexReady, retry, retryButton, leaveAutocomplete };
+    state: offer ? 'done' : shown?.state, choose, indexReady, retry, retryButton, leaveAutocomplete, questionInputActive };
 }
 
 export type AddressAutocomplete = ReturnType<typeof useAddressAutocomplete>;

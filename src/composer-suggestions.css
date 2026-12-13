@@ -1,0 +1,65 @@
+.composer-suggestion-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.composer-suggestions {
+  margin: .32rem 0 .44rem;
+  border: 1px solid #b8cdb9;
+  border-radius: .56rem;
+  overflow: hidden;
+  background: #fafcf5;
+}
+
+.composer-suggestions-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem .65rem;
+  padding: .4rem .64rem;
+  background: #edf5e5;
+  color: var(--color-forest);
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.composer-suggestions-heading span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: .23rem;
+}
+
+.composer-suggestion-list {
+  max-height: min(15rem, 36vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.composer-suggestion-list li {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: .48rem;
+  padding: .37rem .6rem;
+  border-top: 1px solid #dde8d9;
+  color: var(--color-forest);
+  cursor: pointer;
+}
+
+.composer-suggestion-list li[aria-selected="true"],
+.composer-suggestion-list li:hover {
+  background: #e0f1cf;
+  box-shadow: inset 3px 0 #36834d;
+}
+
+.composer-suggestion-list li svg { flex-shrink: 0; }
+.composer-suggestion-list strong, .composer-suggestion-list small { display: block; line-height: 1.22; }
+.composer-suggestion-list strong { overflow-wrap: anywhere; font-size: .91rem; font-weight: 720; }
+.composer-suggestion-list small { margin-top: .1rem; color: var(--color-muted); font-size: .77rem; }
