@@ -793,6 +793,8 @@ Build one compact, versioned citywide snapshot from the NYC Health inspection fe
 
 - [x] **B14.3 Release and verification, December 13, 2026.** Deployed the verified restaurant tool, the Search Performance tools guide, and the new Around your block default to Firebase Hosting. The same Chrome checks passed locally and live at 1440 × 960 and 390 × 844 touch emulation. Brooklyn returned the five audited A-grade permits near 360 Adams St. The other borough checks returned State Grill and Bar, KN Bakery, La Rondine Pizza, and Steiny’s Pub first for their audited addresses. The suite verified same-name Panera branches, a result without coordinates, pending and ungraded results, closure and reopening, an empty result, and a referrer-free source click that loaded Panera’s A grade on ABCEats. Each viewport made 22 fixed same-origin requests during lookup and page checks. All five warmed address lookups repeated offline with zero requests. [Live AskNowNYC](https://asknownyc.web.app/) · [Search Performance tools guide](https://asknownyc.web.app/search-performance/#tools) · [Browser suite](scripts/check-restaurants-browser.mjs)
 
+  **Restaurant grades demo.** The 10-second recording shows address autocomplete at 360 Adams St, the five closest A-grade matches on the map, and a click through to Panera Bread’s official NYC Health record. [Restaurant grades demo (10 seconds)](AskNowNYC%20-%20Restaurant%20grades%20demo.mp4)
+
 ### Address audit follow-up — December 13, 2026
 
 - **Neighborhood activity.** Map the displayed DCWP and DOT license records for addresses outside SLAM's six districts and where SLAM coverage is uncertain. Reuse the existing citywide map assets with a searched-address pin and an official record link on each mapped result.
