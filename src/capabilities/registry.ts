@@ -275,6 +275,7 @@ export const capabilities = {
     alternatePhrasings: ['Find wheelchair-accessible subway stations near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('step-free', question, location),
   },
+  [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools.restaurants.id]: snapshotCapability(snapshotMapTools.restaurants),
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
@@ -397,6 +398,7 @@ export function resolveCapability(input: string, options: {
     return { kind: 'ready', invocation: mapInvocation('free-wifi', question, options.location) };
   }
   if (isStepFreeQuestion(question)) return { kind: 'ready', invocation: mapInvocation('step-free', question, options.location) };
+  if (snapshotMapTools['open-streets'].matches(question)) return { kind: 'ready', invocation: mapInvocation('open-streets', question, options.location) };
   if (snapshotMapTools.restaurants.matches(question)) return { kind: 'ready', invocation: mapInvocation('restaurants', question, options.location) };
   if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
@@ -414,6 +416,9 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
+  if (area === 'open-streets' && suppliedAddress) {
+    return { kind: 'ready', invocation: mapInvocation('open-streets', question, location) };
+  }
   if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {
     return { kind: 'ready', invocation: mapInvocation('after-hours', question, location) };
   }

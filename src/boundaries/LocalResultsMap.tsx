@@ -26,7 +26,7 @@ function visible(region: BoundaryRegion, project: ReturnType<typeof boundaryProj
 }
 
 type Marker<Id> = {
-  id: Id; name: string; point: BoundaryPoint; unknown?: boolean;
+  id: Id; name: string; point: BoundaryPoint; unknown?: boolean; lines?: BoundaryPoint[][];
   summary: ReactNode; sources: readonly { label: string; url: string }[];
 };
 
@@ -129,6 +129,9 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
         {layout.regionPath && <path className="local-map-region" d={layout.regionPath} />}
         {overlayPaths?.map(({ className, path }) => <path key={className} className={className} d={path} />)}
         {streetPath && <path className="local-map-streets" d={streetPath} />}
+        {markers.filter(marker => marker.lines?.length).map(marker =>
+          <path key={marker.id} className="local-map-corridor" fill="none" data-active={(preview ?? selected) === marker.id}
+            d={marker.lines?.map(line => `M${line.map(point => layout.project(point).join(',')).join('L')}`).join('')} />)}
         {showRadius && pin && rim && <circle className="local-map-radius" cx={pin[0]} cy={pin[1]} r={pin[1] - rim[1]} />}
         {positions.flatMap(({ marker, leader }) => leader ? <path className="local-map-leader" key={marker.id} d={leader} /> : [])}
         {pin && <g className="district-map-pin" transform={`translate(${pin.join(' ')})`}>

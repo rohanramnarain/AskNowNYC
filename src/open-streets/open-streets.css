@@ -1,0 +1,55 @@
+.open-streets-headline {
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+.open-streets-list { margin-top: 1.25rem; }
+.open-streets-list ol {
+  display: grid;
+  gap: .7rem;
+  padding: 0;
+  margin: .5rem 0 0;
+  list-style: none;
+}
+.open-streets-list li {
+  border: 1px solid #c4d3c4;
+  border-radius: .7rem;
+  padding: .8rem;
+}
+.open-streets-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  color: var(--color-forest);
+  text-align: left;
+  font-weight: 750;
+}
+.open-streets-name span {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: .35rem;
+  background: #e4efdd;
+}
+.open-streets-sources, .open-streets-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.1rem;
+  margin-top: .75rem;
+}
+.open-streets-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+.open-streets-date input {
+  margin-inline-start: .4rem;
+  padding: .35rem;
+  border: 1px solid #547161;
+  border-radius: .35rem;
+}

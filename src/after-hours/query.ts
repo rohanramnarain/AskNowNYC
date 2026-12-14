@@ -35,7 +35,7 @@ export function isPermitTime(value: string) {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
-function dateIn(text: string, now: Date) {
+export function readNycCalendarDate(text: string, now = new Date()) {
   const today = nycDate.format(now);
   const dates = new Set([...text.matchAll(/\b(?:19|20)\d{2}-\d\d-\d\d\b/g)].map(match => match[0]));
   for (const [, month, day, year = today.slice(0, 4)] of text.matchAll(namedDate)) {
@@ -64,7 +64,7 @@ export function parseAfterHoursQuestion(question: string, context: AfterHoursCon
   if (!context.address) return { kind: 'clarify', missing: 'address', prompt: afterHoursAddressPrompt } as const;
   const span = findAddressSpan(question, question.length, true) ?? findAddressSpan(question, question.length);
   const text = span ? `${question.slice(0, span.start)} ${question.slice(span.end)}` : question;
-  const date = context.date && isPermitDate(context.date) ? context.date : dateIn(text, now);
+  const date = context.date && isPermitDate(context.date) ? context.date : readNycCalendarDate(text, now);
   if (!date) return { kind: 'clarify', missing: 'date', prompt: afterHoursDatePrompt } as const;
   const time = context.time && isPermitTime(context.time) ? { time: context.time } : timeIn(text);
   if (time.invalid) return { kind: 'clarify', missing: 'time', prompt: afterHoursTimePrompt } as const;

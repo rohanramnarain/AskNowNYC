@@ -26,7 +26,8 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number }
   | { area: 'stormwater' }
-  | { area: 'step-free' | SnapshotMapArea }
+  | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets'> }
+  | { area: 'open-streets'; date: string }
   | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
@@ -54,6 +55,7 @@ function location(value: unknown) {
 function valid(value: unknown): value is SharedQuestion {
   if (!record(value) || !text(value.question, 500) || (value.place !== undefined && !location(value.place))
     || (value.edit !== undefined && value.edit !== true)) return false;
+  if (value.area === 'open-streets' && (typeof value.date !== 'string' || !isPermitDate(value.date))) return false;
   const tool = getSnapshotMapTool(value.area);
   if (tool) return value.edit === true ? value.place === undefined : !tool.shareNeedsAddress || location(value.place);
   switch (value.area) {
@@ -115,6 +117,8 @@ export function hasShareLocation(replay: SharedQuestion) {
 export function publicShareReplay({ replay, withoutAddress }: ShareResult): SharedQuestion {
   if (!hasShareLocation(replay)) return replay;
   if (withoutAddress) return withoutAddress;
+  if (replay.area === 'open-streets') return { ...replay, place: undefined,
+    question: `Which Open Streets are near [NYC address] on ${replay.date}?`, edit: true };
   if (isSnapshotMapArea(replay.area)) {
     const tool = snapshotMapTools[replay.area];
     return { area: replay.area, question: tool.shareDraft, ...(tool.shareNeedsAddress ? {} : { place: undefined }), edit: true };

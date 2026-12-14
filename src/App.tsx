@@ -72,6 +72,7 @@ const aroundBlockTools = [
   snapshotMapTools['free-wifi'],
   { area: 'step-free', label: 'Find step-free stations' },
   snapshotMapTools.restaurants,
+  snapshotMapTools['open-streets'],
 ] as const;
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {
@@ -271,7 +272,7 @@ export function App() {
     } else if (area === 'step-free') {
       stepFree.search(query, address);
     } else if (isSnapshotMapArea(area)) {
-      snapshotMapTool.search(query, { area, address });
+      snapshotMapTool.search(query, { area, address, date: shared?.area === 'open-streets' ? shared.date : undefined });
     } else {
       neighborhood.search(query, address, filters);
     }
@@ -776,7 +777,10 @@ export function App() {
                 }} />
               : snapshotMapTool.run ? <SnapshotMapToolReply key={snapshotMapTool.run.id} run={snapshotMapTool.run}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
-                onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }} />
+                onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
+                onDate={date => { if (snapshotMapTool.run?.context.area === 'open-streets') {
+                  snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });
+                } }} />
               : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={selectedSnapshotMapTool ? selectedSnapshotMapTool.composer.examplesLabel : isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isStepFree ? 'Suggested step-free station questions' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>

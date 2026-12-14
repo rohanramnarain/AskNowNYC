@@ -21,6 +21,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Stormwater flooding](#stormwater-flooding) | Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn? |
 | [Find free Wi-Fi](#find-free-wi-fi) | Where can I get free Wi-Fi near 360 Adams St, Brooklyn? |
 | [Find step-free stations](#find-step-free-stations) | Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn? |
+| [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
 | [Outdoor heat](#outdoor-heat) | How hot does it get in Oakland Gardens, Queens? |
@@ -166,6 +167,18 @@ Rebuild with Python 3, Shapely, and the audited SODA3 CSV and borough GeoJSON. T
 ```sh
 npm run ingest:restaurants
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-restaurants-browser.mjs
+```
+
+#### Find Open Streets
+
+Search by NYC street address and date. The chat shows published closure hours and highlights the matching blocks on the inline map. The snapshot accounts for published citywide closures at verified NYC public schools. Other school schedules remain conditional. The December 14, 2026 snapshot covers 193 listings across all five boroughs and downloads at about 19 kB gzipped, plus shared address and map data. [Snapshot provenance](public/open-streets/PROVENANCE.json) · [NYC DOT locations and hours](https://www.nyc.gov/html/dot/html/pedestrians/openstreets.shtml#locations) · [NYC Planning LION](https://data.cityofnewyork.us/d/2v4z-66xt) · [NYC Public Schools calendar](https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar)
+
+Rebuild with Python 3.11 or later, Beautiful Soup, Pyogrio, PyProj, and Shapely. The importer checks the five December 14 captures against the provenance hashes. Store `schedule.html` and `dot-geojson.json` in `.cache/b15.1/`, `lion.zip` in `.cache/b15.2/`, and `nycps-calendar.html` and `nycps-roster.csv` in `.cache/b15.3/`. To keep the captures together, pass `--inputs /path/to/captures` with those filenames.
+
+```sh
+npm run ingest:open-streets
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-open-streets-browser.mjs
 ```
 
 ### District maps preview

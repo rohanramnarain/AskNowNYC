@@ -46,6 +46,8 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Find step-free stations</h3>
       <p>Find nearby subway or Staten Island Railway stations in all five boroughs. The browser filters a dated MTA snapshot by line and direction, then maps the results. Distances are straight-line estimates to the station. Check the MTA for current elevator status. <a href="https://www.mta.info/accessibility/stations" target="_blank" rel="noreferrer">MTA accessible station guide</a> · <a href={`${base}step-free/PROVENANCE.json`} target="_blank" rel="noreferrer">MTA snapshot coverage</a> · <a href="https://github.com/BetaNYC/mta-mcp" target="_blank" rel="noreferrer">BetaNYC’s MTA tool</a></p>
 
+      <h3>Open Streets</h3>
+      <p>Find nearby Open Streets by address and date. See published closure hours, school-day conditions, and mapped blocks across all five boroughs. <a href="https://www.nyc.gov/html/dot/html/pedestrians/openstreets.shtml#locations" target="_blank" rel="noreferrer">NYC DOT locations and hours</a> · <a href={`${base}open-streets/PROVENANCE.json`} target="_blank" rel="noreferrer">Open Streets snapshot coverage</a></p>
       <h3>Restaurant inspection grades</h3>
       <p>Find restaurants by public name or near an address in any borough. The browser searches a dated NYC Health snapshot and shows published grades and inspection dates, including recorded pending grades, closures, and reopenings. Records with validated coordinates appear on the map. <a href="https://a816-health.nyc.gov/ABCEatsRestaurants/" target="_blank" rel="noreferrer">NYC Health’s ABCEats</a> · <a href={`${base}restaurants/PROVENANCE.json`} target="_blank" rel="noreferrer">Restaurant snapshot coverage</a></p>
 

@@ -2,37 +2,54 @@ import type { MapLocation } from '../addresses/types';
 import { searchFreeWifi } from '../free-wifi/data';
 import { FreeWifiReply } from '../free-wifi/FreeWifiReply';
 import { parseFreeWifiQuestion } from '../free-wifi/query';
+import { searchOpenStreets } from '../open-streets/data';
+import { OpenStreetsReply } from '../open-streets/OpenStreetsReply';
+import { parseOpenStreetsQuestion, type OpenStreetsQuery } from '../open-streets/query';
 import { searchRestaurants } from '../restaurants/client';
 import { parseRestaurantQuestion, type RestaurantQuery } from '../restaurants/query';
 import { RestaurantReply } from '../restaurants/RestaurantReply';
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
-type Context = { area: SnapshotMapArea; address?: MapLocation };
-type Parameters = { area: 'free-wifi'; address: MapLocation } | { area: 'restaurants'; query: RestaurantQuery };
+type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string };
+type Parameters = { area: 'free-wifi'; address: MapLocation }
+  | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery };
 
-function parse(question: string, { area, address }: Context) {
+function parse(question: string, { area, address, date }: Context) {
   if (area === 'free-wifi') {
     const query = parseFreeWifiQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, address: query.parameters } } as const : query;
+  }
+  if (area === 'open-streets') {
+    const query = parseOpenStreetsQuestion(question, address, date);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
   }
   const query = parseRestaurantQuestion(question, address);
   return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
 }
 
-export function useSnapshotMapTool() {
-  return useSnapshotLookup({ parse, lookup: async (params: Parameters) => params.area === 'free-wifi'
-    ? searchFreeWifi(params.address) : searchRestaurants(params.query), loadError: ({ area }) => snapshotMapTools[area].loadError });
+async function lookup(params: Parameters) {
+  switch (params.area) {
+    case 'free-wifi': return searchFreeWifi(params.address);
+    case 'restaurants': return searchRestaurants(params.query);
+    case 'open-streets': return searchOpenStreets(params.query);
+  }
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry }: {
+export function useSnapshotMapTool() {
+  return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
+}
+
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
-  onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
+  onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
 }) {
-  const { outcome, question } = run;
+  const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
-  if (outcome.kind === 'wifi' || (outcome.kind !== 'restaurants' && run.context.area === 'free-wifi')) {
-    return <FreeWifiReply outcome={outcome} {...actions} />;
-  }
+  if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
+  if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
+  if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
+  if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   return <RestaurantReply outcome={outcome} question={question} {...actions} />;
 }

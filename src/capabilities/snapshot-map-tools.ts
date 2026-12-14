@@ -1,3 +1,4 @@
+import { isOpenStreetsQuestion, openStreetsAddressPrompt, openStreetsCenterlines, openStreetsDatePrompt, openStreetsDraft, openStreetsExample, openStreetsSource } from '../open-streets/query';
 import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExample, wifiLocator } from '../free-wifi/query';
 import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
 
@@ -41,6 +42,23 @@ export const snapshotMapTools = {
       help: 'Search by restaurant name or NYC street address. Results use a dated NYC Health snapshot.',
     },
     loadError: 'The NYC Health restaurant snapshot couldn’t load.',
+  },
+  'open-streets': {
+    id: 'dot.open_streets', area: 'open-streets', label: 'Find Open Streets', guideLabel: 'Open Streets',
+    coverage: 'Published NYC DOT Open Streets schedules and mapped blocks across all five boroughs.',
+    sources: [{ label: 'NYC DOT locations and hours', url: openStreetsSource }, { label: 'NYC Planning LION', url: openStreetsCenterlines }],
+    currency: { label: 'Open Streets snapshot provenance', url: '/open-streets/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: openStreetsAddressPrompt }, { fact: 'Calendar date', prompt: openStreetsDatePrompt }],
+    resultKind: 'open-streets', examples: [openStreetsExample],
+    suggestions: [{ question: openStreetsDraft, keywords: 'car free streets open streets scheduled road closures hours' }],
+    alternatePhrasings: ['Find car-free streets near 360 Adams St, Brooklyn, on Dec 18, 2026.'],
+    shareDraft: openStreetsDraft, shareNeedsAddress: true, matches: isOpenStreetsQuestion,
+    composer: {
+      label: 'Search Open Streets schedules', submit: 'Find Open Streets', pending: 'Checking DOT schedules…',
+      examplesLabel: 'Suggested Open Streets question', placeholder: 'Ask about Open Streets near an address on a date.',
+      help: 'See nearby blocks, published hours, and closure types for a date you choose.',
+    },
+    loadError: 'The NYC DOT Open Streets snapshot couldn’t load.',
   },
 } as const;
 

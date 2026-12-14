@@ -1,0 +1,142 @@
+{
+  "schema": 2,
+  "snapshotDate": "2026-12-14",
+  "asset": "corridors-e4d74ad43e35.json.gz",
+  "bytes": 18638,
+  "rawBytes": 93650,
+  "sha256": "e4d74ad43e352806b8c669ff27191d3363dce1650bd5cf6d231b2dc48815e976",
+  "listings": 193,
+  "mapped": 193,
+  "boroughs": {
+    "Manhattan": 69,
+    "Queens": 34,
+    "Brooklyn": 61,
+    "Bronx": 21,
+    "Staten Island": 8
+  },
+  "mappedBoroughs": {
+    "Manhattan": 69,
+    "Queens": 34,
+    "Brooklyn": 61,
+    "Bronx": 21,
+    "Staten Island": 8
+  },
+  "missingHours": 0,
+  "unmapped": [],
+  "missingScheduleIds": [],
+  "firstDate": "2026-04-15",
+  "lastDate": "2027-07-26",
+  "verifiedPublicSchools": 28,
+  "publicSchoolClosures": [
+    [
+      "2026-09-21",
+      "2026-09-21",
+      "Yom Kippur"
+    ],
+    [
+      "2026-10-12",
+      "2026-10-12",
+      "Italian Heritage/Indigenous Peoples' Day"
+    ],
+    [
+      "2026-11-03",
+      "2026-11-03",
+      "Election Day"
+    ],
+    [
+      "2026-11-11",
+      "2026-11-11",
+      "Veterans Day"
+    ],
+    [
+      "2026-11-26",
+      "2026-11-27",
+      "Thanksgiving Recess"
+    ],
+    [
+      "2026-12-24",
+      "2027-01-01",
+      "Winter Recess"
+    ],
+    [
+      "2027-01-18",
+      "2027-01-18",
+      "Rev. Dr. Martin Luther King Jr. Day"
+    ],
+    [
+      "2027-02-15",
+      "2027-02-19",
+      "Midwinter Recess"
+    ],
+    [
+      "2027-03-09",
+      "2027-03-09",
+      "Eid al-Fitr"
+    ],
+    [
+      "2027-03-26",
+      "2027-03-26",
+      "Good Friday"
+    ],
+    [
+      "2027-04-22",
+      "2027-04-30",
+      "Spring Recess"
+    ],
+    [
+      "2027-05-17",
+      "2027-05-17",
+      "Eid al-Adha"
+    ],
+    [
+      "2027-05-31",
+      "2027-05-31",
+      "Memorial Day"
+    ],
+    [
+      "2027-06-10",
+      "2027-06-10",
+      "Anniversary Day/Chancellor's Conference Day for staff development"
+    ]
+  ],
+  "sources": [
+    {
+      "publisher": "NYC DOT",
+      "url": "https://www.nyc.gov/html/dot/html/pedestrians/openstreets.shtml#locations",
+      "sha256": "fdf1a187cbed56f4998e72970de78d5f19a664a1a4a32d7e11c2f3f21f68b20b",
+      "use": "Published locations, closure categories, approval dates, and factual weekly hours."
+    },
+    {
+      "publisher": "NYC Planning",
+      "url": "https://data.cityofnewyork.us/d/2v4z-66xt",
+      "download": "https://data.cityofnewyork.us/download/2v4z-66xt/application/zip",
+      "sha256": "9fdf0803d840009d2e25c98b48e3ddb28aa29cb38b9dfd82fe7de8db3b3dac31",
+      "use": "Normalized and simplified LION street centerlines."
+    },
+    {
+      "publisher": "NYC DOT",
+      "url": "https://services.arcgis.com/wmZOI9vyUBq1zTZx/arcgis/rest/services/Open_Streets_Program/FeatureServer/0",
+      "download": "https://services.arcgis.com/wmZOI9vyUBq1zTZx/arcgis/rest/services/Open_Streets_Program/FeatureServer/0/query?f=geojson&where=1%3D1&outFields=%2A&outSR=4326",
+      "sha256": "c63e9476e1a7a7e10bbe619cf4b95310c21dfdd2b96a3f290137bc8b7d806805",
+      "use": "Verified approvals and geographic matches during ingestion. Feature service geometry is excluded from the distributed snapshot."
+    },
+    {
+      "publisher": "NYC Public Schools",
+      "url": "https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar",
+      "sha256": "e6cf357213b004e7eeadce8afd649ae05c80678c29fe8cac8e5d61187940d5f5",
+      "use": "Scheduled citywide days without in-person instruction during the 2026\u201327 school year."
+    },
+    {
+      "publisher": "NYC Open Data",
+      "url": "https://data.cityofnewyork.us/d/3bkj-34v2",
+      "download": "https://data.cityofnewyork.us/api/views/3bkj-34v2/files/56813139-9b9d-44fb-b81d-068553b7a9b7",
+      "sha256": "810a9cdba3a3df48f70370690175b7fed9b1544aca2685c32413f5c5754dc37a",
+      "use": "Exact borough and normalized name matches for DOE-managed school operators; charter schools excluded."
+    }
+  ],
+  "reuse": "NYC Open Data and NYC.gov terms apply to their respective sources.",
+  "terms": [
+    "https://www.nyc.gov/main/terms-of-use",
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html"
+  ]
+}

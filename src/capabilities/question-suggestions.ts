@@ -50,6 +50,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: `Find a step-free Staten Island Railway station near ${addressSlot}.`, keywords: 'SIR accessible train st george ferry' },
   ],
   restaurants: snapshotMapTools.restaurants.suggestions,
+  'open-streets': snapshotMapTools['open-streets'].suggestions,
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
     { question: `Which City Council district covers ${addressSlot}?`, keywords: 'councilmember council person representative' },
@@ -134,6 +135,7 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools['free-wifi'].matches(query, true) ? 'free-wifi'
     : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free'
+    : (area === 'laws' || area === 'neighborhood') && /\bopen str\w*|\bcar[- ]free str\w*/.test(query) ? 'open-streets'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools.restaurants.matches(query) ? 'restaurants' : area;
 
   return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
