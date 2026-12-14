@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { lookupUrbanHeat } from './data';
-import { asksForSummerAirTemperature, isOutdoorWeatherQuestion, outdoorHeatPlace } from './query';
+import { asksForSummerAirTemperature, isOutdoorWeatherQuestion, isOutsideHeatCoverage, outdoorHeatPlace } from './query';
 import type { UrbanHeatRun } from './types';
 
 export function useUrbanHeatLookup() {
@@ -17,11 +17,13 @@ export function useUrbanHeatLookup() {
   function search(question: string, address?: MapLocation) {
     const id = ++sequence.current;
     const weather = isOutdoorWeatherQuestion(question);
+    const outside = isOutsideHeatCoverage(question);
     const location = address ?? outdoorHeatPlace(question);
     lastRequest.current = undefined;
-    if (weather || !location) {
+    if (weather || outside || !location) {
       setRun({ id, question, state: 'ready', result: { kind: 'unavailable',
-        message: weather ? 'Outdoor heat compares historical neighborhood exposure. Live temperatures, dated weather, and forecasts aren’t available here.'
+        message: outside ? 'The outdoor heat snapshot covers NYC’s five boroughs. Enter a NYC neighborhood or street address.'
+          : weather ? 'Outdoor heat compares historical neighborhood exposure. Live temperatures, dated weather, and forecasts aren’t available here.'
           : 'I couldn’t match that location. Enter a house number and street for address suggestions, or try a NYC neighborhood name.' } });
       return;
     }

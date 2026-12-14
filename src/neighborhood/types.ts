@@ -65,6 +65,7 @@ export type CityLicenseCoverage = { state: 'unavailable' } |
 export interface NeighborhoodResult {
   kind: 'address' | 'district' | 'ambiguous' | 'unmatched';
   title: string;
+  detail?: string;
   location?: MapLocation;
   district?: Pick<ActivityDistrict, 'id' | 'name' | 'url'>;
   coverage?: 'outside' | 'uncertain' | 'unavailable';

@@ -16,7 +16,7 @@ import { parseCitationLookup } from '../search/citations';
 import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationsExample } from '../step-free/query';
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
 import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
-import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
+import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, isOutsideHeatCoverage, outdoorHeatPlace } from '../urban-heat/query';
 import { isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea, type SnapshotMapTool } from './snapshot-map-tools';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
@@ -330,7 +330,7 @@ export const capabilities = {
     coverage: 'NYC Parks playgrounds and published accessibility features near addresses and mapped neighborhoods across all five boroughs.',
     currency: { label: 'Playground snapshot provenance', url: '/playgrounds/PROVENANCE.json' },
     sources: [{ label: 'NYC Parks playground directory', url: 'https://www.nycgovparks.org/facilities/playgrounds' }],
-    requiredFacts: [{ fact: 'NYC street address', prompt: playgroundPrompt }],
+    requiredFacts: [{ fact: 'NYC street address or neighborhood', prompt: playgroundPrompt }],
     resultKinds: ['playgrounds', 'clarify', 'unsupported', 'error'],
     templates: [playgroundExample],
     alternatePhrasings: ['Find playgrounds with accessible bathrooms near 360 Adams St', 'Show inclusive playgrounds near the same address.'],
@@ -432,7 +432,7 @@ export function resolveCapability(input: string, options: {
   const foodMode = area === 'foodscape' && isFoodQuestion(question, true);
   function selectHeat(): CapabilitySelection {
     const invocation = mapInvocation('urban-heat', question, location);
-    return location || address || isOutdoorWeatherQuestion(question) || outdoorHeatPlace(question) ? { kind: 'ready', invocation }
+    return location || address || isOutdoorWeatherQuestion(question) || isOutsideHeatCoverage(question) || outdoorHeatPlace(question) ? { kind: 'ready', invocation }
       : { kind: 'missing', invocation, prompt: heatPrompt };
   }
   if (isOutdoorHeatQuestion(question) || (area === 'urban-heat' && addressOnly)) return selectHeat();

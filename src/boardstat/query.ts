@@ -1,4 +1,6 @@
+import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import { communityBoroughPattern, parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
+import { withoutCommunityNeighborhood } from '../locations/neighborhoods';
 export { communityDistrictLabel as boardStatDistrictLabel } from '../locations/community-districts';
 import type { BoardStatQuery, BoardStatQueryContext } from './types';
 export type { BoardStatQueryContext } from './types';
@@ -19,7 +21,7 @@ const countLead = "(?:how many(?: total)?|(?:show(?: me)?|give me|what (?:is|was
 const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|could|would) you )?(?:${countLead}\\s+(?:nyc\\s+)?${metric}|count\\s+${metric}|${metric}\\s+(?:total|count))\\b`, 'i');
 const otherCalculation = /\b(?:compared|comparisons?|compare|versus|vs\.?|more|fewer|change|growth|rate|average|median|percent(?:age)?|trend|breakdown|between|quarter|weekly|annual|yearly|daily|per (?:day|week|month)|since|through|by (?:agency|category|type)|top|most common)\b/i;
 const otherGeography = /\b(?:(?:city )?council districts?|(?:police )?precincts?|school districts?|citywide|all boroughs|across nyc)\b/i;
-const harmless = /\b(?:were|was|are|is|there|been|had|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
+const harmless = /\b(?:were|was|are|is|there|been|had|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|at|near|around|by|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This BoardStat preview counts all 311 service requests created in one NYC community district during one calendar month.' };
 
 function normalize(text: string) {
@@ -73,19 +75,26 @@ function detailMonth(value: string, now: Date) {
 
 export function parseBoardStatQuestion(question: string, { detail, districtId: contextId, now = new Date() }: BoardStatQueryContext = {}): BoardStatQuery {
   const text = normalize(question);
-  const match = countSyntax.exec(text);
+  if (hasOutsideNYCAddress(text)) return { kind: 'unsupported', message: 'BoardStat covers 311 requests in NYC community districts.' };
+  const address = findAddressSpan(text, text.length, true);
+  if (address && /\bat\s*$/i.test(text.slice(0, address.start))) return unsupported;
+  const withoutAddress = address ? text.slice(0, address.start) + ' ' + text.slice(address.end) : text;
+  const month = monthsIn(withoutAddress, now);
+  const count = normalize(month.rest);
+  const match = countSyntax.exec(count);
   if (!match || text.length > 500 || otherCalculation.test(text) || otherGeography.test(text)) return unsupported;
-  const district = parseCommunityDistricts(text.slice(match[0].length), contextId);
-  const month = monthsIn(district.rest, now);
+  const district = parseCommunityDistricts(count.slice(match[0].length), contextId);
   if (district.values.size > 1 || month.values.size > 1) return unsupported;
 
-  const rest = month.rest.replace(harmless, '').replace(/[,.?!#()\s]/g, '');
+  const scope = !district.values.size ? withoutCommunityNeighborhood(district.rest) : district.rest;
+  const rest = scope.replace(harmless, '').replace(/[,.?!#()\s]/g, '');
   if (rest) {
-    const withoutDate = month.rest.replace(bareMonth, '').replace(/\b(?:\d{4}|this month|this year|last year)\b/gi, '');
+    const withoutDate = scope.replace(bareMonth, '').replace(/\b(?:\d{4}|this month|this year|last year)\b/gi, '');
     const withoutBorough = withoutDate.replace(new RegExp(`\\b${communityBoroughPattern}\\b`, 'gi'), '');
     if (withoutBorough.replace(harmless, '').replace(/[,.?!#()\s]/g, '')
-      || (month.values.size && withoutDate !== month.rest) || (district.values.size && withoutBorough !== withoutDate)) return unsupported;
+      || (month.values.size && withoutDate !== scope) || (district.values.size && withoutBorough !== withoutDate)) return unsupported;
   }
+  if (address && district.values.size) return unsupported;
 
   const districtId = !district.incomplete && firstOf(district.values) || (detail?.district && parseCommunityDistrictDetail(normalize(detail.district), contextId));
   if (!districtId) return { kind: 'clarify', missing: 'district', prompt: 'Which NYC community district? Give the borough and district number, for example Brooklyn Community District 4.' };

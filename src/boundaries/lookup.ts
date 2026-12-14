@@ -20,6 +20,7 @@ const coordinates = /\b(\d{2}\.\d{3,})\s*,\s*(-\d{2}\.\d{3,})\b/;
 const legalIntent = /§|\b(?:law|laws|regulations?|powers?\s+of|legally|eligible|apply\s+for|statutes?|rules?\s+for|responsibilities\s+of|history\s+of)\b/i;
 const recordIntent = /\b(?:licenses?|liquor|cannabis|permits?|outdoor dining|street events?|block part(?:y|ies))\b/i;
 const civicIntent = /\b(?:districts?|precincts?|community\s+boards?|boroughs?|border|boundar(?:y|ies)|on the map)\b/i;
+const pointAssignment = /\b(?:which|what)\b.*\b(?:cover(?:s|ed)?|contain(?:s|ed)?|include(?:s|d)?|serve(?:s|d)?|represents?|(?:am i|is .+) in)\b/i;
 
 export const boundaryExamples = [
   { label: 'Which Council district covers 375 Greenwich St?', query: 'Which City Council district covers 375 Greenwich St, Manhattan?' },
@@ -114,7 +115,7 @@ export function lookupBoundaries(question: string, snapshot: BoundarySnapshot, a
       choices: matching.map(region => ({ label: region.name, query: region.name })) };
     return noMatch('District number isn’t in the snapshot', 'Choose a district from the map or try another number.');
   }
-  if (!borough && /\b(?:my|this)\s+(?:address|location|block)\b/i.test(question)) {
+  if (pointAssignment.test(question) || !borough && /\b(?:my|this)\s+(?:address|location|block)\b/i.test(question)) {
     return noMatch('What location should I look up?', 'Enter a mapped NYC address or latitude and longitude to see the districts at that point.');
   }
   const boroughRegion = snapshot.layers.find(item => item.id === 'borough')?.regions.find(item => item.name.toLowerCase().replace(/^the /, '') === borough);

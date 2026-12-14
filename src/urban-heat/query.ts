@@ -1,3 +1,6 @@
+import { hasOutsideNYCAddress } from '../addresses/address-span';
+import { outsideLocationMention } from '../addresses/jurisdiction';
+
 const outdoorHeatTopic = /\b(?:(?:urban|outdoor|extreme|summer) heat|heat (?:island|exposure|mapping))\b/i;
 const temperature = /\b(?:heat|hot(?:ter|test)?|warm(?:er|est)?|temperatures?)\b/i;
 const seasonOrComparison = /\b(?:summer|compar(?:e|es|ed|ison)|rest of (?:the city|nyc|new york city)|citywide)\b/i;
@@ -16,6 +19,10 @@ export function isIndoorOrLegalHeatQuestion(question: string) {
 
 export function isOutdoorWeatherQuestion(question: string) {
   return weather.test(question) || (temperature.test(question) && specificTime.test(question));
+}
+
+export function isOutsideHeatCoverage(question: string) {
+  return hasOutsideNYCAddress(question) || outsideLocationMention.test(question);
 }
 
 export function asksForSummerAirTemperature(question: string) {

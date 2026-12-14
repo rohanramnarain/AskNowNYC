@@ -144,7 +144,7 @@ function ActivityResults({ result, question, initialView, onSelect, onDistrictMa
   const recordLabel = `${city && !usesSlam ? 'city license' : 'public'} ${total === 1 ? 'record' : 'records'}`;
   if (result.kind === 'ambiguous' || result.kind === 'unmatched') return <>
     <p className="neighborhood-notice" role="status">{result.kind === 'ambiguous'
-      ? 'Which location did you mean?' : 'I couldn’t match that location in this snapshot. Try a full street address with its borough or a covered community district.'}</p>
+      ? 'Which location did you mean?' : result.detail ?? 'I couldn’t match that location in this snapshot. Try a full street address with its borough or a covered community district.'}</p>
     {!!result.choices?.length && <ul className="neighborhood-choices" role="list">
       {result.choices.map(choice => <li key={choice.query}>
         <button type="button" onClick={() => onSelect(choice.query)}><MapPin size={15} aria-hidden="true" />{choice.label}</button>

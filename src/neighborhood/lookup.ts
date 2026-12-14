@@ -45,7 +45,11 @@ export function isNeighborhoodQuestion(question: string, hasAddressFragment = fa
   if (directAddress || (district && /^(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)\b/i.test(value))) return true;
   const records = Object.values(categories).some(pattern => pattern.test(value))
     || /\b(?:licenses?|applications?|permits?|licensed|permitted|pending)\b/i.test(value);
-  return records && (district || /\b(?:near|around|at|by)\b/i.test(value)) && (district || hasAddressFragment || streetPattern.test(value));
+  const localSearch = /\b(?:near(?:by)?|around|at|by)\b/i.test(value);
+  if (records && (district || localSearch && (hasAddressFragment || streetPattern.test(value)))) return true;
+  // Recognize requests for covered records even when the place needs clarification.
+  return /\b(?:licensed|(?:liquor|cannabis|business|premises) licen[cs]es?|outdoor dining|street[- ]event permits?)\b/i.test(value)
+    && (localSearch || /\b(?:community (?:district|board)|where (?:are|can)|find|show|list)\b/i.test(value));
 }
 
 export const neighborhoodExamples = [
@@ -193,7 +197,7 @@ export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnaps
   const base = { snapshotDate: snapshot?.snapshotDate, categories: filters.categories.value, filters, history };
   const noMatch = (districts: ActivityDistrict[]): NeighborhoodResult => ({ ...base, kind: 'unmatched',
     title: 'No matching address or district', records: [], total: 0, choices: districts.map(districtChoice) });
-  if (outsideNeighborhoodJurisdiction(question)) return noMatch(snapshot?.districts ?? []);
+  if (outsideNeighborhoodJurisdiction(question)) return { ...noMatch([]), detail: 'This lookup covers NYC. Enter a NYC street address or a covered community district.' };
 
   const resultFor = (activity: NeighborhoodSnapshot, home: ActivityDistrict, location?: MapLocation): NeighborhoodResult => {
     const center: ActivityRecord['point'] = location ? [location.point[1], location.point[0]] : undefined;

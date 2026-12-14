@@ -92,6 +92,9 @@ function extractPeriods(text: string, now: Date) {
 
 export function parseBikeStatQuestion(question: string, context: BikeStatContext = {}, now = new Date()): BikeStatQuery {
   if (!isBikeStatQuestion(question, true)) return unsupported;
+  if (hasOutsideNYCAddress(question) || context.detail?.district && hasOutsideNYCAddress(context.detail.district)) {
+    return { kind: 'unsupported', message: 'BikeStat covers summonses in NYC community districts.' };
+  }
   const address = findAddressSpan(question, question.length, true) ?? findAddressSpan(question, question.length);
   const text = (address ? `${question.slice(0, address.start)} ${question.slice(address.end)}` : question).replace(/[‐‑‒–]/g, '-');
   const vehicle = requestedVehicle(text);
@@ -118,12 +121,12 @@ export function parseBikeStatQuestion(question: string, context: BikeStatContext
       prompt: `${neighborhood.name} is listed in more than one community district. Choose a district or enter a street address.`,
     };
     place = { districtId: neighborhood.districts[0], neighborhood: neighborhood.name };
-  } else if (locationDetail !== undefined && !hasOutsideNYCAddress(locationDetail)) {
+  } else if (locationDetail !== undefined) {
     const detailAddress = findAddressSpan(locationDetail, locationDetail.length, true);
     if (detailAddress?.start === 0 && /^[\s.!?]*$/.test(locationDetail.slice(detailAddress.end))) {
       place = { addressText: detailAddress.text };
     }
-  } else if (locationDetail === undefined && context.address && !hasOutsideNYCAddress(question)) {
+  } else if (context.address) {
     place = { address: context.address };
   }
   if (!place) return {

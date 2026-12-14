@@ -48,6 +48,8 @@ npm run build
 npm run preview
 ```
 
+The [civic place-input browser suite](scripts/check-civic-place-inputs-browser.mjs) types 77 questions from the default search on desktop and mobile. It checks addresses, neighborhood names, broad or missing places, out-of-city inputs, and source links for supported lookups. Install Playwright or set `ASKNOWNYC_PLAYWRIGHT` to its module path, then run `node scripts/check-civic-place-inputs-browser.mjs` after building.
+
 ## Architecture and privacy
 
 - A local Node ingestion script checks source checksums and uses the publisher-derived subdivision structure to split legal text. Each passage retains its book, citation, source identifier, publisher link, and snapshot date. The build preserves available cross-references, provenance, and upstream license notices. These notices are available through **Sources & coverage** on the site and accompany the generated files in `public/data`.

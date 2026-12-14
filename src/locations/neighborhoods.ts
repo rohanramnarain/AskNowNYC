@@ -31,6 +31,17 @@ for (const [district, names] of Object.entries(directory.districts)) {
   }
 }
 
+// A named-neighborhood question may still need a district number. Remove the place
+// for intent checking only when the community board directory recognizes the name.
+export function withoutCommunityNeighborhood(text: string) {
+  const tail = text.trim().replace(/\b(?:in|for|on|during)\s*[,?.!]*$/i, '').trim();
+  const clause = /\b(?:in|near|around|at|by|for)\s+(.+)$/i.exec(tail);
+  const name = clause && readNeighborhoodName(clause[1]);
+  if (!name) return text;
+  const boroughs = directoryBoroughs.get(normalize(name.name));
+  return boroughs && (!name.borough || boroughs.has(name.borough.toLowerCase())) ? text.slice(0, clause.index) : text;
+}
+
 export function matchNeighborhood(regions: BoundaryRegion[], { name, borough }: NeighborhoodName) {
   const key = normalize(name);
   const boroughKey = borough?.toLowerCase();

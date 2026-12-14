@@ -1,4 +1,6 @@
+import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import { communityBoroughPattern, parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
+import { withoutCommunityNeighborhood } from '../locations/neighborhoods';
 import type { CommunityBudgetContext, CommunityBudgetQuery } from './types';
 
 const financialTerms = /\b(?:budget(?:ing|s)?|spend(?:ing|s)?|spent|expenditures?|outlays?|allocated|appropriat(?:e|ed|ions?))\b/i;
@@ -12,7 +14,7 @@ const fiscalYear = /\b(?:fy[ -]*|fiscal[ -]+year\s+)(\d{4})\b(?![-/.]\d)/gi;
 const unqualifiedYear = /\b(\d{4})\b(?![-/.]\d)/gi;
 const boardRemainder = new RegExp(`\\b${communityBoroughPattern}\\b`, 'gi');
 const missingYearPhrase = /\b(?:this|last|next|current|previous|coming)\s+(?:fiscal\s+)?year\b/gi;
-const budgetWords = /\b(?:show|tell|give|find|check|look|up|can|could|would|please|let|me|you|what|how|much|was|were|did|does|is|had|has|have|receive|received|get|got|total|budget|adopted|original|approved|allocat(?:e|ed|ion)|appropriat(?:e|ed|ion)|for|of|in|on|during|to|from|by|as|the|an?|community|board|district|cd|cb|nyc|new york city|year|fiscal|breakdown)\b/gi;
+const budgetWords = /\b(?:show|tell|give|find|check|look|up|can|could|would|please|let|me|you|what|how|much|was|were|did|does|is|had|has|have|receive|received|get|got|total|(?:expense )?budget|adopted|original|approved|allocat(?:e|ed|ion)|appropriat(?:e|ed|ion)|for|of|in|at|near|around|on|during|to|from|by|as|the|an?|community|board|district|cd|cb|nyc|new york city|year|fiscal|breakdown)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This lookup covers the adopted budget for one NYC community board and one fiscal year.' };
 
 function normalize(text: string) {
@@ -38,12 +40,17 @@ function detailYear(value: string) {
 
 export function parseCommunityBudgetQuestion(question: string, { districtId, detail }: CommunityBudgetContext = {}): CommunityBudgetQuery {
   const text = normalize(question);
+  if (hasOutsideNYCAddress(text)) return { kind: 'unsupported', message: 'The budget snapshot covers NYC community boards.' };
   if (!isCommunityBudgetQuestion(text) || text.length > 500 || unsupportedScope.test(text) || yearRange.test(text)) return unsupported;
-  const boards = parseCommunityDistricts(text, districtId, true);
+  const address = findAddressSpan(text, text.length, true);
+  const withoutAddress = address ? text.slice(0, address.start) + ' ' + text.slice(address.end) : text;
+  const boards = parseCommunityDistricts(withoutAddress, districtId, true);
   const years = yearsIn(boards.rest);
-  if (boards.values.size > 1 || years.values.size > 1) return unsupported;
+  if (boards.values.size > 1 || years.values.size > 1 || address && boards.values.size) return unsupported;
 
-  const otherWords = years.rest.replace(/['’]s\b/gi, '').replace(/[’']/g, '').replace(missingYearPhrase, '').replace(budgetWords, '');
+  const scope = !boards.values.size ? withoutCommunityNeighborhood(years.rest) : years.rest;
+  const otherWords = scope.replace(/\bwhat['’]s\b/gi, 'what is').replace(/['’]s\b/gi, '').replace(/[’']/g, '')
+    .replace(missingYearPhrase, '').replace(budgetWords, '');
   const withoutBorough = otherWords.replace(boardRemainder, '');
   if (withoutBorough.replace(/[,.?!#()\s]/g, '') || (boards.values.size && withoutBorough !== otherWords)) return unsupported;
 
