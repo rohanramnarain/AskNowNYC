@@ -1,0 +1,56 @@
+import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExample, wifiLocator } from '../free-wifi/query';
+import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
+
+export const snapshotMapTools = {
+  'free-wifi': {
+    id: 'linknyc.nearby', area: 'free-wifi', label: 'Find free Wi-Fi', guideLabel: 'free Wi-Fi',
+    coverage: 'Dated LinkNYC kiosk and Wi-Fi status reports in all five boroughs.',
+    sources: [{ label: 'NYC Open Data', url: wifiDataset }, { label: 'LinkNYC locator', url: wifiLocator }],
+    currency: { label: 'LinkNYC snapshot provenance', url: '/free-wifi/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: wifiAddressPrompt }],
+    resultKind: 'wifi', examples: [wifiExample],
+    suggestions: [
+      { question: wifiDraft, keywords: 'wireless public internet hotspot LinkNYC' },
+      { question: 'Show LinkNYC kiosks near [NYC address].', keywords: 'wifi free wi-fi connect internet' },
+    ],
+    alternatePhrasings: ['Show LinkNYC kiosks near 360 Adams St, Brooklyn.'],
+    shareDraft: wifiDraft, shareNeedsAddress: true, matches: isFreeWifiQuestion,
+    composer: {
+      label: 'Search LinkNYC kiosks', submit: 'Find Wi-Fi', pending: 'Checking LinkNYC…', examplesLabel: 'Suggested free Wi-Fi question',
+      placeholder: wifiExample, help: 'Find nearby LinkNYC kiosks using the City’s latest downloaded Wi-Fi reports.',
+    },
+    loadError: 'The LinkNYC snapshot couldn’t load.',
+  },
+  restaurants: {
+    id: 'health.restaurant_grades', area: 'restaurants', label: 'Restaurant inspection grades', guideLabel: 'restaurant inspection grades',
+    coverage: 'NYC Health restaurant inspection grades and dated notices across the five boroughs.',
+    sources: [{ label: 'NYC Open Data inspection feed', url: restaurantDataset }, { label: 'NYC Health ABCEats', url: abcEats }],
+    currency: { label: 'Restaurant inspection snapshot provenance', url: '/restaurants/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address or restaurant name', prompt: restaurantPrompt }],
+    resultKind: 'restaurants', examples: [restaurantExample, restaurantNameExample],
+    suggestions: [
+      { question: restaurantDraft, keywords: 'dining health inspection letter grade ABCEats' },
+      { question: 'Which restaurants near [NYC address] have a pending grade?', keywords: 'restaurant grade pending inspection' },
+      { question: restaurantNameExample, keywords: 'restaurant name health inspection grade ABCEats' },
+    ],
+    alternatePhrasings: ['Find restaurants with a pending grade near 360 Adams St, Brooklyn.'],
+    shareDraft: restaurantDraft, shareNeedsAddress: false, matches: isRestaurantQuestion,
+    composer: {
+      label: 'Search restaurant inspection grades', submit: 'Find restaurant grades', pending: 'Checking inspection grades…',
+      examplesLabel: 'Suggested restaurant inspection questions', placeholder: 'Enter a restaurant name or ask about grades near an address.',
+      help: 'Search by restaurant name or NYC street address. Results use a dated NYC Health snapshot.',
+    },
+    loadError: 'The NYC Health restaurant snapshot couldn’t load.',
+  },
+} as const;
+
+export type SnapshotMapArea = keyof typeof snapshotMapTools;
+export type SnapshotMapTool = (typeof snapshotMapTools)[SnapshotMapArea];
+
+export function getSnapshotMapTool(area: unknown): SnapshotMapTool | undefined {
+  return isSnapshotMapArea(area) ? snapshotMapTools[area] : undefined;
+}
+
+export function isSnapshotMapArea(area: unknown): area is SnapshotMapArea {
+  return typeof area === 'string' && Object.hasOwn(snapshotMapTools, area);
+}

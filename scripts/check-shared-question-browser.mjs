@@ -9,7 +9,7 @@ const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href :
 const local = 'http://127.0.0.1:4197';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
 const privateAddress = /219(?:-|–)?55|67(?:th)?\s+ave|11364|73\.756\d|40\.745\d|360\s+adams|11201|73\.9892|40\.6939|89-?27\s+118(?:th)?\s+st|11418/i;
-const questionText = /how many e-bike summonses|how soon after a snowstorm|which wheelchair-accessible playgrounds|which food pantries/i;
+const questionText = /how many e-bike summonses|how soon after a snowstorm|which wheelchair-accessible playgrounds|where are free playgrounds|which food pantries|which restaurants near|restaurant inspection grade for norm/i;
 const readLink = url => JSON.parse(decodeURIComponent(new URL(url).hash.slice('#question-v1='.length)));
 const input = page => page.getByRole('textbox', { name: 'Your question' });
 const reply = page => page.locator('.conversation-reply');
@@ -125,6 +125,38 @@ async function check(browser, mobile) {
       assert.equal(await input(other).inputValue(), `${mold}\n${detail}`);
     });
 
+    const restaurants = 'Which restaurants near 360 Adams St, Brooklyn 11201 have a posted A grade?';
+    await ask(restaurants, 'Find restaurant grades');
+    await reply(page).getByText('5 closest A-grade restaurant matches', { exact: true }).waitFor();
+    await reply(page).locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+    const restaurantDraft = await share({ location: true });
+    assert.deepEqual(readLink(restaurantDraft), { area: 'restaurants', question: 'Which restaurants near [NYC address] have a posted A grade?', edit: true });
+    assert.doesNotMatch(decodeURIComponent(restaurantDraft), privateAddress);
+    await received(restaurantDraft, async other => {
+      await other.getByText(/The shared link omitted the exact location/).waitFor();
+      assert.match(await input(other).inputValue(), /\[NYC address\]/);
+      assert.equal(await reply(other).count(), 0);
+    });
+    const restaurantExact = await share({ location: true, consent: true, reopen: true });
+    assert.equal(readLink(restaurantExact).place.label, '360 Adams St, Brooklyn 11201');
+    await received(restaurantExact, async other => {
+      await reply(other).getByText('5 closest A-grade restaurant matches', { exact: true }).waitFor();
+      await reply(other).getByRole('button', { name: '1. Panera Bread', exact: true }).waitFor();
+      assert.equal(await input(other).inputValue(), restaurants);
+    });
+
+    const restaurantName = 'What is the restaurant inspection grade for Norm’s Pizza?';
+    await ask(restaurantName, 'Find restaurant grades');
+    await reply(page).getByText('3 restaurant matches', { exact: true }).waitFor();
+    await reply(page).locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+    const restaurantNameLink = await share();
+    assert.deepEqual(readLink(restaurantNameLink), { area: 'restaurants', question: restaurantName });
+    await received(restaurantNameLink, async other => {
+      await reply(other).getByRole('button', { name: '1. Norm’s Pizza', exact: true }).waitFor();
+      assert.equal(await reply(other).getByRole('region', { name: 'Matching restaurants' }).locator('ol > li').count(), 3);
+      assert.equal(await reply(other).locator('.district-map-pin').count(), 0);
+    });
+
     const bike = 'How many e-bike summonses were reported near 21955 67th Ave, Oakland Gardens, NY 11364?';
     await ask(bike, 'Check BikeStat');
     const period = reply(page).getByRole('textbox', { name: 'Month or year' });
@@ -174,6 +206,18 @@ async function check(browser, mobile) {
       await reply(other).getByText(/16 matches · Closest is McLaughlin Park Playground/).waitFor();
       assert.equal(await input(other).inputValue(), playground);
       assert.equal(await reply(other).getByRole('checkbox', { name: 'Wheelchair-accessible restroom' }).isChecked(), false);
+    });
+
+    const namedPlaygrounds = 'where are free playgrounds near oakland gardens, ny';
+    await ask(namedPlaygrounds, 'Find playgrounds');
+    await reply(page).getByRole('button', { name: '1. Tall Oak Playground', exact: true }).first().waitFor();
+    await reply(page).locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+    const namedPlaygroundLink = await share();
+    assert.deepEqual(readLink(namedPlaygroundLink), { area: 'playgrounds', question: namedPlaygrounds, filters: [], radius: 1 });
+    await received(namedPlaygroundLink, async other => {
+      await reply(other).getByText(/9 matches · Closest is Tall Oak Playground/).waitFor();
+      await reply(other).getByRole('img', { name: 'Playgrounds map near Oakland Gardens, Queens', exact: true }).waitFor();
+      assert.equal(await input(other).inputValue(), namedPlaygrounds);
     });
 
     const food = 'Which food pantries near 360 Adams St, Brooklyn 11201 serve on Saturdays?';
@@ -267,7 +311,7 @@ async function check(browser, mobile) {
     }
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ origin, appBundle, width, nativeShare: mobile ? 'simulated' : 'clipboard', requests: requests.length,
-      replay: ['law', 'law follow-up', 'BikeStat district and address', 'Playgrounds draft and address', 'Find food draft and address',
+      replay: ['law', 'law follow-up', 'restaurant draft, address and name', 'BikeStat district and address', 'Playgrounds draft, address and neighborhood', 'Find food draft and address',
         'BoardStat', 'budget', 'street trees', 'boundary layers', 'neighborhood heat', 'licenses', 'invalid link'], privateRequests: 0 }));
   } finally {
     await context.close();

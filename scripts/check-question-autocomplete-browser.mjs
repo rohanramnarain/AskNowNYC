@@ -47,6 +47,14 @@ async function check(browser, width) {
     const categories = page.getByRole('group', { name: 'What to search' });
     const questions = page.getByRole('listbox', { name: 'Suggested questions' });
     const addresses = page.getByRole('listbox', { name: 'Matching NYC addresses' });
+    const firstCategory = categories.getByRole('button').first();
+    assert.equal(await firstCategory.innerText(), 'Around your block');
+    assert.equal(await firstCategory.getAttribute('aria-pressed'), 'true');
+    await page.getByRole('group', { name: 'Around your block tools' }).waitFor();
+    await page.getByRole('button', { name: 'Search nearby', exact: true }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const lawAssets = requests.filter(({ url }) => url.pathname === '/data/manifest.json' || /^\/assets\/search\.worker-/.test(url.pathname));
+    assert.equal(lawAssets.length, 0, 'The homepage shows coverage without starting the law worker');
 
     async function typeIn(category, draft) {
       await prompt.fill('');
@@ -135,6 +143,7 @@ async function check(browser, width) {
     const law = page.getByRole('region', { name: 'Rule summary' });
     await law.getByText(/68°F/).first().waitFor();
     await law.getByRole('button', { name: /Read.*27-2029/ }).first().waitFor();
+    assert.equal(requests.filter(({ url }) => /^\/assets\/search\.worker-/.test(url.pathname)).length, 1);
     assert.deepEqual(errors, []);
 
     const manifest = requests.filter(request => request.url.pathname === '/addresses/manifest.json');

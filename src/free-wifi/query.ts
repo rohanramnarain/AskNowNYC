@@ -3,7 +3,7 @@ import type { MapLocation } from '../addresses/types';
 
 export const wifiDataset = 'https://data.cityofnewyork.us/d/n6c5-95xh';
 export const wifiLocator = 'https://link.nyc/find-a-link.html';
-export const wifiProvenance = `${import.meta.env.BASE_URL}free-wifi/PROVENANCE.json`;
+export const wifiProvenance = `${import.meta.env?.BASE_URL ?? '/'}free-wifi/PROVENANCE.json`;
 export const wifiAddressPrompt = 'Which NYC street address should I look near?';
 export const wifiDraft = 'Where can I get free Wi-Fi near [NYC address]?';
 export const wifiExample = wifiDraft.replace('[NYC address]', '360 Adams St, Brooklyn');

@@ -7,7 +7,7 @@ type Query<Parameters, Fact extends string> = { kind: 'ready'; parameters: Param
 export function useSnapshotLookup<Context, Parameters, Fact extends string, Result>({ parse, lookup, loadError }: {
   parse: (question: string, context: Context) => Query<Parameters, Fact>;
   lookup: (parameters: Parameters) => Promise<Result>;
-  loadError: string;
+  loadError: string | ((context: Context) => string);
 }) {
   type Outcome = Result | Exclude<Query<Parameters, Fact>, { kind: 'ready' }> | { kind: 'loading' } | { kind: 'error'; message: string };
   const [run, setRun] = useState<{ id: number; question: string; context: Context; outcome: Outcome; parameters?: Parameters }>();
@@ -23,7 +23,7 @@ export function useSnapshotLookup<Context, Parameters, Fact extends string, Resu
     setRun({ id, question, context, outcome: { kind: 'loading' }, parameters: parsed.parameters });
     const publish = (outcome: Outcome) => setRun(current => current?.id === id ? { ...current, outcome } : current);
     void lookup(parsed.parameters).then(publish, () => {
-      publish({ kind: 'error', message: loadError });
+      publish({ kind: 'error', message: typeof loadError === 'string' ? loadError : loadError(context) });
     });
   }
 

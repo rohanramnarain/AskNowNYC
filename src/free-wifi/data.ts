@@ -1,5 +1,6 @@
 import type { MapLocation } from '../addresses/types';
 import { distanceMiles } from '../boundaries/geometry';
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import { wifiProvenance } from './query';
 
 type WifiSite = [
@@ -37,33 +38,20 @@ export function lookupFreeWifi(snapshot: WifiSnapshot, location: MapLocation): W
   return { kind: 'wifi', location, generatedOn: snapshot.generatedOn, matches, hasNearbyKiosks: near.length > 0 };
 }
 
-async function fetchAsset(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('LinkNYC snapshot download failed.');
-  return response;
-}
-
-async function load(): Promise<WifiSnapshot> {
-  const manifest: WifiManifest = await (await fetchAsset(wifiProvenance)).json();
+const load = retryableSnapshot(async (): Promise<WifiSnapshot> => {
+  const manifest: WifiManifest = await readSnapshotJSON(wifiProvenance);
   if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
     || manifest.file !== `kiosks-${manifest.version}.json.gz` || !Number.isInteger(manifest.count) || manifest.count < 1) {
     throw new Error('Invalid LinkNYC manifest.');
   }
-  const response = await fetchAsset(`${import.meta.env.BASE_URL}free-wifi/${manifest.file}`);
-  const bytes = await response.arrayBuffer();
-  const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-  const json = signature[0] === 31 && signature[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    : JSON.parse(new TextDecoder().decode(bytes));
+  const json = await readSnapshotJSON(`${import.meta.env.BASE_URL}free-wifi/${manifest.file}`);
   if (json.schema !== 1 || json.source !== 'n6c5-95xh' || !Number.isFinite(sourceTime(json.generatedOn))
     || !Array.isArray(json.sites) || json.sites.length !== manifest.count) {
     throw new Error('Invalid LinkNYC snapshot.');
   }
   return json;
-}
+});
 
-let snapshot: ReturnType<typeof load> | undefined;
 export async function searchFreeWifi(location: MapLocation) {
-  snapshot ??= load().catch(error => { snapshot = undefined; throw error; });
-  return lookupFreeWifi(await snapshot, location);
+  return lookupFreeWifi(await load(), location);
 }

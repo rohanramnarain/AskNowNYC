@@ -1,7 +1,8 @@
 import type { MapLocation } from '../addresses/types';
-import { distanceMiles } from '../boundaries/geometry';
-import type { BoundaryPoint } from '../boundaries/types';
-import type { PlaygroundFilter } from './query';
+import { containsPoint, distanceMiles } from '../boundaries/geometry';
+import type { BoundaryPoint, BoundaryRegion } from '../boundaries/types';
+import { loadNeighborhoods, matchNeighborhood } from '../locations/neighborhoods';
+import type { PlaygroundFilter, PlaygroundQuery } from './query';
 
 const base = import.meta.env.BASE_URL;
 export const playgroundProvenanceUrl = `${base}playgrounds/PROVENANCE.json`;
@@ -25,7 +26,7 @@ export type PlaygroundSite = {
 };
 type PlaygroundSnapshot = { schema: 1; checkedDate: string; sites: PlaygroundSite[] };
 export type PlaygroundMatch = { site: PlaygroundSite; distance: number };
-type PlaygroundRequest = { location: MapLocation; filters: readonly PlaygroundFilter[] };
+type PlaygroundRequest = { location: MapLocation; filters: readonly PlaygroundFilter[]; area?: { region: BoundaryRegion; inside: boolean } };
 export type PlaygroundResult = PlaygroundRequest & {
   kind: 'playgrounds';
   nearby: PlaygroundMatch[];
@@ -66,8 +67,9 @@ async function loadSnapshot() {
 }
 
 export function lookupPlaygrounds(data: PlaygroundSnapshot, request: PlaygroundRequest): PlaygroundResult {
+  const { area } = request;
   const nearby = data.sites.map(site => ({ site, distance: distanceMiles(request.location.point, site.point) }))
-    .filter(match => match.distance <= playgroundRadii[1])
+    .filter(match => area?.inside ? containsPoint(area.region, match.site.point) : match.distance <= playgroundRadii[1])
     .sort((a, b) => a.distance - b.distance || a.site.id.localeCompare(b.site.id));
   return { ...request, kind: 'playgrounds', nearby, checkedDate: data.checkedDate };
 }
@@ -79,7 +81,22 @@ export function filterPlaygrounds(nearby: PlaygroundMatch[], filters: readonly P
         : site[filter] === 'accessible'));
 }
 
-export async function searchPlaygrounds(request: PlaygroundRequest) {
+function loadPlaygroundSnapshot() {
   snapshot ??= loadSnapshot().catch(error => { snapshot = undefined; throw error; });
-  return lookupPlaygrounds(await snapshot, request);
+  return snapshot;
+}
+
+export async function searchPlaygrounds(query: PlaygroundQuery) {
+  const { filters, location } = query;
+  if (location) return lookupPlaygrounds(await loadPlaygroundSnapshot(), { location, filters });
+  const place = matchNeighborhood(await loadNeighborhoods(), query.neighborhood);
+  if (place.kind !== 'matched') {
+    return { kind: 'clarify', prompt: place.kind === 'ambiguous-borough'
+      ? 'That neighborhood name can refer to more than one borough. Add the borough or enter a street address.'
+      : place.kind === 'ambiguous-area' ? 'That name matches more than one mapped area. Enter a nearby street address for a precise search.'
+        : 'I couldn’t match that neighborhood to the city’s map. Check the neighborhood and borough, or enter a street address.' } as const;
+  }
+  return lookupPlaygrounds(await loadPlaygroundSnapshot(), {
+    location: place.location, area: { region: place.region, inside: query.inside }, filters,
+  });
 }

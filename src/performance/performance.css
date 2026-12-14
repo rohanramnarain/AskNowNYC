@@ -1,7 +1,7 @@
-.report-hero { position: relative; overflow: hidden; }
-.report-hero::after { content: ''; position: absolute; inset: 0 0 0 58%; opacity: .24; background-image: radial-gradient(circle, #a9d38b 1px, transparent 1.5px); background-size: 10px 10px; mask-image: linear-gradient(100deg, transparent 10%, black); pointer-events: none; }
+.report-hero { background: radial-gradient(ellipse 48rem 25rem at 20% 4%, #326140, transparent 82%), #0b2a20; }
 .report-hero .hero-inner { position: relative; z-index: 1; padding-block: clamp(2rem, 5vw, 4.05rem) clamp(1.8rem, 3.7vw, 2.9rem); }
 .report-hero h1 { font-size: clamp(2.85rem, 7vw, 6rem); }
+.report-hero h1 span { text-shadow: 0 0 2.25rem #c4f95e52; }
 .report-hero .hero-kicker span { display: inline-block; width: 1.3rem; height: 3px; background: var(--color-lime); }
 .report-hero .hero-description { max-width: 48rem; }
 .run-date { color: #d4e8c9; font-size: .9rem; margin-top: 1.05rem; }
@@ -62,3 +62,6 @@
   .questions-table th:not(:first-child) { width: 20%; }
   .questions-table thead th, .questions-table td { font-size: .83rem; overflow-wrap: anywhere; }
 }
+.report-tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; padding: 0; margin: 1rem 0; list-style: none; }
+.report-tool-grid li { display: grid; align-content: start; gap: .35rem; border: 1px solid #bed0b9; border-radius: .75rem; padding: .8rem 1rem; background: #f3f7ee; color: #243f33; }
+.report-tool-grid strong { color: #12382b; }

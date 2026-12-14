@@ -4,7 +4,7 @@ import { isPermitDate, isPermitTime } from './after-hours/query';
 import { bikeVehicles, type BikeFilter } from './bikestat/query';
 import { boundaryLayerIds, type BoundaryLayerId } from './boundaries/types';
 import { buildingQuestionDraft, validHpdBuildingId } from './building-records/query';
-import { wifiDraft } from './free-wifi/query';
+import { getSnapshotMapTool, isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea } from './capabilities/snapshot-map-tools';
 import { communityDistrictLabel } from './locations/community-districts';
 import { activityCategories, type ActivityCategory } from './neighborhood/types';
 import { stationsDraft } from './step-free/query';
@@ -26,7 +26,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number }
   | { area: 'stormwater' }
-  | { area: 'free-wifi' | 'step-free' }
+  | { area: 'step-free' | SnapshotMapArea }
   | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
@@ -54,6 +54,8 @@ function location(value: unknown) {
 function valid(value: unknown): value is SharedQuestion {
   if (!record(value) || !text(value.question, 500) || (value.place !== undefined && !location(value.place))
     || (value.edit !== undefined && value.edit !== true)) return false;
+  const tool = getSnapshotMapTool(value.area);
+  if (tool) return value.edit === true ? value.place === undefined : !tool.shareNeedsAddress || location(value.place);
   switch (value.area) {
     case 'laws': return value.detail === undefined || text(value.detail, 500);
     case 'boardstat': return district(value.district) && month(value.month);
@@ -70,7 +72,7 @@ function valid(value: unknown): value is SharedQuestion {
       && (value.asOf === undefined || finiteWithin(value.asOf, 0, 4_102_444_800_000));
     case 'after-hours': return typeof value.date === 'string' && isPermitDate(value.date)
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));
-    case 'stormwater': case 'free-wifi': case 'step-free': return value.edit === true ? value.place === undefined : location(value.place);
+    case 'stormwater': case 'step-free': return value.edit === true ? value.place === undefined : location(value.place);
     case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
       : location(value.place) && validHpdBuildingId(value.buildingId);
     case 'street-trees': case 'urban-heat': return true;
@@ -113,13 +115,16 @@ export function hasShareLocation(replay: SharedQuestion) {
 export function publicShareReplay({ replay, withoutAddress }: ShareResult): SharedQuestion {
   if (!hasShareLocation(replay)) return replay;
   if (withoutAddress) return withoutAddress;
+  if (isSnapshotMapArea(replay.area)) {
+    const tool = snapshotMapTools[replay.area];
+    return { area: replay.area, question: tool.shareDraft, ...(tool.shareNeedsAddress ? {} : { place: undefined }), edit: true };
+  }
   // Exact-radius results can expose a home through their distances even if the street string is removed.
   const question = {
     laws: 'Ask about an NYC law', 'street-trees': 'What street trees are near [NYC address]?',
     playgrounds: 'Find playgrounds near [NYC address]', foodscape: 'Find food near [NYC address]',
     neighborhood: 'What is licensed near [NYC address]?', boundaries: 'Which districts cover [NYC address]?',
     stormwater: stormwaterDraft,
-    'free-wifi': wifiDraft,
     'step-free': stationsDraft,
     'building-records': buildingQuestionDraft,
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
@@ -127,7 +132,7 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',
   }[replay.area];
   if (replay.area === 'laws') return { area: 'laws', question, edit: true };
-  if (replay.area === 'building-records' || replay.area === 'stormwater' || replay.area === 'free-wifi' || replay.area === 'step-free') return { area: replay.area, question, edit: true };
+  if (replay.area === 'building-records' || replay.area === 'stormwater' || replay.area === 'step-free') return { area: replay.area, question, edit: true };
   if (replay.area === 'neighborhood') return { ...replay, question, place: undefined, district: undefined, edit: true };
   return { ...replay, question, place: undefined, edit: true };
 }

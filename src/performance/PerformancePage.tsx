@@ -1,4 +1,5 @@
 import { AboutDetails } from '../AboutDetails';
+import { snapshotMapTools } from '../capabilities/snapshot-map-tools';
 import type { CorpusMetadata } from '../search/types';
 import { SiteHeader } from '../SiteHeader';
 import { found, hitRate, passageQuestion, scopeNames, type MeasuredQuestion, type Method, type PerformanceReport } from './report';
@@ -85,6 +86,29 @@ function QuestionTable({ questions }: { questions: MeasuredQuestion[] }) {
   );
 }
 
+function ToolsOverview() {
+  const aroundBlockLookups = new Intl.ListFormat('en-US').format([
+    'licenses and local activity', 'after-hours construction permits', 'building records', 'stormwater flooding',
+    'step-free stations', ...Object.values(snapshotMapTools).map(tool => tool.guideLabel),
+  ]);
+  return <section className="report-section report-tools" id="tools" aria-labelledby="tools-heading">
+    <h2 id="tools-heading">What you can ask AskNowNYC</h2>
+    <p>The scores on this page measure NYC law retrieval. The other tools in the chat look up dated public datasets in your browser, with links to their sources. Questions and addresses stay on your device.</p>
+    <ul className="report-tool-grid">
+      <li><strong>NYC laws</strong><span>Find laws and check reviewed answers with citations.</span></li>
+      <li><strong>Around your block</strong><span>Look up {aroundBlockLookups}.</span></li>
+      <li><strong>District maps</strong><span>Find borough, community district, City Council, police precinct, and school district boundaries.</span></li>
+      <li><strong>Outdoor heat</strong><span>Compare neighborhood heat exposure and see historical modeled summer temperatures.</span></li>
+      <li><strong>BikeStat</strong><span>Check reported bike and e-bike summonses by district and date.</span></li>
+      <li><strong>Find food</strong><span>Find nearby food pantries and community kitchens with published schedules.</span></li>
+      <li><strong>Street trees</strong><span>See confirmed street trees and newer plantings near an address.</span></li>
+      <li><strong>Playgrounds</strong><span>Find nearby playgrounds with wheelchair access, accessible restrooms, or inclusive play features.</span></li>
+      <li><strong>Community boards</strong><span>Ask for monthly district 311 counts or an adopted board budget directly in the chat.</span></li>
+    </ul>
+    <p className="report-links"><a href="/">Open AskNowNYC</a><a href="#about">Read data coverage and sources</a></p>
+  </section>;
+}
+
 export function PerformancePage({ report, metadata }: { report: PerformanceReport; metadata: CorpusMetadata }) {
   const covered = report.questions.filter(q => q.scope === 'covered');
   const all = report.questions.filter(passageQuestion);
@@ -108,7 +132,7 @@ export function PerformancePage({ report, metadata }: { report: PerformanceRepor
             <aside className="launch-limits" aria-labelledby="limits-heading">
               <h2 id="limits-heading">Launch limitations</h2>
               <dl>
-                <dt>What the scores measure</dt><dd>This benchmark checks whether search found a specified law. See the <a href="#about">separate answer checks and app coverage</a>.</dd>
+                <dt>What the scores measure</dt><dd>This benchmark checks whether search found a specified law. Explore the <a href="#tools">other tools in the chat</a> and the <a href="#about">separate answer checks</a>.</dd>
                 <dt>Corpus coverage</dt><dd>{report.sectionCount.toLocaleString('en-US')} selected sections. The latest index date in this snapshot is <time dateTime={report.snapshotDate}>{dateLabel(report.snapshotDate)}</time>.</dd>
                 <dt>Browser downloads</dt><dd>Search downloads public files and can cache them on this device. Data Saver uses keyword search.</dd>
               </dl>
@@ -125,13 +149,14 @@ export function PerformancePage({ report, metadata }: { report: PerformanceRepor
             <p className="report-links"><a href={`${revisionUrl}/eval/questions.json`}>Original questions</a><a href={`${revisionUrl}/src/corpus.ts`}>BetaNYC ranking code</a><a href="/data/search-performance.json" download>Download ranks and source IDs (JSON)</a></p>
             <p className="build-id">Corpus build <code>{report.indexVersion}</code> · BetaNYC revision <code>{report.upstreamRevision.slice(0, 12)}</code></p>
           </section>
+          <ToolsOverview />
           <section className="report-section report-notes" id="about" aria-labelledby="about-heading">
             <h2 id="about-heading">About AskNowNYC</h2>
             <AboutDetails metadata={metadata} benchmarkHref="#questions" />
           </section>
         </div>
       </main>
-      <footer className="footer"><div className="container footer-inner"><p>AskNowNYC is an independent experimental prototype, unaffiliated with BetaNYC or the City of New York. It does not provide legal advice.</p><a className="text-button" href="/">Search NYC laws</a></div></footer>
+      <footer className="footer"><div className="container footer-inner"><p>AskNowNYC is an independent experimental prototype, unaffiliated with BetaNYC or the City of New York. It does not provide legal advice.</p><a className="text-button" href="/">Open AskNowNYC</a></div></footer>
     </>
   );
 }

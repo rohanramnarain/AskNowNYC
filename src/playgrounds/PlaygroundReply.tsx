@@ -5,6 +5,7 @@ import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import type { BoundarySnapshot } from '../boundaries/types';
 import { useMapPreview } from '../boundaries/useMapPreview';
+import { neighborhoodGeographyProvenance } from '../locations/neighborhoods';
 import { ReplyActions } from '../ReplyActions';
 import type { SharedQuestion } from '../shared-question';
 import { filterPlaygrounds, parksOpenDataDirectory, parksPlaygroundDirectory, playgroundRadii, playgroundSiteSources, playgroundSources,
@@ -55,7 +56,9 @@ function Results({ result, question, initialView, onNewQuestion }: {
     });
     return () => { active = false; };
   }, [mapAttempt]);
-  const matches = filterPlaygrounds(result.nearby, filters, radius);
+  const { area, location } = result;
+  const inside = area?.inside;
+  const matches = filterPlaygrounds(result.nearby, filters, inside ? Infinity : radius);
   const shown = matches.slice(0, limit);
   const closest = matches[0];
   const siteCount = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`;
@@ -71,7 +74,10 @@ function Results({ result, question, initialView, onNewQuestion }: {
 
   return <>
     <div className="answer-card playground-answer">
-      <p>Within {radiusLabel} of {result.location.label} · Straight-line distance</p>
+      <p>{inside ? `Inside the mapped area of ${location.label}`
+        : `Within ${radiusLabel} of ${area ? 'the approximate center of ' : ''}${location.label}`} · Straight-line distance</p>
+      {inside && <p>Distances are from the approximate neighborhood center.</p>}
+      {/\bfree\b/i.test(question) && <p>These are NYC Parks listings. Fee information is unavailable in this snapshot.</p>}
       <p className="playground-count" role="status">{siteCount}{closest && <> · Closest is {closest.site.name} ({distanceLabel(closest.distance)})</>}</p>
       <fieldset className="playground-filters">
         <legend>Accessibility filters</legend>
@@ -82,16 +88,20 @@ function Results({ result, question, initialView, onNewQuestion }: {
       </fieldset>
       {matches.length === 0 && <p>{filters.length
         ? 'No nearby records confirm every selected feature. Records with unknown features are excluded from matching filters.'
-        : 'The NYC Parks snapshot has no playground records within this radius.'}</p>}
-      {matches.length === 0 && radius < playgroundRadii[1] && <button className="text-button" type="button"
+        : inside ? 'The NYC Parks snapshot has no playground records in this mapped area.'
+          : 'The NYC Parks snapshot has no playground records within this radius.'}</p>}
+      {!inside && matches.length === 0 && radius < playgroundRadii[1] && <button className="text-button" type="button"
         onClick={() => setRadius(playgroundRadii[1])}>Search within {playgroundRadii[1]} miles</button>}
-      {radius > playgroundRadii[0] && <button className="text-button" type="button" onClick={() => {
+      {!inside && radius > playgroundRadii[0] && <button className="text-button" type="button" onClick={() => {
         setRadius(playgroundRadii[0]); setLimit(initialLimit); map.close();
       }}>Back to {playgroundRadii[0]} mile</button>}
     </div>
-    {boundaries ? <LocalResultsMap boundaries={boundaries} center={result.location.point} radius={radius} showRadius
-      label={`Playgrounds map near ${result.location.label}`}
-      descriptionText="The numbered markers match the playground list below. The dashed circle is the search radius."
+    {boundaries ? <LocalResultsMap boundaries={boundaries} region={area?.region} center={inside ? undefined : location.point}
+      radius={radius} showRadius={!inside}
+      label={`Playgrounds map ${inside ? 'in' : 'near'} ${location.label}`}
+      descriptionText={inside ? 'The shaded area is the mapped neighborhood. The numbered markers match the playground list.'
+        : area ? 'The dashed circle is the search radius from the approximate neighborhood center. The numbered markers match the playground list.'
+          : 'The numbered markers match the playground list below. The dashed circle is the search radius.'}
       markers={shown.map(({ site, distance }) => ({
         ...site,
         summary: <><p>{distanceLabel(distance)} away</p><PlaygroundAccess site={site} /></>,
@@ -120,10 +130,12 @@ function Results({ result, question, initialView, onNewQuestion }: {
     <div className="playground-sources">
       <p>NYC Parks snapshot <time dateTime={result.checkedDate}>{checked}</time>. NYC Open Data provides a second source for site records. Check NYC Parks for current conditions and accessibility details.</p>
       <div className="playground-links">{playgroundSources.map(source =>
-        <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
+        <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}
+        {area && <a href={neighborhoodGeographyProvenance} target="_blank" rel="noreferrer">City neighborhood boundaries<ArrowUpRight size={13} aria-hidden="true" /></a>}
+      </div>
     </div>
     <ReplyActions onNewQuestion={onNewQuestion} share={{
-      replay: { ...view, question, place: result.location },
+      replay: { ...view, question, place: area ? undefined : location },
       withoutAddress: { ...view, edit: true, question: `Find playgrounds near [NYC address]${filters.length
         ? ` with ${filters.map(filter => playgroundFilters[filter].toLowerCase()).join(' and ')}` : ''}.` },
     }} />

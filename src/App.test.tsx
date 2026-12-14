@@ -50,6 +50,22 @@ afterEach(async () => {
 
 async function mount() { await act(() => root.render(<App />)); }
 
+it('starts with Around your block first and selected, and lets readers switch to NYC laws', async () => {
+  await mount();
+  const [around, laws] = host.querySelectorAll<HTMLButtonElement>('.query-area > button');
+  expect(around.textContent).toBe('Around your block');
+  expect(laws.textContent).toBe('NYC laws');
+  expect(around.getAttribute('aria-pressed')).toBe('true');
+  expect(laws.getAttribute('aria-pressed')).toBe('false');
+  expect(host.querySelector('button[type="submit"]')?.textContent).toBe('Search nearby');
+  expect(host.querySelector('[aria-label="Around your block tools"]')).not.toBeNull();
+  expect(workerNames).toEqual([]);
+  await act(() => laws.click());
+  expect(laws.getAttribute('aria-pressed')).toBe('true');
+  expect(around.getAttribute('aria-pressed')).toBe('false');
+  expect(host.querySelector('button[type="submit"]')?.textContent).toBe('Search laws');
+});
+
 it('shows everyday questions and all covered benchmark questions in the same grid', async () => {
   const report: PerformanceReport = JSON.parse(readFileSync('public/data/search-performance.json', 'utf8'));
   const expected = report.questions.filter(row => row.scope === 'covered').map(row => row.question);
@@ -134,8 +150,6 @@ it('hands an address from SLAM to district maps and back without a second addres
 
 it('opens and closes the coverage text inside the collection section', async () => {
   await mount();
-  const metadata: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
-  await act(() => worker.onmessage?.({ data: { type: 'metadata', metadata } }));
   const toggle = host.querySelector<HTMLButtonElement>('.coverage-toggle')!;
   const details = host.querySelector<HTMLElement>('#' + toggle.getAttribute('aria-controls'))!;
   expect(details.hidden).toBe(true);
@@ -147,6 +161,7 @@ it('opens and closes the coverage text inside the collection section', async () 
   expect(details.querySelector('a')?.textContent).toBe('BetaNYC');
   expect(details.textContent).toContain('62 of 768 sections with full text');
   expect(details.textContent).toContain('sections and headings at the publisher');
+  expect(workerNames).toEqual([]);
   expect(host.querySelector('dialog[open]')).toBeNull();
 
   await act(() => toggle.click());
@@ -259,7 +274,7 @@ it('asks for BoardStat details and can use its verified district for a cited ado
   expect(links).toContain('https://www.beta.nyc/boardstat/district.html?geo=cd&id=304&start=2026-10-01&end=2026-10-31');
   expect(fetchSnapshot).toHaveBeenCalledOnce();
   expect(String(fetchSnapshot.mock.calls[0]?.[0])).toBe('/boardstat/monthly-311.json');
-  expect(worker.postMessage.mock.calls).toEqual([[{ type: 'metadata' }]]);
+  expect(workerNames).toEqual([]);
 
   await ask('Show the adopted budget for the same community board in FY2027.');
   expect(host.querySelector('.boardstat-reply')).toBeNull();
@@ -271,7 +286,7 @@ it('asks for BoardStat details and can use its verified district for a cited ado
     'https://betanyc.github.io/New-York-City-Budget/agencies/boards.html#board=474',
   );
   expect(fetchSnapshot.mock.calls.map(([url]) => String(url))).toEqual(['/boardstat/monthly-311.json', '/community-budget/adopted.json']);
-  expect(worker.postMessage.mock.calls).toEqual([[{ type: 'metadata' }]]);
+  expect(workerNames).toEqual([]);
 });
 
 it('asks for a missing detail supported by the retrieved idling law', async () => {
@@ -405,7 +420,7 @@ describe('deterministic law results', () => {
     expect(host.querySelector('.source-card')).toBeTruthy();
   });
 
-  it('shows an on-device search indicator and ignores stale worker results', async () => {
+  it('shows search progress and ignores stale worker results', async () => {
     await mount();
     await ask('Who adopts the budget?');
     const reply = host.querySelector('.query')?.nextElementSibling;

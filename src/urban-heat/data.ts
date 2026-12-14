@@ -1,6 +1,7 @@
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundaryRegion } from '../boundaries/types';
+import { loadNeighborhoods } from '../locations/neighborhoods';
 import type { OutdoorHeatPlace } from './query';
 import { readSummerAirTemperatures, type SummerAirTemperature } from './temperatures';
 import type { UrbanHeatResult } from './types';
@@ -118,21 +119,13 @@ async function loadPublisherCsv<T>(filename: string, integrity: string, parse: (
   return data;
 }
 
-async function downloadGeography(): Promise<BoundaryRegion[]> {
-  const response = await fetch('/urban-heat/neighborhoods.json', { signal: AbortSignal.timeout(20_000) });
-  if (!response.ok) throw new Error('Urban Heat neighborhood map download failed');
-  const snapshot = await response.json();
-  if (snapshot?.schema !== 1 || !Array.isArray(snapshot.regions)) throw new Error('Invalid Urban Heat neighborhood map');
-  return snapshot.regions;
-}
-
 let snapshotPromise: Promise<UrbanHeatSnapshot> | undefined;
 let temperaturesPromise: Promise<Map<string, SummerAirTemperature | undefined>> | undefined;
 
 function loadUrbanHeat() {
   const downloadScores = () => loadPublisherCsv('NTA_Outdoor_Heat_Index.csv',
     'sha256-e7pW+tQTwSOTMDW5XhQpRXDTo4O8T5Ky5p11w9KXf3M=', readHeatScores);
-  snapshotPromise ??= Promise.all([downloadGeography(), downloadScores()]).then(([regions, scores]) => {
+  snapshotPromise ??= Promise.all([loadNeighborhoods(), downloadScores()]).then(([regions, scores]) => {
     const ids = new Set(regions.map(region => region.id));
     if (regions.length !== 195 || ids.size !== regions.length || scores.size !== ids.size || ![...scores.keys()].every(code => ids.has(code))) {
       throw new Error('Outdoor Heat Exposure Index and geography coverage differ');

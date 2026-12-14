@@ -1,9 +1,8 @@
 import { ArrowUpRight, Wifi } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
-import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
-import type { BoundarySnapshot } from '../boundaries/types';
+import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
 import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { wifiRadius, type WifiResult } from './data';
@@ -21,21 +20,10 @@ function KioskStatus({ timestamp }: { timestamp: string }) {
 }
 
 function WifiResults({ result, onNewQuestion }: { result: WifiResult; onNewQuestion: () => void }) {
-  const [boundaries, setBoundaries] = useState<BoundarySnapshot | null>();
-  const [mapAttempt, setMapAttempt] = useState(0);
+  const { boundaries, retry } = useLocalMapSnapshot();
   const map = useMapPreview<string>();
   const highlighted = map.preview ?? map.selected;
   const closest = result.matches[0];
-  useEffect(() => {
-    let active = true;
-    void loadLocalMapBoundaries().then(data => {
-      if (active) setBoundaries(data);
-    }, () => {
-      if (active) setBoundaries(null);
-    });
-    return () => { active = false; };
-  }, [mapAttempt]);
-
   return <>
     <div className="answer-card wifi-answer">
       <p className="wifi-headline" role="status">{closest ? `Closest listed kiosk is ${closest.name}` : 'No Wi-Fi match in this snapshot'}</p>
@@ -55,10 +43,7 @@ function WifiResults({ result, onNewQuestion }: { result: WifiResult; onNewQuest
         summary: <><p>{distanceLabel(site.distance)} away · {site.borough}</p><KioskStatus timestamp={site.reportedAt} /></>,
         sources: [{ label: 'Open the LinkNYC locator', url: wifiLocator }],
       }))} /> : boundaries === null
-        ? <p>Map data couldn’t load. <button type="button" className="text-button" onClick={() => {
-          setBoundaries(undefined);
-          setMapAttempt(attempt => attempt + 1);
-        }}>Retry map</button></p> : <PendingLine text="Loading the local map…" />}
+        ? <p>Map data couldn’t load. <button type="button" className="text-button" onClick={retry}>Retry map</button></p> : <PendingLine text="Loading the local map…" />}
     {closest && <section className="wifi-list" aria-label="Nearby LinkNYC kiosks">
       <h3>Nearby LinkNYC kiosks</h3>
       <ol>{result.matches.map((site, index) => <li key={site.id} className="local-map-result"

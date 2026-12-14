@@ -51,10 +51,11 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays, viewPoints }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
   markerCountLabel?: string;
+  viewPoints?: BoundaryPoint[];
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
 }) {
   const title = useId();
@@ -66,7 +67,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
   const { preview, selected, details, detailsId, tooltipId, hoverProps, buttonProps, close } = interaction;
   const [streets, setStreets] = useState<number[][]>();
   const layout = useMemo(() => {
-    const view = center ? addressView(center, radius) : region;
+    const view = center ? addressView(center, radius) : region ?? (viewPoints?.length ? { polygons: [[viewPoints]] } : undefined);
     if (!view) return;
     const projection = boundaryProjection([], view, center, .008);
     const districts = boundaries.layers.find(layer => layer.id === 'community')?.regions ?? [];
@@ -75,7 +76,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
       districts: districts.filter(region => visible(region, projection.project)),
       landPath: boroughs.filter(region => visible(region, projection.project)).map(projection.path).join(''),
       regionPath: region && projection.path(region) };
-  }, [boundaries, center, radius, region]);
+  }, [boundaries, center, radius, region, viewPoints]);
 
   useEffect(() => {
     if (!layout) return;

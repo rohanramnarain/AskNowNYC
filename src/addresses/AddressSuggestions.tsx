@@ -13,7 +13,7 @@ export function AddressSuggestions({ autocomplete }: { autocomplete: AddressAuto
         <span><strong>{address.streetAddress}</strong><small>{address.borough}{address.zip && ` ${address.zip}`}</small></span>
       </> }))} />
     {state === 'loading' && <p className="address-suggestion-note" role="status">{indexReady
-      ? 'Looking up NYC addresses on this device…' : 'Loading NYC addresses on this device. The first lookup downloads the address index.'}</p>}
+      ? 'Finding addresses…' : 'Loading the NYC address index…'}</p>}
     {state === 'error' && <div className="address-suggestion-recovery">
       <p className="address-suggestion-note" role="status">Address suggestions couldn’t load. You can still submit your question.</p>
       <button type="button" ref={retryButton} className="address-suggestion-retry" onMouseDown={event => event.preventDefault()}

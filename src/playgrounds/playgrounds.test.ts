@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { MapLocation } from '../addresses/types';
+import { containsPoint } from '../boundaries/geometry';
+import type { BoundaryRegion } from '../boundaries/types';
+import { matchNeighborhood, readNeighborhoodName } from '../locations/neighborhoods';
 import { filterPlaygrounds, lookupPlaygrounds, playgroundSiteSources, playgroundSourceUrl } from './data';
 import { parsePlaygroundQuestion } from './query';
 
@@ -9,6 +12,7 @@ const artifacts = new URL('../../public/playgrounds/', import.meta.url);
 const provenance = JSON.parse(readFileSync(new URL('PROVENANCE.json', artifacts), 'utf8'));
 const payload = readFileSync(new URL(provenance.file, artifacts));
 const snapshot: Parameters<typeof lookupPlaygrounds>[0] = JSON.parse(payload.toString());
+const { regions }: { regions: BoundaryRegion[] } = JSON.parse(readFileSync(new URL('../../public/urban-heat/neighborhoods.json', import.meta.url), 'utf8'));
 const adams: MapLocation = { label: '360 Adams St, Brooklyn 11201', point: [-73.98921, 40.69390] };
 const both = ['play', 'restroom'] as const;
 
@@ -75,9 +79,42 @@ describe('playground questions', () => {
     expect(parsePlaygroundQuestion(question, adams)).toMatchObject({ kind: 'ready', parameters: { location: adams, filters } });
   });
 
-  it('asks for an address and identifies unsupported requirements', () => {
-    expect(parsePlaygroundQuestion('Find a playground near me')).toMatchObject({ kind: 'clarify', missing: 'address' });
+  it('asks for a location and identifies unsupported requirements', () => {
+    expect(parsePlaygroundQuestion('Find a playground near me')).toMatchObject({ kind: 'clarify', missing: 'location' });
     expect(parsePlaygroundQuestion('Which playgrounds with accessible swings are nearby?', adams)).toMatchObject({ kind: 'unsupported' });
     expect(parsePlaygroundQuestion('Playgrounds without a public restroom near 360 Adams St', adams)).toMatchObject({ kind: 'unsupported' });
+    expect(parsePlaygroundQuestion('Playgrounds near Oakland Gardens, NJ')).toMatchObject({ kind: 'unsupported' });
+  });
+
+  it('answers the reported Oakland Gardens phrasing using the published neighborhood geometry', () => {
+    const parsed = parsePlaygroundQuestion('where are free playgrounds near oakland gardens, ny');
+    expect(parsed).toEqual({ kind: 'ready', parameters: { neighborhood: { name: 'oakland gardens', borough: undefined }, inside: false, filters: [] } });
+    const place = matchNeighborhood(regions, { name: 'Oakland Gardens' });
+    expect(place.kind).toBe('matched');
+    if (place.kind !== 'matched') return;
+    expect(place.region.id).toBe('QN42');
+    expect(containsPoint(place.region, place.location.point)).toBe(true);
+    const nearby = lookupPlaygrounds(snapshot, { location: place.location, filters: [], area: { region: place.region, inside: false } }).nearby;
+    expect(filterPlaygrounds(nearby, [], 1).map(({ site }) => site.sources[0].detail)).toEqual([641, 673, 497, 712, 668, 529, 527, 495, 496]);
+  });
+
+  it('combines a named area with accessibility filters and uses the mapped boundary for “in”', () => {
+    const parsed = parsePlaygroundQuestion('Which playgrounds in Belmont, Bronx, have accessible restrooms?');
+    expect(parsed).toMatchObject({ kind: 'ready', parameters: { neighborhood: { name: 'Belmont', borough: 'Bronx' }, inside: true, filters: ['restroom'] } });
+    const place = matchNeighborhood(regions, { name: 'Belmont', borough: 'Bronx' });
+    expect(place.kind).toBe('matched');
+    if (place.kind !== 'matched') return;
+    const nearby = lookupPlaygrounds(snapshot, { location: place.location, filters: [], area: { region: place.region, inside: true } }).nearby;
+    expect(nearby.map(({ site }) => site.name)).toEqual(['Ciccarone Park Playground']);
+  });
+
+  it('does not guess at broad, conflicting, ambiguous, or unknown places', () => {
+    expect(readNeighborhoodName('Queens')).toBeUndefined();
+    expect(matchNeighborhood(regions, { name: 'Oakland Gardens', borough: 'Manhattan' }).kind).toBe('unmatched');
+    expect(matchNeighborhood(regions, { name: 'Chelsea' }).kind).toBe('ambiguous-borough');
+    expect(matchNeighborhood(regions, { name: 'New Brighton', borough: 'Staten Island' }).kind).toBe('ambiguous-area');
+    expect(matchNeighborhood(regions, { name: 'Imaginary Gardens' }).kind).toBe('unmatched');
+    expect(matchNeighborhood(regions, { name: 'Chelsea', borough: 'Manhattan' })).toMatchObject({ kind: 'matched', region: { id: 'MN13' } });
+    expect(matchNeighborhood(regions, { name: 'Park Slope', borough: 'Brooklyn' })).toMatchObject({ kind: 'matched', region: { id: 'BK37' } });
   });
 });

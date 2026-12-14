@@ -1,0 +1,14 @@
+.restaurant-headline { color: var(--color-forest); font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 800; }
+.restaurant-list { margin-top: 1.25rem; min-width: 0; }
+.restaurant-list ol { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.restaurant-list h4 { margin: 0 0 .35rem; }
+.restaurant-reply :is(.restaurant-list, .local-map-details) p { overflow-wrap: anywhere; }
+.restaurant-name { display: inline-flex; min-height: 44px; gap: .5rem; align-items: center; text-align: left; font: inherit; font-weight: 800; color: var(--color-forest); }
+.restaurant-name span { display: grid; place-items: center; min-width: 1.65rem; height: 1.65rem; border-radius: .5rem; background: #dfeadd; color: #12382b; }
+.restaurant-grade { display: inline-block; padding: .15rem .42rem; border-radius: .35rem; background: #e2efdb; color: #12382b; }
+.restaurant-grade[data-status="pending"], .restaurant-grade[data-status="ungraded"], .restaurant-grade[data-status="unknown"] { background: #f4eac9; color: #433210; }
+.restaurant-grade[data-status="closed"] { background: #fae3df; color: #64251e; }
+.restaurant-inspections ul { margin: .2rem 0 .55rem; padding-inline-start: 1.3rem; list-style: disc; }
+.restaurant-sources { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: 1rem; }
+.restaurant-reply a { display: inline-flex; gap: .3rem; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
+.restaurant-reply a svg { flex: none; }

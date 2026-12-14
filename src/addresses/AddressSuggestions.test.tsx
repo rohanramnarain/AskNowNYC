@@ -130,7 +130,7 @@ describe('address suggestion controls', () => {
     const caret = 'What is licensed around 375 Greenw'.length;
     await edit(question, caret);
     await advance();
-    expect(host.textContent).toContain('The first lookup downloads the address index.');
+    expect(host.querySelector('.address-suggestion-note[role="status"]')?.textContent).toContain('Loading the NYC address index');
     await act(() => failFirst(new Error('Asset unavailable')));
     const retry = host.querySelector<HTMLButtonElement>('button[type="button"]')!;
     expect(retry.textContent).toBe('Retry address suggestions');

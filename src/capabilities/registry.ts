@@ -10,7 +10,6 @@ import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
-import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiExample, wifiLocator } from '../free-wifi/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { parseCitationLookup } from '../search/citations';
@@ -18,13 +17,14 @@ import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPromp
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
 import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, outdoorHeatPlace } from '../urban-heat/query';
+import { isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea, type SnapshotMapTool } from './snapshot-map-tools';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'linknyc.nearby' | 'mta.step_free_stations' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby';
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'mta.step_free_stations' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby' | SnapshotMapTool['id'];
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'free-wifi' | 'step-free' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds';
+export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'step-free' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds' | SnapshotMapArea;
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -66,13 +66,12 @@ export function lawInvocation(id: LawCapabilityId, question: string): LawInvocat
   return { id, parameters: { question } };
 }
 
-const mapCapabilities: Record<MapArea, MapCapabilityId> = {
+const mapCapabilities: Record<Exclude<MapArea, SnapshotMapArea>, MapCapabilityId> = {
   boundaries: 'geography.districts',
   neighborhood: 'neighborhood.records',
   'after-hours': 'after_hours.permits',
   'building-records': 'building_records.hpd',
   stormwater: 'stormwater.depth_bands',
-  'free-wifi': 'linknyc.nearby',
   'step-free': 'mta.step_free_stations',
   'urban-heat': 'heat.outdoor_exposure',
   bikestat: 'bikestat.summonses',
@@ -82,8 +81,20 @@ const mapCapabilities: Record<MapArea, MapCapabilityId> = {
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
-  return { id: mapCapabilities[area],
-    parameters: { question, ...(location ? { location } : {}) } };
+  return { id: mapCapabilityId(area), parameters: { question, ...(location ? { location } : {}) } };
+}
+
+function mapCapabilityId(area: MapArea) {
+  return isSnapshotMapArea(area) ? snapshotMapTools[area].id : mapCapabilities[area];
+}
+
+function snapshotCapability<T extends SnapshotMapTool>(tool: T) {
+  const { id, area, label, coverage, currency, sources, requiredFacts, resultKind, examples, alternatePhrasings } = tool;
+  return { id, area, label, readiness: 'available' as const, coverage, currency, sources, requiredFacts, alternatePhrasings,
+    resultKinds: [resultKind, 'clarify', 'unsupported', 'error'],
+    templates: examples.map(question => ({ label: question, invocation: mapInvocation(area, question) })),
+    execute: (question: string, executors: Executors, location?: MapLocation) => executors.map(area, question, location),
+  };
 }
 
 function boardStatInvocation(question: string): BoardStatInvocation {
@@ -251,17 +262,7 @@ export const capabilities = {
     alternatePhrasings: ['Show the stormwater flooding map near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('stormwater', question, location),
   },
-  'linknyc.nearby': {
-    id: 'linknyc.nearby', area: 'free-wifi', label: 'Find free Wi-Fi', readiness: 'available',
-    coverage: 'Dated LinkNYC kiosk and Wi-Fi status reports in all five boroughs.',
-    currency: { label: 'LinkNYC snapshot provenance', url: '/free-wifi/PROVENANCE.json' },
-    sources: [{ label: 'NYC Open Data', url: wifiDataset }, { label: 'LinkNYC locator', url: wifiLocator }],
-    requiredFacts: [{ fact: 'NYC street address', prompt: wifiAddressPrompt }],
-    resultKinds: ['wifi', 'clarify', 'unsupported', 'error'],
-    templates: [{ label: wifiExample, invocation: mapInvocation('free-wifi', wifiExample) }],
-    alternatePhrasings: ['Show LinkNYC kiosks near 360 Adams St, Brooklyn.'],
-    execute: (question, executors, location) => executors.map('free-wifi', question, location),
-  },
+  [snapshotMapTools['free-wifi'].id]: snapshotCapability(snapshotMapTools['free-wifi']),
   'mta.step_free_stations': {
     id: 'mta.step_free_stations', area: 'step-free', label: 'Find step-free stations', readiness: 'available',
     coverage: 'Published step-free subway and Staten Island Railway station access across all five boroughs.',
@@ -274,6 +275,7 @@ export const capabilities = {
     alternatePhrasings: ['Find wheelchair-accessible subway stations near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('step-free', question, location),
   },
+  [snapshotMapTools.restaurants.id]: snapshotCapability(snapshotMapTools.restaurants),
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
     coverage: 'Historical outdoor heat exposure scores for 195 NYC neighborhoods. Search by street address or published neighborhood name.',
@@ -325,7 +327,7 @@ export const capabilities = {
   },
   'playgrounds.nearby': {
     id: 'playgrounds.nearby', area: 'playgrounds', label: 'Playgrounds near you', readiness: 'available',
-    coverage: 'NYC Parks playgrounds and published accessibility features near addresses across all five boroughs.',
+    coverage: 'NYC Parks playgrounds and published accessibility features near addresses and mapped neighborhoods across all five boroughs.',
     currency: { label: 'Playground snapshot provenance', url: '/playgrounds/PROVENANCE.json' },
     sources: [{ label: 'NYC Parks playground directory', url: 'https://www.nycgovparks.org/facilities/playgrounds' }],
     requiredFacts: [{ fact: 'NYC street address', prompt: playgroundPrompt }],
@@ -363,7 +365,7 @@ export const capabilities = {
 } satisfies Record<CapabilityId, Capability>;
 
 export function mapCapabilityExamples(area: MapArea): readonly CapabilityExample[] {
-  return capabilities[mapCapabilities[area]].templates;
+  return capabilities[mapCapabilityId(area)].templates;
 }
 
 const explicitLegalSource = /\b(?:(?:nyc|city|the) charter(?!\s+(?:st(?:reet)?|av(?:e(?:nue)?)?|pl(?:ace)?|way|r(?:oa)?d))|charter\s+section|administrative code|rules of the city of new york|rcny|legal text|find (?:the )?law)\b/i;
@@ -391,16 +393,18 @@ export function resolveCapability(input: string, options: {
   if (isAfterHoursConstructionQuestion(question)) return { kind: 'ready', invocation: mapInvocation('after-hours', question, options.location) };
   if (isBuildingRecordsQuestion(question)) return { kind: 'ready', invocation: mapInvocation('building-records', question, options.location) };
   if (isStormwaterQuestion(question)) return { kind: 'ready', invocation: mapInvocation('stormwater', question, options.location) };
-  if (isFreeWifiQuestion(question, options.area === 'free-wifi')) {
+  if (snapshotMapTools['free-wifi'].matches(question, options.area === 'free-wifi')) {
     return { kind: 'ready', invocation: mapInvocation('free-wifi', question, options.location) };
   }
   if (isStepFreeQuestion(question)) return { kind: 'ready', invocation: mapInvocation('step-free', question, options.location) };
+  if (snapshotMapTools.restaurants.matches(question)) return { kind: 'ready', invocation: mapInvocation('restaurants', question, options.location) };
   if (isFoodQuestion(question)) return { kind: 'ready', invocation: mapInvocation('foodscape', question, options.location) };
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
 
   const { area, hasAddressFragment, location } = options;
+  if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
   const bikeMode = area === 'bikestat' && isBikeStatQuestion(question, true);
   if (bikeMode && parseBikeStatQuestion(question, { address: location }).kind !== 'unsupported') {
     return { kind: 'ready', invocation: mapInvocation('bikestat', question, location) };

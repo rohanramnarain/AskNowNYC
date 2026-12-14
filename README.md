@@ -1,8 +1,72 @@
 # AskNowNYC
 
-AskNowNYC helps residents find and read New York City law. It searches a versioned snapshot in your browser, shows the legal text, and can explain supported provisions in plain English with clickable citations. It is an independent experimental project and does not provide legal advice.
+**Find NYC laws, public records, and neighborhood services from one search box.** Ask a question, pick an address, and get a map or a cited answer in your browser.
 
-## Around your block preview
+[Open AskNowNYC](https://asknownyc.web.app/) · [Search Performance](https://asknownyc.web.app/search-performance/) · [Project plan](plan.md)
+
+Questions and addresses stay on your device. The app downloads public datasets and links back to the original publishers. AskNowNYC is an independent experimental project and does not provide legal advice.
+
+**On this page** · [Try a question](#try-a-question) · [Run locally](#setup-and-build) · [Architecture and privacy](#architecture-and-privacy) · [Tool data and rebuilds](#tool-data-and-rebuilds) · [Evaluation](#evaluation) · [Deploy](#deploy)
+
+## Try a question
+
+**Around your block** is selected when you open the site. You can type a question directly, use address autocomplete, or choose a tool to see examples. Nearby results show matching map pins with source links.
+
+| Tool | Try asking |
+| --- | --- |
+| NYC laws | How warm does my landlord have to keep my apartment in winter? |
+| [Licenses and activity](#citywide-license-records) | What’s licensed near 375 Greenwich St, Manhattan? |
+| [After-hours construction](#after-hours-construction) | Were there after-hours construction permits near 360 Adams St on November 28, 2026? |
+| [Building records](#building-records) | Are there open housing violations at 101 Post Ave, Manhattan? |
+| [Stormwater flooding](#stormwater-flooding) | Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn? |
+| [Find free Wi-Fi](#find-free-wi-fi) | Where can I get free Wi-Fi near 360 Adams St, Brooklyn? |
+| [Find step-free stations](#find-step-free-stations) | Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn? |
+| [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
+| [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
+| [Outdoor heat](#outdoor-heat) | How hot does it get in Oakland Gardens, Queens? |
+| [BikeStat](#bikestat-summonses) | How many e-bike summonses were reported near 360 Adams St in 2025? |
+| [Find food](#find-food-near-you) | Which food pantries near 360 Adams St serve on Saturdays? |
+| [Street trees](#street-trees) | What street trees are near 360 Adams St, Brooklyn? |
+| [Playgrounds](#playgrounds) | Which playgrounds near 360 Adams St, Brooklyn, have wheelchair-accessible play and restrooms? |
+| [District 311 counts](#district-311-counts) | How many 311 requests were made in Brooklyn Community District 4 in October 2026? |
+| [Community board budgets](#community-board-adopted-budgets) | What was Brooklyn Community Board 4’s adopted budget for FY2027? |
+
+## Setup and build
+
+Requires Node.js 20.19 or newer and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+The checked-in snapshots are ready to use. To test and preview the production build, run the commands below. The build writes to `dist/`. Try the snow or window-guard example for a cited summary. Use **View sources** to read the supporting text.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+## Architecture and privacy
+
+- A local Node ingestion script checks source checksums and uses the publisher-derived subdivision structure to split legal text. Each passage retains its book, citation, source identifier, publisher link, and snapshot date. The build preserves available cross-references, provenance, and upstream license notices. These notices are available through **Sources & coverage** on the site and accompany the generated files in `public/data`.
+- The homepage displays corpus coverage compiled from the manifest. The law worker starts on the first legal search. It matches exact citations and ranks text with MiniSearch and MiniLM. It combines the keyword and semantic results with reciprocal rank fusion. It can include additional text from a matched subdivision and direct cross-references that are present in the full-text index. The build and browser use the same pinned MiniLM model, mean pooling, and normalized embeddings. The browser falls back to keyword search if embeddings cannot load.
+- The law reply evaluates reviewed rules, exact citations, law locations, and verified missing-fact checks. A summary needs a matching quotation in the retrieved source. A continuation must re-establish its displayed condition before the app can apply a new detail. For questions without a verified rule, the reply offers related sources or reports insufficient coverage.
+- The capability registry shares the same dispatch path between typed questions and example buttons. Competing map intents offer a choice. Confirmed place context stays in browser memory across **New question** and supports “same address,” map handoffs, and the **Change place** and **Clear** controls. “Last year” filters available dates in the snapshot by the previous NYC calendar year. It has no comprehensive historical license archive.
+- Search, maps, and rule checks run on the device. The host serves fixed data assets. Optional semantic ranking may download MiniLM files from Hugging Face. The app has no accounts, analytics, or question log. Share links keep the exact address private unless you choose to include it. Opening a publisher link leaves the app.
+
+## Add a supported operation
+
+Follow the [snapshot map tool declarations](src/capabilities/snapshot-map-tools.ts) for tools like Wi-Fi and restaurant grades. Add the capability to [the registry](src/capabilities/registry.ts) with a stable ID, runnable templates, aliases, validated input, missing-fact prompts, an executor, and data coverage and currency. Route it only when the question provides a recognizable intent. Register expected dispatch in the registry tests and verify a real result, a missing-input outcome, and a coverage or data failure. Benchmark examples lead to source search and can still produce a reviewed answer when the evidence supports one.
+
+The first BoardStat capability is `boardstat.monthly_requests`. Its fixture tests cover the district and date rules and distinguish data gaps from zero. The browser acceptance check uses the same shipped snapshot a reader downloads.
+
+## Tool data and rebuilds
+
+Each tool uses a dated snapshot. The notes below cover each dataset, how the browser uses it, and how to reproduce it. The published source can provide newer records.
+
+### Around your block preview
 
 The main search field also looks up public records. Choose **Around your block** and try `375 Greenwich St, Manhattan`, or enter a covered community district. A confirmed address within SLAM coverage can serve as the map center even if there is no activity record at that address. Records include pending liquor applications, active liquor licenses, cannabis licenses and registrations, approved outdoor dining, and permitted street events. The address view shows an interactive map with real street lines and names from NYC Open Data. Select a pin to see the businesses or licenses there and jump to their source cards. Mapped results use an approximate 1,000-foot straight-line radius. Street events are listed for the whole district because the source does not supply event coordinates. Every card links to a publisher record or dataset.
 
@@ -15,13 +79,13 @@ npm run ingest:neighborhood-streets -- --offline
 
 Use `--offline` to reproduce both assets from raw files in `.cache/slam-neighborhood`, or `--refresh` with each command in the same order to download new data. The second command reads the activity snapshot to scope its City Centerline queries. Each importer records source update times and SHA-256 hashes in its provenance notice. `ASKNOWNYC_SLAM_CACHE` and `ASKNOWNYC_SLAM_STREETS_CACHE` select the input caches. `ASKNOWNYC_SLAM_OUTPUT` selects the shared output directory.
 
-### Citywide license records
+#### Citywide license records
 
 Ask what’s licensed near any street address resolved by the local NYC address index. The citywide snapshot covers active Department of Consumer and Worker Protection premises licenses and issued Department of Transportation sidewalk and roadway dining licenses. The same reply adds SLAM’s liquor and cannabis records and street events when the address is in one of its six districts. It uses one DOT feed for dining in an address search to avoid duplicate permits. The reply lists mapped records within about 1,000 feet in a straight line, gives each source’s date and a link to the public record, and offers the district map for the searched address. [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh) · [DOT Dining Out NYC Locations](https://data.cityofnewyork.us/d/fpeh-f7ci) · [Snapshot provenance](public/neighborhood/CITY-LICENSES-PROVENANCE.json)
 
 The worker downloads fixed same-origin snapshots and compares the selected coordinates with the public records in the browser. If a snapshot fails to load, the reply shows available results from the other source and offers a retry. The site uses dated snapshots, so a resolved address can have zero records in the selected categories. To refresh or reproduce the City snapshot, run `npm run ingest:city-licenses -- --refresh` or `npm run ingest:city-licenses -- --offline`. The importer records source timestamps, the exact citywide queries, and checksums. It omits personal contact fields and individual license records.
 
-### After-hours construction
+#### After-hours construction
 
 Choose **Around your block** → **After-hours construction** or ask “Were there after-hours construction permits near 360 Adams St on November 28, 2026?” The chat finds issued DOB NOW work windows within about 1,000 feet of an address, for one NYC date and an optional time. Select a map pin to read that site’s permit numbers, published dates and hours. Each permit opens the original NYC Open Data records.
 
@@ -34,7 +98,7 @@ npm run ingest:after-hours -- --refresh --from 2026-11-01 --through 2026-12-12
 
 The first command reproduces the snapshot from the checksum-verified capture in `.cache/after-hours-construction`. The refresh command queries the current City feed, so revisions may change the result even for the same dates. Use `--cache` or `--output` to select alternate directories.
 
-### Building records
+#### Building records
 
 Choose **Around your block** → **Building records** or ask “Does the building at 101 Post Ave, Manhattan have any open housing violations?” The chat matches one NYC street address to HPD’s building directory and shows the count of open records by class and the dates of both source snapshots. An address may need a building selection. For current records, open the selected building’s HPD Online page.
 
@@ -47,7 +111,7 @@ npm run ingest:building-records
 
 Refresh queries public sources at build time and captures HPD’s update timestamps and aggregate counts. The second command rebuilds from the checksum-verified capture under `.cache/building-records`. The public export includes building identifiers, addresses, and class counts.
 
-### Stormwater flooding
+#### Stormwater flooding
 
 Choose **Around your block** → **Stormwater flooding** or ask “Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn?” The reply maps the City’s two modeled depth bands for 2.13 inches of rainfall per hour at current sea levels. The City omitted some areas from the analysis. A point outside the published depth polygons returns “No published depth band at this pin in this scenario.”
 
@@ -67,7 +131,7 @@ npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-stormwater-browser.mjs
 ```
 
-### Find free Wi-Fi
+#### Find free Wi-Fi
 
 Choose **Around your block** → **Find free Wi-Fi** or ask “Where can I get free Wi-Fi near 360 Adams St, Brooklyn?” The chat maps up to five reported LinkNYC kiosks within half a mile. The November 30, 2026 snapshot puts 280 Cadman Plaza West first. Results use kiosks marked live with Wi-Fi up and an observation within 24 hours of the latest feed batch. The reply shows the observation date and links to the operator for current availability. Address matching, distance ranking, and the map all run in the browser. [NYC Open Data](https://data.cityofnewyork.us/d/n6c5-95xh) · [Snapshot provenance](public/free-wifi/PROVENANCE.json) · [BetaNYC’s Wi-Fi map](https://www.beta.nyc/featured-tools/wifi/)
 
@@ -80,7 +144,29 @@ npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-free-wifi-browser.mjs
 ```
 
-## District maps preview
+#### Find step-free stations
+
+Find nearby subway and Staten Island Railway stops across all five boroughs. You can filter by line and direction. The dated MTA snapshot includes one-way access and terminal departure details. The map shows straight-line distances to station points. Use the MTA’s live status page to check elevators before traveling. [Station snapshot](public/step-free/PROVENANCE.json) · [MTA accessible stations](https://www.mta.info/accessibility/stations) · [MTA elevator status](https://www.mta.info/elevator-escalator-status)
+
+Rebuild with Python 3 and the audited station CSV at `.cache/b13.1/stations.csv`, or pass a path to an audited copy.
+
+```sh
+npm run ingest:step-free
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-step-free-browser.mjs
+```
+
+#### Restaurant inspection grades
+
+Search by restaurant name or street address. Nearby searches return up to five matches within half a mile. The dated NYC Health snapshot covers all five boroughs and distinguishes a published letter grade from a newer inspection, a pending grade, or a recorded closure or reopening. Each result links to its permit record in ABCEats. [Restaurant snapshot](public/restaurants/PROVENANCE.json) · [NYC Open Data inspection feed](https://data.cityofnewyork.us/d/43nn-pn8j) · [ABCEats](https://a816-health.nyc.gov/ABCEatsRestaurants/)
+
+Rebuild with Python 3, Shapely, and the audited SODA3 CSV and borough GeoJSON. The importer defaults to `.cache/b14.1/inspections-v3.csv` and `.cache/nyc-boundaries/borough.geojson`. The snapshot is about 1.63 MB gzipped.
+
+```sh
+npm run ingest:restaurants
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-restaurants-browser.mjs
+```
+
+### District maps preview
 
 Ask “Which City Council district covers 375 Greenwich St, Manhattan?” or choose **District maps** and try “Map Brooklyn Community Board 4.” The result opens a map under the same question field. Switch layers to see overlapping areas at a mapped point, choose any region by name, or zoom out to the citywide view.
 
@@ -92,7 +178,7 @@ npm run ingest:boundaries -- --offline
 
 Use `--refresh` to fetch the latest City datasets. `ASKNOWNYC_BOUNDARIES_CACHE` and `ASKNOWNYC_BOUNDARIES_OUTPUT` override the default input cache and output paths.
 
-## Address autocomplete
+### Address autocomplete
 
 Start a question such as “What’s licensed near 375 Greenw” to open address suggestions beneath the question field. Selecting one keeps the rest of the sentence and leaves submission to the reader. Each choice shows its borough and available ZIP. A fully typed address can resolve on submit, and multiple exact matches ask the reader to choose. **See district map** and **See nearby records** switch views using the resolved point. SLAM distinguishes a recognized address outside its six districts from a covered search with zero records and can still open the district map for that location. If the address index fails to load, the suggestion panel offers a retry in place.
 
@@ -106,7 +192,7 @@ npm run ingest:addresses -- --offline
 
 The importer rebuilds from `.cache/addresses/oti-20260707.csv`. It can fetch the source when the cache is missing and requires the pinned input SHA-256. `--refresh` re-downloads and checks that same revision. `ASKNOWNYC_ADDRESSES_CACHE` and `ASKNOWNYC_ADDRESSES_OUTPUT` override the paths.
 
-## District 311 counts
+### District 311 counts
 
 Ask **“How many 311 requests were made in Brooklyn Community District 4 in October 2026?”** The answer is **5,143**. The reply links to the same district and dates in BoardStat, the original NYC Open Data dataset, and the local snapshot provenance. If you leave out the district or month, the chat asks for it. After mapping a community district, use “the same district” to reuse it.
 
@@ -125,7 +211,7 @@ python3 -m venv .cache/boardstat-tools
 
 The importer checks the public manifest, expected aggregate size, cached SHA-256 hashes, and district IDs against the boundary snapshot. Set `ASKNOWNYC_BOARDSTAT_CACHE` or `ASKNOWNYC_BOARDSTAT_OUTPUT` to select alternate paths.
 
-## Community board adopted budgets
+### Community board adopted budgets
 
 Ask **“What was Brooklyn Community Board 4’s adopted budget for FY2027?”** The reply shows **$349,003**, with $256,628 for Personal Services, $31,407 for Other Than Personal Services, and $60,968 for Rent. The export, the City’s June 30, 2026 Expense Budget data, and the official FY2027 budget book agree. [BetaNYC’s board page](https://betanyc.github.io/New-York-City-Budget/agencies/boards.html#board=474) · [City budget book, page E-115](https://www.nyc.gov/assets/omb/downloads/pdf/adopt26/adopt26-expreso.pdf#page=118)
 
@@ -138,7 +224,7 @@ python3 scripts/ingest-community-budget.py --refresh
 python3 scripts/ingest-community-budget.py --offline
 ```
 
-## Outdoor heat
+### Outdoor heat
 
 Ask **“How hot does it get in Oakland Gardens, NY?”** The warmest of the 17 sampled June–August afternoons was about **89°F** on July 6, 2020. These are modeled 3 p.m. air temperatures averaged across the neighborhood, and the samples can miss hotter days. The chat separately shows the historical outdoor heat exposure score of **2.2 out of 5** against the **3.0 NYC average** and highlights the area on the map. Type a street address for on-device suggestions and an address pin. If the address lies close to a neighborhood boundary, the app withholds the neighborhood result. Named lookups require a unique published area name. [NYC Urban Heat Portal](https://urbanheat.nyc/#/download) · [Data provenance](public/urban-heat/PROVENANCE.json)
 
@@ -153,7 +239,7 @@ python3 -m venv .cache/urban-heat-tools
 .cache/urban-heat-tools/bin/python scripts/ingest-urban-heat.py --offline
 ```
 
-## BikeStat summonses
+### BikeStat summonses
 
 Ask **“How many e-bike summonses were reported in Brooklyn Community District 4 in 2025?”** The chat returns **53** and draws the 27 reported map locations over streets and bike routes. Change the vehicle filter or open the location list to see the counts behind the markers. A street address maps to its community district in the browser. Neighborhood names use the City’s community board directory, and the chat offers a district choice when a name appears in more than one district. The result covers the whole community district. BikeStat covers reported NYPD moving-violation summonses. Coordinates describe the issuing block or corner and may be grouped. The counts measure enforcement activity. [Neighborhood directory sources](src/locations/community-board-neighborhoods.json)
 
@@ -176,7 +262,7 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-bikestat-browser.mjs
 ```
 
-## Find food near you
+### Find food near you
 
 Ask **“Which food pantries near 360 Adams St, Brooklyn, serve on Saturdays?”** or choose **Find food** in the composer. The directory returns three Saturday listings within one straight-line mile of that address. Its closest listing is Next Step Community Church, which publishes 9–10:30 a.m. on the second, third, and fourth Saturdays. The reply shows a numbered map with the same locations as the list, published phone numbers, and links to NYC HRA data. You can also search inside a community district or add a weekday and a time. Check operating hours before visiting. The source does not provide a per-site verification date.
 
@@ -191,7 +277,7 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-foodscape-browser.mjs
 ```
 
-## Street trees
+### Street trees
 
 Choose **Street trees** or ask **“What street trees are near 360 Adams St, Brooklyn?”** The on-device lookup covers 500 feet around a NYC address in any borough. The example returns 78 confirmed street trees and seven newer plantings. The newer tree file records those seven as planted on December 4. The older planting-space file still lists their sites as empty. The reply displays a street map, a list of records, and both update dates. A zero means the snapshot has no matching records within the search radius.
 
@@ -206,11 +292,13 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   node scripts/check-street-trees-browser.mjs
 ```
 
-## Playgrounds
+### Playgrounds
 
 Choose **Playgrounds** or ask **“Which wheelchair-accessible playgrounds with accessible restrooms are near 360 Adams St, Brooklyn?”** Choose an address suggestion and look for five matches, led by Van Voorhees Playground at 0.60 miles. The numbered inline map matches the list below it. Use the filters to check published wheelchair access, restrooms and inclusive play elements. The search starts at one straight-line mile and can expand to two miles when there are no matches. Check the linked Parks detail page for current conditions before visiting.
 
-The first lookup uses a 247 KB snapshot of 1,013 listings across all five boroughs, along with the shared address and map files. Address matching, distance sorting and filters run in the browser. Individual site links contain fixed Parks IDs. The lookup keeps unknown features separate from confirmed features and preserves both source links for co-located records with conflicting information. [NYC Parks BigApps](https://www.nycgovparks.org/bigapps) · [BetaNYC’s Playground Search](https://playgrounds.beta.nyc/) · [Snapshot provenance](public/playgrounds/PROVENANCE.json)
+Try **“Where are free playgrounds near Oakland Gardens, NY?”** for nine listed sites within a mile of the approximate neighborhood center, with Tall Oak Playground first. NYC Parks’ snapshot leaves fees unspecified. A query **in** a named neighborhood uses its mapped boundary. Where a name is ambiguous, include the borough or an address. Combined areas show the full published name. [Neighborhood map provenance](public/urban-heat/PROVENANCE.json)
+
+The first lookup uses a 247 KB snapshot of 1,013 listings across all five boroughs, along with the map files. The citywide address index loads when a street address is needed. Questions, place matching, distances, and filters stay in the browser. Individual site links contain fixed Parks IDs. The lookup keeps unknown features separate from confirmed features and preserves both source links for co-located records with conflicting information. [NYC Parks BigApps](https://www.nycgovparks.org/bigapps) · [BetaNYC’s Playground Search](https://playgrounds.beta.nyc/) · [Snapshot provenance](public/playgrounds/PROVENANCE.json)
 
 Rebuild with Python 3 using the audited input files in `.cache/b8.1`. The script checks the feed SHA-256 and the hash of the directory’s normalized site records. `--download` restores missing files while the pinned sources are available.
 
@@ -222,64 +310,6 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
 ```
 
 Pass `https://asknownyc.web.app` as the script argument to replay the five-borough checks on Firebase Hosting. The live run uses regular Chrome to open the linked Parks pages.
-
-## Status on December 1, 2026
-
-The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.
-
-The snow-clearing and window-guard summaries now come directly from the applicable clauses. The snow summary preserves the overnight pause and the frontage and frozen-pavement exceptions. The window-guard summary preserves the duty to honor a written request and the fire escape and required-exit exceptions. Off-leash hours, overnight apartment heat, park idling, and sidewalk shed permits and renewals also use source-backed summaries. A changed or missing clause withholds its summary. The reply can still show source text and publisher links.
-
-## December 3 retrieval update
-
-Exact citations now bring the requested subdivision to the top when it is separately indexed. When the same number refers to several laws, the reply shows the matching indexed sections and relevant publisher links. The collection panel reports full-text coverage by book. The November 27 snapshot has full text for 1,095 of the 16,694 text-bearing sections in the source indexes. See the [coverage audit and next expansion candidate](docs/b2-corpus.md).
-
-The default remains hybrid search. When the browser reports that Data Saver is on, AskNowNYC uses the keyword index and available rule summaries without downloading MiniLM files for that question. Exact citations use the local catalog and passages without loading the semantic model or building the keyword index. [Device profile](evaluation/pilot/retrieval-device-profile.md)
-
-## December 4 answer update
-
-The reply can ask for a fact that changes which rule applies, such as where a vehicle was idling. Adding that detail runs a fresh search for the current question. When the evidence falls short, the reply can still show relevant sources or say there is too little evidence to answer. A legal citation outside the full-text selection can still lead to the publisher.
-
-Known rules with verified summaries lead with the answer and put a clickable citation beside it. The historical B3 release used Qwen to check some general answers. The current app uses existing verified rules and displays sources for other questions. A verified rule can ask for a missing fact when the cited law makes it relevant. The question then includes a citation that opens and highlights the legal text. A genuine clause can still be incomplete or inapplicable to a particular situation. The [B3 evaluation](evaluation/b3/README.md#source-conditions-and-clarifications) records answer, clarification, and abstention outcomes separately from retrieval.
-
-## December 5 accuracy update
-
-Questions that name a section or subdivision now keep answer evidence within that citation. The reply can withhold an answer when the named text does not resolve the question. Reviewed summaries account for off-leash location exclusions, the conditions that limit overnight heat, and the notice required for a private-driveway tow. Window-guard answers withhold conclusions about explicitly one- or two-unit buildings when the retrieved law concerns multiple dwellings. [Accuracy checks and replay instructions](evaluation/b3/README.md#accuracy-and-continuation-check)
-
-One reviewed follow-up carries a cited condition into the next local search. For the electronics collection fee rule, the app can apply a clear reply to the exact verified clause. If the reader's reply leaves the agreement or eligibility uncertain, the app preserves those conditions or withholds a conclusion. Broader legal coverage still needs independent review.
-
-## December 6 answer update
-
-The app now has source-backed summaries for cash bill denominations, public drinking at permitted events, and the replacement deadline for a defective carbon monoxide detector. Answers can cite the precise paragraph when their highlight is within a single paragraph of a combined passage. The weekend-repair follow-up applies a verified distance to the law’s threshold and withholds a conclusion when the distance is uncertain. [Fresh browser results and replay](evaluation/b3/README.md#december-6-fresh-holdout)
-
-A broader browser evaluation covers everyday questions involving housing notices, parking exceptions, noise, sanitation, and consumer and workplace rules. For reviewed scenarios the app can ask for one controlling fact and attach the exact clause before the reader responds. It checks the supplied detail against the verified rule and withholds conclusions that it cannot verify. [Everyday-question evaluation](evaluation/b3/README.md#everyday-questions-and-exceptions)
-
-## Architecture and privacy
-
-- A local Node ingestion script checks source checksums and uses the publisher-derived subdivision structure to split legal text. Each passage retains its book, citation, source identifier, publisher link, and snapshot date. The build preserves available cross-references, provenance, and upstream license notices. These notices are available through **Sources & coverage** on the site and accompany the generated files in `public/data`.
-- The search worker matches exact citations and ranks text with MiniSearch and MiniLM. It combines the keyword and semantic results with reciprocal rank fusion. It can include additional text from a matched subdivision and direct cross-references that are present in the full-text index. The build and browser use the same pinned MiniLM model, mean pooling, and normalized embeddings. The browser falls back to keyword search if embeddings cannot load.
-- The law reply evaluates reviewed rules, exact citations, law locations, and verified missing-fact checks. A summary needs a matching quotation in the retrieved source. A continuation must re-establish its displayed condition before the app can apply a new detail. For questions without a verified rule, the reply offers related sources or reports insufficient coverage.
-- The capability registry shares the same dispatch path between typed questions and example buttons. Competing map intents offer a choice. Confirmed place context stays in browser memory across **New question** and supports “same address,” map handoffs, and the **Change place** and **Clear** controls. “Last year” filters available dates in the snapshot by the previous NYC calendar year. It has no comprehensive historical license archive.
-- Search, maps, and rule checks run on the device. The host serves fixed data assets. Optional semantic ranking may download MiniLM files from Hugging Face. No generative inference, WebGPU, Qwen download, account, analytics service, question log, or remote geocoder is needed. Opening a publisher link leaves the app.
-
-## Add a supported operation
-
-Add a capability in [the registry](src/capabilities/registry.ts) with a stable ID, runnable templates, aliases, validated input, missing-fact prompts, an executor, and data coverage and currency. Route it only when the question provides a recognizable intent. Register expected dispatch in the registry tests and verify a real result, a missing-input outcome, and a coverage or data failure. Benchmark examples lead to source search and can still produce a reviewed answer when the evidence supports one.
-
-The first BoardStat capability is `boardstat.monthly_requests`. Its fixture tests cover the district and date rules and distinguish data gaps from zero. The browser acceptance check uses the same shipped snapshot a reader downloads.
-
-## Setup and build
-
-Requires Node.js 20.19 or newer and npm.
-
-```sh
-npm ci
-npm run dev
-npm test
-npm run build
-npm run preview
-```
-
-The checked-in corpus is ready to use. The production build writes to `dist/`. Try the snow or window-guard example for a cited summary. Use **View sources** to read the supporting text.
 
 ## Rebuild the corpus
 
@@ -335,3 +365,40 @@ firebase deploy --only hosting --project asknownyc
 - Verify effective dates and amendments before refreshing the corpus. Record the source version supporting each answer, including cases involving amended and future-effective provisions.
 - Grow the evaluation with independently reviewed legal scenarios. Score citation support, required exceptions, appropriate abstention, and answer completeness. Measure retrieval and map performance on real phones.
 - Test the complete search, citation, and new-question workflows with screen readers and residents. The current interface includes keyboard navigation, loading announcements, and focus restoration.
+
+## Development history
+
+<details>
+<summary>December 1–6, 2026 retrieval and answer updates</summary>
+
+### Status on December 1, 2026
+
+The November 27 snapshot has **1,095 sections with full text** and **5,630 passages**. A separate catalog has **22,637 title and citation records** across the NYC Charter, Administrative Code, and Rules. The full-text selection includes housing, sanitation, waste collection, street use, traffic, parks, noise, local government, consumer and worker protections, and business. Exact citations outside the full-text selection can open the publisher’s version through the catalog. The catalog contains reference metadata and does not supply legal passages.
+
+The snow-clearing and window-guard summaries now come directly from the applicable clauses. The snow summary preserves the overnight pause and the frontage and frozen-pavement exceptions. The window-guard summary preserves the duty to honor a written request and the fire escape and required-exit exceptions. Off-leash hours, overnight apartment heat, park idling, and sidewalk shed permits and renewals also use source-backed summaries. A changed or missing clause withholds its summary. The reply can still show source text and publisher links.
+
+### December 3 retrieval update
+
+Exact citations now bring the requested subdivision to the top when it is separately indexed. When the same number refers to several laws, the reply shows the matching indexed sections and relevant publisher links. The collection panel reports full-text coverage by book. The November 27 snapshot has full text for 1,095 of the 16,694 text-bearing sections in the source indexes. See the [coverage audit and next expansion candidate](docs/b2-corpus.md).
+
+The default remains hybrid search. When the browser reports that Data Saver is on, AskNowNYC uses the keyword index and available rule summaries without downloading MiniLM files for that question. Exact citations use the local catalog and passages without loading the semantic model or building the keyword index. [Device profile](evaluation/pilot/retrieval-device-profile.md)
+
+### December 4 answer update
+
+The reply can ask for a fact that changes which rule applies, such as where a vehicle was idling. Adding that detail runs a fresh search for the current question. When the evidence falls short, the reply can still show relevant sources or say there is too little evidence to answer. A legal citation outside the full-text selection can still lead to the publisher.
+
+Known rules with verified summaries lead with the answer and put a clickable citation beside it. The historical B3 release used Qwen to check some general answers. The current app uses existing verified rules and displays sources for other questions. A verified rule can ask for a missing fact when the cited law makes it relevant. The question then includes a citation that opens and highlights the legal text. A genuine clause can still be incomplete or inapplicable to a particular situation. The [B3 evaluation](evaluation/b3/README.md#source-conditions-and-clarifications) records answer, clarification, and abstention outcomes separately from retrieval.
+
+### December 5 accuracy update
+
+Questions that name a section or subdivision now keep answer evidence within that citation. The reply can withhold an answer when the named text does not resolve the question. Reviewed summaries account for off-leash location exclusions, the conditions that limit overnight heat, and the notice required for a private-driveway tow. Window-guard answers withhold conclusions about explicitly one- or two-unit buildings when the retrieved law concerns multiple dwellings. [Accuracy checks and replay instructions](evaluation/b3/README.md#accuracy-and-continuation-check)
+
+One reviewed follow-up carries a cited condition into the next local search. For the electronics collection fee rule, the app can apply a clear reply to the exact verified clause. If the reader's reply leaves the agreement or eligibility uncertain, the app preserves those conditions or withholds a conclusion. Broader legal coverage still needs independent review.
+
+### December 6 answer update
+
+The app now has source-backed summaries for cash bill denominations, public drinking at permitted events, and the replacement deadline for a defective carbon monoxide detector. Answers can cite the precise paragraph when their highlight is within a single paragraph of a combined passage. The weekend-repair follow-up applies a verified distance to the law’s threshold and withholds a conclusion when the distance is uncertain. [Fresh browser results and replay](evaluation/b3/README.md#december-6-fresh-holdout)
+
+A broader browser evaluation covers everyday questions involving housing notices, parking exceptions, noise, sanitation, and consumer and workplace rules. For reviewed scenarios the app can ask for one controlling fact and attach the exact clause before the reader responds. It checks the supplied detail against the verified rule and withholds conclusions that it cannot verify. [Everyday-question evaluation](evaluation/b3/README.md#everyday-questions-and-exceptions)
+
+</details>

@@ -1,4 +1,4 @@
-import { Building2, CarFront, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, ToyBrick, Trees } from 'lucide-react';
+import { ArrowUpRight, Building2, CarFront, CircleDollarSign, Database, House, Landmark, Snowflake, Store, ThermometerSun, ToyBrick, Trees } from 'lucide-react';
 import { useState } from 'react';
 import { questionCollections, type CapabilityInvocation } from './capabilities/registry';
 
@@ -49,12 +49,12 @@ export function ExampleQuestions({ onSelect }: { onSelect: (invocation: Capabili
       <div className="topic-grid" id="example-grid">
         {questionCollections[collection].map(({ id, question, invocation }) => {
           const { label, icon: Icon } = categories[id] ?? cityCharter;
-          const purpose = invocation.id === 'boardstat.monthly_requests' ? 'District count' : invocation.id === 'budget.community_board_adopted' ? 'Community board'
-            : invocation.id === 'heat.outdoor_exposure' || invocation.id === 'street_trees.nearby' ? 'Neighborhood map'
-            : invocation.id === 'law.rule_summary' ? 'Rule summary' : 'Sources';
           return (
             <button key={id} type="button" className="topic" onClick={() => onSelect(invocation)} aria-label={question}>
-              <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label} · {purpose}</span>
+              <span className="topic-top">
+                <span className="topic-category"><span className="topic-icon"><Icon size={18} aria-hidden="true" /></span>{label}</span>
+                <ArrowUpRight className="topic-arrow" size={17} aria-hidden="true" />
+              </span>
               <strong>{question}</strong>
             </button>
           );

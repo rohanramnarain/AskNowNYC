@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "version": "0d1028240bfb3d75",
+  "file": "grades-0d1028240bfb3d75.json.gz",
+  "sha256": "0d1028240bfb3d754634126df51db02ca9d3e42c810d38cbb5ea7c24236fb2f9",
+  "bytes": 1625239,
+  "decodedBytes": 10071913,
+  "count": 31506,
+  "mapCount": 30620,
+  "recordDate": "2026-12-11",
+  "capturedOn": "2026-12-13",
+  "sourceUpdatedAt": "2026-12-11T23:11:32Z",
+  "newestInspectionDate": "2026-12-10",
+  "boroughCounts": {
+    "Bronx": 2637,
+    "Manhattan": 12564,
+    "Queens": 7009,
+    "Brooklyn": 8007,
+    "Staten Island": 1124,
+    "0": 165
+  },
+  "mappedByBorough": {
+    "Bronx": 2588,
+    "Manhattan": 12254,
+    "Brooklyn": 7970,
+    "Staten Island": 1110,
+    "Queens": 6698
+  },
+  "source": {
+    "publisher": "NYC Department of Health and Mental Hygiene",
+    "dataset": "https://data.cityofnewyork.us/d/43nn-pn8j",
+    "download": "https://data.cityofnewyork.us/api/v3/views/43nn-pn8j/export.csv",
+    "sha256": "3a58c34608e919649d4047e9193b3d9f03f07e8671af82fe92720fa8a7bbdc13",
+    "bytes": 158864219
+  },
+  "boundarySource": {
+    "dataset": "https://data.cityofnewyork.us/d/gthc-hcne",
+    "sha256": "be770a4463b68c2bacc0b0443380fe77936be0fb9c1835b5e9de53ff21effc34"
+  },
+  "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "officialDirectory": "https://a816-health.nyc.gov/ABCEatsRestaurants/",
+  "inspiration": "https://www.beta.nyc/featured-tools/",
+  "transformations": "Groups inspection rows by CAMIS, date, type, and action. Keeps the latest grades, dated inspections, and last closure or reopening notices. Coordinates are checked against their borough and rounded to six decimals.",
+  "limitations": "Dated inspection snapshot covering permits in the source export, including some cafeterias and uninspected permits. Distances are straight-line estimates. Missing or invalid points are only searchable by name. See ABCEats for updates."
+}
