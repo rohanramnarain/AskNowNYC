@@ -1,0 +1,49 @@
+.crash-headline {
+  color: var(--color-forest);
+  font-size: clamp(1.18rem, 3vw, 1.5rem);
+  font-weight: 800;
+}
+.crash-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .35rem 0;
+  list-style: none;
+}
+.crash-totals li {
+  background: #dbead4;
+  border-radius: .5rem;
+  padding: .3rem .55rem;
+  font-weight: 750;
+}
+.crash-list {
+  margin-top: 1rem;
+}
+.crash-list summary {
+  cursor: pointer;
+  padding-block: .65rem;
+  font-weight: 750;
+  color: var(--color-forest);
+}
+.crash-list ol, .crash-list ul {
+  padding: 0;
+  list-style: none;
+}
+.crash-list ol > li {
+  border: 1px solid var(--color-line);
+  border-radius: .65rem;
+  margin-bottom: .55rem;
+  padding: .7rem;
+}
+.crash-list h3 { font-weight: 750; overflow-wrap: anywhere; }
+.crash-list ul > li { display: flex; flex-wrap: wrap; column-gap: .8rem; align-items: center; }
+.crash-pin-summary ul { padding-inline-start: 1rem; }
+.crash-sources { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-top: .55rem; }
+.crash-sources a, .crash-list a {
+  display: inline-flex;
+  gap: .3rem;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+}

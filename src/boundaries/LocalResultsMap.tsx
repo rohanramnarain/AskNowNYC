@@ -51,19 +51,22 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays, viewPoints }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays, viewPoints, minStageWidth }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
   markerCountLabel?: string;
   viewPoints?: BoundaryPoint[];
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
+  minStageWidth?: number;
 }) {
   const title = useId();
   const description = useId();
   const detailsTitle = useId();
   const reveal = useRef<'focus' | 'scroll'>(undefined);
   const stage = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(mapWidth);
+  const [overflowing, setOverflowing] = useState(false);
   const { preview, selected, details, detailsId, tooltipId, hoverProps, buttonProps, close } = interaction;
   const [streets, setStreets] = useState<number[][]>();
   const layout = useMemo(() => {
@@ -94,12 +97,22 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const measure = () => { if (element.clientWidth) setWidth(element.clientWidth); };
+    const viewport = scroller.current;
+    let wasScrollable = false;
+    const measure = () => {
+      if (element.clientWidth) setWidth(element.clientWidth);
+      if (!viewport) return;
+      const overflow = viewport.scrollWidth - viewport.clientWidth;
+      if (overflow > 0 && !wasScrollable) viewport.scrollLeft = overflow / 2;
+      wasScrollable = overflow > 0;
+      setOverflowing(wasScrollable);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    if (viewport) observer.observe(viewport);
     return () => observer.disconnect();
-  }, []);
+  }, [minStageWidth]);
   const active = markers.find(marker => marker.id === selected);
   useLayoutEffect(() => {
     const action = reveal.current;
@@ -120,8 +133,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
       style: { '--marker-x': `${x / mapWidth * 100}%`, '--marker-y': `${y / mapHeight * 100}%` } as CSSProperties };
   });
   const hovered = positions.find(({ marker }) => marker.id === preview && marker.id !== selected);
-  return <figure className="district-map local-results-map">
-    <div className="district-map-stage" ref={stage}>
+  const mapStage = <div className="district-map-stage" ref={stage} style={minStageWidth ? { minWidth: minStageWidth } : undefined}>
       <svg role="img" aria-labelledby={title} aria-describedby={description} viewBox={boundaryViewBox} fillRule="evenodd">
         <title id={title}>{label}</title>
         <desc id={description}>{descriptionText}</desc>
@@ -156,7 +168,13 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
         <strong>{hovered.marker.name}</strong>
         {hovered.marker.summary}
       </div>}
-    </div>
+    </div>;
+  return <figure className="district-map local-results-map">
+    {overflowing && <p className="local-map-scroll-hint">Scroll sideways to explore all map points.</p>}
+    {minStageWidth ? <div className="local-map-scroll" ref={scroller} tabIndex={overflowing ? 0 : undefined}
+      role={overflowing ? 'region' : undefined} aria-label={overflowing ? `Scrollable ${label.toLowerCase()}` : undefined}>
+      {mapStage}
+    </div> : mapStage}
     <section className="local-map-details" id={detailsId} ref={details} aria-labelledby={detailsTitle} tabIndex={-1} hidden={!active}>
       {active && <>
         <div className="local-map-details-heading">

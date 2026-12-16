@@ -8,12 +8,16 @@ import { parseOpenStreetsQuestion, type OpenStreetsQuery } from '../open-streets
 import { searchRestaurants } from '../restaurants/client';
 import { parseRestaurantQuestion, type RestaurantQuery } from '../restaurants/query';
 import { RestaurantReply } from '../restaurants/RestaurantReply';
+import { searchTrafficCrashes } from '../traffic-crashes/data';
+import { parseTrafficCrashQuestion, type CrashQuery } from '../traffic-crashes/query';
+import { TrafficCrashesReply } from '../traffic-crashes/TrafficCrashesReply';
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
 type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
-  | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery };
+  | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
+  | { area: 'traffic-crashes'; query: CrashQuery };
 
 function parse(question: string, { area, address, date }: Context) {
   if (area === 'free-wifi') {
@@ -24,6 +28,10 @@ function parse(question: string, { area, address, date }: Context) {
     const query = parseOpenStreetsQuestion(question, address, date);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
   }
+  if (area === 'traffic-crashes') {
+    const query = parseTrafficCrashQuestion(question, address);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   const query = parseRestaurantQuestion(question, address);
   return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
 }
@@ -32,6 +40,7 @@ async function lookup(params: Parameters) {
   switch (params.area) {
     case 'free-wifi': return searchFreeWifi(params.address);
     case 'restaurants': return searchRestaurants(params.query);
+    case 'traffic-crashes': return searchTrafficCrashes(params.query);
     case 'open-streets': return searchOpenStreets(params.query);
   }
 }
@@ -48,8 +57,10 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   const actions = { onNewQuestion, onEdit, onRetry };
   if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
+  if (outcome.kind === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
+  if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   return <RestaurantReply outcome={outcome} question={question} {...actions} />;
 }

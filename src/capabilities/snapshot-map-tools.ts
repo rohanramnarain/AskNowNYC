@@ -1,6 +1,7 @@
 import { isOpenStreetsQuestion, openStreetsAddressPrompt, openStreetsCenterlines, openStreetsDatePrompt, openStreetsDraft, openStreetsExample, openStreetsSource } from '../open-streets/query';
 import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExample, wifiLocator } from '../free-wifi/query';
 import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
+import { crashAddressPrompt, crashDataset, crashDraft, crashExample, crashQuestion, isTrafficCrashQuestion } from '../traffic-crashes/query';
 
 export const snapshotMapTools = {
   'free-wifi': {
@@ -59,6 +60,27 @@ export const snapshotMapTools = {
       help: 'See nearby blocks, published hours, and closure types for a date you choose.',
     },
     loadError: 'The NYC DOT Open Streets snapshot couldn’t load.',
+  },
+  'traffic-crashes': {
+    id: 'nypd.traffic_crashes', area: 'traffic-crashes', label: 'Traffic crashes near you', guideLabel: 'traffic crashes',
+    coverage: 'Reported 2025 motor vehicle crashes with cyclist or pedestrian injuries and usable coordinates in all five boroughs.',
+    sources: [{ label: 'NYPD crash data on NYC Open Data', url: crashDataset }],
+    currency: { label: 'Traffic crash snapshot provenance', url: '/traffic-crashes/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: crashAddressPrompt }],
+    resultKind: 'traffic-crashes', examples: [crashExample],
+    suggestions: [
+      { question: crashQuestion('[NYC address]', 'cyclist'), keywords: 'cyclist bike bicycle crashes collisions injury hit traffic' },
+      { question: crashQuestion('[NYC address]', 'pedestrian'), keywords: 'pedestrian walking crashes collisions injury hit traffic' },
+      { question: crashDraft, keywords: 'traffic crashes motor vehicle collisions' },
+    ],
+    alternatePhrasings: ['Show pedestrian injury crashes near 360 Adams St, Brooklyn, in 2025.'],
+    shareDraft: crashDraft, shareNeedsAddress: true, matches: isTrafficCrashQuestion,
+    composer: {
+      label: 'Search traffic crashes', submit: 'Find traffic crashes', pending: 'Checking crash reports…',
+      examplesLabel: 'Suggested traffic crash questions', placeholder: 'Ask about cyclist or pedestrian injuries near an address in 2025.',
+      help: 'Find mapped NYPD reports with cyclist or pedestrian injuries within half a mile of an address.',
+    },
+    loadError: 'The NYPD traffic crash snapshot couldn’t load.',
   },
 } as const;
 

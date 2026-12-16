@@ -21,6 +21,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Stormwater flooding](#stormwater-flooding) | Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn? |
 | [Find free Wi-Fi](#find-free-wi-fi) | Where can I get free Wi-Fi near 360 Adams St, Brooklyn? |
 | [Find step-free stations](#find-step-free-stations) | Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn? |
+| [Traffic crashes near you](#traffic-crashes-near-you) | Where were cyclists injured in reported crashes within half a mile of 360 Adams St, Brooklyn, in 2025? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
@@ -179,6 +180,18 @@ Rebuild with Python 3.11 or later, Beautiful Soup, Pyogrio, PyProj, and Shapely.
 npm run ingest:open-streets
 npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-open-streets-browser.mjs
+```
+
+#### Traffic crashes near you
+
+Search reported 2025 motor vehicle crashes with cyclist or pedestrian injuries within half a mile of a NYC street address. Results use a dated NYPD snapshot and the published coordinates. Counts distinguish reports from people injured. Multiple crashes at the same coordinates share a numbered map pin and keep their individual source links. The 485 KB citywide snapshot loads on demand. Address and radius matching run in the browser. [NYPD crash data](https://data.cityofnewyork.us/d/h9gi-nx95) · [Snapshot provenance](public/traffic-crashes/PROVENANCE.json)
+
+Rebuild with Python 3.11 or later and Shapely. Use the December 14 audited files in `.cache/b16.1/projected-2025.csv` and `.cache/b16.1/borough-water.geojson`, or pass `--source` and `--boundaries` with their paths. The importer checks both files against the hashes in provenance.
+
+```sh
+npm run ingest:traffic-crashes
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-traffic-crashes-browser.mjs
 ```
 
 ### District maps preview

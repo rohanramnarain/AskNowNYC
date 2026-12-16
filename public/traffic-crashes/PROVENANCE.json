@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "asset": "crashes-192608d1b30a9267.json.gz",
+  "sha256": "192608d1b30a9267476f387a6ac211ca148b5c14a401cf641f74253f444c61de",
+  "bytes": 485460,
+  "rawBytes": 1135384,
+  "snapshotDate": "2026-12-14",
+  "sourceUpdatedAt": "2026-12-14T14:49:59Z",
+  "coverageStart": "2025-01-01",
+  "coverageEnd": "2025-12-31",
+  "sourceCount": 85560,
+  "geocodedCount": 82902,
+  "count": 12863,
+  "coordinateCoverage": {
+    "mapped": 82902,
+    "zero": 1915,
+    "missing": 726,
+    "outside": 17
+  },
+  "injuryCrashesByBorough": {
+    "BRONX": 1893,
+    "BROOKLYN": 4210,
+    "MANHATTAN": 3135,
+    "QUEENS": 3167,
+    "STATEN ISLAND": 458
+  },
+  "coverage": "2025 NYPD reports with at least one cyclist or pedestrian injury and usable NYC coordinates.",
+  "sources": [
+    {
+      "name": "Motor Vehicle Collisions - Crashes",
+      "publisher": "NYPD via NYC Open Data",
+      "url": "https://data.cityofnewyork.us/d/h9gi-nx95",
+      "download": "https://data.cityofnewyork.us/resource/h9gi-nx95.csv?%24select=collision_id%2Ccrash_date%2Cborough%2Clongitude%2Clatitude%2Con_street_name%2Coff_street_name%2Ccross_street_name%2Cnumber_of_persons_injured%2Cnumber_of_pedestrians_injured%2Cnumber_of_cyclist_injured&%24where=crash_date+%3E%3D+%272025-01-01T00%3A00%3A00%27+AND+crash_date+%3C+%272026-01-01T00%3A00%3A00%27&%24order=collision_id&%24limit=100000",
+      "sha256": "0184b8779b984bcb72e08c7aebd37979c9001949efadd98ecf2dbd9d1d8af2b9",
+      "changes": "Keep 2025 reports with cyclist or pedestrian injuries and usable points. Preserve collision IDs, source coordinates, reported and spatial borough fields, street labels, and injury counts."
+    },
+    {
+      "name": "Borough Boundaries (water areas included)",
+      "publisher": "NYC Department of City Planning",
+      "url": "https://data.cityofnewyork.us/d/wh2p-dxnf",
+      "sha256": "e6424b58c4622914d60e400b6934301d0b7425cc9b2823003db281b693e1ca30",
+      "download": "https://data.cityofnewyork.us/resource/wh2p-dxnf.geojson?%24limit=10&%24order=borocode",
+      "changes": "Validate spatial coverage and record the intersecting borough without changing the reported coordinates."
+    }
+  ],
+  "terms": [
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "https://www.nyc.gov/main/terms-of-use"
+  ],
+  "limitations": "Police-reported motor vehicle collisions. Reports can be amended. Locations and counts describe the dated snapshot."
+}

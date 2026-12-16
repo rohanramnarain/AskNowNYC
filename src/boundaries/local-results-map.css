@@ -4,6 +4,10 @@
   stroke-width: 1;
 }
 
+.local-map-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.local-map-scroll:focus-visible { outline-offset: -3px; }
+.local-map-scroll-hint { padding: .55rem .72rem; color: #385748; font-size: .85rem; }
+
 .local-map-region {
   fill: #edf6d8;
   stroke: #798b6e;
