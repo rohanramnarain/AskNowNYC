@@ -276,6 +276,7 @@ export const capabilities = {
     execute: (question, executors, location) => executors.map('step-free', question, location),
   },
   [snapshotMapTools['traffic-crashes'].id]: snapshotCapability(snapshotMapTools['traffic-crashes']),
+  [snapshotMapTools.restrooms.id]: snapshotCapability(snapshotMapTools.restrooms),
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools.restaurants.id]: snapshotCapability(snapshotMapTools.restaurants),
   'heat.outdoor_exposure': {
@@ -406,6 +407,9 @@ export function resolveCapability(input: string, options: {
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
+  if (snapshotMapTools.restrooms.matches(question, options.area === 'restrooms')) {
+    return { kind: 'ready', invocation: mapInvocation('restrooms', question, options.location) };
+  }
 
   const { area, hasAddressFragment, location } = options;
   if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
@@ -418,7 +422,7 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
-  if ((area === 'open-streets' || area === 'traffic-crashes') && suppliedAddress) {
+  if ((area === 'open-streets' || area === 'traffic-crashes' || area === 'restrooms') && suppliedAddress) {
     return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   }
   if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {

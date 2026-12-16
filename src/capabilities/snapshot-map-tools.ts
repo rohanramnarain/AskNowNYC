@@ -2,6 +2,7 @@ import { isOpenStreetsQuestion, openStreetsAddressPrompt, openStreetsCenterlines
 import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExample, wifiLocator } from '../free-wifi/query';
 import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
 import { crashAddressPrompt, crashDataset, crashDraft, crashExample, crashQuestion, isTrafficCrashQuestion } from '../traffic-crashes/query';
+import { isRestroomQuestion, restroomAddressPrompt, restroomDataset, restroomDraft, restroomExample, restroomLocator, restroomQuestion } from '../restrooms/query';
 
 export const snapshotMapTools = {
   'free-wifi': {
@@ -81,6 +82,28 @@ export const snapshotMapTools = {
       help: 'Find mapped NYPD reports with cyclist or pedestrian injuries within half a mile of an address.',
     },
     loadError: 'The NYPD traffic crash snapshot couldn’t load.',
+  },
+  restrooms: {
+    id: 'operations.public_restrooms', area: 'restrooms', label: 'Find public restrooms', guideLabel: 'public restrooms',
+    coverage: 'Published public restroom locations, schedules, and accessibility details in all five boroughs.',
+    sources: [{ label: 'NYC Open Data Public Restrooms', url: restroomDataset }, { label: 'NYC311 restroom directory', url: restroomLocator }],
+    currency: { label: 'Public restroom snapshot provenance', url: '/restrooms/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: restroomAddressPrompt }],
+    resultKind: 'restrooms', examples: [restroomExample],
+    suggestions: [
+      { question: restroomDraft, keywords: 'where nearest closest bathroom public toilet comfort station' },
+      { question: restroomQuestion('[NYC address]', { wheelchair: true, changing: false }), keywords: 'where accessible ADA wheelchair bathroom public toilets' },
+      { question: restroomQuestion('[NYC address]', { wheelchair: false, changing: true }), keywords: 'bathrooms public baby changing tables stations' },
+      { question: restroomQuestion('[NYC address]', { wheelchair: false, changing: false }, true), keywords: 'bathroom open now nearest schedule hours' },
+    ],
+    alternatePhrasings: ['Find public bathrooms with changing tables near 360 Adams St, Brooklyn.'],
+    shareDraft: restroomDraft, shareNeedsAddress: true, matches: isRestroomQuestion,
+    composer: {
+      label: 'Search public restrooms', submit: 'Find restrooms', pending: 'Checking public restrooms…',
+      examplesLabel: 'Suggested restroom questions', placeholder: 'Where’s the nearest public restroom?',
+      help: 'Find City-listed public restrooms within half a mile of a NYC street address. Filter for wheelchair access or a changing table.',
+    },
+    loadError: 'The City’s public restroom snapshot couldn’t load.',
   },
 } as const;
 

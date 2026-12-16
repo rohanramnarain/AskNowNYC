@@ -51,6 +51,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Traffic crashes near you</h3>
       <p>Find 2025 NYPD reports of cyclist or pedestrian injuries within half a mile of an address in any borough. The browser searches a dated snapshot and groups crashes recorded at the same map point. <a href="https://data.cityofnewyork.us/d/h9gi-nx95" target="_blank" rel="noreferrer">NYPD collision reports</a> · <a href={`${base}traffic-crashes/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
 
+      <h3>Find public restrooms</h3>
+      <p>Find City-listed public restrooms near an address in any borough. The browser filters for published wheelchair access and changing tables and shows the source schedule. Check the facility for current availability. <a href="https://data.cityofnewyork.us/d/i7jb-7jku" target="_blank" rel="noreferrer">NYC Open Data Public Restrooms</a> · <a href={`${base}restrooms/PROVENANCE.json`} target="_blank" rel="noreferrer">Restroom snapshot coverage</a></p>
+
       <h3>Restaurant inspection grades</h3>
       <p>Find restaurants by public name or near an address in any borough. The browser searches a dated NYC Health snapshot and shows published grades and inspection dates, including recorded pending grades, closures, and reopenings. Records with validated coordinates appear on the map. <a href="https://a816-health.nyc.gov/ABCEatsRestaurants/" target="_blank" rel="noreferrer">NYC Health’s ABCEats</a> · <a href={`${base}restaurants/PROVENANCE.json`} target="_blank" rel="noreferrer">Restaurant snapshot coverage</a></p>
 

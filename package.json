@@ -28,6 +28,7 @@
     "ingest:step-free": "python3 scripts/ingest-step-free.py",
     "ingest:open-streets": "python3 scripts/ingest-open-streets.py",
     "ingest:traffic-crashes": "python3 scripts/ingest-traffic-crashes.py",
+    "ingest:restrooms": "python3 scripts/ingest-restrooms.py",
     "ingest:restaurants": "python3 scripts/ingest-restaurants.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",

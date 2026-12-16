@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "asset": "restrooms-5da2fc34190aec8a.json.gz",
+  "sha256": "5da2fc34190aec8abbdb11eebcdb89d547c02c99c1d020c37453950cbbfdaf74",
+  "bytes": 45499,
+  "rawBytes": 482129,
+  "snapshotDate": "2026-12-16",
+  "sourceUpdatedAt": "2026-11-04T21:47:30Z",
+  "sourceCount": 1100,
+  "count": 1097,
+  "sourceRowsByBorough": {
+    "Bronx": 192,
+    "Brooklyn": 296,
+    "Manhattan": 253,
+    "Queens": 287,
+    "Staten Island": 72
+  },
+  "operationalListingsByBorough": {
+    "Bronx": 182,
+    "Brooklyn": 258,
+    "Manhattan": 233,
+    "Queens": 257,
+    "Staten Island": 65
+  },
+  "sources": [
+    {
+      "name": "Public Restrooms",
+      "publisher": "NYC Mayor’s Office of Operations via NYC Open Data",
+      "contributors": [
+        "NYC Parks",
+        "NYC DOT",
+        "NYC Planning",
+        "NYC DCAS",
+        "NYCEDC",
+        "NYPL",
+        "BPL",
+        "QPL",
+        "MTA",
+        "affiliated operators"
+      ],
+      "url": "https://data.cityofnewyork.us/d/i7jb-7jku",
+      "download": "https://data.cityofnewyork.us/resource/i7jb-7jku.json?%24select=%2A%2C+%3Aid+as+row_id&%24order=%3Aid&%24limit=10000",
+      "sha256": "52eb8950e1978da15ae48badc72a8797956e0f8878ec9df82114c157bb9cca47",
+      "metadata": "https://data.cityofnewyork.us/api/views/i7jb-7jku.json",
+      "dictionary": "https://data.cityofnewyork.us/api/views/i7jb-7jku/files/1e6fa1de-6335-4505-86da-bde1da936bb2",
+      "changes": "Keep listed statuses, hours, access details, source coordinates, and public IDs. Combine three same-site pairs with compatible changing-table fields."
+    },
+    {
+      "name": "Borough Boundaries (water areas included)",
+      "publisher": "NYC Department of City Planning",
+      "url": "https://data.cityofnewyork.us/d/wh2p-dxnf",
+      "download": "https://data.cityofnewyork.us/resource/wh2p-dxnf.geojson?%24limit=10&%24order=borocode",
+      "sha256": "e6424b58c4622914d60e400b6934301d0b7425cc9b2823003db281b693e1ca30",
+      "changes": "Assign the borough by point in polygon. Preserve the original location."
+    }
+  ],
+  "inspiration": {
+    "name": "NYC Parks Playground Search",
+    "publisher": "BetaNYC and the Office of Council Member Eric Dinowitz",
+    "url": "https://playgrounds.beta.nyc/"
+  },
+  "terms": [
+    "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje",
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html"
+  ],
+  "limitations": "Operator-reported details may be incomplete and lag closures. Published accessibility describes the facility. Hours are schedules, and conditions can change."
+}

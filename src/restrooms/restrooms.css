@@ -1,0 +1,24 @@
+.restroom-answer { background: #eaf4e2; }
+.restroom-answer p { margin-block: .35rem; }
+.restroom-headline { color: #123b2e; font-size: clamp(1.2rem, 4vw, 1.85rem); font-weight: 800; line-height: 1.2; }
+.restroom-filters { margin-block: .85rem; min-inline-size: 0; }
+.restroom-filters legend, .restroom-list h3 { font-weight: 800; }
+.restroom-filters > div, .restroom-links { display: flex; flex-wrap: wrap; gap: .35rem .85rem; }
+.restroom-filters label {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .35rem .65rem;
+  border: 1px solid #718a74; border-radius: .5rem; background: #fdfef8; color: #143e31; cursor: pointer;
+}
+.restroom-filters label:has(input:checked) { background: #dceacb; }
+.restroom-filters input { flex: none; width: 1rem; height: 1rem; accent-color: #185e49; }
+.restroom-answer a, .restroom-links a { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; }
+.restroom-list { margin-block: .8rem; }
+.restroom-list ol { list-style: none; margin: 0; padding: 0; }
+.restroom-list li { border-bottom: 1px solid #d4dfcf; }
+.restroom-list-entry { padding: .5rem; }
+.restroom-list p { margin: .15rem 0; color: #34574a; }
+.restroom-list dl { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin: .35rem 0; }
+.restroom-list dt { font-weight: 750; }
+.restroom-list dd { white-space: pre-line; }
+.restroom-name { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: #123b2e; font-weight: 750; text-align: left; }
+.restroom-name span { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: white; background: #215747; }
+.restroom-name[aria-pressed="true"] span { color: #123b2e; background: #dcf978; }

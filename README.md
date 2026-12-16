@@ -22,6 +22,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Find free Wi-Fi](#find-free-wi-fi) | Where can I get free Wi-Fi near 360 Adams St, Brooklyn? |
 | [Find step-free stations](#find-step-free-stations) | Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn? |
 | [Traffic crashes near you](#traffic-crashes-near-you) | Where were cyclists injured in reported crashes within half a mile of 360 Adams St, Brooklyn, in 2025? |
+| [Find public restrooms](#find-public-restrooms) | Where’s the nearest wheelchair-accessible public restroom to 360 Adams St, Brooklyn? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
@@ -192,6 +193,18 @@ Rebuild with Python 3.11 or later and Shapely. Use the December 14 audited files
 npm run ingest:traffic-crashes
 npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-traffic-crashes-browser.mjs
+```
+
+#### Find public restrooms
+
+Find City-listed public restrooms within half a straight-line mile of a NYC address. Filter for published wheelchair access or changing tables. The on-demand 45.5 KB snapshot covers all five boroughs, and the browser uses it to rank locations, check published schedules, and display map pins and source links. Check the operator for current status. [NYC Open Data Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku) · [Snapshot provenance](public/restrooms/PROVENANCE.json)
+
+Rebuild with Python 3.11 or later and Shapely. The importer checks the audited `.cache/b17.1/rows-with-ids.json` and `.cache/b16.1/borough-water.geojson` against the provenance hashes. Use `--source` and `--boundaries` to pass the files explicitly.
+
+```sh
+npm run ingest:restrooms
+npm run build
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-restrooms-browser.mjs
 ```
 
 ### District maps preview
