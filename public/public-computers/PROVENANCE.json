@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "asset": "computers-4104980ae8549e6e.json.gz",
+  "sha256": "4104980ae8549e6ee683d51c0a5b12a3e1a44eaf0efeebacb689763e70fddeb7",
+  "bytes": 35613,
+  "rawBytes": 214138,
+  "sourceUpdated": "2026-03-26T19:52:33+00:00",
+  "captureDate": "2026-12-17",
+  "surveyYear": 2026,
+  "count": 510,
+  "sourceRowsByYear": {
+    "2025": 450,
+    "2026": 515
+  },
+  "mappedByBorough": {
+    "Bronx": 94,
+    "Brooklyn": 155,
+    "Manhattan": 119,
+    "Queens": 116,
+    "Staten Island": 26
+  },
+  "statusAtSurvey": {
+    "Currently open": 466,
+    "Temporarily closed": 44
+  },
+  "source": {
+    "name": "Citywide Public Computer Centers",
+    "publisher": "NYC Office of Technology and Innovation",
+    "dataset": "https://data.cityofnewyork.us/d/sejx-2gn3",
+    "download": "https://data.cityofnewyork.us/resource/sejx-2gn3.json?$limit=10000&$order=calendar_year,oid",
+    "sha256": "92de6acd5ea30d239810291aba1bbc530b37a26af3df651f45e8fc104d2e3cac",
+    "dictionary": "https://data.cityofnewyork.us/api/views/sejx-2gn3/files/867fa879-4b8a-47fa-8b01-0731900df606",
+    "changes": "Select the 2026 survey. Keep fixed sites with OTI IDs, preserve survey statuses, normalize whitespace, and round coordinates to six decimal degrees.",
+    "omissions": "Four mobile listings and one fixed site with no OTI ID. The latter is Shirley Chisholm Recreation Center.",
+    "boroughCorrections": {
+      "AGING54NA": "Manhattan",
+      "DYCDPCCMO410": "Manhattan"
+    },
+    "boroughSource": "https://data.cityofnewyork.us/d/gthc-hcne"
+  },
+  "inspiration": {
+    "name": "Queens Resource Map",
+    "publisher": "BetaNYC",
+    "url": "https://github.com/BetaNYC/q-map"
+  },
+  "operatorUpdates": {
+    "checkedOn": "2026-12-17",
+    "bplClosings": {
+      "url": "https://www.bklynlibrary.org/locations/closings",
+      "siteIds": [
+        "BPL002",
+        "BPL005",
+        "BPL009",
+        "BPL010",
+        "BPL011",
+        "BPL023",
+        "BPL038",
+        "BPL048",
+        "BPL041"
+      ]
+    },
+    "reopenings": {
+      "BPL012": {
+        "date": "2026-12-01",
+        "branch": "https://www.bklynlibrary.org/locations/carroll-gardens",
+        "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-181"
+      },
+      "BPL027": {
+        "date": "2025-12-11",
+        "branch": "https://www.bklynlibrary.org/locations/gerritsen-beach",
+        "notice": "https://www.bklynlibrary.org/calendar/gerritsen-beach-librarys-gerritsen-beach-library-20251211-1100am"
+      },
+      "BPL028": {
+        "date": "2026-09-22",
+        "branch": "https://www.bklynlibrary.org/locations/gravesend",
+        "notice": "https://www.bklynlibrary.org/calendar/gravesend-library-gravesend-library-20260922-0100pm"
+      },
+      "BPL036": {
+        "date": "2025-08-05",
+        "branch": "https://www.bklynlibrary.org/locations/leonard",
+        "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-152",
+        "wheelchair": "Partially"
+      },
+      "BPL050": {
+        "date": "2025-12-16",
+        "branch": "https://www.bklynlibrary.org/locations/ryder",
+        "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-160",
+        "sunday": "1 pm - 5 pm"
+      },
+      "BPL057": {
+        "date": "2026-11-18",
+        "branch": "https://www.bklynlibrary.org/locations/walt-whitman",
+        "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-179"
+      }
+    }
+  },
+  "operatorReferences": [
+    "https://www.bklynlibrary.org/locations/brooklyn-heights",
+    "https://www.bklynlibrary.org/use-the-library/computer-reservations",
+    "https://www.bklynlibrary.org/use-the-library/tech",
+    "https://www.bklynlibrary.org/media/press/brooklyn-public-library-179"
+  ],
+  "terms": [
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/"
+  ],
+  "limitations": "Hours, access, and status are reported survey data. Confirm current access with each operator. Separately cited operator guidance may supplement the survey."
+}

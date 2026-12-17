@@ -54,6 +54,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Find public restrooms</h3>
       <p>Find City-listed public restrooms near an address in any borough. The browser filters for published wheelchair access and changing tables and shows the source schedule. Check the facility for current availability. <a href="https://data.cityofnewyork.us/d/i7jb-7jku" target="_blank" rel="noreferrer">NYC Open Data Public Restrooms</a> · <a href={`${base}restrooms/PROVENANCE.json`} target="_blank" rel="noreferrer">Restroom snapshot coverage</a></p>
 
+      <h3>Find a public computer</h3>
+      <p>Find City-listed computer centers near a NYC street address. Results show published hours, reported wheelchair access, and operator links for entry and fees. The browser searches a dated inventory of fixed sites in all five boroughs. <a href="https://data.cityofnewyork.us/d/sejx-2gn3" target="_blank" rel="noreferrer">NYC Open Data computer centers</a> · <a href={`${base}public-computers/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
+
       <h3>Restaurant inspection grades</h3>
       <p>Find restaurants by public name or near an address in any borough. The browser searches a dated NYC Health snapshot and shows published grades and inspection dates, including recorded pending grades, closures, and reopenings. Records with validated coordinates appear on the map. <a href="https://a816-health.nyc.gov/ABCEatsRestaurants/" target="_blank" rel="noreferrer">NYC Health’s ABCEats</a> · <a href={`${base}restaurants/PROVENANCE.json`} target="_blank" rel="noreferrer">Restaurant snapshot coverage</a></p>
 

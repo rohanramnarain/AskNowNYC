@@ -4,8 +4,30 @@ import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, rest
 import { crashAddressPrompt, crashDataset, crashDraft, crashExample, crashQuestion, isTrafficCrashQuestion } from '../traffic-crashes/query';
 import { isRestroomQuestion, restroomAddressPrompt, restroomDataset, restroomDraft, restroomExample, restroomLocator, restroomQuestion } from '../restrooms/query';
 import { depGardenMap, isRainGardenQuestion, rainGardenAddressPrompt, rainGardenData, rainGardenDraft, rainGardenExample, rainGardenQuestion } from '../rain-gardens/query';
+import { computerAddressPrompt, computerDataset, computerDraft, computerExample, computerQuestion, isPublicComputerQuestion } from '../public-computers/query';
 
 export const snapshotMapTools = {
+  'public-computers': {
+    id: 'oti.public_computers', area: 'public-computers', label: 'Find a public computer', guideLabel: 'public computer sites',
+    coverage: 'City-listed public computer centers and published weekly hours across all five boroughs.',
+    sources: [{ label: 'NYC Open Data Citywide Public Computer Centers', url: computerDataset }],
+    currency: { label: 'Public computer snapshot provenance', url: '/public-computers/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: computerAddressPrompt }],
+    resultKind: 'public-computers', examples: [computerExample],
+    suggestions: [
+      { question: computerDraft, keywords: 'find public computer computers desktop laptop library internet access' },
+      { question: computerQuestion('[NYC address]', false, 'Saturday'), keywords: 'saturday weekend public computer hours library use' },
+      { question: computerQuestion('[NYC address]', true), keywords: 'wheelchair accessible ada public computer library' },
+    ],
+    alternatePhrasings: ['Find a nearby library with public computers near 360 Adams St, Brooklyn.'],
+    shareDraft: computerDraft, shareNeedsAddress: true, matches: isPublicComputerQuestion,
+    composer: {
+      label: 'Search public computer sites', submit: 'Find a public computer', pending: 'Checking public computer sites…',
+      examplesLabel: 'Suggested public computer question', placeholder: computerExample,
+      help: 'Find City-listed public computer sites within one mile, with published hours and access details.',
+    },
+    loadError: 'The City’s public computer snapshot couldn’t load.',
+  },
   'rain-gardens': {
     id: 'dep.rain_gardens', area: 'rain-gardens', label: 'Rain gardens near you', guideLabel: 'rain gardens',
     coverage: 'DEP-listed rain gardens and right-of-way bioswales across all five boroughs.',

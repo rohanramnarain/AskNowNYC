@@ -76,6 +76,7 @@ const aroundBlockTools = [
   snapshotMapTools['open-streets'],
   snapshotMapTools['traffic-crashes'],
   snapshotMapTools.restrooms,
+  snapshotMapTools['public-computers'],
 ] as const;
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {

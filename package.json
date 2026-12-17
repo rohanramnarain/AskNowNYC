@@ -30,6 +30,7 @@
     "ingest:traffic-crashes": "python3 scripts/ingest-traffic-crashes.py",
     "ingest:restrooms": "python3 scripts/ingest-restrooms.py",
     "ingest:rain-gardens": "python3 scripts/ingest-rain-gardens.py",
+    "ingest:public-computers": "python3 scripts/ingest-public-computers.py",
     "ingest:restaurants": "python3 scripts/ingest-restaurants.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",

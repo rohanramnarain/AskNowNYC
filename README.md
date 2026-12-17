@@ -23,6 +23,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Find step-free stations](#find-step-free-stations) | Where can I catch a Manhattan-bound 4 train without stairs near 360 Adams St, Brooklyn? |
 | [Traffic crashes near you](#traffic-crashes-near-you) | Where were cyclists injured in reported crashes within half a mile of 360 Adams St, Brooklyn, in 2025? |
 | [Find public restrooms](#find-public-restrooms) | Where’s the nearest wheelchair-accessible public restroom to 360 Adams St, Brooklyn? |
+| [Find a public computer](#find-a-public-computer) | Where can I use a public computer near 360 Adams St, Brooklyn, on Saturday? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
@@ -206,6 +207,12 @@ npm run ingest:restrooms
 npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-restrooms-browser.mjs
 ```
+
+#### Find a public computer
+
+Choose **Around your block → Find a public computer** or ask “Where can I use a public computer near 360 Adams St, Brooklyn, on Saturday?” The browser ranks fixed sites within one straight-line mile and maps the closest five locations. Filter for published wheelchair access or ask for a day of the week. A day search uses clear published time ranges. Check the operator for holiday hours, fees, and computer availability. [NYC OTI inventory](https://data.cityofnewyork.us/d/sejx-2gn3) · [Snapshot provenance](public/public-computers/PROVENANCE.json)
+
+The 2026 snapshot contains 510 sites in all five boroughs and downloads as a 35,613-byte gzip. To reproduce it from the pinned B20.1 JSON capture, run `npm run ingest:public-computers -- --source path/to/rows.json`. The importer verifies the source and snapshot hashes. [Importer](scripts/ingest-public-computers.py)
 
 ### District maps preview
 

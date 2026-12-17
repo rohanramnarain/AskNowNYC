@@ -1,0 +1,107 @@
+.computer-answer > p,
+.computer-entry > p {
+  margin: .35rem 0;
+}
+
+.computer-headline {
+  color: #123b2e;
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.computer-filter {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  width: fit-content;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.computer-filter input {
+  accent-color: #215747;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.computer-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.computer-list li + li,
+.computer-entry + .computer-entry {
+  border-top: 1px solid #d4dfcf;
+}
+
+.computer-entry {
+  padding: .55rem .45rem;
+}
+
+.computer-name {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.computer-name span {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #215747;
+  color: #fff;
+}
+
+.computer-name[aria-pressed='true'] span {
+  background: #dcf978;
+  color: #173c2e;
+}
+
+.computer-hours summary {
+  width: fit-content;
+  padding: .55rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.computer-hours dl {
+  margin: 0 0 .5rem;
+}
+
+.computer-hours dl > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  gap: .5rem;
+}
+
+.computer-hours dt {
+  font-weight: 600;
+}
+
+.computer-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  font-size: .9rem;
+}
+
+.computer-sources a,
+.computer-entry a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.computer-sources svg,
+.computer-entry a svg {
+  display: inline-block;
+  vertical-align: -.15em;
+}

@@ -54,6 +54,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'open-streets': snapshotMapTools['open-streets'].suggestions,
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
   restrooms: snapshotMapTools.restrooms.suggestions,
+  'public-computers': snapshotMapTools['public-computers'].suggestions,
   'rain-gardens': snapshotMapTools['rain-gardens'].suggestions,
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
@@ -140,6 +141,8 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:rain ga\w*|bio ?swa\w*)\b/.test(query) ? 'rain-gardens'
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:public comp\w*|computer (?:labs?|access))\b/.test(query)
+      && !/\b(?:laws?|regulations?)\b/.test(query) ? 'public-computers'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools['free-wifi'].matches(query, true) ? 'free-wifi'
     : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free'
     : (area === 'laws' || area === 'neighborhood') && /\bopen str\w*|\bcar[- ]free str\w*/.test(query) ? 'open-streets'

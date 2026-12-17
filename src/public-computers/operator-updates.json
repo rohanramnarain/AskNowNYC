@@ -1,0 +1,41 @@
+{
+  "checkedOn": "2026-12-17",
+  "bplClosings": {
+    "url": "https://www.bklynlibrary.org/locations/closings",
+    "siteIds": ["BPL002", "BPL005", "BPL009", "BPL010", "BPL011", "BPL023", "BPL038", "BPL048", "BPL041"]
+  },
+  "reopenings": {
+    "BPL012": {
+      "date": "2026-12-01",
+      "branch": "https://www.bklynlibrary.org/locations/carroll-gardens",
+      "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-181"
+    },
+    "BPL027": {
+      "date": "2025-12-11",
+      "branch": "https://www.bklynlibrary.org/locations/gerritsen-beach",
+      "notice": "https://www.bklynlibrary.org/calendar/gerritsen-beach-librarys-gerritsen-beach-library-20251211-1100am"
+    },
+    "BPL028": {
+      "date": "2026-09-22",
+      "branch": "https://www.bklynlibrary.org/locations/gravesend",
+      "notice": "https://www.bklynlibrary.org/calendar/gravesend-library-gravesend-library-20260922-0100pm"
+    },
+    "BPL036": {
+      "date": "2025-08-05",
+      "branch": "https://www.bklynlibrary.org/locations/leonard",
+      "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-152",
+      "wheelchair": "Partially"
+    },
+    "BPL050": {
+      "date": "2025-12-16",
+      "branch": "https://www.bklynlibrary.org/locations/ryder",
+      "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-160",
+      "sunday": "1 pm - 5 pm"
+    },
+    "BPL057": {
+      "date": "2026-11-18",
+      "branch": "https://www.bklynlibrary.org/locations/walt-whitman",
+      "notice": "https://www.bklynlibrary.org/media/press/brooklyn-public-library-179"
+    }
+  }
+}
