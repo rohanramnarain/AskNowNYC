@@ -24,6 +24,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Traffic crashes near you](#traffic-crashes-near-you) | Where were cyclists injured in reported crashes within half a mile of 360 Adams St, Brooklyn, in 2025? |
 | [Find public restrooms](#find-public-restrooms) | Where’s the nearest wheelchair-accessible public restroom to 360 Adams St, Brooklyn? |
 | [Find a public computer](#find-a-public-computer) | Where can I use a public computer near 360 Adams St, Brooklyn, on Saturday? |
+| [Park projects](#park-projects) | What park projects are underway near 360 Adams St, Brooklyn? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
@@ -229,6 +230,17 @@ ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-restrooms-
 Choose **Around your block → Find a public computer** or ask “Where can I use a public computer near 360 Adams St, Brooklyn, on Saturday?” The browser ranks fixed sites within one straight-line mile and maps the closest five locations. Filter for published wheelchair access or ask for a day of the week. A day search uses clear published time ranges. Check the operator for holiday hours, fees, and computer availability. [NYC OTI inventory](https://data.cityofnewyork.us/d/sejx-2gn3) · [Snapshot provenance](public/public-computers/PROVENANCE.json)
 
 The 2026 snapshot contains 510 sites in all five boroughs and downloads as a 35,613-byte gzip. To reproduce it from the pinned B20.1 JSON capture, run `npm run ingest:public-computers -- --source path/to/rows.json`. The importer verifies the source and snapshot hashes. [Importer](scripts/ingest-public-computers.py)
+
+#### Park projects
+
+Choose **Around your block → Park projects** or ask “What park projects are underway near 360 Adams St, Brooklyn?” The browser finds mapped sites within half a straight-line mile and opens on the construction phase. Choose another phase to see proposed, design, procurement, or completed projects. The results group nearby sites by project and give the published phase and construction completion estimate. A project’s estimate can cover several sites. [NYC Parks Capital Project Tracker](https://data.cityofnewyork.us/d/4hcv-tc5r) · [Snapshot provenance](public/park-projects/PROVENANCE.json)
+
+The on-demand **126,798-byte gzip** contains 2,507 sites for 2,006 projects across all five boroughs. To rebuild it, use Python with Shapely and the three captures identified by their URLs and SHA-256 hashes in the provenance file.
+
+```sh
+python3 -m pip install shapely==2.1.2
+npm run ingest:park-projects -- --tracker path/to/parks-tracker.json --boroughs path/to/boroughs.geojson --park-names path/to/park-names.json
+```
 
 ### District maps preview
 

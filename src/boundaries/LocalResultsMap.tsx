@@ -51,10 +51,11 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, overlays, viewPoints, minStageWidth }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, showCenterPin = true, overlays, viewPoints, minStageWidth }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
   markerCountLabel?: string;
+  showCenterPin?: boolean;
   viewPoints?: BoundaryPoint[];
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
   minStageWidth?: number;
@@ -123,7 +124,8 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
   }, [details, selected]);
   if (!layout) return null;
 
-  const pin = center && layout.project(center);
+  const origin = center && layout.project(center);
+  const pin = showCenterPin ? origin : undefined;
   const rim = center && layout.project([center[0], center[1] + radius / 69.05]);
   const anchors = markers.map(marker => layout.project(marker.point));
   const positions = spaceMarkers(anchors, width, pin).map(([x, y], index) => {
@@ -144,7 +146,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
         {markers.filter(marker => marker.lines?.length).map(marker =>
           <path key={marker.id} className="local-map-corridor" fill="none" data-active={(preview ?? selected) === marker.id}
             d={marker.lines?.map(line => `M${line.map(point => layout.project(point).join(',')).join('L')}`).join('')} />)}
-        {showRadius && pin && rim && <circle className="local-map-radius" cx={pin[0]} cy={pin[1]} r={pin[1] - rim[1]} />}
+        {showRadius && origin && rim && <circle className="local-map-radius" cx={origin[0]} cy={origin[1]} r={origin[1] - rim[1]} />}
         {positions.flatMap(({ marker, leader }) => leader ? <path className="local-map-leader" key={marker.id} d={leader} /> : [])}
         {pin && <g className="district-map-pin" transform={`translate(${pin.join(' ')})`}>
           <circle r="12" className="district-pin-halo" />

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "asset": "projects-004d6721d20b868c.json.gz",
+  "sha256": "004d6721d20b868cf5355c8cda516cdd12f4bc36784395a46bb38df6b433c35a",
+  "bytes": 126798,
+  "jsonBytes": 519267,
+  "sourceUpdated": "2026-12-17T14:00:54+00:00",
+  "projectRowsUpdated": "2026-12-15",
+  "capturedOn": "2026-12-17",
+  "counts": {
+    "projects": 2006,
+    "sites": 2507,
+    "namedSites": 2461,
+    "sourceRows": 2831,
+    "sourceProjects": 2321,
+    "sitesByBorough": {
+      "Bronx": 463,
+      "Brooklyn": 598,
+      "Manhattan": 536,
+      "Queens": 667,
+      "Staten Island": 243
+    }
+  },
+  "excluded": {
+    "outsideOneBorough": 17,
+    "parkIdBoroughConflict": 3,
+    "reportedBoroughConflict": 14,
+    "zeroCoordinate": 290
+  },
+  "sources": {
+    "projects": {
+      "publisher": "NYC Parks",
+      "url": "https://data.cityofnewyork.us/d/4hcv-tc5r",
+      "export": "https://data.cityofnewyork.us/resource/4hcv-tc5r.json?%24limit=10000&%24order=%3Aid",
+      "sha256": "5eee43480168c7b9ff54cce503e12626832281a3da7e235d03cf52d46c466fe3"
+    },
+    "siteNames": {
+      "publisher": "NYC Parks",
+      "url": "https://data.cityofnewyork.us/d/enfh-gkve",
+      "export": "https://data.cityofnewyork.us/resource/enfh-gkve.json?%24select=gispropnum%2Csignname%2Cname311%2Cborough%2Cretired&%24order=%3Aid&%24limit=10000",
+      "sha256": "c759d0d9b6d9a9a2199998fd11fc7d56084b8a543e613ebf922298a177db98e2",
+      "sourceUpdated": "2026-11-25T14:08:56+00:00"
+    },
+    "boroughs": {
+      "publisher": "NYC Department of City Planning",
+      "url": "https://data.cityofnewyork.us/d/gthc-hcne",
+      "export": "https://data.cityofnewyork.us/resource/gthc-hcne.geojson?$limit=10",
+      "sha256": "be770a4463b68c2bacc0b0443380fe77936be0fb9c1835b5e9de53ff21effc34"
+    },
+    "terms": "https://www.nyc.gov/main/terms-of-use",
+    "openDataPolicies": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "dictionary": "https://www.nycgovparks.org/bigapps/desc/DPR_CapitalProjectTracker_001.txt"
+  },
+  "coverage": "Mapped NYC Parks project sites in all five boroughs. Points with unresolved locations are outside this snapshot.",
+  "transform": "Group by TrackerID. Keep verified on-land site coordinates and use exact nonretired park ID and borough matches for site names. Keep factual phase and date fields and omit staff names, narrative descriptions, and imagery."
+}

@@ -20,6 +20,9 @@ import { PublicComputersReply } from '../public-computers/PublicComputersReply';
 import { searchTrafficCrashes } from '../traffic-crashes/data';
 import { parseTrafficCrashQuestion, type CrashQuery } from '../traffic-crashes/query';
 import { TrafficCrashesReply } from '../traffic-crashes/TrafficCrashesReply';
+import { searchParkProjects } from '../park-projects/data';
+import { ParkProjectsReply } from '../park-projects/ParkProjectsReply';
+import { parseParkProjectQuestion, type ParkProjectQuery } from '../park-projects/query';
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
@@ -27,7 +30,8 @@ type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
   | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
-  | { area: 'rain-gardens'; query: RainGardenQuery } | { area: 'public-computers'; query: ComputerQuery };
+  | { area: 'rain-gardens'; query: RainGardenQuery } | { area: 'public-computers'; query: ComputerQuery }
+  | { area: 'park-projects'; query: ParkProjectQuery };
 
 function parse(question: string, { area, address, date }: Context) {
   if (area === 'free-wifi') {
@@ -54,6 +58,10 @@ function parse(question: string, { area, address, date }: Context) {
     const query = parseComputerQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
   }
+  if (area === 'park-projects') {
+    const query = parseParkProjectQuestion(question, address);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   const query = parseRestaurantQuestion(question, address);
   return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
 }
@@ -66,6 +74,7 @@ async function lookup(params: Parameters) {
     case 'restrooms': return searchRestrooms(params.query);
     case 'rain-gardens': return searchRainGardens(params.query);
     case 'public-computers': return searchPublicComputers(params.query);
+    case 'park-projects': return searchParkProjects(params.query);
     case 'open-streets': return searchOpenStreets(params.query);
   }
 }
@@ -87,12 +96,14 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (outcome.kind === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (context.area === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
   if (context.area === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (context.area === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
+  if (context.area === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   return <RestaurantReply outcome={outcome} question={question} {...actions} />;
 }

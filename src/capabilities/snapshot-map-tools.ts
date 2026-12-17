@@ -5,8 +5,30 @@ import { crashAddressPrompt, crashDataset, crashDraft, crashExample, crashQuesti
 import { isRestroomQuestion, restroomAddressPrompt, restroomDataset, restroomDraft, restroomExample, restroomLocator, restroomQuestion } from '../restrooms/query';
 import { depGardenMap, isRainGardenQuestion, rainGardenAddressPrompt, rainGardenData, rainGardenDraft, rainGardenExample, rainGardenQuestion } from '../rain-gardens/query';
 import { computerAddressPrompt, computerDataset, computerDraft, computerExample, computerQuestion, isPublicComputerQuestion } from '../public-computers/query';
+import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, parkProjectDraft, parkProjectExample, parkProjectQuestion, parkProjectTracker } from '../park-projects/query';
 
 export const snapshotMapTools = {
+  'park-projects': {
+    id: 'parks.capital_projects', area: 'park-projects', label: 'Park projects', guideLabel: 'park projects',
+    coverage: 'Published NYC Parks capital project phases, estimated dates, and mapped sites in all five boroughs.',
+    sources: [{ label: 'NYC Parks Capital Project Tracker', url: parkProjectTracker }, { label: 'NYC Open Data', url: parkProjectDataset }],
+    currency: { label: 'Park project snapshot provenance', url: '/park-projects/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: parkProjectAddressPrompt }],
+    resultKind: 'park-projects', examples: [parkProjectExample],
+    suggestions: [
+      { question: parkProjectDraft, keywords: 'parks playground reconstruction capital renovations repairs construction ongoing' },
+      { question: parkProjectQuestion('[NYC address]', 'upcoming'), keywords: 'planned design procurement neighborhood park building work' },
+      { question: parkProjectQuestion('[NYC address]', 'completed'), keywords: 'finished completed park projects renovation' },
+    ],
+    alternatePhrasings: ['Find park renovations under construction near 360 Adams St, Brooklyn.'],
+    shareDraft: parkProjectDraft, shareNeedsAddress: true, matches: isParkProjectQuestion,
+    composer: {
+      label: 'Search park projects', submit: 'Find park projects', pending: 'Checking the Parks project tracker…',
+      examplesLabel: 'Suggested park project question', placeholder: parkProjectExample,
+      help: 'Find mapped park projects within half a mile, with published phases and completion estimates.',
+    },
+    loadError: 'The NYC Parks project snapshot couldn’t load.',
+  },
   'public-computers': {
     id: 'oti.public_computers', area: 'public-computers', label: 'Find a public computer', guideLabel: 'public computer sites',
     coverage: 'City-listed public computer centers and published weekly hours across all five boroughs.',
