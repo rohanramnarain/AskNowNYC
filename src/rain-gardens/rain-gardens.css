@@ -1,0 +1,91 @@
+.rain-garden-answer > p {
+  margin: .35rem 0;
+}
+
+.rain-garden-headline {
+  color: #123b2e;
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.rain-garden-handoff {
+  margin-top: .65rem;
+  text-align: left;
+}
+
+.rain-garden-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+  font-weight: 700;
+}
+
+.rain-garden-filter select {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .45rem .65rem;
+  border: 1px solid #68816d;
+  border-radius: .5rem;
+  background: #f7faf3;
+  color: #123b2e;
+}
+
+.rain-garden-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rain-garden-list li + li {
+  border-top: 1px solid #d4dfcf;
+}
+
+.rain-garden-entry {
+  padding: .55rem .45rem;
+}
+
+.rain-garden-entry p {
+  margin: .25rem 0;
+}
+
+.rain-garden-name {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.rain-garden-name span {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #215747;
+  color: #fff;
+}
+
+.rain-garden-name[aria-pressed='true'] span {
+  background: #dcf978;
+  color: #173c2e;
+}
+
+.rain-garden-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  padding-top: .65rem;
+  border-top: 1px solid #d4dfcf;
+  font-size: .9rem;
+}
+
+.rain-garden-source {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}

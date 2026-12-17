@@ -318,6 +318,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 | B16 | Find reported traffic crashes near a NYC address | AskNowNYC | NYPD crash data, local address index and shared map | B16 complete and live December 15, 2026. All five boroughs passed desktop and mobile browser checks. |
 | B17 | Find public restrooms near a NYC address | AskNowNYC | NYC Open Data Public Restrooms, local address index and shared map | B17.1–B17.3 complete. Live December 16, 2026, with five-borough desktop and mobile browser verification. |
 | B18 | Connect Find food results to SNAP application help | AskNowNYC | B6 Find food, NYC Opportunity’s Benefits and Programs Dataset, and ACCESS NYC | B18.1–B18.3 complete. Live December 16, 2026, with English and Spanish browser checks and a demo. |
+| B19 | Find rain gardens near a NYC address | AskNowNYC | NYC DEP Green Infrastructure Point Layer, local address index, and shared map | B19.1–B19.3 complete. Live December 16, 2026, with five-borough desktop and mobile verification. |
 | C1 | Two-origin WebMCP feasibility spike | Local sandbox/fork | A2 | [ ] |
 | C2 | Define evidence adapter and connect fork to AskNowNYC | Both experiment branches | C1, B2 | [ ] |
 | C3 | Comparative evaluation, demo and integration proposal | Both | C2, B3 | [ ] |
@@ -998,6 +999,67 @@ Address autocomplete, schedule matching, and map rendering run on device from fi
   **30-second demo.** The recording shows 360 Adams St autocomplete, published pantry hours in English and Spanish, the three map pins, and the click through to the official Spanish SNAP application guide. The 1,600 × 900 MP4 was decoded end to end and its exported frames were checked. [Saturday pantries and SNAP demo](AskNowNYC%20-%20Saturday%20pantries%20and%20SNAP%20demo.mp4)
 
   **Follow-up research.** Run a screen-reader walkthrough and compare task completion and time with consenting English- and Spanish-speaking volunteers. Include the downstream Spanish paperwork links documented in B18.1.
+
+### B19 — Rain gardens near you
+
+Add **Around your block → Rain gardens near you** to the existing chat, inspired by BetaNYC’s District 26 Green Infrastructure Map. Use the City’s DEP point layer across all five boroughs. The reply lists nearby constructed rain gardens by straight-line distance, gives the published installation status and site type, and shows the same results as pins on the inline map. Offer planned and in-construction assets as a separate filter. Reuse the selected address when the reader switches to **Stormwater flooding** to see the City’s modeled depth bands. [BetaNYC’s District 26 map](https://d26-gi.beta.nyc/) · [NYC DEP Green Infrastructure Point Layer](https://data.cityofnewyork.us/d/df32-vzax) · [DEP Green Infrastructure Program Map](https://experience.arcgis.com/experience/647b00aadb7440dfa4fa561cd02b0db2)
+
+> Are there any rain gardens near 360 Adams St, Brooklyn?
+
+Use the constructed rain garden at **P.S. 261** for this example. The reply should label it as a school-site installation, show its published status, and link to the public asset record. [DEP asset 142227](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=142227)
+
+Publish one compact, dated citywide snapshot. Address autocomplete, distance ranking, status filters, and map rendering run in the browser. Every device downloads the same fixed assets. Outbound source links use public asset IDs and suppress the referrer so the question, searched address, and coordinates stay on device.
+
+- [x] **B19.1 — Audit the feed, December 16, 2026.** The monthly DEP point layer `df32-vzax` was last updated December 2, 2026 at 19:30 UTC. Its JSON export, CSV export, independent count query, and the layer used by DEP’s official map each returned **16,047 records**. All exported records had valid point coordinates and unique `asset_id` values. The feed had 1,049 repeated `gi_id` values, which the data dictionary defines within a contract and phase. Keep one record per `asset_id` and group distinct records at shared coordinates into a single map pin. [Dataset metadata](https://data.cityofnewyork.us/api/views/df32-vzax.json) · [DEP data dictionary and exports](https://data.cityofnewyork.us/d/df32-vzax) · [DEP map point layer](https://services.arcgis.com/at3rDjch5X7i9Bag/arcgis/rest/services/GreenHubGIAssets_PublicMapAGO/FeatureServer/0)
+
+  **Scope and status.** Include `Rain Garden` (307 records), `ROWRG` (249 right-of-way rain gardens), and `ROWB` (7,171 right-of-way bioswales, which NYC311 also calls rain gardens). Keep DEP’s original class in each reply. The candidate has **7,727 assets**, including **7,709 constructed**, **4 in construction**, and **14 in final design**. Use `status_gro` for filters and show the detailed `status` when available, including full maintenance and in guarantee. Use `row_onsite` to distinguish street and on-site installations. [DEP data dictionary](https://data.cityofnewyork.us/d/df32-vzax) · [NYC311 rain-garden terminology](https://portal.311.nyc.gov/article/?kanumber=KA-02948)
+
+  | Borough | All DEP points | Constructed matches | In construction | Final design |
+  |---|---:|---:|---:|---:|
+  | Bronx | 1,271 | 525 | 1 | 2 |
+  | Brooklyn | 6,196 | 2,920 | 2 | 6 |
+  | Manhattan | 192 | 47 | 0 | 0 |
+  | Queens | 8,315 | 4,194 | 1 | 6 |
+  | Staten Island | 73 | 23 | 0 | 0 |
+
+  **Public-address cross-check.** Used the existing NYC AddressPoint index and the app’s straight-line distance helper with a half-mile radius. DEP’s official map layer agreed with the Open Data export on the asset IDs, names, types, statuses, and site designations for all 34 constructed matches below and the Boerum Park rain garden in construction near 314 Pacific St (`106046`). The map coordinates differed by at most 0.93 m across the 35 records. An independent WGS84 calculation agreed on result membership and the nearest site in each borough. Two DeMatti Playground pins and two pairs of lower-ranked Queens pins changed order between distance formulas. Use the app’s distance helper for the acceptance checks below. [NYC AddressPoint](https://data.cityofnewyork.us/d/uf93-f8nk) · [Official DEP map](https://www.nyc.gov/dep/gimap)
+
+  | Borough | Public address | Constructed matches within 0.5 mi | Closest mapped asset | Distance |
+  |---|---|---:|---|---:|
+  | Bronx | 1695 Seward Ave | 5 | P.S. 107 rain garden ([185989](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=185989)) | 0.05 mi |
+  | Brooklyn | 360 Adams St | 1 | P.S. 261 rain garden ([142227](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=142227)) | 0.45 mi |
+  | Manhattan | 440 W 53 St | 1 | P.S. 111 rain garden ([142247](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=142247)) | 0.06 mi |
+  | Queens | 120-55 Queens Blvd | 23 | Right-of-way bioswale ([124756](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=124756)) | 0.16 mi |
+  | Staten Island | 567 Tompkins Ave | 4 | DeMatti Playground rain garden ([188326](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=188326)) | 0.23 mi |
+
+  DEP lists **P.S. 261** as constructed and on-site. NYC Public Schools confirms the school address at **314 Pacific St**. The Open Data point is **720.27 m** from 360 Adams St by WGS84, and the official DEP viewer point is **719.35 m** away. Use the Open Data point for the shipped map. The 350 5 Ave and 10 Richmond Ter lookups returned zero matches within half a mile and provide empty-result fixtures. [P.S. 261 school directory](https://www.schools.nyc.gov/schools/K261) · [DEP asset 142227](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=142227)
+
+  **Reuse and download.** DEP’s dataset metadata leaves the license field unspecified, and the data dictionary describes the export as informational. Use the NYC Open Data export under the portal’s public-use policy and NYC.gov terms. Credit DEP, disclose the snapshot date and transformations, and credit BetaNYC for the tool inspiration. The compact candidate retains each asset’s public ID, coordinates, type, status, site type, borough, and project label. It measured **84,225 bytes gzipped** (about **82.3 KiB**, **477,049 bytes** uncompressed) for all five boroughs, excluding shared address and map assets. The full CSV was **6,475,941 bytes** uncompressed. Six-decimal coordinate rounding moved points by at most 0.07 m and preserved the app’s result membership and order in the audited examples. The source JSON SHA-256 is `13a5ab2732357829f2a04bf371f6e5e2a039316c2deb52f3104e10249b300782`. The candidate gzip SHA-256 is `ea4910baac9de4ff85f07056b7b43c3b784dcc81973b0dc3c875292d8eec1990`. [NYC Open Data public policies](https://cityofnewyork.github.io/opendatatsm/publicpolicies.html) · [NYC.gov terms](https://www.nyc.gov/main/terms-of-use)
+
+- [x] **B19.2 — Add the chat lookup, December 16, 2026.** **Around your block → Rain gardens near you** supports natural-language questions, mid-question address autocomplete, and the existing inline map. Constructed assets appear by default. The project status picker also covers design and construction. The reply shows DEP’s status, site type, snapshot date, search radius, and per-asset source links. It reports the full match count and shows up to the 12 closest map locations, grouping assets that share coordinates. Both the result button and the Stormwater flooding category pass the selected point into the existing local flood lookup.
+
+  **Local browser checks.** In Chromium 159.0.8154.59 at 1,440 × 960 desktop and 390 × 844 mobile touch emulation, autocomplete preserved the rest of the question and resolved **360 Adams St, Brooklyn 11201**. Both layouts showed one constructed match, the **P.S. 261** school-site rain garden **0.45 miles** away, and one result pin. DEP asset `142227` opened with HTTP 200 and no referrer. The construction filter found Boerum Park near 314 Pacific St. The design filter there returned an empty result with the search radius and date. [Browser checks](scripts/check-rain-gardens-browser.mjs) · [DEP record](https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=142227)
+
+  **Handoff and privacy.** Stormwater flooding opened the map at the same 360 Adams St address without another call to the address worker. The result showed **“No published depth band at this pin in this scenario.”** Each layout made **17 fixed same-origin asset GETs** during the tested workflow. Requests carried no question, searched address, or coordinates. A warmed rain-garden lookup and the map handoff both worked offline with **zero requests**. The existing Stormwater suite also passed on desktop and mobile.
+
+  **Snapshot and build.** The production lookup uses the audited **84,225-byte** gzip for all five boroughs. Run `npm run ingest:rain-gardens -- --source path/to/points.json` with the pinned B19.1 capture to reproduce the snapshot and provenance byte for byte. The production build and all **712 tests** passed locally. [Snapshot provenance](public/rain-gardens/PROVENANCE.json) · [Importer](scripts/ingest-rain-gardens.py)
+- [x] **B19.3 — Verify and release, December 16, 2026.** The production build and all **712 tests** passed. The final Firebase release includes `home-Ca5NJPXZ.js` and `home-DBqhx4-M.css`. The live homepage, those assets, Search Performance page, rain garden provenance, Stormwater provenance, and the **84,225-byte** rain garden snapshot matched the build byte for byte. All seven responses carried `Referrer-Policy: no-referrer`. The versioned gzip uses immutable caching and both provenance files require revalidation. [Live AskNowNYC](https://asknownyc.web.app/) · [Live rain garden provenance](https://asknownyc.web.app/rain-gardens/PROVENANCE.json)
+
+  **Five-borough matrix.** The local production build and live release passed in Chromium 159.0.8154.59 at 1,440 × 960 desktop and 390 × 844 mobile touch emulation. Address autocomplete preserved the rest of the question. The nearest constructed installation, total match count, and map pins agreed in both layouts. [Browser checks](scripts/check-rain-gardens-browser.mjs)
+
+  | Borough | Public address | Constructed matches | Map pins | First DEP asset |
+  |---|---|---:|---:|---:|
+  | Bronx | 1695 Seward Ave | 5 | 5 | 185989 |
+  | Brooklyn | 360 Adams St | 1 | 1 | 142227 |
+  | Manhattan | 440 W 53 St | 1 | 1 | 142247 |
+  | Queens | 120-55 Queens Blvd | 23 | 12 | 124756 |
+  | Staten Island | 567 Tompkins Ave | 4 | 4 | 188326 |
+
+  **Filters and DEP links.** Near 314 Pacific St, the construction filter returned Boerum Park (`106046`), the all-statuses filter returned 12 installations, and the design filter returned an empty result with the snapshot date and radius. A planned-gardens question at Queens College returned its dining hall project (`171120`) with DEP’s **100% Design Accepted** status. The 350 5 Ave lookup returned zero matches. The seven individual DEP records opened with HTTP 200 on each layout and had no referrer. The City’s short map URL returned HTTP 403 in Chrome, so the app and provenance now link directly to the official DEP map. That destination opened with HTTP 200 from both layouts. [Queens College address](https://www.qc.cuny.edu/a/directions/) · [Official DEP Program Map](https://experience.arcgis.com/experience/647b00aadb7440dfa4fa561cd02b0db2)
+
+  **Handoff and privacy.** Every address carried into Stormwater flooding without another request to the local address worker. Each layout made **17 fixed same-origin asset GETs**. URLs, request bodies, and headers carried no question, address, or coordinates. The five warmed lookups and their Stormwater handoffs repeated offline with **zero requests**.
+
+  **30-second demo.** Captured on the live site, the video shows 360 Adams St autocomplete, the P.S. 261 result and its DEP pin, and the switch to the Stormwater map at the same address. [Rain gardens demo video](AskNowNYC%20-%20Rain%20gardens%20demo.mp4)
 
 ### Address audit follow-up — December 13, 2026
 

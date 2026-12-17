@@ -12,6 +12,7 @@ import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
+import { isRainGardenLegalQuestion } from '../rain-gardens/query';
 import { parseCitationLookup } from '../search/citations';
 import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationsExample } from '../step-free/query';
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
@@ -277,6 +278,7 @@ export const capabilities = {
   },
   [snapshotMapTools['traffic-crashes'].id]: snapshotCapability(snapshotMapTools['traffic-crashes']),
   [snapshotMapTools.restrooms.id]: snapshotCapability(snapshotMapTools.restrooms),
+  [snapshotMapTools['rain-gardens'].id]: snapshotCapability(snapshotMapTools['rain-gardens']),
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools.restaurants.id]: snapshotCapability(snapshotMapTools.restaurants),
   'heat.outdoor_exposure': {
@@ -387,7 +389,7 @@ export function resolveCapability(input: string, options: {
 }): CapabilitySelection {
   const question = input.trim();
   if (!question || question.length > 500) return { kind: 'invalid' };
-  if (parseCitationLookup(question) || explicitLegalSource.test(question)) {
+  if (parseCitationLookup(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
@@ -396,6 +398,7 @@ export function resolveCapability(input: string, options: {
   if (isAfterHoursConstructionQuestion(question)) return { kind: 'ready', invocation: mapInvocation('after-hours', question, options.location) };
   if (isBuildingRecordsQuestion(question)) return { kind: 'ready', invocation: mapInvocation('building-records', question, options.location) };
   if (isStormwaterQuestion(question)) return { kind: 'ready', invocation: mapInvocation('stormwater', question, options.location) };
+  if (snapshotMapTools['rain-gardens'].matches(question)) return { kind: 'ready', invocation: mapInvocation('rain-gardens', question, options.location) };
   if (snapshotMapTools['free-wifi'].matches(question, options.area === 'free-wifi')) {
     return { kind: 'ready', invocation: mapInvocation('free-wifi', question, options.location) };
   }
@@ -422,7 +425,7 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
-  if ((area === 'open-streets' || area === 'traffic-crashes' || area === 'restrooms') && suppliedAddress) {
+  if ((area === 'open-streets' || area === 'traffic-crashes' || area === 'restrooms' || area === 'rain-gardens') && suppliedAddress) {
     return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   }
   if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {

@@ -3,8 +3,28 @@ import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExam
 import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
 import { crashAddressPrompt, crashDataset, crashDraft, crashExample, crashQuestion, isTrafficCrashQuestion } from '../traffic-crashes/query';
 import { isRestroomQuestion, restroomAddressPrompt, restroomDataset, restroomDraft, restroomExample, restroomLocator, restroomQuestion } from '../restrooms/query';
+import { depGardenMap, isRainGardenQuestion, rainGardenAddressPrompt, rainGardenData, rainGardenDraft, rainGardenExample, rainGardenQuestion } from '../rain-gardens/query';
 
 export const snapshotMapTools = {
+  'rain-gardens': {
+    id: 'dep.rain_gardens', area: 'rain-gardens', label: 'Rain gardens near you', guideLabel: 'rain gardens',
+    coverage: 'DEP-listed rain gardens and right-of-way bioswales across all five boroughs.',
+    sources: [{ label: 'DEP Green Infrastructure Point Layer', url: rainGardenData }, { label: 'DEP Green Infrastructure Program Map', url: depGardenMap }],
+    currency: { label: 'Rain garden snapshot provenance', url: '/rain-gardens/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address', prompt: rainGardenAddressPrompt }],
+    resultKind: 'rain-gardens', examples: [rainGardenExample],
+    suggestions: [
+      { question: rainGardenDraft, keywords: 'bioswales green infrastructure nearby closest constructed' },
+      { question: rainGardenQuestion('[NYC address]', 'upcoming'), keywords: 'rain gardens planned under construction bioswales' },
+    ],
+    alternatePhrasings: ['Show bioswales near 360 Adams St, Brooklyn.'],
+    shareDraft: rainGardenDraft, shareNeedsAddress: true, matches: isRainGardenQuestion,
+    composer: {
+      label: 'Search rain gardens', submit: 'Find rain gardens', pending: 'Checking the DEP inventory…', examplesLabel: 'Suggested rain garden question',
+      placeholder: rainGardenExample, help: 'Find DEP-listed rain gardens and bioswales within half a mile of a NYC address.',
+    },
+    loadError: 'The DEP rain garden snapshot couldn’t load.',
+  },
   'free-wifi': {
     id: 'linknyc.nearby', area: 'free-wifi', label: 'Find free Wi-Fi', guideLabel: 'free Wi-Fi',
     coverage: 'Dated LinkNYC kiosk and Wi-Fi status reports in all five boroughs.',

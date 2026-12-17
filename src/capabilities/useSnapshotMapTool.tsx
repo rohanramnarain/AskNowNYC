@@ -10,6 +10,9 @@ import { parseRestaurantQuestion, type RestaurantQuery } from '../restaurants/qu
 import { RestaurantReply } from '../restaurants/RestaurantReply';
 import { searchRestrooms } from '../restrooms/data';
 import { parseRestroomQuestion, type RestroomQuery } from '../restrooms/query';
+import { searchRainGardens } from '../rain-gardens/data';
+import { parseRainGardenQuestion, type RainGardenQuery } from '../rain-gardens/query';
+import { RainGardensReply } from '../rain-gardens/RainGardensReply';
 import { RestroomsReply } from '../restrooms/RestroomsReply';
 import { searchTrafficCrashes } from '../traffic-crashes/data';
 import { parseTrafficCrashQuestion, type CrashQuery } from '../traffic-crashes/query';
@@ -20,7 +23,8 @@ import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
-  | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery };
+  | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
+  | { area: 'rain-gardens'; query: RainGardenQuery };
 
 function parse(question: string, { area, address, date }: Context) {
   if (area === 'free-wifi') {
@@ -39,6 +43,10 @@ function parse(question: string, { area, address, date }: Context) {
     const query = parseRestroomQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
   }
+  if (area === 'rain-gardens') {
+    const query = parseRainGardenQuestion(question, address);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   const query = parseRestaurantQuestion(question, address);
   return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
 }
@@ -49,6 +57,7 @@ async function lookup(params: Parameters) {
     case 'restaurants': return searchRestaurants(params.query);
     case 'traffic-crashes': return searchTrafficCrashes(params.query);
     case 'restrooms': return searchRestrooms(params.query);
+    case 'rain-gardens': return searchRainGardens(params.query);
     case 'open-streets': return searchOpenStreets(params.query);
   }
 }
@@ -57,9 +66,10 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
+  onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
@@ -67,10 +77,12 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
   if (outcome.kind === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (context.area === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
+  if (context.area === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   return <RestaurantReply outcome={outcome} question={question} {...actions} />;
 }

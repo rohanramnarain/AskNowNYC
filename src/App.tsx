@@ -56,7 +56,7 @@ import { StepFreeReply } from './step-free/StepFreeReply';
 import { searchStreetTrees } from './street-trees/client';
 import { parseStreetTreeQuestion, wantsStreetTreeSavedPlace } from './street-trees/query';
 import { searchStormwater } from './stormwater/client';
-import { parseStormwaterQuestion } from './stormwater/query';
+import { parseStormwaterQuestion, stormwaterDraft } from './stormwater/query';
 import { StormwaterReply } from './stormwater/StormwaterReply';
 import { StreetTreeReply } from './street-trees/StreetTreeReply';
 import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/query';
@@ -69,6 +69,7 @@ const aroundBlockTools = [
   { area: 'after-hours', label: 'After-hours construction' },
   { area: 'building-records', label: 'Building records' },
   { area: 'stormwater', label: 'Stormwater flooding' },
+  snapshotMapTools['rain-gardens'],
   snapshotMapTools['free-wifi'],
   { area: 'step-free', label: 'Find step-free stations' },
   snapshotMapTools.restaurants,
@@ -280,9 +281,10 @@ export function App() {
     }
   }
 
-  function showMapAt(area: 'boundaries' | 'neighborhood' | 'urban-heat', location: MapLocation) {
+  function showMapAt(area: 'boundaries' | 'neighborhood' | 'urban-heat' | 'stormwater', location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
       : area === 'urban-heat' ? `How does summer heat around ${location.label} compare with the rest of NYC?`
+      : area === 'stormwater' ? stormwaterDraft.replace(addressSlot, location.label)
       : `What’s licensed or permitted near ${location.label}?`;
     runCapability(mapInvocation(area, question, location), area === 'neighborhood' ? { inherited: inheritNeighborhoodFilters(place, location) } : undefined);
   }
@@ -465,6 +467,12 @@ export function App() {
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
     const heatLocation = urbanHeat.run?.state === 'ready' && urbanHeat.run.result.kind === 'heat'
       && urbanHeat.run.question === submitted ? place?.location : undefined;
+    const gardenResult = snapshotMapTool.run?.question === submitted && snapshotMapTool.run.outcome.kind === 'rain-gardens'
+      ? snapshotMapTool.run.outcome : undefined;
+    if (next === 'stormwater' && gardenResult) {
+      showMapAt(next, gardenResult.request.location);
+      return;
+    }
     if (next === 'boundaries' && neighborhoodResult?.location) {
       showMapAt(next, neighborhoodResult.location);
       return;
@@ -780,6 +788,7 @@ export function App() {
               : snapshotMapTool.run ? <SnapshotMapToolReply key={snapshotMapTool.run.id} run={snapshotMapTool.run}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
+                onStormwater={location => showMapAt('stormwater', location)}
                 onDate={date => { if (snapshotMapTool.run?.context.area === 'open-streets') {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });
                 } }} />

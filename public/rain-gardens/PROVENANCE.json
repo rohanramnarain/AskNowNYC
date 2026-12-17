@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "asset": "gardens-ea4910baac9de4ff.json.gz",
+  "sha256": "ea4910baac9de4ff85f07056b7b43c3b784dcc81973b0dc3c875292d8eec1990",
+  "bytes": 84225,
+  "rawBytes": 477049,
+  "captureDate": "2026-12-16",
+  "sourceUpdated": "2026-12-02T19:30:14+00:00",
+  "sourceCount": 16047,
+  "count": 7727,
+  "byBorough": {
+    "Bronx": 528,
+    "Brooklyn": 2928,
+    "Manhattan": 47,
+    "Queens": 4201,
+    "Staten Island": 23
+  },
+  "byStatus": {
+    "Constructed": 7709,
+    "Final Design": 14,
+    "In Construction": 4
+  },
+  "source": {
+    "name": "DEP Green Infrastructure (Point Layer)",
+    "publisher": "NYC Department of Environmental Protection",
+    "dataset": "https://data.cityofnewyork.us/d/df32-vzax",
+    "download": "https://data.cityofnewyork.us/resource/df32-vzax.json?%24limit=50000&%24order=%3Aid",
+    "sha256": "13a5ab2732357829f2a04bf371f6e5e2a039316c2deb52f3104e10249b300782",
+    "metadata": "https://data.cityofnewyork.us/api/views/df32-vzax.json",
+    "dictionary": "https://data.cityofnewyork.us/api/views/df32-vzax/files/2aadd2e7-fffa-4715-9c3d-b66ccd0cf6ce",
+    "officialMap": "https://experience.arcgis.com/experience/647b00aadb7440dfa4fa561cd02b0db2",
+    "changes": "Keep rain gardens, right-of-way rain gardens, and right-of-way bioswales. Preserve DEP IDs, class, detailed status, status group, site type, borough, and project name. Round points to six decimal degrees and store them as integers."
+  },
+  "inspiration": {
+    "name": "District 26 Green Infrastructure Web Map",
+    "publisher": "BetaNYC",
+    "url": "https://d26-gi.beta.nyc/"
+  },
+  "terms": [
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "https://www.nyc.gov/main/terms-of-use"
+  ],
+  "limitations": "This is a dated DEP inventory. On-site listings describe installations and their published construction status. Public entry depends on the site."
+}
