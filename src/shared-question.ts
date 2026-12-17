@@ -3,7 +3,7 @@ import type { MapLocation } from './addresses/types';
 import { isPermitDate, isPermitTime } from './after-hours/query';
 import { bikeVehicles, type BikeFilter } from './bikestat/query';
 import { boundaryLayerIds, type BoundaryLayerId } from './boundaries/types';
-import { buildingQuestionDraft, validHpdBuildingId } from './building-records/query';
+import { buildingQuestionDraft, isRentStabilizationQuestion, rentQuestionDraft, validHpdBuildingId } from './building-records/query';
 import { getSnapshotMapTool, isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea } from './capabilities/snapshot-map-tools';
 import { communityDistrictLabel } from './locations/community-districts';
 import { activityCategories, type ActivityCategory } from './neighborhood/types';
@@ -76,7 +76,7 @@ function valid(value: unknown): value is SharedQuestion {
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));
     case 'stormwater': case 'step-free': return value.edit === true ? value.place === undefined : location(value.place);
     case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
-      : location(value.place) && validHpdBuildingId(value.buildingId);
+      : location(value.place) && (isRentStabilizationQuestion(value.question) ? value.buildingId === undefined : validHpdBuildingId(value.buildingId));
     case 'street-trees': case 'urban-heat': return true;
     default: return false;
   }
@@ -130,7 +130,7 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     neighborhood: 'What is licensed near [NYC address]?', boundaries: 'Which districts cover [NYC address]?',
     stormwater: stormwaterDraft,
     'step-free': stationsDraft,
-    'building-records': buildingQuestionDraft,
+    'building-records': isRentStabilizationQuestion(replay.question) ? rentQuestionDraft : buildingQuestionDraft,
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
     'urban-heat': 'How hot does it get near [NYC address]?', bikestat: 'Find reported bike summonses',
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',

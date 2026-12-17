@@ -1,6 +1,6 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
-import { buildingQuestionDraft } from '../building-records/query';
+import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
 import { snapPantryExample } from '../foodscape/snap';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
@@ -39,6 +39,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'building-records': [
     { question: buildingQuestionDraft, keywords: 'HPD violations housing code landlord apartment building records' },
     { question: `How many open HPD violations are at ${addressSlot}?`, keywords: 'building record counts severity' },
+    { question: rentQuestionDraft, keywords: 'rent stabilization HCR registered rental apartment rent-stabilized building' },
   ],
   stormwater: [
     { question: stormwaterDraft, keywords: 'heavy rain flooding flood risk ponding modeled storm' },
@@ -138,7 +139,7 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
   const category = budgetDraft ? 'community-budget'
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
-    : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*)\b/.test(query) ? 'building-records'
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:rain ga\w*|bio ?swa\w*)\b/.test(query) ? 'rain-gardens'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:public comp\w*|computer (?:labs?|access))\b/.test(query)

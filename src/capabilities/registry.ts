@@ -5,7 +5,8 @@ import { afterHoursAddressPrompt, afterHoursDatePrompt, isAfterHoursConstruction
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
-import { buildingAddressPrompt, buildingQuestion, isBuildingRecordsQuestion } from '../building-records/query';
+import { buildingAddressPrompt, buildingQuestion, isBuildingRecordsQuestion, rentQuestion } from '../building-records/query';
+import { rentListingsUrl } from '../building-records/rent-stabilization';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
@@ -242,13 +243,14 @@ export const capabilities = {
   },
   'building_records.hpd': {
     id: 'building_records.hpd', area: 'building-records', label: 'Building records', readiness: 'available',
-    coverage: 'Dated HPD snapshot of open housing records at active, addressable buildings in all five boroughs.',
+    coverage: 'Citywide dated snapshots of open HPD housing records and published rent-stabilized building registrations.',
     currency: { label: 'HPD building snapshot', url: '/building-records/PROVENANCE.json' },
     sources: [{ label: 'HPD violations', url: 'https://data.cityofnewyork.us/d/wvxf-dwi5' },
-      { label: 'HPD Online', url: 'https://hpdonline.nyc.gov/hpdonline/' }],
+      { label: 'HPD Online', url: 'https://hpdonline.nyc.gov/hpdonline/' },
+      { label: 'Rent-stabilized building lists', url: rentListingsUrl }],
     requiredFacts: [{ fact: 'NYC street address', prompt: buildingAddressPrompt }],
-    resultKinds: ['building', 'ambiguous', 'unmatched', 'clarify', 'unsupported', 'error'],
-    templates: [{ label: buildingQuestion, invocation: mapInvocation('building-records', buildingQuestion) }],
+    resultKinds: ['building', 'ambiguous', 'unmatched', 'rent-listed', 'rent-unverified', 'clarify', 'unsupported', 'error'],
+    templates: [buildingQuestion, rentQuestion].map(question => ({ label: question, invocation: mapInvocation('building-records', question) })),
     alternatePhrasings: ['Check open HPD violations at 101 Post Ave, Manhattan.'],
     execute: (question, executors, location) => executors.map('building-records', question, location),
   },

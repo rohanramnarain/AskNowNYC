@@ -62,6 +62,7 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Building records</h3>
       <p>Check open housing records for one building using dated NYC HPD data. Address matching and counts run in your browser. Open HPD Online to check for updates. <a href={`${base}building-records/PROVENANCE.json`} target="_blank" rel="noreferrer">HPD snapshot coverage</a> · <a href="https://www.beta.nyc/featured-tools/tenants-map/" target="_blank" rel="noreferrer">BetaNYC Tenants Map</a></p>
+      <p>Look up a building in the Rent Guidelines Board’s published rent-stabilized building lists. Ask HCR about an individual apartment. <a href={`${base}rent-stabilization/PROVENANCE.json`} target="_blank" rel="noreferrer">Registration snapshot coverage</a></p>
 
       <h3>District maps</h3>
       <p>Look up an address or district and switch among five mapped layers covering boroughs, community districts, City Council districts, police precincts, and school districts. School district boundaries describe administrative areas. Use the linked official sources for boundary decisions and school assignments. <a href={`${base}boundaries/PROVENANCE.json`} target="_blank" rel="noreferrer">Boundary sources</a> · <a href="https://boundaries.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Boundaries Map</a></p>

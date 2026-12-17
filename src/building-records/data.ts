@@ -14,7 +14,7 @@ export type Counts = readonly [a: number, b: number, c: number, i: number, other
 type PublishedBuilding = [house: string, zip: number, id: number, bin: number, aliases: string[], counts: Counts];
 type Snapshot = { schema: 1; streets: Record<string, PublishedBuilding[]> };
 export type BuildingMatch = { id: number; bin: number; address: string; counts: Counts };
-export type BuildingRecordsRequest = { address: MapLocation; buildingId?: number };
+export type BuildingRecordsRequest = { address: MapLocation; buildingId?: number; lookup?: 'rent-stabilization' };
 type Provenance = { buildingsUpdatedAt: string; violationsUpdatedAt: string };
 type Base = Provenance & { location: MapLocation };
 export type BuildingRecordsResult = Base & (
@@ -35,8 +35,8 @@ function indexSnapshot(data: Snapshot) {
   return streets;
 }
 
-function addressParts(label: string) {
-  const match = /^(\d+[A-Z]?(?:[-–]\d+[A-Z]?)?)\s+([^,]+),\s*(Manhattan|Bronx|Brooklyn|Queens|Staten Island)(?:\s+(\d{5}))?$/i.exec(label);
+export function parseBuildingAddress(label: string) {
+  const match = /^(\d+(?:\.5|[A-Z]?(?:[-–]\d+[A-Z]?)?))\s+([^,]+),\s*(Manhattan|Bronx|Brooklyn|Queens|Staten Island)(?:\s+(\d{5}))?$/i.exec(label);
   if (!match) return;
   const [, house, street, borough, zip] = match;
   const boroughIndex = boroughs.findIndex(name => name.toLowerCase() === borough.toLowerCase());
@@ -46,7 +46,7 @@ function addressParts(label: string) {
 export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>, provenance: Provenance,
   { address, buildingId }: BuildingRecordsRequest): BuildingRecordsResult {
   const base = { ...provenance, location: address };
-  const parts = addressParts(address.label);
+  const parts = parseBuildingAddress(address.label);
   if (!parts) return { ...base, kind: 'unmatched' };
   const { house, street, borough, code, zip } = parts;
   const buckets = streets.get(streetKey(code, street)) ?? [];

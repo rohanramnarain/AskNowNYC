@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "version": "d57bc287c1e3c3bc",
+  "file": "registrations-d57bc287c1e3c3bc.json.gz",
+  "sha256": "d57bc287c1e3c3bc2a025496a98fcc178d1c5ccc65abb4c118185c8c66ca252a",
+  "bytes": 807014,
+  "jsonBytes": 4142744,
+  "registrationYear": 2025,
+  "registrationsAsOf": "2026-10",
+  "capturedOn": "2026-12-17",
+  "counts": {
+    "pages": 926,
+    "rows": 51592,
+    "lots": 48021,
+    "sourceOnlyAddresses": 171,
+    "hpdAddressLots": 49173
+  },
+  "sources": {
+    "publisher": "NYS Homes and Community Renewal, via NYC Rent Guidelines Board",
+    "listings": "https://rentguidelinesboard.cityofnewyork.us/resources/rent-stabilized-building-lists/",
+    "documents": [
+      {
+        "borough": "Manhattan",
+        "id": 1,
+        "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Manhattan.pdf",
+        "sourceSha256": "6aaf42b5efa65371f34138ec1e6eff03c7abfec6bce4b3140b41e1ed148d149d",
+        "pages": 256,
+        "rows": 14561
+      },
+      {
+        "borough": "Bronx",
+        "id": 2,
+        "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Bronx.pdf",
+        "sourceSha256": "56572221022d06374780f6dfd9b867968a50de7d802a6550d2bfd31caf134044",
+        "pages": 155,
+        "rows": 8214
+      },
+      {
+        "borough": "Brooklyn",
+        "id": 3,
+        "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Brooklyn.pdf",
+        "sourceSha256": "d564f67ed0f893f1039bf990ea2fdf7f89d6f26dd2a59c348805b926ffaf3baa",
+        "pages": 327,
+        "rows": 17944
+      },
+      {
+        "borough": "Queens",
+        "id": 4,
+        "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Queens.pdf",
+        "sourceSha256": "628c534a84c68dcfb142be0389aad6a9ed3effdde0a954ae7c0525ea1cf99c4b",
+        "pages": 178,
+        "rows": 10426
+      },
+      {
+        "borough": "Staten Island",
+        "id": 5,
+        "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Staten-Island.pdf",
+        "sourceSha256": "4c10b0c3d869bdebb4066670811379e9c163d436a84b7669b65c62585ee3b5c2",
+        "pages": 10,
+        "rows": 447
+      }
+    ],
+    "hpdDirectory": "https://data.cityofnewyork.us/d/kj4p-ruqc",
+    "hpdExportRows": 352139,
+    "hpdExportSha256": "b22f490bbfda5402a4a3e2e2ea0c5e640bdd47afe9b407f90572b88d2348b59d",
+    "hpdExportFilter": "recordstatus = 'Active' AND lifecycle = 'Building'",
+    "nycOpenDataPolicies": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "askHcr": "https://portal.hcr.ny.gov/app/ask"
+  },
+  "fields": {
+    "lots": [
+      "bbl",
+      "entries"
+    ],
+    "entries": [
+      "page",
+      "row",
+      "zip",
+      "primary",
+      "alternate"
+    ],
+    "address": [
+      "streetIndex",
+      "house",
+      "kind"
+    ],
+    "addressKinds": [
+      "exact",
+      "range",
+      "source-only"
+    ],
+    "hpd": [
+      "bbl",
+      "zip",
+      "streetIndex",
+      "canonicalHouse"
+    ]
+  },
+  "coverage": "Factual address and tax-lot fields from the five published PDFs. Source-only address cells are retained for provenance. A listing is building-level. Registration and scope for an individual apartment require HCR verification.",
+  "matching": "Exact published addresses take precedence. A same-parity range match also requires a unique canonical HPD address on the published tax lot. Addresses, unit details, and coordinates are processed in the browser."
+}

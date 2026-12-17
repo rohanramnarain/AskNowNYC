@@ -117,6 +117,22 @@ npm run ingest:building-records
 
 Refresh queries public sources at build time and captures HPD’s update timestamps and aggregate counts. The second command rebuilds from the checksum-verified capture under `.cache/building-records`. The public export includes building identifiers, addresses, and class counts.
 
+Ask “Is the building at 101 Post Ave, Manhattan on the rent-stabilized building list?” to see the published address, an inline pin, and the source page. The lookup checks the citywide 2025 registrations as of October 2026. It checks address ranges against the NYC building directory and reports unverified addresses separately. For the status or rent history of an individual apartment, the fixed Ask HCR link opens a blank form. [Registration snapshot and source hashes](public/rent-stabilization/PROVENANCE.json) · [Ask HCR](https://portal.hcr.ny.gov/app/ask)
+
+To rebuild the snapshot, install PyMuPDF and save the five source files from the registration manifest as `manhattan.pdf`, `bronx.pdf`, `brooklyn.pdf`, `queens.pdf`, and `staten-island.pdf`. Save the active building directory export to a local file. These commands use the audited edition and the original export columns.
+
+```sh
+python3 -m pip install PyMuPDF==1.27.2.3
+curl --fail --get 'https://data.cityofnewyork.us/resource/kj4p-ruqc.csv' \
+  --data-urlencode '$select=buildingid,boroid,housenumber,lowhousenumber,highhousenumber,streetname,zip,bin,block,lot' \
+  --data-urlencode "\$where=recordstatus = 'Active' AND lifecycle = 'Building'" \
+  --data-urlencode '$order=buildingid' --data-urlencode '$limit=500000' \
+  --output .cache/rent-hpd.csv
+npm run ingest:rent-stabilization -- --source-dir .cache/rent-pdfs --hpd-csv .cache/rent-hpd.csv
+```
+
+Compare the captured source checksums in the manifest for an exact rebuild. A newer directory export can yield a new index version. The app downloads the registration index only for this lookup.
+
 #### Stormwater flooding
 
 Choose **Around your block** → **Stormwater flooding** or ask “Does the City’s stormwater map show flooding around 360 Adams St, Brooklyn?” The reply maps the City’s two modeled depth bands for 2.13 inches of rainfall per hour at current sea levels. The City omitted some areas from the analysis. A point outside the published depth polygons returns “No published depth band at this pin in this scenario.”

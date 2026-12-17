@@ -20,7 +20,7 @@ import { BoardStatReply } from './boardstat/BoardStatReply';
 import type { BoardStatQueryContext } from './boardstat/types';
 import { BuildingRecordsReply } from './building-records/BuildingRecordsReply';
 import { searchBuildingRecords } from './building-records/client';
-import { parseBuildingRecordsQuestion } from './building-records/query';
+import { isRentStabilizationQuestion, parseBuildingRecordsQuestion, rentQuestionDraft } from './building-records/query';
 import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
@@ -107,7 +107,7 @@ export function App() {
   const afterHours = useSnapshotLookup({ parse: parseAfterHoursQuestion, lookup: searchAfterHours,
     loadError: 'The DOB permit snapshot couldn’t load.' });
   const buildingRecords = useSnapshotLookup({ parse: parseBuildingRecordsQuestion, lookup: searchBuildingRecords,
-    loadError: 'The HPD building snapshot couldn’t load.' });
+    loadError: 'The building records snapshot couldn’t load.' });
   const stormwater = useSnapshotLookup({ parse: parseStormwaterQuestion, lookup: searchStormwater,
     loadError: 'The City’s stormwater snapshot couldn’t load.' });
   const stepFree = useSnapshotLookup({ parse: parseStepFreeQuestion, lookup: searchStepFree,
@@ -584,7 +584,9 @@ export function App() {
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'stormwater' ? (buttonBusy ? 'Checking stormwater…' : 'Check stormwater map')
     : submitArea === 'step-free' ? (buttonBusy ? 'Checking station access…' : 'Find stations')
-    : submitArea === 'building-records' ? (buttonBusy ? 'Checking HPD records…' : 'Check building records')
+    : submitArea === 'building-records' ? (isRentStabilizationQuestion(question)
+      ? (buttonBusy ? 'Checking rent stabilization…' : 'Check rent stabilization')
+      : (buttonBusy ? 'Checking HPD records…' : 'Check building records'))
     : submitArea === 'after-hours' ? (buttonBusy ? 'Checking permits…' : 'Check permits')
     : submitArea === 'urban-heat' ? (buttonBusy ? 'Checking outdoor heat…' : 'Check outdoor heat')
     : submitArea === 'bikestat' ? (buttonBusy ? 'Checking BikeStat…' : 'Check BikeStat')
@@ -616,7 +618,7 @@ export function App() {
       : submitArea === 'playgrounds' ? 'Enter a neighborhood or address. You can ask for wheelchair access, restrooms, or inclusive play.'
       : submitArea === 'stormwater' ? 'Enter an address to check modeled stormwater depth bands.'
       : submitArea === 'step-free' ? 'Enter an address. Add a subway line and direction to check step-free access.'
-      : submitArea === 'building-records' ? 'Enter a building’s street address to look up open HPD records.'
+      : submitArea === 'building-records' ? 'Enter a street address to check open HPD records or the rent-stabilized building lists.'
       : submitArea === 'after-hours' ? 'Enter an address and date to look up after-hours construction permits.'
       : submitArea === 'urban-heat' ? 'Enter a neighborhood name or address to compare historical outdoor heat.'
       : submitArea === 'boundaries' ? 'Search by district name, address, or coordinates.'
@@ -647,7 +649,7 @@ export function App() {
                 : targetArea === 'playgrounds' ? 'Search NYC playgrounds'
                 : activeAroundBlockTool?.area === 'stormwater' ? 'Search NYC stormwater flooding'
                 : activeAroundBlockTool?.area === 'step-free' ? 'Search for step-free stations'
-                : activeAroundBlockTool?.area === 'building-records' ? 'Search HPD building records'
+                : activeAroundBlockTool?.area === 'building-records' ? 'Check HPD records and rent-stabilized building lists'
                 : targetArea === 'after-hours' ? 'Search after-hours construction'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
@@ -770,8 +772,10 @@ export function App() {
                   if (afterHours.run) afterHours.search(afterHours.run.question, { ...afterHours.run.context, [fact]: detail });
                 }} />
               : buildingRecords.run ? <BuildingRecordsReply key={buildingRecords.run.id} outcome={buildingRecords.run.outcome}
+                rentLookup={isRentStabilizationQuestion(buildingRecords.run.question)}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, buildingRecords.run.context); }}
+                onRentLookup={location => runCapability(mapInvocation('building-records', rentQuestionDraft.replace(addressSlot, location.label), location))}
                 onChoose={buildingId => {
                   if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, { ...buildingRecords.run.context, buildingId });
                 }} />
