@@ -105,3 +105,29 @@
   align-items: center;
   gap: .22rem;
 }
+
+.food-snap h3 {
+  margin: 0 0 .3rem;
+  color: #123b2e;
+  font-size: 1.15rem;
+}
+
+.food-snap ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.food-snap a {
+  min-height: 2.75rem;
+}
+
+.food-reply .food-location-note {
+  margin-top: .6rem;
+  padding-left: .6rem;
+  border-left: 3px solid #7c9a69;
+  font-size: .88rem;
+}

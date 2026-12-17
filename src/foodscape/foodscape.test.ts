@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import type { BoundarySnapshot } from '../boundaries/types';
 import { capabilities, resolveCapability } from '../capabilities/registry';
 import { lookupFood, type FoodSnapshot } from './data';
 import { parseFoodQuestion } from './query';
+import { foodSnapHandoff } from './snap';
 
 const load = <T>(path: string): T => JSON.parse(readFileSync(new URL(`../../public/${path}`, import.meta.url), 'utf8'));
 const manifest = load<{ file: string }>('foodscape/PROVENANCE.json');
@@ -64,5 +66,34 @@ describe('Foodscape search', () => {
     expect(parseFoodQuestion('Find food pantries in Community District 4')).toMatchObject({ kind: 'detail', message: /borough and district/ });
     expect(parseFoodQuestion('Find food pantries in Brooklyn CD 4 or Queens CD 4')).toMatchObject({ kind: 'detail', message: /Which NYC community district/ });
     expect(parseFoodQuestion('Find a pantry in Brooklyn CD 4 on Saturday at 10')).toMatchObject({ kind: 'detail', message: /AM or PM/ });
+  });
+});
+
+describe('pantry lookup with SNAP application help', () => {
+  it.each([
+    ['en', 'Which food pantries near 360 Adams St, Brooklyn, serve on Saturdays, and how do I apply for SNAP?'],
+    ['es', '¿Qué despensas de alimentos cerca de 360 Adams St, Brooklyn, atienden los sábados y cómo solicito SNAP?'],
+  ])('keeps location and Saturday filters in %s', (language, question) => {
+    expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ kind: 'ready', invocation: { id: 'foodscape.nearby' } });
+    expect(parseFoodQuestion(question, center)).toMatchObject({ kind: 'ready', snapLanguage: language, request: {
+      area: { kind: 'address', location: center }, services: ['pantry'], days: [5], dateSensitive: false,
+    } });
+    expect(query(question, center).matches.map(({ site }) => site.id)).toEqual([463, 272, 167]);
+    expect(parseFoodQuestion(question)).toMatchObject({ kind: 'detail', snapLanguage: language });
+  });
+
+  it('handles a partial Spanish address and a Spanish clock time', () => {
+    const prefix = '¿Qué despensas cerca de 360 Adam';
+    expect(findAddressSpan(prefix + ' atienden los sábados y cómo solicito SNAP?', prefix.length)?.text).toBe('360 Adam');
+    const question = '¿Qué despensas cerca de 360 Adams St, Brooklyn, atienden el sábado a las 11 a. m. y cómo solicito SNAP?';
+    expect(parseFoodQuestion(question, center)).toMatchObject({ request: { days: [5], minute: 660 } });
+    expect(query(question, center).matches.map(({ site }) => site.id)).toEqual([272, 167]);
+  });
+
+  it('allows reversed clauses without treating SNAP-only or legal questions as pantry lookups', () => {
+    expect(foodSnapHandoff(`How do I apply for SNAP? ${nearby}`)).toEqual({ pantry: nearby, language: 'en' });
+    expect(foodSnapHandoff('How do I apply for SNAP?')).toBeUndefined();
+    expect(foodSnapHandoff('Does a food pantry need a license, and how do I apply for SNAP?')).toBeUndefined();
+    expect(foodSnapHandoff(nearby)).toBeUndefined();
   });
 });

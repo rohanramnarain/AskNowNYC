@@ -3,8 +3,9 @@ import type { MapLocation } from '../addresses/types';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import { loadFoodDirectory, lookupFood, type FoodResult } from './data';
 import { parseFoodQuestion } from './query';
+import type { FoodLanguage } from './snap';
 
-type Request = { id: number; question: string; address?: MapLocation; districtId?: string; asOf: number };
+type Request = { id: number; question: string; address?: MapLocation; districtId?: string; asOf: number; snapLanguage?: FoodLanguage };
 export type FoodRun = Request & (
   | { state: 'loading' | 'error' }
   | { state: 'detail'; message: string }
@@ -17,8 +18,8 @@ export function useFoodLookup() {
   useEffect(() => () => { sequence.current++; }, []);
 
   function search(question: string, address?: MapLocation, districtId?: string, asOf = Date.now()) {
-    const run = { id: ++sequence.current, question, address, districtId, asOf };
     const query = parseFoodQuestion(question, address, districtId, new Date(asOf));
+    const run = { id: ++sequence.current, question, address, districtId, asOf, snapLanguage: query.snapLanguage };
     if (query.kind === 'detail') {
       setRun({ ...run, state: 'detail', message: query.message });
       return;

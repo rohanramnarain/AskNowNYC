@@ -1,6 +1,7 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft } from '../building-records/query';
+import { snapPantryExample } from '../foodscape/snap';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { capabilities, type CapabilityId } from './registry';
@@ -75,6 +76,8 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   foodscape: [
     { question: `Which food pantries near ${addressSlot} serve on Saturdays?`, keywords: 'food bank free groceries pantry opens hours weekend open' },
     { question: `Which community kitchens near ${addressSlot} serve on weekdays?`, keywords: 'soup kitchens free hot meals hours open' },
+    { question: snapPantryExample(addressSlot, 'en'), keywords: 'SNAP benefits apply food stamps application assistance' },
+    { question: snapPantryExample(addressSlot, 'es'), keywords: 'despensa alimentos ayuda solicitud' },
     { question: 'Which food pantries in Brooklyn Community District 4 serve on Saturdays at 10 AM?', keywords: 'food bank pantry groceries schedule hours open' },
   ],
   'street-trees': [

@@ -49,7 +49,7 @@ export function ReplyActions({ onNewQuestion, share }: { onNewQuestion: () => vo
     }
   }
 
-  return <div className="reply-actions">
+  return <div className="reply-actions" lang="en">
     <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
     {share && <>
       <button type="button" className="share-answer-button" disabled={sharing}

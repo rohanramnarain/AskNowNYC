@@ -9,7 +9,7 @@ export interface AddressSpan {
 
 const houseNumbers = /(^|[^\p{L}\d§./–-])(\d{1,6}[a-z]?(?:[-–]\d{1,6}[a-z]?)?)[ \t]+/giu;
 const citationLead = /(?:§+\s*|\b(?:sections?|chapters?|titles?|paragraphs?|subdivisions?|articles?|citations?)\s*(?:no\.?\s*)?#?\s*)$/iu;
-const addressLead = /\b(?:near|nearby|around|at|by|outside|covers?|for|is|in|serves?|overlaps?|contains?|includes?|of|from|to|about|addr(?:ess)?(?:\s+is)?|show(?:\s+me)?|look\s+up|check|find|search(?:\s+for)?|map|try)\s*[“"']?\s*$/iu;
+const addressLead = /\b(?:near|nearby|around|at|by|outside|covers?|for|is|in|serves?|overlaps?|contains?|includes?|of|from|to|about|addr(?:ess)?(?:\s+is)?|show(?:\s+me)?|look\s+up|check|find|search(?:\s+for)?|map|try|cerca\s+de|alrededor\s+de)\s*[“"']?\s*$/iu;
 const streetWord = /[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/uy;
 const streetWordTail = /^[’'-]?[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/u;
 const wordBreak = /^(?:and|or|is|are|was|were|can|could|will|would|do|did|does|have|has|had|got|get|may|must|should|why|when|where|what|which|who|near|around|at|in|for|from|since|during|before|after|today|tonight|tomorrow|yesterday|please|right|ever|receives?|receiv(?:ed|ing)|cover(?:s|ed)?|licen[cs](?:e|ed|es|ing)|permits?|apply|application|approved|approval|files?|filed|submits?|submitted|belongs?|own(?:er|ers|s|ed)?|apartments?|apt|unit|suite|floor|fl|zip)$/iu;
