@@ -700,11 +700,11 @@ export function App() {
                   {(canClearQuestion || (mapReply && !mapLoading) || (snapshotRun && snapshotRun.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
-                <ComposerSuggestionList label="Suggested questions" listId={questionAutocomplete.listId} optionId={questionAutocomplete.optionId}
+                <ComposerSuggestionList label={questionAutocomplete.label} listId={questionAutocomplete.listId} optionId={questionAutocomplete.optionId}
                   active={questionAutocomplete.active} choose={questionAutocomplete.choose}
-                  announcement={`${questionAutocomplete.options.length} question suggestions. Use the arrow keys to choose.`}
-                  options={questionAutocomplete.options.map(({ question }) => ({ key: question, content: <>
-                    <MessageSquareText size={18} aria-hidden="true" /><strong>{question}</strong>
+                  announcement={`${questionAutocomplete.options.length} options. Use the arrow keys to choose.`}
+                  options={questionAutocomplete.options.map(({ question, label }) => ({ key: question, content: <>
+                    <MessageSquareText size={18} aria-hidden="true" /><strong>{label ?? question}</strong>
                   </> }))} />
                 <div className="query-tools">
                   <details className="search-help"
@@ -744,6 +744,7 @@ export function App() {
               </section>
               : neighborhoodData.run ? <NeighborhoodDataReply key={neighborhoodData.run.id} outcome={neighborhoodData.run.outcome}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
+                onChooseSchool={value => searchLocalMap(value, 'neighborhood-data')}
                 onRetry={() => { if (neighborhoodData.run) neighborhoodData.search(neighborhoodData.run.question, neighborhoodData.run.context); }} />
               : communityBudget.run ? <CommunityBudgetReply key={communityBudget.run.id} question={communityBudget.run.question} editedQuestion={question}
                 outcome={communityBudget.run.outcome} parameters={communityBudget.run.parameters} onNewQuestion={clearQuestion}

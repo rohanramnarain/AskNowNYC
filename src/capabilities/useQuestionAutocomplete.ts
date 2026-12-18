@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { isSchoolFundingDraft, schoolBorough, schoolFundingQuestion, suggestFundingSchools } from '../neighborhood-data/school-funding';
 import { addressSlot, suggestQuestions, type QuestionSuggestion, type SuggestionArea } from './question-suggestions';
 
 export function useQuestionAutocomplete(value: string, area: SuggestionArea, enabled: boolean,
@@ -6,10 +7,31 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
   const listId = useId();
   const revision = `${area}:${value}`;
   const [dismissed, setDismissed] = useState<string>();
-  const [selection, setSelection] = useState<{ revision: string; index: number }>();
+  const [selection, setSelection] = useState<{ revision: string; question: string }>();
+  const [schools, setSchools] = useState<{ revision: string; options: (QuestionSuggestion & { label: string })[] }>();
   const accepted = useRef<string>(undefined);
-  const options = useMemo(() => enabled && dismissed !== revision ? suggestQuestions(value, area) : [], [enabled, dismissed, revision, value, area]);
-  const active = selection?.revision === revision && options[selection.index] ? selection.index : -1;
+  const schoolDraft = enabled && dismissed !== revision && !value.includes(addressSlot)
+    && ['neighborhood-data', 'neighborhood', 'laws'].includes(area) && isSchoolFundingDraft(value, area === 'neighborhood-data');
+
+  useEffect(() => {
+    if (!schoolDraft) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void suggestFundingSchools(value).then(matches => {
+        if (active) setSchools({ revision, options: matches.map(school => ({
+          area: 'neighborhood-data', question: schoolFundingQuestion(school),
+          label: `${school.name} · ${schoolBorough(school)} · ${school.dbn}`,
+        })) });
+      }, () => { if (active) setSchools(undefined); });
+    }, 100);
+    return () => { active = false; clearTimeout(timer); };
+  }, [schoolDraft, revision, value]);
+
+  const schoolOptions = schoolDraft && schools?.revision === revision ? schools.options : [];
+  const templates = useMemo(() => enabled && dismissed !== revision ? suggestQuestions(value, area) : [],
+    [enabled, dismissed, revision, value, area]);
+  const options: (QuestionSuggestion & { label?: string })[] = schoolOptions.length ? schoolOptions : templates;
+  const active = selection?.revision === revision ? options.findIndex(option => option.question === selection.question) : -1;
   const optionId = (index: number) => `${listId}-question-${index}`;
 
   useLayoutEffect(() => {
@@ -53,7 +75,7 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
       event.preventDefault();
       const direction = event.key === 'ArrowDown' ? 1 : -1;
       const index = active < 0 ? (direction === 1 ? 0 : options.length - 1) : (active + direction + options.length) % options.length;
-      setSelection({ revision, index });
+      setSelection({ revision, question: options[index].question });
       return true;
     }
     if (event.key === 'Enter' && active >= 0) {
@@ -64,5 +86,6 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
     return false;
   }
 
-  return { listId, optionId, active, options, choose, dismiss, reset, onKeyDown };
+  return { listId, optionId, active, options, choose, dismiss, reset, onKeyDown,
+    label: schoolOptions.length ? 'Matching NYC schools' : 'Suggested questions' };
 }

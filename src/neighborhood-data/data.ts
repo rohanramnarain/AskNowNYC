@@ -2,6 +2,7 @@ import { containsPoint } from '../boundaries/geometry';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import { lookupBroadband, type BroadbandResult } from './broadband';
 import { atlasDataTool, boroughs, rateExample, thresholdExample, workforceExample, type Borough, type DataQuery } from './query';
+import { lookupSchoolFunding, type SchoolFundingResult } from './school-funding';
 import { lookupWorkforcePlacement } from './workforce-placements';
 
 type Rate = { rate: number; marks?: string };
@@ -14,6 +15,7 @@ type Snapshot = {
 
 export type NeighborhoodDataResult =
   | BroadbandResult
+  | SchoolFundingResult
   | Awaited<ReturnType<typeof lookupWorkforcePlacement>>
   | { kind: 'workforce'; replay: string }
   | { kind: 'threshold'; year: number; dollars: number; replay: string }
@@ -31,6 +33,7 @@ export async function lookupNeighborhoodData(query: DataQuery): Promise<Neighbor
   if (query.kind === 'workforce') return { kind: 'workforce', replay: workforceExample };
   if (query.kind === 'placements') return lookupWorkforcePlacement(query.request);
   if (query.kind === 'broadband') return lookupBroadband(query.request);
+  if (query.kind === 'school-funding') return lookupSchoolFunding(query.request);
   const { default: snapshot }: { default: Snapshot } = await import('./poverty-2024.json');
   if (query.kind === 'threshold') {
     const { year, dollars } = snapshot.threshold;

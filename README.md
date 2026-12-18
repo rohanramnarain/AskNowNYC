@@ -278,12 +278,24 @@ npm run ingest:broadband -- --housing csv_hny.zip --boundaries puma-geometry.geo
 
 Ask “What share of retail job placements through participating workforce programs were full time?” for the local Workforce Data Portal result. Ask for a comparison across the six industries to see both shares in a table. The snapshot covers clients age 25 and older from Q1 2017 through Q2 2025. The browser loads a fixed aggregate file for this lookup. [Industry placements](https://workforcedata.nyc.gov/en/data-stories/industry-placements) · [Source audit](plan.md#b24--neighborhood-data-and-job-training)
 
-After building, start a local preview with `npm run preview -- --host 127.0.0.1 --port 4284`. Run the headless browser check against that preview.
+Ask “How much Fair Student Funding did P.S. 261 in Brooklyn receive in 2024–25?” or “Show school funding near 314 Pacific St, Brooklyn.” Choose a school by name or code in the composer, or pick a result from the nearby-school list. The browser uses the same school funding snapshot for every lookup. [Source audit and coverage](plan.md#b25--public-school-funding)
+
+Rebuild the school funding snapshot with Python, `openpyxl` and `geopandas` using the pinned [2024–25 funding workbook](https://infohub.nyced.org/docs/default-source/default-document-library/sy-2024-2025-report.xlsx) and the [School Point Locations ZIP](https://data.cityofnewyork.us/d/jfju-ynrr).
+
+```sh
+npm run ingest:school-funding -- --workbook sy-2024-2025-report.xlsx --points SchoolPoints_APS_2024_08_28.zip
+```
+
+After building, start a local preview with `npm run preview -- --host 127.0.0.1 --port 4284`. Run the headless browser checks against that preview. The school funding check opens the public NYC Public Schools report.
 
 ```sh
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
   ASKNOWNYC_CHROME=/path/to/chrome \
   node scripts/check-neighborhood-data-browser.mjs
+
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  ASKNOWNYC_CHROME=/path/to/chrome \
+  node scripts/check-school-funding-browser.mjs
 ```
 
 ### District maps preview

@@ -9,6 +9,8 @@ import { ReplyActions } from '../ReplyActions';
 import { censusBroadband, equityBroadband, pumaBoundaries } from './broadband-query';
 import { rateLabel, type NeighborhoodDataResult } from './data';
 import { atlasDataTool, atlasFindings, atlasMethodology, workforceUrl } from './query';
+import { schoolBorough, schoolFundingQuestion, schoolFundingReport, schoolFundingWorkbook, schoolFundingYear, schoolPointSource,
+  schoolProfile, type SchoolFundingResult } from './school-funding';
 import { placementDefinitions, placementSource } from './workforce-placements';
 import './neighborhood-data.css';
 
@@ -21,6 +23,8 @@ const broadbandSources = [{ label: 'EquityNYC broadband', url: equityBroadband }
   { label: 'U.S. Census Bureau · 2024 ACS data', url: censusBroadband }];
 const placementSources = [{ label: 'Workforce Data Portal · Industry placements', url: placementSource },
   { label: 'Common Metrics definitions', url: placementDefinitions }];
+const schoolSources = [{ label: 'NYC Public Schools · Fair Student Funding report', url: schoolFundingReport },
+  { label: 'Download the 2024–25 funding workbook', url: schoolFundingWorkbook }];
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 function citywideDifference(difference: number) {
@@ -129,11 +133,88 @@ function SourceLinks({ sources }: { sources: readonly { label: string; url: stri
     <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}<ExternalLink size={14} aria-hidden="true" /></a></li>)}</ul>;
 }
 
-export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit }: {
+type SchoolRecord = Extract<SchoolFundingResult, { kind: 'school-funding' }>['school'];
+type SchoolMapResult = Extract<SchoolFundingResult, { kind: 'school-funding' | 'school-funding-nearby' }>;
+
+function SchoolChoices({ schools, choose }: { schools: SchoolRecord[]; choose: (question: string) => void }) {
+  return <ul className="school-funding-choices" aria-label="Schools">
+    {schools.map(school => <li key={school.dbn}>
+      <button type="button" className="text-button" onClick={() => choose(schoolFundingQuestion(school))}>{school.name}</button>
+      <span>{schoolBorough(school)} · {school.dbn}</span>
+    </li>)}
+  </ul>;
+}
+
+function SchoolFundingMap({ result }: { result: SchoolMapResult }) {
+  const { boundaries, retry } = useLocalMapSnapshot();
+  const interaction = useMapPreview<string>();
+  const nearby = result.kind === 'school-funding-nearby';
+  const center = nearby ? result.location.point : result.school.point;
+  if (!center) return null;
+  if (boundaries === null) return <p className="inline-note">The school map couldn’t load. <button type="button" className="text-button" onClick={retry}>Retry map</button></p>;
+  if (!boundaries) return <PendingLine text="Loading school map…" />;
+  const sites = new Map<string, SchoolRecord[]>();
+  for (const school of nearby ? result.matches.map(match => match.school) : [result.school]) {
+    const key = school.building ?? school.dbn;
+    sites.set(key, [...(sites.get(key) ?? []), school]);
+  }
+  const markers = [...sites].flatMap(([id, schools]) => {
+    const [school] = schools;
+    if (!school.point) return [];
+    return [{
+      id, point: school.point,
+      name: schools.length === 1 ? school.name : `${schools.length} schools at building ${id}`,
+      summary: <ul className="school-funding-pin-list">{schools.map(entry => <li key={entry.dbn}>
+        {schools.length > 1 && `${entry.name} · `}{entry.dbn} · {entry.allocationCents === null
+          ? 'Allocation unavailable' : dollars.format(entry.allocationCents / 100)}
+      </li>)}</ul>,
+      sources: schools.map(entry => ({ label: `School profile · ${entry.dbn}`, url: schoolProfile(entry) })),
+    }];
+  });
+  return <LocalResultsMap boundaries={boundaries} center={center} radius={nearby ? result.radius : 0.3}
+    markers={markers} interaction={interaction} showCenterPin={nearby} streetBackdrop={false}
+    label={nearby ? 'Map of nearby NYC public schools' : `School location for ${result.school.name}`}
+    descriptionText="School points show the published locations." markerCountLabel={`${markers.length} school ${markers.length === 1 ? 'site' : 'sites'}`} />;
+}
+
+function SchoolFundingAnswer({ result, choose, edit }: {
+  result: SchoolFundingResult; choose: (question: string) => void; edit: () => void;
+}) {
+  if (result.kind === 'school-funding-unavailable') return <>
+    <div className="answer-card"><p role="status">{result.message}</p>
+      <button type="button" className="text-button" onClick={edit}>Edit question</button></div>
+    <SourceLinks sources={schoolSources} />
+  </>;
+  if (result.kind === 'school-funding-choices') return <>
+    <div className="answer-card"><p role="status">Which school should I check?</p></div>
+    <SchoolChoices schools={result.schools} choose={choose} />
+  </>;
+  if (result.kind === 'school-funding-nearby') return <>
+    <div className="answer-card"><p role="status">Choose a school to see its {schoolFundingYear} funding.</p></div>
+    <SchoolChoices schools={result.matches.map(match => match.school)} choose={choose} />
+    <SchoolFundingMap result={result} />
+    <SourceLinks sources={[{ label: 'NYC Open Data · School Point Locations', url: schoolPointSource }]} />
+  </>;
+  const { school } = result;
+  return <>
+    <div className="answer-card neighborhood-data-answer">
+      <p role="status"><strong>{school.name}</strong> {school.allocationCents === null
+        ? <>has no published Fair Student Funding amount for {schoolFundingYear} in this workbook.</>
+        : <>was allocated <strong>{dollars.format(school.allocationCents / 100)}</strong> in Fair Student Funding for <strong>{schoolFundingYear}</strong>.</>}</p>
+      <p>{schoolBorough(school)} · {school.dbn}{school.allocationCents !== null && ' · Includes foundation and collective bargaining costs.'}</p>
+    </div>
+    <SourceLinks sources={[...schoolSources, { label: 'NYC Public Schools · School profile', url: schoolProfile(school) },
+      ...(school.point ? [{ label: 'NYC Open Data · School Point Locations', url: schoolPointSource }] : [])]} />
+    <SchoolFundingMap result={result} />
+  </>;
+}
+
+export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit, onChooseSchool }: {
   outcome: Outcome;
   onNewQuestion: () => void;
   onRetry: () => void;
   onEdit: () => void;
+  onChooseSchool: (question: string) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
@@ -149,13 +230,16 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+  const schoolFunding = outcome.kind === 'school-funding' || outcome.kind === 'school-funding-nearby'
+    || outcome.kind === 'school-funding-choices' || outcome.kind === 'school-funding-unavailable' ? outcome : undefined;
 
   return <section className="conversation-reply neighborhood-data-reply" aria-labelledby={titleId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><ChartNoAxesCombined size={19} /></span>
       <h2 id={titleId} ref={heading} tabIndex={-1}>{outcome.kind === 'workforce' ? 'Job training through Workforce1'
         : outcome.kind === 'broadband' || outcome.kind === 'broadband-unavailable' ? 'Broadband access'
-        : outcome.kind === 'placements' || outcome.kind === 'placements-unavailable' ? 'Workforce job placements' : 'Neighborhood data'}</h2>
+        : outcome.kind === 'placements' || outcome.kind === 'placements-unavailable' ? 'Workforce job placements'
+        : schoolFunding ? 'Public school funding' : 'Neighborhood data'}</h2>
     </div>
     {outcome.kind === 'loading' && <PendingLine text="Checking the local data…" />}
     {outcome.kind === 'error' && <div className="answer-card">
@@ -201,6 +285,7 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
       </div>
       <SourceLinks sources={placementSources} />
     </>}
+    {schoolFunding && <SchoolFundingAnswer result={schoolFunding} choose={onChooseSchool} edit={onEdit} />}
     <ReplyActions onNewQuestion={onNewQuestion} share={'replay' in outcome
       ? { replay: { area: 'neighborhood-data', question: outcome.replay } } : undefined} />
   </section>;

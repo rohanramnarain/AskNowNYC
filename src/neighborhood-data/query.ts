@@ -2,6 +2,7 @@ import { findAddressSpan, hasAddressText, hasOutsideNYCAddress } from '../addres
 import type { MapLocation } from '../addresses/types';
 import { lastCalendarYear } from '../locations/place-context';
 import { isBroadbandQuestion, parseBroadbandQuestion, type BroadbandRequest } from './broadband-query';
+import { isSchoolFundingDraft, isSchoolFundingQuestion, parseSchoolFundingQuestion } from './school-funding';
 import { isWorkforcePlacementQuestion, parseWorkforcePlacementQuestion } from './workforce-placements';
 
 export const atlasFindings = 'https://povertyatlas.nyc.gov/findings/key-poverty-trends-in-new-york-city-2023-2024';
@@ -17,7 +18,7 @@ export const neighborhoodDataComposer = {
   submit: 'Check neighborhood data',
   pending: 'Checking neighborhood data…',
   placeholder: rateExample,
-  help: 'Look up NYC poverty, broadband, or job placement figures, or find job training through Workforce1.',
+  help: 'Look up NYC poverty, broadband, school funding, or job placement figures, or find job training through Workforce1.',
   examplesLabel: 'Suggested neighborhood data and job training questions',
 };
 
@@ -39,7 +40,7 @@ const rateContext = /\b(?:show(?:ing)?|map|tell|find|check|look|up|can|could|wou
 
 export function isNeighborhoodDataQuestion(question: string) {
   return !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question)
-    || isBroadbandQuestion(question) || isWorkforcePlacementQuestion(question));
+    || isBroadbandQuestion(question) || isSchoolFundingQuestion(question) || isWorkforcePlacementQuestion(question));
 }
 
 export type DataQuery =
@@ -47,6 +48,7 @@ export type DataQuery =
   | { kind: 'placements'; request: ReturnType<typeof parseWorkforcePlacementQuestion> }
   | { kind: 'threshold'; year?: number }
   | { kind: 'broadband'; request: BroadbandRequest }
+  | { kind: 'school-funding'; request: ReturnType<typeof parseSchoolFundingQuestion> }
   | { kind: 'rates'; year?: number; boroughs: readonly Borough[]; location?: MapLocation };
 type DataSelection = { kind: 'ready'; parameters: DataQuery }
   | { kind: 'unsupported'; message: string }
@@ -56,8 +58,11 @@ const scopeMessage = 'This snapshot can compare all-ages poverty rates by boroug
 
 export function parseNeighborhoodDataQuestion(question: string, location?: MapLocation): DataSelection {
   const text = question.normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  if (!statute.test(text) && (isSchoolFundingQuestion(text) || !isNeighborhoodDataQuestion(text) && isSchoolFundingDraft(text, true))) {
+    return { kind: 'ready', parameters: { kind: 'school-funding', request: parseSchoolFundingQuestion(text, location) } };
+  }
   if (!isNeighborhoodDataQuestion(text)) {
-    return unsupported('Ask for NYC poverty, broadband, or job placement figures, or job training through Workforce1.');
+    return unsupported('Ask for NYC poverty, broadband, school funding, or job placement figures, or job training through Workforce1.');
   }
   if (isWorkforcePlacementQuestion(text)) {
     return { kind: 'ready', parameters: { kind: 'placements', request: parseWorkforcePlacementQuestion(text) } };

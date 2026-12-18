@@ -7,3 +7,7 @@
 .neighborhood-data-table th, .neighborhood-data-table td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #c5d9b8; }
 .neighborhood-data-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .placement-table td, .placement-table th[scope="col"]:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.school-funding-choices { list-style: none; padding: 0; margin: .7rem 0 1rem; }
+.school-funding-choices li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .6rem; padding: .45rem 0; border-bottom: 1px solid #c5d9b8; }
+.school-funding-choices li span { color: var(--ink-soft, #355441); font-size: .88rem; }
+.school-funding-pin-list { margin: .25rem 0; padding-left: 1.15rem; }
