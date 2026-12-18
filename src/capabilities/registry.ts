@@ -11,6 +11,7 @@ import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
+import { broadbandExample, equityBroadband } from '../neighborhood-data/broadband-query';
 import { atlasDataTool, atlasMethodology, isNeighborhoodDataQuestion, neighborhoodDataComposer, rateExample, thresholdExample, workforceExample, workforceUrl } from '../neighborhood-data/query';
 import { placementComparison, placementExample, placementSource } from '../neighborhood-data/workforce-placements';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
@@ -144,7 +145,7 @@ const playgroundExample: QuestionExample = { id: 'playgrounds', label: playgroun
   invocation: mapInvocation('playgrounds', playgroundQuestion) };
 const afterHoursQuestion = 'Were there after-hours construction permits near 360 Adams St, Brooklyn on November 28, 2026?';
 
-const neighborhoodDataExamples = [rateExample, thresholdExample, workforceExample, placementExample, placementComparison].map((question, index): QuestionExample => ({
+const neighborhoodDataExamples = [rateExample, thresholdExample, workforceExample, broadbandExample, placementExample, placementComparison].map((question, index): QuestionExample => ({
   id: `neighborhood-data-${index}`, label: question, question, invocation: mapInvocation('neighborhood-data', question),
 }));
 
@@ -356,12 +357,12 @@ export const capabilities = {
   },
   'neighborhood_data.lookup': {
     id: 'neighborhood_data.lookup', area: 'neighborhood-data', label: neighborhoodDataComposer.label, readiness: 'available',
-    coverage: 'NYC Poverty Atlas rates and the 2024 family threshold, six workforce industry placement splits, and the Jobs NYC Workforce1 program.',
+    coverage: 'NYC Poverty Atlas rates and the 2024 family threshold, 2024 household broadband rates for 55 survey areas, six workforce industry placement splits, and the Jobs NYC Workforce1 program.',
     currency: { label: 'Poverty Atlas data tool', url: atlasDataTool },
-    sources: [{ label: 'Poverty Atlas methodology', url: atlasMethodology },
+    sources: [{ label: 'Poverty Atlas methodology', url: atlasMethodology }, { label: 'EquityNYC broadband', url: equityBroadband },
       { label: 'Jobs NYC Workforce1', url: workforceUrl }, { label: 'Workforce Data Portal industry placements', url: placementSource }],
-    requiredFacts: [],
-    resultKinds: ['rates', 'threshold', 'workforce', 'placements', 'placements-unavailable', 'clarify', 'unavailable', 'unsupported', 'error'],
+    requiredFacts: [{ fact: 'Location for a local comparison', prompt: 'Which NYC address or area should I check?' }],
+    resultKinds: ['rates', 'threshold', 'workforce', 'broadband', 'broadband-unavailable', 'placements', 'placements-unavailable', 'clarify', 'unavailable', 'unsupported', 'error'],
     templates: neighborhoodDataExamples,
     alternatePhrasings: ['What was the poverty rate in Queens in 2024?', 'What was the 2024 NYC poverty rate in all five boroughs?'],
     execute: (question, executors, location) => executors.map('neighborhood-data', question, location),

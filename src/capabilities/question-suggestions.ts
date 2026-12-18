@@ -98,6 +98,8 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: `Which wheelchair-accessible playgrounds are near ${addressSlot}?`, keywords: 'ADA access wheelchair play equipment' },
   ],
   'neighborhood-data': [
+    { question: `How did broadband access near ${addressSlot} compare with NYC overall in 2024?`,
+      keywords: 'internet adoption household subscription cellular wired mobile neighborhood statistics' },
     { question: rateExample, keywords: 'poverty rates citywide compared borough measure' },
     { question: thresholdExample, keywords: 'poverty line income cutoff for household family adults children' },
     { question: workforceExample, keywords: 'workforce 1 free job training career work employment help' },
@@ -148,7 +150,7 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
   // Civic lookups are also discoverable by topic from the default composer.
   const budgetDraft = (area === 'laws' || area === 'boundaries')
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
-  const category = (area === 'laws' || area === 'neighborhood') && /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|job place\w*|retail place\w*)\b/.test(query) ? 'neighborhood-data'
+  const category = (area === 'laws' || area === 'neighborhood') && /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|broadb\w*|internet acc\w*|job place\w*|retail place\w*)\b/.test(query) ? 'neighborhood-data'
     : budgetDraft ? 'community-budget'
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'

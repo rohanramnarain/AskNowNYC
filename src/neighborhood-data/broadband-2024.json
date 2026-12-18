@@ -1,0 +1,229 @@
+{
+  "year": 2024,
+  "citywide": 92.7646,
+  "areas": {
+    "4103": {
+      "name": "Lower East Side & Chinatown",
+      "rate": 94.0168
+    },
+    "4104": {
+      "name": "Chelsea & Hell's Kitchen",
+      "rate": 94.1652
+    },
+    "4107": {
+      "name": "Upper West Side",
+      "rate": 96.2706
+    },
+    "4108": {
+      "name": "Upper East Side & Roosevelt Island",
+      "rate": 96.1272
+    },
+    "4109": {
+      "name": "Morningside Heights & Hamilton Heights",
+      "rate": 93.3648
+    },
+    "4110": {
+      "name": "Harlem",
+      "rate": 92.979
+    },
+    "4111": {
+      "name": "East Harlem",
+      "rate": 90.7798
+    },
+    "4112": {
+      "name": "Washington Heights & Inwood",
+      "rate": 92.8513
+    },
+    "4121": {
+      "name": "Financial District & Greenwich Village",
+      "rate": 96.039
+    },
+    "4165": {
+      "name": "Midtown, East Midtown, & Flatiron",
+      "rate": 97.0016
+    },
+    "4204": {
+      "name": "Highbridge & Concourse",
+      "rate": 89.4406
+    },
+    "4205": {
+      "name": "Morris Heights & Mount Hope",
+      "rate": 83.4702
+    },
+    "4207": {
+      "name": "Fordham, Bedford Park, & Norwood",
+      "rate": 89.488
+    },
+    "4208": {
+      "name": "Riverdale, Kingsbridge, & Marble Hill",
+      "rate": 92.8942
+    },
+    "4209": {
+      "name": "Soundview & Parkchester",
+      "rate": 87.6963
+    },
+    "4210": {
+      "name": "Co-op City & Throgs Neck",
+      "rate": 89.7246
+    },
+    "4211": {
+      "name": "Pelham Parkway & Morris Park",
+      "rate": 90.9241
+    },
+    "4212": {
+      "name": "Wakefield, Williamsbridge, & Eastchester",
+      "rate": 89.601
+    },
+    "4221": {
+      "name": "Melrose, Mott Haven, Longwood, & Hunts Point",
+      "rate": 84.8526
+    },
+    "4263": {
+      "name": "Morrisania, Tremont, Belmont, & West Farms",
+      "rate": 86.7382
+    },
+    "4301": {
+      "name": "Williamsburg & Greenpoint",
+      "rate": 88.4351
+    },
+    "4302": {
+      "name": "Downtown Brooklyn & Fort Greene",
+      "rate": 93.5924
+    },
+    "4303": {
+      "name": "Bedford-Stuyvesant",
+      "rate": 92.5644
+    },
+    "4304": {
+      "name": "Bushwick",
+      "rate": 93.9368
+    },
+    "4305": {
+      "name": "East New York & Cypress Hills",
+      "rate": 95.8629
+    },
+    "4306": {
+      "name": "Park Slope & Carroll Gardens",
+      "rate": 96.566
+    },
+    "4307": {
+      "name": "Sunset Park & Windsor Terrace",
+      "rate": 94.3275
+    },
+    "4308": {
+      "name": "Crown Heights (North)",
+      "rate": 92.9403
+    },
+    "4309": {
+      "name": "Crown Heights (South)",
+      "rate": 93.0655
+    },
+    "4310": {
+      "name": "Bay Ridge & Dyker Heights",
+      "rate": 94.9927
+    },
+    "4311": {
+      "name": "Bensonhurst & Bath Beach",
+      "rate": 92.984
+    },
+    "4312": {
+      "name": "Borough Park & Kensington",
+      "rate": 79.0562
+    },
+    "4313": {
+      "name": "Coney Island & Brighton Beach",
+      "rate": 90.1
+    },
+    "4314": {
+      "name": "Flatbush & Midwood",
+      "rate": 92.7769
+    },
+    "4315": {
+      "name": "Sheepshead Bay & Gravesend (East)",
+      "rate": 92.5283
+    },
+    "4316": {
+      "name": "Ocean Hill & Brownsville",
+      "rate": 90.0737
+    },
+    "4317": {
+      "name": "East Flatbush",
+      "rate": 93.3259
+    },
+    "4318": {
+      "name": "Canarsie & Flatlands",
+      "rate": 92.7106
+    },
+    "4401": {
+      "name": "Astoria & Queensbridge",
+      "rate": 94.9488
+    },
+    "4402": {
+      "name": "Long Island City, Sunnyside, & Woodside",
+      "rate": 94.1302
+    },
+    "4403": {
+      "name": "Jackson Heights & East Elmhurst",
+      "rate": 96.3527
+    },
+    "4404": {
+      "name": "Elmhurst & Corona",
+      "rate": 93.7935
+    },
+    "4405": {
+      "name": "Ridgewood, Maspeth, & Middle Village",
+      "rate": 92.7755
+    },
+    "4406": {
+      "name": "Forest Hills & Rego Park",
+      "rate": 92.3447
+    },
+    "4407": {
+      "name": "Flushing, Murray Hill, & Whitestone",
+      "rate": 93.2876
+    },
+    "4408": {
+      "name": "Fresh Meadows, Hillcrest, & Briarwood",
+      "rate": 93.7634
+    },
+    "4409": {
+      "name": "Kew Gardens, Richmond Hill, & Woodhaven",
+      "rate": 93.8028
+    },
+    "4410": {
+      "name": "South Ozone Park & Howard Beach",
+      "rate": 95.7561
+    },
+    "4411": {
+      "name": "Auburndale, Bayside, & Douglaston",
+      "rate": 96.0414
+    },
+    "4412": {
+      "name": "Jamaica, St. Albans, & Hollis",
+      "rate": 94.1657
+    },
+    "4413": {
+      "name": "Queens Village, Bellerose, & Rosedale",
+      "rate": 96.26
+    },
+    "4414": {
+      "name": "The Rockaways",
+      "rate": 91.3563
+    },
+    "4501": {
+      "name": "North Shore",
+      "rate": 93.4168
+    },
+    "4502": {
+      "name": "Mid-Island",
+      "rate": 91.1704
+    },
+    "4503": {
+      "name": "South Shore",
+      "rate": 96.1797
+    }
+  },
+  "geometryAsset": "areas-befad105adaa57f0.json.gz",
+  "boundaryRelease": "26c",
+  "geometrySha256": "befad105adaa57f05bbcef99956dadefe1defb8c76a3dd4c24a2ffd699bdf989"
+}

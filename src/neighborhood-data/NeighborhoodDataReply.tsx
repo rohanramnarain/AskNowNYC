@@ -6,6 +6,7 @@ import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
 import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
+import { censusBroadband, equityBroadband, pumaBoundaries } from './broadband-query';
 import { rateLabel, type NeighborhoodDataResult } from './data';
 import { atlasDataTool, atlasFindings, atlasMethodology, workforceUrl } from './query';
 import { placementDefinitions, placementSource } from './workforce-placements';
@@ -16,11 +17,13 @@ type Outcome = NeighborhoodDataResult | { kind: 'loading' }
   | { kind: 'clarify'; missing: 'family'; prompt: string }
   | { kind: 'error' | 'unsupported'; message: string };
 const findings = { label: 'NYC Poverty Atlas findings', url: atlasFindings };
+const broadbandSources = [{ label: 'EquityNYC broadband', url: equityBroadband },
+  { label: 'U.S. Census Bureau · 2024 ACS data', url: censusBroadband }];
 const placementSources = [{ label: 'Workforce Data Portal · Industry placements', url: placementSource },
   { label: 'Common Metrics definitions', url: placementDefinitions }];
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-function boroughDifference(difference: number) {
+function citywideDifference(difference: number) {
   return difference === 0 ? 'Same as NYC overall' : `${Math.abs(difference).toFixed(1)} percentage points ${difference > 0 ? 'above' : 'below'} NYC overall`;
 }
 
@@ -50,7 +53,7 @@ function RatesAnswer({ result }: { result: Rates }) {
   return <>
     <div className="answer-card neighborhood-data-answer">
       <p role="status">{first && selected.length === 1
-        ? <><strong>{rateLabel(first.rate)} in {area}</strong> and <strong>{rateLabel(city.rate)} citywide</strong> in {result.year}. {boroughDifference(first.difference!)}.</>
+        ? <><strong>{rateLabel(first.rate)} in {area}</strong> and <strong>{rateLabel(city.rate)} citywide</strong> in {result.year}. {citywideDifference(first.difference!)}.</>
         : <>The <strong>NYC poverty rate was {rateLabel(city.rate)}</strong> in {result.year}.</>}</p>
       <p>NYC Government Poverty Measure for people of all ages living in NYC households.</p>
     </div>
@@ -65,6 +68,37 @@ function RatesAnswer({ result }: { result: Rates }) {
       </table>
       <RatesMap result={result} />
     </>}
+  </>;
+}
+
+type Broadband = Extract<NeighborhoodDataResult, { kind: 'broadband' }>;
+
+function BroadbandMap({ area, year }: { area: NonNullable<Broadband['area']>; year: number }) {
+  const { boundaries, retry } = useLocalMapSnapshot();
+  const interaction = useMapPreview<string>();
+  if (boundaries === null) return <p className="inline-note">The survey map couldn’t load. <button type="button" className="text-button" onClick={retry}>Retry map</button></p>;
+  if (!boundaries) return <PendingLine text="Loading broadband map…" />;
+  const { region, rate } = area;
+  const point = boundaryLabelPoint(region);
+  return <LocalResultsMap boundaries={boundaries} radius={0} region={region} interaction={interaction}
+    markers={point ? [{ id: region.id, name: region.name, point,
+      summary: <p>{rateLabel(rate)} of households in {year}</p>, sources: broadbandSources,
+    }] : []} label={`Broadband access in ${region.name}`}
+    descriptionText="The shaded area is the Census survey area for this estimate." markerCountLabel="Census survey area"
+    streetBackdrop={false} />;
+}
+
+function BroadbandAnswer({ result }: { result: Broadband }) {
+  const { area, citywide, year } = result;
+  return <>
+    <div className="answer-card neighborhood-data-answer">
+      <p role="status">{area
+        ? <><strong>{rateLabel(area.rate)} in {area.region.name}</strong> vs. <strong>{rateLabel(citywide)} citywide</strong> in {year}. {citywideDifference(area.difference)}.</>
+        : <><strong>{rateLabel(citywide)} of NYC households</strong> had broadband access in {year}.</>}</p>
+      <p>Estimated share of households with wired broadband or a cellular data plan.{area && ' The local figure covers the full Census survey area.'}</p>
+    </div>
+    <SourceLinks sources={area ? [...broadbandSources, { label: 'NYC Planning · Survey boundaries', url: pumaBoundaries }] : broadbandSources} />
+    {area && <BroadbandMap area={area} year={year} />}
   </>;
 }
 
@@ -120,6 +154,7 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><ChartNoAxesCombined size={19} /></span>
       <h2 id={titleId} ref={heading} tabIndex={-1}>{outcome.kind === 'workforce' ? 'Job training through Workforce1'
+        : outcome.kind === 'broadband' || outcome.kind === 'broadband-unavailable' ? 'Broadband access'
         : outcome.kind === 'placements' || outcome.kind === 'placements-unavailable' ? 'Workforce job placements' : 'Neighborhood data'}</h2>
     </div>
     {outcome.kind === 'loading' && <PendingLine text="Checking the local data…" />}
@@ -150,6 +185,14 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
       <SourceLinks sources={[{ label: 'Poverty Atlas methodology', url: atlasMethodology }, findings]} />
     </>}
     {outcome.kind === 'rates' && <RatesAnswer result={outcome} />}
+    {outcome.kind === 'broadband' && <BroadbandAnswer result={outcome} />}
+    {outcome.kind === 'broadband-unavailable' && <>
+      <div className="answer-card">
+        <p role="status">{outcome.message}</p>
+        <button type="button" className="text-button" onClick={onEdit}>Edit question</button>
+      </div>
+      <SourceLinks sources={broadbandSources} />
+    </>}
     {outcome.kind === 'placements' && <PlacementsAnswer result={outcome} />}
     {outcome.kind === 'placements-unavailable' && <>
       <div className="answer-card">

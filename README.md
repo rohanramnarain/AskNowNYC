@@ -268,6 +268,14 @@ Choose **Around your block → Neighborhood data and job training** or ask how a
 
 The browser assigns a confirmed address to a borough using the existing NYC Planning boundaries. Share links open the same aggregate result using a public question that contains the borough and reporting year. Workforce1 opens on Jobs NYC with a fixed link. [Poverty Atlas methodology](https://povertyatlas.nyc.gov/methodology) · [Jobs NYC Workforce1](https://www.nyc.gov/employment/programs/workforce1)
 
+Ask “How did broadband access near 360 Adams St, Brooklyn compare with NYC overall in 2024?” to see the household broadband estimate and its Census survey area on a map. The browser assigns the address locally. The share link contains the area name and year. [EquityNYC indicator](https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access) · [Audit and pinned inputs](plan.md#b24--neighborhood-data-and-job-training)
+
+Rebuild the broadband snapshot using the audited New York Census housing ZIP, NYC Planning PUMA GeoJSON, and EquityNYC PUMA JSON. The importer uses Census housing weights and checks the results against EquityNYC.
+
+```sh
+npm run ingest:broadband -- --housing csv_hny.zip --boundaries puma-geometry.geojson --equity equity-puma.json
+```
+
 Ask “What share of retail job placements through participating workforce programs were full time?” for the local Workforce Data Portal result. Ask for a comparison across the six industries to see both shares in a table. The snapshot covers clients age 25 and older from Q1 2017 through Q2 2025. The browser loads a fixed aggregate file for this lookup. [Industry placements](https://workforcedata.nyc.gov/en/data-stories/industry-placements) · [Source audit](plan.md#b24--neighborhood-data-and-job-training)
 
 After building, start a local preview with `npm run preview -- --host 127.0.0.1 --port 4284`. Run the headless browser check against that preview.

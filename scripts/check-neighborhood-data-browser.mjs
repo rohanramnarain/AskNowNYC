@@ -10,13 +10,18 @@ const boroughData = 'https://povertyatlas.nyc.gov/data-tool?povertyIndicator=6&p
 const live = new URL(origin).hostname === 'asknownyc.web.app';
 const methodology = 'https://povertyatlas.nyc.gov/methodology';
 const cityData = boroughData.replace('&borough=1', '');
+const broadbandEquity = 'https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access';
+const broadbandCensus = 'https://www.census.gov/programs-surveys/acs/microdata/access.2024.html';
+const broadbandPuma = 'https://data.cityofnewyork.us/City-Government/2020-Public-Use-Microdata-Areas-PUMAs-/pikk-p9nv';
 const placementStory = 'https://workforcedata.nyc.gov/en/data-stories/industry-placements';
 const placementDefinitions = 'https://workforcedata.nyc.gov/en/common-metrics-for-workforce-development';
-const sources = [workforce, methodology, boroughData, cityData, placementStory, placementDefinitions];
-const allowed = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$)/;
-const privateInput = /(?:360(?:\s|\+|%20)+adams|adams(?:\s|\+|%20)+st|\b11201\b|40\.69\d+|73\.98\d+|poverty threshold for two adults|where can i find free job training|oakland gardens)/i;
+const sources = [workforce, methodology, boroughData, cityData, broadbandEquity, broadbandCensus, broadbandPuma,
+  placementStory, placementDefinitions];
+const allowed = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|broadband\/areas-[a-f0-9]{16}\.json\.gz$)/;
+const privateInput = /(?:adams[ +]st|350[ +]5[ +]ave|234[ +]e[ +]149|queens[ +]blvd|richmond[ +]ter|(?:70|72)[ +]4[ +]ave|\b(?:10118|10451|11201|11217|11415|10301)\b|(?:40|73|74)\.\d{4,}|poverty threshold for two adults|where can i find free job training|oakland gardens|how did broadband access near|what was broadband access in crown heights)/i;
 const thresholdQuestion = 'What was NYC’s poverty threshold for two adults and two children in 2024?';
 const bronxQuestion = 'How did the Bronx poverty rate compare with NYC overall in 2024?';
+const broadbandQuestion = 'How did broadband access near 360 Adams St, Brooklyn compare with NYC overall in 2024?';
 const placementExample = 'What share of retail job placements through participating workforce programs were full time?';
 const placementQuestion = 'For clients 25+ from Q1 2017 to Q2 2025, what share of retail job placements were full time? This is for my placement-check notes.';
 const placementComparison = 'Compare full-time and part-time workforce program placements across the six industries.';
@@ -28,6 +33,18 @@ const industrySplits = [
   ['Retail Trade', '63.6%', '36.4%'],
   ['Professional and Technical Services', '90.9%', '9.1%'],
 ];
+// Expected areas were matched against the original NYC Planning 26c geometry.
+const otherBoroughs = [
+  ['350 5 Ave, Manhattan 10118', 'Midtown, East Midtown, & Flatiron', '97.0%'],
+  ['234 E 149 St, Bronx 10451', 'Melrose, Mott Haven, Longwood, & Hunts Point', '84.9%'],
+  ['120-55 Queens Blvd, Queens 11415', 'Kew Gardens, Richmond Hill, & Woodhaven', '93.8%'],
+  ['10 Richmond Ter, Staten Island 10301', 'North Shore', '93.4%'],
+];
+const nearbyBoundary = [
+  ['70 4 Ave, Brooklyn 11217', 'Downtown Brooklyn & Fort Greene', '93.6%'],
+  ['72 4 Ave, Brooklyn 11217', 'Park Slope & Carroll Gardens', '96.6%'],
+];
+
 const browser = await chromium.launch({ headless: true, ...(process.env.ASKNOWNYC_CHROME ? { executablePath: process.env.ASKNOWNYC_CHROME } : {}) });
 console.log(`Headless Chrome ${browser.version()} at ${origin}`);
 try {
@@ -97,6 +114,14 @@ try {
         assert.match(hash, expectedQuestion);
         assert.doesNotMatch(hash, /placement-check notes/);
         await page.goto(url.href);
+      }
+      async function checkBroadband(address, area, percent) {
+        await ask(`How did broadband access near ${address} compare with NYC overall in 2024?`);
+        await answer(`${percent} in ${area}`);
+        await answer('92.8% citywide');
+        const map = section.getByRole('img', { name: `Broadband access in ${area}`, exact: true });
+        await map.waitFor();
+        assert.match(await map.locator('.local-map-region').getAttribute('d'), /^M/);
       }
       async function openSource(label, url) {
         const source = section.getByRole('link', { name: label, exact: true }).first();
@@ -176,6 +201,50 @@ try {
       await answer(/Workforce1 offers free job search/);
       await openSource('Explore Workforce1 on Jobs NYC', workforce);
 
+      await ask('What was NYC citywide broadband access in 2024?');
+      await answer('92.8% of NYC households');
+      assert.equal(requests.some(request => new URL(request.url).pathname.startsWith('/broadband/')), false);
+      await composer.fill('How did broadband access near 360 Adams St');
+      const broadbandSuggestion = page.getByRole('option', { name: /360 Adams St.*Brooklyn/i }).first();
+      await broadbandSuggestion.waitFor();
+      await select(broadbandSuggestion);
+      await select(page.getByRole('button', { name: 'Check neighborhood data', exact: true }));
+      await answer('93.6% in Downtown Brooklyn & Fort Greene');
+      await answer('92.8% citywide');
+      await answer(/in 2024\. 0\.8 percentage points above/);
+      const broadbandMap = section.getByRole('img', { name: 'Broadband access in Downtown Brooklyn & Fort Greene' });
+      await broadbandMap.waitFor();
+      assert.match(await broadbandMap.locator('.local-map-region').getAttribute('d'), /^M/);
+      const pumaPin = section.getByRole('button', { name: '1. Downtown Brooklyn & Fort Greene', exact: true });
+      if (!mobile) {
+        await pumaPin.hover();
+        await section.getByRole('tooltip').getByText('93.6% of households in 2024').waitFor();
+        await pumaPin.press('Enter');
+      } else {
+        await select(pumaPin);
+      }
+      await section.getByRole('heading', { name: 'Downtown Brooklyn & Fort Greene', exact: true }).waitFor();
+      await openSource('EquityNYC broadband', broadbandEquity);
+      await openSource('U.S. Census Bureau · 2024 ACS data', broadbandCensus);
+      await openSource('NYC Planning · Survey boundaries', broadbandPuma);
+      await page.evaluate(() => { window.sharedResult = undefined; });
+      await select(section.getByRole('button', { name: 'Share', exact: true }));
+      const broadbandShare = await (await page.waitForFunction(() => window.sharedResult)).jsonValue();
+      assert.doesNotMatch(decodeURIComponent(broadbandShare), privateInput);
+      assert.match(decodeURIComponent(broadbandShare), /Downtown Brooklyn & Fort Greene in 2024/);
+      await page.goto(broadbandShare);
+      await answer('93.6% in Downtown Brooklyn & Fort Greene');
+      await ask(broadbandQuestion.replace('2024', '2023'));
+      await answer(/The local broadband snapshot covers 2024/);
+      for (const sample of [...otherBoroughs, ...nearbyBoundary]) await checkBroadband(...sample);
+      await ask('What was broadband access in Crown Heights in 2024?');
+      await answer(/couldn’t match one published survey area/i);
+      assert.equal(await section.getByRole('img').count(), 0);
+      for (const [area, percent] of [['Crown Heights (North)', '92.9%'], ['Crown Heights (South)', '93.1%']]) {
+        await ask(`What was broadband access in ${area} in 2024?`);
+        await answer(`${percent} in ${area}`);
+      }
+
       await composer.fill('retail placements');
       await select(page.getByRole('option', { name: placementExample }));
       const beforePlacements = requests.length;
@@ -209,6 +278,10 @@ try {
       await ask(bronxQuestion);
       await answer('33.4% in the Bronx');
       await section.getByRole('button', { name: '1. Bronx', exact: true }).waitFor();
+      await ask(broadbandQuestion);
+      await answer('93.6% in Downtown Brooklyn & Fort Greene');
+      await broadbandMap.waitFor();
+      for (const sample of otherBoroughs) await checkBroadband(...sample);
       await ask(placementQuestion);
       await placementAnswer(industrySplits[4]);
       await ask(placementComparison);
