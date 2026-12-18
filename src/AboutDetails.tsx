@@ -73,6 +73,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Outdoor heat</h3>
       <p>Compare a neighborhood’s outdoor heat exposure with the citywide average. Temperature questions can also show modeled 3 p.m. air temperatures in °F for sampled summer afternoons from 2013 to 2023. Those readings are historical neighborhood estimates. The browser downloads the same public data for every location. <a href="https://urbanheat.nyc/" target="_blank" rel="noreferrer">NYC Urban Heat Portal</a> · <a href={`${base}urban-heat/PROVENANCE.json`} target="_blank" rel="noreferrer">Heat data and methods</a></p>
 
+      <h3>Neighborhood data and job training</h3>
+      <p>Compare all-ages NYC poverty rates across all five boroughs and citywide from 2019 through 2024. The Atlas excluded 2020 for data quality. The snapshot also includes the 2024 threshold for two adults and two children. An address can select a borough on your device. Workforce1 opens on Jobs NYC. <a href="https://povertyatlas.nyc.gov/data-tool" target="_blank" rel="noreferrer">NYC Poverty Atlas</a> · <a href="https://www.nyc.gov/employment/programs/workforce1" target="_blank" rel="noreferrer">Jobs NYC Workforce1</a></p>
+
       <h3>District 311 counts</h3>
       <p>Look up monthly 311 service request counts for all 59 community districts from January 2020 through November 2026. Counts use the month each request was created. Multiple requests can describe the same underlying problem. <a href="https://www.beta.nyc/boardstat/glossary.html" target="_blank" rel="noreferrer">BoardStat definitions</a> · <a href={`${base}boardstat/PROVENANCE.json`} target="_blank" rel="noreferrer">311 snapshot coverage</a></p>
 

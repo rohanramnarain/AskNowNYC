@@ -27,6 +27,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Park projects](#park-projects) | What park projects are underway near 360 Adams St, Brooklyn? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
+| [Neighborhood data and job training](#neighborhood-data-and-job-training) | How did the Bronx poverty rate compare with NYC overall in 2024? |
 | [District maps](#district-maps-preview) | Which City Council district covers 375 Greenwich St, Manhattan? |
 | [Outdoor heat](#outdoor-heat) | How hot does it get in Oakland Gardens, Queens? |
 | [BikeStat](#bikestat-summonses) | How many e-bike summonses were reported near 360 Adams St in 2025? |
@@ -240,6 +241,20 @@ The on-demand **126,798-byte gzip** contains 2,507 sites for 2,006 projects acro
 ```sh
 python3 -m pip install shapely==2.1.2
 npm run ingest:park-projects -- --tracker path/to/parks-tracker.json --boroughs path/to/boroughs.geojson --park-names path/to/park-names.json
+```
+
+#### Neighborhood data and job training
+
+Choose **Around your block → Neighborhood data and job training** or ask how a borough’s poverty rate compares with NYC overall. The [local snapshot](src/neighborhood-data/poverty-2024.json) contains selected NYC Poverty Atlas figures published by NYC Opportunity. The borough order is NYC overall, Bronx, Brooklyn, Manhattan, Queens, and Staten Island. Rates cover all ages in NYC households from 2019 through 2024, with 2020 missing. The family threshold covers two adults and two children in 2024. [Export selections and checksums](plan.md#b24--neighborhood-data-and-job-training)
+
+The browser assigns a confirmed address to a borough using the existing NYC Planning boundaries. Share links open the same aggregate result using a public question that contains the borough and reporting year. Workforce1 opens on Jobs NYC with a fixed link. [Poverty Atlas methodology](https://povertyatlas.nyc.gov/methodology) · [Jobs NYC Workforce1](https://www.nyc.gov/employment/programs/workforce1)
+
+After building, start a local preview with `npm run preview -- --host 127.0.0.1 --port 4284`. Run the headless browser check against that preview.
+
+```sh
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  ASKNOWNYC_CHROME=/path/to/chrome \
+  node scripts/check-neighborhood-data-browser.mjs
 ```
 
 ### District maps preview

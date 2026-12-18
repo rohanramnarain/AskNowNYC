@@ -31,6 +31,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
+  | { area: 'neighborhood-data'; place?: never }
 );
 
 export type ShareResult = { replay: SharedQuestion; withoutAddress?: SharedQuestion };
@@ -78,6 +79,7 @@ function valid(value: unknown): value is SharedQuestion {
     case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
       : location(value.place) && (isRentStabilizationQuestion(value.question) ? value.buildingId === undefined : validHpdBuildingId(value.buildingId));
     case 'street-trees': case 'urban-heat': return true;
+    case 'neighborhood-data': return value.place === undefined;
     default: return false;
   }
 }
@@ -134,6 +136,7 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
     'urban-heat': 'How hot does it get near [NYC address]?', bikestat: 'Find reported bike summonses',
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',
+    'neighborhood-data': 'What was the NYC citywide poverty rate?',
   }[replay.area];
   if (replay.area === 'laws') return { area: 'laws', question, edit: true };
   if (replay.area === 'building-records' || replay.area === 'stormwater' || replay.area === 'step-free') return { area: replay.area, question, edit: true };

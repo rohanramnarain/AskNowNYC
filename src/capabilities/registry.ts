@@ -11,6 +11,7 @@ import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
+import { atlasDataTool, atlasMethodology, isNeighborhoodDataQuestion, neighborhoodDataComposer, rateExample, thresholdExample, workforceExample, workforceUrl } from '../neighborhood-data/query';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { isRainGardenLegalQuestion } from '../rain-gardens/query';
@@ -22,11 +23,11 @@ import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQue
 import { isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea, type SnapshotMapTool } from './snapshot-map-tools';
 
 export type LawCapabilityId = 'law.search' | 'law.rule_summary';
-export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'mta.step_free_stations' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby' | SnapshotMapTool['id'];
+export type MapCapabilityId = 'geography.districts' | 'neighborhood.records' | 'after_hours.permits' | 'building_records.hpd' | 'stormwater.depth_bands' | 'mta.step_free_stations' | 'heat.outdoor_exposure' | 'bikestat.summonses' | 'foodscape.nearby' | 'street_trees.nearby' | 'playgrounds.nearby' | 'neighborhood_data.lookup' | SnapshotMapTool['id'];
 type BoardStatCapabilityId = 'boardstat.monthly_requests';
 type CommunityBudgetCapabilityId = 'budget.community_board_adopted';
 export type CapabilityId = LawCapabilityId | MapCapabilityId | BoardStatCapabilityId | CommunityBudgetCapabilityId;
-export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'step-free' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds' | SnapshotMapArea;
+export type MapArea = 'neighborhood' | 'after-hours' | 'building-records' | 'stormwater' | 'step-free' | 'boundaries' | 'urban-heat' | 'bikestat' | 'foodscape' | 'street-trees' | 'playgrounds' | 'neighborhood-data' | SnapshotMapArea;
 export type SearchArea = 'laws' | MapArea;
 
 type LawInvocation = { id: LawCapabilityId; parameters: { question: string } };
@@ -80,6 +81,7 @@ const mapCapabilities: Record<Exclude<MapArea, SnapshotMapArea>, MapCapabilityId
   foodscape: 'foodscape.nearby',
   'street-trees': 'street_trees.nearby',
   playgrounds: 'playgrounds.nearby',
+  'neighborhood-data': 'neighborhood_data.lookup',
 };
 
 export function mapInvocation(area: MapArea, question: string, location?: MapLocation): MapInvocation {
@@ -141,6 +143,10 @@ const playgroundExample: QuestionExample = { id: 'playgrounds', label: playgroun
   invocation: mapInvocation('playgrounds', playgroundQuestion) };
 const afterHoursQuestion = 'Were there after-hours construction permits near 360 Adams St, Brooklyn on November 28, 2026?';
 
+const neighborhoodDataExamples = [rateExample, thresholdExample, workforceExample].map((question, index): QuestionExample => ({
+  id: `neighborhood-data-${index}`, label: question, question, invocation: mapInvocation('neighborhood-data', question),
+}));
+
 const everyday = [
   'Q14',
   questionExample('dogs', 'When are dogs allowed off leash in NYC parks?', 'law.rule_summary'),
@@ -151,6 +157,7 @@ const everyday = [
   foodExample,
   treeExample,
   playgroundExample,
+  neighborhoodDataExamples[0],
   'Q15',
   questionExample('snow', 'How soon do I have to shovel my sidewalk after it snows?', 'law.rule_summary'),
   questionExample('window-guards', 'Can I ask for window guards if I don’t have kids?', 'law.rule_summary'),
@@ -345,6 +352,17 @@ export const capabilities = {
     alternatePhrasings: ['Find playgrounds with accessible bathrooms near 360 Adams St', 'Show inclusive playgrounds near the same address.'],
     execute: (question, executors, location) => executors.map('playgrounds', question, location),
   },
+  'neighborhood_data.lookup': {
+    id: 'neighborhood_data.lookup', area: 'neighborhood-data', label: neighborhoodDataComposer.label, readiness: 'available',
+    coverage: 'NYC Poverty Atlas aggregate rates for all five boroughs and the city, the 2024 reference-family threshold, and the Jobs NYC Workforce1 program.',
+    currency: { label: 'Poverty Atlas data tool', url: atlasDataTool },
+    sources: [{ label: 'Poverty Atlas methodology', url: atlasMethodology }, { label: 'Jobs NYC Workforce1', url: workforceUrl }],
+    requiredFacts: [],
+    resultKinds: ['rates', 'threshold', 'workforce', 'clarify', 'unavailable', 'unsupported', 'error'],
+    templates: neighborhoodDataExamples,
+    alternatePhrasings: ['What was the poverty rate in Queens in 2024?', 'What was the 2024 NYC poverty rate in all five boroughs?'],
+    execute: (question, executors, location) => executors.map('neighborhood-data', question, location),
+  },
   'boardstat.monthly_requests': {
     id: 'boardstat.monthly_requests', area: 'boardstat', label: 'Monthly 311 requests', readiness: 'available',
     coverage: 'Requests BoardStat placed in one NYC community district, counted by creation month.',
@@ -396,6 +414,7 @@ export function resolveCapability(input: string, options: {
   if (parseCitationLookup(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
+  if (isNeighborhoodDataQuestion(question)) return { kind: 'ready', invocation: mapInvocation('neighborhood-data', question, options.location) };
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
   if (isBikeStatQuestion(question)) return { kind: 'ready', invocation: mapInvocation('bikestat', question, options.location) };
@@ -423,6 +442,7 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
+  if (area === 'neighborhood-data') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
   const bikeMode = area === 'bikestat' && isBikeStatQuestion(question, true);
   if (bikeMode && parseBikeStatQuestion(question, { address: location }).kind !== 'unsupported') {

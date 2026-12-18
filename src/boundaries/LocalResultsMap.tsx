@@ -51,7 +51,7 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, showCenterPin = true, overlays, viewPoints, minStageWidth }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, showCenterPin = true, overlays, viewPoints, minStageWidth, streetBackdrop = true }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
   markerCountLabel?: string;
@@ -59,6 +59,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
   viewPoints?: BoundaryPoint[];
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
   minStageWidth?: number;
+  streetBackdrop?: boolean;
 }) {
   const title = useId();
   const description = useId();
@@ -83,7 +84,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
   }, [boundaries, center, radius, region, viewPoints]);
 
   useEffect(() => {
-    if (!layout) return;
+    if (!streetBackdrop || !layout) return;
     let active = true;
     void Promise.all(layout.districts.map(region => loadBikeBackdrop(region.id))).then(backdrops => {
       if (active) setStreets(backdrops.flatMap(backdrop => backdrop?.streets ?? []));
@@ -91,8 +92,8 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
       if (active) setStreets([]);
     });
     return () => { active = false; };
-  }, [layout]);
-  const streetPath = useMemo(() => layout && streets ? packedLinework(streets, layout.project) : undefined, [layout, streets]);
+  }, [layout, streetBackdrop]);
+  const streetPath = useMemo(() => streetBackdrop && layout && streets ? packedLinework(streets, layout.project) : undefined, [layout, streetBackdrop, streets]);
   const overlayPaths = useMemo(() => layout && overlays?.flatMap(shape => shape.polygons.length
     ? [{ className: shape.className, path: layout.path(shape) }] : []), [layout, overlays]);
   useLayoutEffect(() => {
@@ -192,7 +193,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
     <figcaption>
       {markers.length > 0 && <span>{markerCountLabel ?? `${markers.length} listed ${markers.length === 1 ? 'site' : 'sites'}`}</span>}
       {pin && <span><MapPin size={15} aria-hidden="true" />Searched address</span>}
-      {streets?.length === 0 && <span>Street backdrop unavailable</span>}
+      {streetBackdrop && streets?.length === 0 && <span>Street backdrop unavailable</span>}
     </figcaption>
   </figure>;
 }

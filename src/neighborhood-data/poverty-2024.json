@@ -1,0 +1,12 @@
+{
+  "version": "2026-12-17",
+  "threshold": {"year": 2024, "dollars": 51978, "adults": 2, "children": 2},
+  "rates": {
+    "2019": [{"rate": 18.7}, {"rate": 27.0}, {"rate": 20.1}, {"rate": 13.7}, {"rate": 16.9}, {"rate": 12.7}],
+    "2020": [null, null, null, null, null, null],
+    "2021": [{"rate": 14.5, "marks": "*"}, {"rate": 18.3, "marks": "*"}, {"rate": 15.1, "marks": "*"}, {"rate": 13.1}, {"rate": 13.3, "marks": "*"}, {"rate": 10.1, "marks": "*"}],
+    "2022": [{"rate": 21.1, "marks": "*"}, {"rate": 26.9, "marks": "*"}, {"rate": 23.7, "marks": "*"}, {"rate": 15.7, "marks": "*"}, {"rate": 19.4, "marks": "*"}, {"rate": 15.4, "marks": "*"}],
+    "2023": [{"rate": 23.1, "marks": "*"}, {"rate": 31.0, "marks": "*"}, {"rate": 23.8}, {"rate": 16.9}, {"rate": 22.3, "marks": "*"}, {"rate": 22.1, "marks": "*"}],
+    "2024": [{"rate": 24.3, "marks": "*†"}, {"rate": 33.4}, {"rate": 25.4, "marks": "*†"}, {"rate": 17.2}, {"rate": 23.7}, {"rate": 19.4}]
+  }
+}

@@ -39,6 +39,9 @@ import { useFoodLookup } from './foodscape/useFoodLookup';
 import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
 import { PlaceContextBar } from './locations/PlaceContextBar';
 import { usePlaceContext } from './locations/usePlaceContext';
+import { lookupNeighborhoodData } from './neighborhood-data/data';
+import { NeighborhoodDataReply } from './neighborhood-data/NeighborhoodDataReply';
+import { neighborhoodDataComposer, parseNeighborhoodDataQuestion } from './neighborhood-data/query';
 import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
 import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
@@ -78,6 +81,7 @@ const aroundBlockTools = [
   snapshotMapTools.restrooms,
   snapshotMapTools['public-computers'],
   snapshotMapTools['park-projects'],
+  { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
 ] as const;
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {
@@ -114,6 +118,8 @@ export function App() {
   const stepFree = useSnapshotLookup({ parse: parseStepFreeQuestion, lookup: searchStepFree,
     loadError: 'The MTA station snapshot couldn’t load.' });
   const snapshotMapTool = useSnapshotMapTool();
+  const neighborhoodData = useSnapshotLookup({ parse: parseNeighborhoodDataQuestion, lookup: lookupNeighborhoodData,
+    loadError: 'The local neighborhood data couldn’t load. Try again when you’re connected.' });
   const boardstat = useBoardStatLookup();
   const communityBudget = useCommunityBudgetLookup();
   const snapshotRun = communityBudget.run ?? boardstat.run;
@@ -237,6 +243,7 @@ export function App() {
     stormwater.clear();
     stepFree.clear();
     snapshotMapTool.clear();
+    neighborhoodData.clear();
   }
 
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
@@ -276,6 +283,8 @@ export function App() {
       stormwater.search(query, { address });
     } else if (area === 'step-free') {
       stepFree.search(query, address);
+    } else if (area === 'neighborhood-data') {
+      neighborhoodData.search(query, address);
     } else if (isSnapshotMapArea(area)) {
       snapshotMapTool.search(query, { area, address, date: shared?.area === 'open-streets' ? shared.date : undefined });
     } else {
@@ -501,7 +510,7 @@ export function App() {
     clearMapReplies();
     if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question,
       streetTrees.run?.question, playgrounds.run?.question, afterHours.run?.question, buildingRecords.run?.question, stormwater.run?.question,
-      stepFree.run?.question, snapshotMapTool.run?.question, snapshotRun?.question].includes(submitted)) {
+      stepFree.run?.question, snapshotMapTool.run?.question, neighborhoodData.run?.question, snapshotRun?.question].includes(submitted)) {
       addressAutocomplete.reset();
       setQuestion('');
     }
@@ -552,7 +561,7 @@ export function App() {
   const isPlaygrounds = searchArea === 'playgrounds';
   const isMapSearch = searchArea !== 'laws';
   const mapRun = isBoundaries ? boundaries.run : isUrbanHeat ? urbanHeat.run : isBikeStat ? bikeStat.run : isFood ? food.run : neighborhood.run;
-  const mapSnapshotRun = streetTrees.run ?? playgrounds.run ?? afterHours.run ?? buildingRecords.run ?? stormwater.run ?? stepFree.run ?? snapshotMapTool.run;
+  const mapSnapshotRun = streetTrees.run ?? playgrounds.run ?? afterHours.run ?? buildingRecords.run ?? stormwater.run ?? stepFree.run ?? snapshotMapTool.run ?? neighborhoodData.run;
   const mapReply = mapSnapshotRun ?? mapRun;
   const mapLoading = mapSnapshotRun ? mapSnapshotRun.outcome.kind === 'loading' : mapRun?.state === 'loading';
   const hasReply = Boolean(intent || run || mapReply || snapshotRun);
@@ -575,7 +584,8 @@ export function App() {
     'aria-activedescendant': questionAutocomplete.active < 0 ? undefined : questionAutocomplete.optionId(questionAutocomplete.active),
   } : addressAutocomplete.inputProps;
   const submitArea = targetArea && targetArea !== 'laws' && targetArea !== 'boardstat' && targetArea !== 'community-budget' ? targetArea : undefined;
-  const snapshotComposer = getSnapshotMapTool(submitArea)?.composer;
+  const snapshotComposer = submitArea === 'neighborhood-data' ? neighborhoodDataComposer : getSnapshotMapTool(submitArea)?.composer;
+  const selectedComposer = searchArea === 'neighborhood-data' ? neighborhoodDataComposer : selectedSnapshotMapTool?.composer;
   const activeAroundBlockTool = aroundBlockTools.find(tool => tool.area === (submitArea ?? searchArea));
   const autoAroundBlock = aroundBlockTools.some(tool => tool.area === targetArea);
   const isCivicToggle = targetArea === 'foodscape' || targetArea === 'bikestat' || targetArea === 'street-trees' || targetArea === 'playgrounds';
@@ -598,7 +608,7 @@ export function App() {
     : targetArea === 'community-budget' ? (buttonBusy ? 'Checking budget…' : 'Check adopted budget')
     : currentSelection.kind === 'choose' ? 'Continue' : buttonBusy ? 'Searching…' : 'Search laws';
   const activeMapExamples = searchArea !== 'laws' ? mapCapabilityExamples(searchArea) : [];
-  const mapPlaceholder = selectedSnapshotMapTool ? selectedSnapshotMapTool.composer.placeholder
+  const mapPlaceholder = selectedComposer ? selectedComposer.placeholder
     : isBoundaries ? 'Which City Council district covers this address?'
     : isUrbanHeat ? 'How hot does it get in Oakland Gardens, Queens?'
     : isBikeStat ? 'How many e-bike summonses were there near 360 Adams St in 2025?'
@@ -726,6 +736,9 @@ export function App() {
                     searchInput.current?.focus(); searchInput.current?.select();
                   }}>Enter a place</button>}
               </section>
+              : neighborhoodData.run ? <NeighborhoodDataReply key={neighborhoodData.run.id} outcome={neighborhoodData.run.outcome}
+                onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
+                onRetry={() => { if (neighborhoodData.run) neighborhoodData.search(neighborhoodData.run.question, neighborhoodData.run.context); }} />
               : communityBudget.run ? <CommunityBudgetReply key={communityBudget.run.id} question={communityBudget.run.question} editedQuestion={question}
                 outcome={communityBudget.run.outcome} parameters={communityBudget.run.parameters} onNewQuestion={clearQuestion}
                 onRetry={() => { if (communityBudget.run) communityBudget.search(communityBudget.run.question, communityBudget.run.context, communityBudget.run.parameters); }}
@@ -798,7 +811,7 @@ export function App() {
                 onDate={date => { if (snapshotMapTool.run?.context.area === 'open-streets') {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });
                 } }} />
-              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={selectedSnapshotMapTool ? selectedSnapshotMapTool.composer.examplesLabel : isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isStepFree ? 'Suggested step-free station questions' : 'Suggested locations'}>
+              : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={selectedComposer ? selectedComposer.examplesLabel : isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isStepFree ? 'Suggested step-free station questions' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}

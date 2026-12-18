@@ -2,6 +2,7 @@ import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
 import { snapPantryExample } from '../foodscape/snap';
+import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { capabilities, type CapabilityId } from './registry';
@@ -94,6 +95,11 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: `Which playgrounds with public restrooms are near ${addressSlot}?`, keywords: 'bathrooms toilets public comfort station' },
     { question: `Which wheelchair-accessible playgrounds are near ${addressSlot}?`, keywords: 'ADA access wheelchair play equipment' },
   ],
+  'neighborhood-data': [
+    { question: rateExample, keywords: 'poverty rates citywide compared borough measure' },
+    { question: thresholdExample, keywords: 'poverty line income cutoff for household family adults children' },
+    { question: workforceExample, keywords: 'workforce 1 free job training career work employment help' },
+  ],
   boardstat: [
     { question: 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?', keywords: 'BoardStat service complaints monthly count' },
   ],
@@ -138,7 +144,8 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
   // Civic lookups are also discoverable by topic from the default composer.
   const budgetDraft = (area === 'laws' || area === 'boundaries')
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
-  const category = budgetDraft ? 'community-budget'
+  const category = (area === 'laws' || area === 'neighborhood') && /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*)\b/.test(query) ? 'neighborhood-data'
+    : budgetDraft ? 'community-budget'
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'

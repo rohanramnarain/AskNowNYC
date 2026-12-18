@@ -1,0 +1,8 @@
+.neighborhood-data-answer p:first-child { font-size: clamp(1.12rem, 2.4vw, 1.45rem); }
+.neighborhood-data-answer p + p { margin-top: .45rem; }
+.neighborhood-data-sources { display: flex; flex-wrap: wrap; gap: .55rem 1rem; list-style: none; padding: 0; margin: 1rem 0; }
+.neighborhood-data-sources a { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
+.neighborhood-data-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.neighborhood-data-table caption { font-weight: 700; text-align: left; }
+.neighborhood-data-table th, .neighborhood-data-table td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #c5d9b8; }
+.neighborhood-data-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
