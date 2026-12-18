@@ -1,7 +1,7 @@
 import { parseAddressIndex, searchAddressIndex, type AddressIndex } from './index';
 import type { AddressReply, AddressRequest } from './types';
 
-let index: Promise<AddressIndex> | undefined;
+let index: Promise<{ index: AddressIndex; asset: string }> | undefined;
 const directory = `${import.meta.env.BASE_URL}addresses/`;
 
 function loadIndex() {
@@ -17,16 +17,17 @@ function loadIndex() {
       && response.headers.get('Content-Type')?.startsWith('text/tab-separated-values');
     const decoded = decodedByFetch ? response.body : response.body.pipeThrough(new DecompressionStream('gzip'));
     const text = await new Response(decoded).text();
-    return parseAddressIndex(text);
+    return { index: parseAddressIndex(text), asset };
   })().catch(error => { index = undefined; throw error; });
   return index;
 }
 
 self.addEventListener('message', async ({ data }: MessageEvent<AddressRequest>) => {
-  const { id, text, exact } = data;
+  const { id, text, exact, includeIndexRow } = data;
   let reply: AddressReply;
   try {
-    reply = { id, matches: searchAddressIndex(await loadIndex(), text, exact) };
+    const { index, asset } = await loadIndex();
+    reply = { id, matches: searchAddressIndex(index, text, exact, includeIndexRow ? asset : undefined) };
   } catch {
     reply = { id, error: 'The local NYC address index could not load. You can still submit your question.' };
   }

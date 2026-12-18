@@ -60,6 +60,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <h3>Park projects</h3>
       <p>Find nearby NYC Parks projects in any borough and see the published phase and completion estimate. The browser searches a dated snapshot and maps project sites within half a mile. <a href="https://data.cityofnewyork.us/d/4hcv-tc5r" target="_blank" rel="noreferrer">NYC Parks Capital Project Tracker</a> · <a href={`${base}park-projects/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
 
+      <h3>Trash and recycling pickup</h3>
+      <p>Check regular DSNY pickup days by street address and see confirmed holiday changes. The browser uses public street-side route data from all five boroughs. For an unclear route or the latest schedule, check the official DSNY lookup. <a href="https://www.nyc.gov/assets/dsny/forms/collection-schedule" target="_blank" rel="noreferrer">DSNY address lookup</a> · <a href={`${base}trash-pickup/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
+
       <h3>Restaurant inspection grades</h3>
       <p>Find restaurants by public name or near an address in any borough. The browser searches a dated NYC Health snapshot and shows published grades and inspection dates, including recorded pending grades, closures, and reopenings. Records with validated coordinates appear on the map. <a href="https://a816-health.nyc.gov/ABCEatsRestaurants/" target="_blank" rel="noreferrer">NYC Health’s ABCEats</a> · <a href={`${base}restaurants/PROVENANCE.json`} target="_blank" rel="noreferrer">Restaurant snapshot coverage</a></p>
 

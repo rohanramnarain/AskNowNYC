@@ -93,13 +93,13 @@ function displayStreet(street: string) {
   return street.toLowerCase().replace(/\b\p{L}/gu, character => character.toUpperCase());
 }
 
-export function searchAddressIndex(index: AddressIndex, text: string, exact = false): AddressMatch[] {
+export function searchAddressIndex(index: AddressIndex, text: string, exact = false, asset?: string): AddressMatch[] {
   const query = parseAddressText(text);
   if (!query) return [];
-  const filtered = index.groups.flatMap(group => {
+  const filtered = index.groups.flatMap((group, groupNumber) => {
     if (query.borough && !(exact ? group.borough.toLowerCase() === query.borough : group.borough.toLowerCase().startsWith(query.borough))) return [];
     const score = streetScore(group.words, query.words, exact);
-    return score >= 0 ? [{ group, score }] : [];
+    return score >= 0 ? [{ group, groupNumber, score }] : [];
   }).sort((a, b) => b.score - a.score);
 
   const entries: AddressMatch[] = [];
@@ -108,7 +108,7 @@ export function searchAddressIndex(index: AddressIndex, text: string, exact = fa
   // NYC's Queens grid separates the cross-street number from the two-digit lot number.
   const compact = /^(\d{1,3})(\d{2}[A-Z]?)$/.exec(query.house);
   const queensHouse = compact ? housePattern(`${query.house}|${compact[1]}-${compact[2]}`) : exactHouse;
-  for (const { group } of filtered) {
+  for (const { group, groupNumber } of filtered) {
     const content = index.text.slice(group.start, group.end);
     const pattern = group.borough === 'Queens' ? queensHouse : exactHouse;
     pattern.lastIndex = 0;
@@ -121,9 +121,10 @@ export function searchAddressIndex(index: AddressIndex, text: string, exact = fa
       if (!(lon >= -74.3 && lon <= -73.65 && lat >= 40.45 && lat <= 40.95)) continue;
       const streetAddress = `${house} ${displayStreet(group.street)}`;
       const label = `${streetAddress}, ${group.borough}${zip ? ` ${zip}` : ''}`;
-      if (entries.some(result => result.label === label
+      if (!asset && entries.some(result => result.label === label
         && Math.hypot(result.point[0] - lon, result.point[1] - lat) < 0.0003)) continue;
-      entries.push({ label, streetAddress, borough: group.borough, zip, point: [lon, lat] });
+      const indexRow = asset ? { asset, group: groupNumber, row: content.slice(0, match.index).split('\n').length - 1 } : undefined;
+      entries.push({ label, streetAddress, borough: group.borough, zip, point: [lon, lat], ...(indexRow ? { indexRow } : {}) });
       if (entries.length === 6) return entries;
     }
   }

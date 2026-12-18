@@ -58,6 +58,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   restrooms: snapshotMapTools.restrooms.suggestions,
   'public-computers': snapshotMapTools['public-computers'].suggestions,
   'park-projects': snapshotMapTools['park-projects'].suggestions,
+  'trash-pickup': snapshotMapTools['trash-pickup'].suggestions,
   'rain-gardens': snapshotMapTools['rain-gardens'].suggestions,
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },
@@ -150,6 +151,8 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:rain ga\w*|bio ?swa\w*)\b/.test(query) ? 'rain-gardens'
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:trash|garbage|recycl\w*|christmas)\b/.test(query)
+      && !/\b(?:rules?|laws?|regulations?|fines?|violations?)\b/.test(query) ? 'trash-pickup'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:parks?|playgrounds?) (?:cap\w*|pro\w*|recon\w*|reno\w*|const\w*)\b/.test(query)
       && !/\b(?:laws?|regulations?)\b/.test(query) ? 'park-projects'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:public comp\w*|computer (?:labs?|access))\b/.test(query)

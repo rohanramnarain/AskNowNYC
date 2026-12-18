@@ -1,0 +1,28 @@
+.pickup-days {
+  display: grid;
+  gap: .7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  margin: .8rem 0;
+}
+
+.pickup-days > div {
+  padding: .7rem .85rem;
+  border-radius: .6rem;
+  background: rgb(255 255 255 / 58%);
+}
+
+.pickup-days dt { font-weight: 700; }
+.pickup-days dd { margin: .15rem 0 0; }
+.pickup-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .55rem; }
+.pickup-provenance { margin-block: .7rem; }
+.pickup-source {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  color: #155943;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.pickup-source svg { flex: 0 0 auto; align-self: center; }
+.pickup-holiday { border-inline-start: .25rem solid #317958; }

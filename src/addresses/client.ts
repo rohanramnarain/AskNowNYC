@@ -17,7 +17,7 @@ function getWorker() {
   return worker;
 }
 
-function askWorker(text: string, exact: boolean, signal?: AbortSignal) {
+function askWorker(text: string, exact: boolean, signal?: AbortSignal, includeIndexRow = false) {
   return new Promise<AddressMatch[]>((resolve, reject) => {
     signal?.throwIfAborted();
     const instance = getWorker();
@@ -32,7 +32,7 @@ function askWorker(text: string, exact: boolean, signal?: AbortSignal) {
     pending.set(id, complete);
     signal?.addEventListener('abort', abort, { once: true });
     try {
-      const request: AddressRequest = { id, text, exact };
+      const request: AddressRequest = { id, text, exact, includeIndexRow };
       instance.postMessage(request);
     } catch (error) {
       complete(error instanceof Error ? error : new Error(String(error)));
@@ -46,4 +46,8 @@ export function suggestAddresses(text: string, signal?: AbortSignal) {
 
 export function resolveAddresses(text: string, signal?: AbortSignal) {
   return askWorker(text, true, signal);
+}
+
+export function resolveIndexedAddresses(text: string) {
+  return askWorker(text, true, undefined, true);
 }

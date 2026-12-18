@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "schedule": {
+    "asset": "schedules-933f85b6b5c924ff.json.gz",
+    "sha256": "933f85b6b5c924ff5597be546e09f99b93042311f4cfc6a8d8ddc687df060de6",
+    "bytes": 2090,
+    "jsonBytes": 17680
+  },
+  "addresses": {
+    "asset": "routes-059b2c3b23551bab.json.gz",
+    "sha256": "059b2c3b23551bab203424c10a15e912ce5048340f06ff8107b216b079b0a18a",
+    "bytes": 126911,
+    "jsonBytes": 3710872
+  },
+  "geometry": {
+    "asset": "areas-19fe028be8ebc50d.json.gz",
+    "sha256": "19fe028be8ebc50db9467809f60117aee6b93813349c9cd017109dc3b413f3d6",
+    "bytes": 1544956,
+    "jsonBytes": 4377724
+  },
+  "capturedOn": "2026-12-17",
+  "scheduleDate": "2026-09-22",
+  "sources": {
+    "frequencies": {
+      "publisher": "NYC Department of Sanitation",
+      "url": "https://data.cityofnewyork.us/d/rv63-53db",
+      "download": "https://data.cityofnewyork.us/resource/rv63-53db.geojson?$limit=2000&$order=objectid",
+      "sha256": "b3dcbb7b4ae1e112c087a73e32d830c35d6fa87055c1b7d6564822167c5c5b77"
+    },
+    "centerline": {
+      "publisher": "NYC Office of Technology and Innovation",
+      "url": "https://data.cityofnewyork.us/d/inkn-q76z",
+      "download": "https://data.cityofnewyork.us/resource/inkn-q76z.csv?%24select=objectid%2Cphysicalid%2Cb5sc%2Cboroughcode%2Cborough_indicator%2Cfull_street_name%2Cl_low_hn%2Cl_high_hn%2Cr_low_hn%2Cr_high_hn%2Cl_zip%2Cr_zip%2Clsubsect%2Crsubsect%2Csandist_ind%2Ccontinuous_parity_flag%2Ctwisted_parity_flag%2Ccollectionmethod%2Cthe_geom&%24limit=200000&%24order=objectid",
+      "sha256": "5047ec1ea8039dd5526be579b56245cc85225232d81ebe253f445f71575df91b"
+    },
+    "lion": {
+      "publisher": "NYC Department of City Planning",
+      "edition": "26C",
+      "url": "https://data.cityofnewyork.us/d/2v4z-66xt",
+      "download": "https://data.cityofnewyork.us/download/2v4z-66xt/application/zip",
+      "sha256": "9fdf0803d840009d2e25c98b48e3ddb28aa29cb38b9dfd82fe7de8db3b3dac31"
+    },
+    "addresses": {
+      "asset": "nyc-oti-20260707-28b969f3a848.tsv.gz",
+      "sha256": "28b969f3a848e5067ed8889b41e5a60cadd42c570eefb64db282576197370c65",
+      "url": "/addresses/manifest.json"
+    },
+    "temporaryChanges": "https://www.nyc.gov/site/dsny/news/26-054/no-trash-composting-recycling-collection-christmas-day-friday-december-25-2026",
+    "terms": "https://www.nyc.gov/main/terms-of-use",
+    "openDataPolicies": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html"
+  },
+  "counts": {
+    "centerlineRows": 122360,
+    "datedStreetSides": 147722,
+    "areas": 610,
+    "addressGroups": 9387,
+    "addressesByBoroughCode": {
+      "1": {
+        "addressRows": 63244,
+        "matched": 57673
+      },
+      "2": {
+        "addressRows": 105594,
+        "matched": 99887
+      },
+      "3": {
+        "addressRows": 308533,
+        "matched": 302348
+      },
+      "4": {
+        "addressRows": 360356,
+        "matched": 334575
+      },
+      "5": {
+        "addressRows": 130143,
+        "matched": 126069
+      }
+    }
+  },
+  "transform": "Match published CSCL house-number ranges, parity, street, borough and available ZIP to LION street sides. On physical streets split across routes, compare LION subsegments and withhold close disagreements. Join a single agreeing sanitation route to DSNY Frequencies. Zero marks unresolved rows. Keep all vertices as delta-encoded WGS84 coordinates at seven decimal places for the map. Include the dated DSNY Christmas Day notice separately from weekly schedules."
+}

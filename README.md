@@ -25,6 +25,7 @@ Questions and addresses stay on your device. The app downloads public datasets a
 | [Find public restrooms](#find-public-restrooms) | Where’s the nearest wheelchair-accessible public restroom to 360 Adams St, Brooklyn? |
 | [Find a public computer](#find-a-public-computer) | Where can I use a public computer near 360 Adams St, Brooklyn, on Saturday? |
 | [Park projects](#park-projects) | What park projects are underway near 360 Adams St, Brooklyn? |
+| [Trash and recycling pickup](#trash-and-recycling-pickup) | My regular pickup is Friday. What happens on Christmas Day 2026? |
 | [Find Open Streets](#find-open-streets) | Which Open Streets are near 360 Adams St, Brooklyn, on December 18, 2026? |
 | [Restaurant inspection grades](#restaurant-inspection-grades) | Which restaurants near 360 Adams St, Brooklyn, have a posted A grade? |
 | [Neighborhood data and job training](#neighborhood-data-and-job-training) | How did the Bronx poverty rate compare with NYC overall in 2024? |
@@ -241,6 +242,24 @@ The on-demand **126,798-byte gzip** contains 2,507 sites for 2,006 projects acro
 ```sh
 python3 -m pip install shapely==2.1.2
 npm run ingest:park-projects -- --tracker path/to/parks-tracker.json --boroughs path/to/boroughs.geojson --park-names path/to/park-names.json
+```
+
+#### Trash and recycling pickup
+
+Choose **Around your block → Trash and recycling pickup** or ask for regular pickup days at a NYC street address. The lookup uses the local address index and a dated street-side route match. The map shows the published collection area, and a dated holiday notice appears above the weekly schedule when available. For an uncertain match, the official DSNY address form opens without a prefilled address. [Snapshot provenance and source downloads](public/trash-pickup/PROVENANCE.json)
+
+Rebuild the snapshot with Python, `pyogrio`, `pyproj`, and Shapely. Download the pinned DSNY Frequencies GeoJSON, NYC Centerline CSV, and LION archive from the provenance links. The build uses the repository’s address index by default.
+
+```sh
+npm run ingest:trash-pickup -- --frequencies path/to/dsny.geojson --centerline path/to/centerline.csv --lion path/to/lion.zip
+```
+
+Run the five-borough browser check after building. Regular Chrome can open the official DSNY address form when headless Chrome receives a 403.
+
+```sh
+ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs \
+  ASKNOWNYC_CHROME=/path/to/chrome ASKNOWNYC_HEADED=1 \
+  node scripts/check-trash-pickup-browser.mjs
 ```
 
 #### Neighborhood data and job training

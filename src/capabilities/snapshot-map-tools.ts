@@ -6,8 +6,29 @@ import { isRestroomQuestion, restroomAddressPrompt, restroomDataset, restroomDra
 import { depGardenMap, isRainGardenQuestion, rainGardenAddressPrompt, rainGardenData, rainGardenDraft, rainGardenExample, rainGardenQuestion } from '../rain-gardens/query';
 import { computerAddressPrompt, computerDataset, computerDraft, computerExample, computerQuestion, isPublicComputerQuestion } from '../public-computers/query';
 import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, parkProjectDraft, parkProjectExample, parkProjectQuestion, parkProjectTracker } from '../park-projects/query';
+import { christmasPickupExample, isTrashPickupQuestion, officialPickupLookup, pickupAddressPrompt, pickupDataset, pickupDraft, pickupExample } from '../trash-pickup/query';
 
 export const snapshotMapTools = {
+  'trash-pickup': {
+    id: 'dsny.trash_pickup', area: 'trash-pickup', label: 'Trash and recycling pickup', guideLabel: 'trash and recycling pickup',
+    coverage: 'Published DSNY trash and recycling schedules and confirmed holiday changes across all five boroughs.',
+    sources: [{ label: 'DSNY Frequencies', url: pickupDataset }, { label: 'Official DSNY address lookup', url: officialPickupLookup }],
+    currency: { label: 'DSNY snapshot provenance', url: '/trash-pickup/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address for weekly pickup', prompt: pickupAddressPrompt }],
+    resultKind: 'trash-pickup', examples: [pickupExample, christmasPickupExample],
+    suggestions: [
+      { question: pickupDraft, keywords: 'trash garbage refuse recycling pickup collection schedule days sanitation' },
+      { question: christmasPickupExample, keywords: 'trash garbage recycling holiday exception Friday collection Christmas' },
+    ],
+    alternatePhrasings: ['What day does DSNY collect garbage at 360 Adams St, Brooklyn?'],
+    shareDraft: pickupDraft, shareNeedsAddress: false, matches: isTrashPickupQuestion,
+    composer: {
+      label: 'Check trash and recycling pickup', submit: 'Check pickup', pending: 'Checking the local DSNY schedule…',
+      examplesLabel: 'Suggested pickup questions', placeholder: pickupExample,
+      help: 'See regular pickup days by NYC address and confirmed holiday changes.',
+    },
+    loadError: 'The local DSNY pickup snapshot couldn’t load.',
+  },
   'park-projects': {
     id: 'parks.capital_projects', area: 'park-projects', label: 'Park projects', guideLabel: 'park projects',
     coverage: 'Published NYC Parks capital project phases, estimated dates, and mapped sites in all five boroughs.',

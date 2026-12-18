@@ -81,6 +81,7 @@ const aroundBlockTools = [
   snapshotMapTools.restrooms,
   snapshotMapTools['public-computers'],
   snapshotMapTools['park-projects'],
+  snapshotMapTools['trash-pickup'],
   { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
 ] as const;
 
