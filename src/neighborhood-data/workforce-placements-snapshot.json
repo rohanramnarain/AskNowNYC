@@ -1,0 +1,51 @@
+{
+  "from": "Q1 2017",
+  "through": "Q2 2025",
+  "minimumAge": 25,
+  "fullTimeMinimumHours": 30,
+  "rows": [
+    {
+      "industry": "Administrative and Waste Services",
+      "naics": "56",
+      "fullTime": 88.0,
+      "partTime": 12.0
+    },
+    {
+      "industry": "Transportation and Warehousing",
+      "naics": "48-49",
+      "fullTime": 87.3,
+      "partTime": 12.7
+    },
+    {
+      "industry": "Accommodation and Food Services",
+      "naics": "72",
+      "fullTime": 77.1,
+      "partTime": 22.9
+    },
+    {
+      "industry": "Health Care and Social Assistance",
+      "naics": "62",
+      "fullTime": 89.4,
+      "partTime": 10.6
+    },
+    {
+      "industry": "Retail Trade",
+      "naics": "44-45",
+      "fullTime": 63.6,
+      "partTime": 36.4
+    },
+    {
+      "industry": "Professional and Technical Services",
+      "naics": "54",
+      "fullTime": 90.9,
+      "partTime": 9.1
+    }
+  ],
+  "provenance": {
+    "publisher": "NYC Workforce Data Portal · NYC Opportunity",
+    "source": "https://workforcedata.nyc.gov/en/data-stories/industry-placements",
+    "json": "https://workforcedata.nyc.gov/en/api/v1/data-stories/industry-placements/",
+    "capturedOn": "2026-12-18",
+    "sha256": "26946af29ea94db68cb498b792900a723c5dbef307450620f313e1eca6b44d7e"
+  }
+}

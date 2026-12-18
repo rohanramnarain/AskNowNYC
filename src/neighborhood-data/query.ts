@@ -1,6 +1,7 @@
 import { findAddressSpan, hasAddressText, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { lastCalendarYear } from '../locations/place-context';
+import { isWorkforcePlacementQuestion, parseWorkforcePlacementQuestion } from './workforce-placements';
 
 export const atlasFindings = 'https://povertyatlas.nyc.gov/findings/key-poverty-trends-in-new-york-city-2023-2024';
 export const atlasMethodology = 'https://povertyatlas.nyc.gov/methodology';
@@ -15,7 +16,7 @@ export const neighborhoodDataComposer = {
   submit: 'Check neighborhood data',
   pending: 'Checking neighborhood data…',
   placeholder: rateExample,
-  help: 'Compare NYC poverty figures by borough or find job training through Workforce1.',
+  help: 'Look up NYC poverty or job placement figures, or find job training through Workforce1.',
   examplesLabel: 'Suggested neighborhood data and job training questions',
 };
 
@@ -36,11 +37,13 @@ const otherShape = /\b(?:without children|no (?:children|kids)|single (?:adult|p
 const rateContext = /\b(?:show(?:ing)?|map|tell|find|check|look|up|can|could|would|please|let|me|you|what|which|how|much|many|was|were|did|do|does|is|are|had|has|a|an|the|that|there|it|poverty|atlas|measure|line|rates?|rate's|of|in|for|at|to|between|versus|vs|against|compared?|comparison|difference|higher|lower|than|and|with|overall|all|across|five|5|each|boroughs?|citywide|city|new york(?: city)?|nyc|people|residents?|households?|all ages|overall population|percent|percentage|share|living|lived|live|below|under|above|this|latest|last|previous|calendar|current|most recent|annual|reporting|available|year|newest|estimate|data|around|by|near)\b/gi;
 
 export function isNeighborhoodDataQuestion(question: string) {
-  return !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question));
+  return !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question)
+    || isWorkforcePlacementQuestion(question));
 }
 
 export type DataQuery =
   | { kind: 'workforce' }
+  | { kind: 'placements'; request: ReturnType<typeof parseWorkforcePlacementQuestion> }
   | { kind: 'threshold'; year?: number }
   | { kind: 'rates'; year?: number; boroughs: readonly Borough[]; location?: MapLocation };
 type DataSelection = { kind: 'ready'; parameters: DataQuery }
@@ -52,7 +55,10 @@ const scopeMessage = 'This snapshot can compare all-ages poverty rates by boroug
 export function parseNeighborhoodDataQuestion(question: string, location?: MapLocation): DataSelection {
   const text = question.normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
   if (!isNeighborhoodDataQuestion(text)) {
-    return unsupported('Ask for an NYC poverty figure or where to find job training through Workforce1.');
+    return unsupported('Ask for NYC poverty or job placement figures, or job training through Workforce1.');
+  }
+  if (isWorkforcePlacementQuestion(text)) {
+    return { kind: 'ready', parameters: { kind: 'placements', request: parseWorkforcePlacementQuestion(text) } };
   }
   if (hasOutsideNYCAddress(text)) return unsupported('This lookup covers New York City. Try a NYC address or borough.');
   if (!povertyTopic.test(text)) {

@@ -6,3 +6,4 @@
 .neighborhood-data-table caption { font-weight: 700; text-align: left; }
 .neighborhood-data-table th, .neighborhood-data-table td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #c5d9b8; }
 .neighborhood-data-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.placement-table td, .placement-table th[scope="col"]:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }

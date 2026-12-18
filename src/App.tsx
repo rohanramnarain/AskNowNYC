@@ -42,6 +42,7 @@ import { usePlaceContext } from './locations/usePlaceContext';
 import { lookupNeighborhoodData } from './neighborhood-data/data';
 import { NeighborhoodDataReply } from './neighborhood-data/NeighborhoodDataReply';
 import { neighborhoodDataComposer, parseNeighborhoodDataQuestion } from './neighborhood-data/query';
+import { isWorkforcePlacementQuestion } from './neighborhood-data/workforce-placements';
 import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
 import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
@@ -384,6 +385,10 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
+    if (area === 'neighborhood-data' && isWorkforcePlacementQuestion(input)) {
+      searchLocalMap(input, area);
+      return;
+    }
     if (area === 'urban-heat' && isOutdoorWeatherQuestion(input)) {
       searchLocalMap(input, area);
       return;

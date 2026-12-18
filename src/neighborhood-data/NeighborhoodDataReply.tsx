@@ -8,6 +8,7 @@ import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { rateLabel, type NeighborhoodDataResult } from './data';
 import { atlasDataTool, atlasFindings, atlasMethodology, workforceUrl } from './query';
+import { placementDefinitions, placementSource } from './workforce-placements';
 import './neighborhood-data.css';
 
 type Rates = Extract<NeighborhoodDataResult, { kind: 'rates' }>;
@@ -15,6 +16,8 @@ type Outcome = NeighborhoodDataResult | { kind: 'loading' }
   | { kind: 'clarify'; missing: 'family'; prompt: string }
   | { kind: 'error' | 'unsupported'; message: string };
 const findings = { label: 'NYC Poverty Atlas findings', url: atlasFindings };
+const placementSources = [{ label: 'Workforce Data Portal · Industry placements', url: placementSource },
+  { label: 'Common Metrics definitions', url: placementDefinitions }];
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 function boroughDifference(difference: number) {
@@ -65,6 +68,28 @@ function RatesAnswer({ result }: { result: Rates }) {
   </>;
 }
 
+function PlacementsAnswer({ result }: { result: Extract<NeighborhoodDataResult, { kind: 'placements' }> }) {
+  const [first] = result.rows;
+  const singleIndustry = result.rows.length === 1;
+  return <>
+    <div className="answer-card neighborhood-data-answer">
+      <p role="status">{singleIndustry
+        ? <>Of {first.industry} job placements, <strong>{rateLabel(first.fullTime)} were full time</strong> and <strong>{rateLabel(first.partTime)} were part time</strong>.</>
+        : <>Full-time and part-time shares for <strong>{result.rows.length} industries</strong>.</>}</p>
+      <p>Placements through participating programs for clients age {result.minimumAge} and older, {result.from} through {result.through}.</p>
+      <p>The study defines full time as {result.fullTimeMinimumHours} or more hours per week.</p>
+    </div>
+    <SourceLinks sources={placementSources} />
+    {!singleIndustry && <table className="neighborhood-data-table placement-table">
+      <caption>Job placement shares within each industry</caption>
+      <thead><tr><th scope="col">Industry</th><th scope="col">Full time</th><th scope="col">Part time</th></tr></thead>
+      <tbody>{result.rows.map(row => <tr key={row.naics}>
+        <th scope="row">{row.industry}</th><td>{rateLabel(row.fullTime)}</td><td>{rateLabel(row.partTime)}</td>
+      </tr>)}</tbody>
+    </table>}
+  </>;
+}
+
 function SourceLinks({ sources }: { sources: readonly { label: string; url: string }[] }) {
   return <ul className="neighborhood-data-sources" aria-label="Sources">{sources.map(source =>
     <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}<ExternalLink size={14} aria-hidden="true" /></a></li>)}</ul>;
@@ -94,7 +119,8 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
   return <section className="conversation-reply neighborhood-data-reply" aria-labelledby={titleId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><ChartNoAxesCombined size={19} /></span>
-      <h2 id={titleId} ref={heading} tabIndex={-1}>{outcome.kind === 'workforce' ? 'Job training through Workforce1' : 'Neighborhood data'}</h2>
+      <h2 id={titleId} ref={heading} tabIndex={-1}>{outcome.kind === 'workforce' ? 'Job training through Workforce1'
+        : outcome.kind === 'placements' || outcome.kind === 'placements-unavailable' ? 'Workforce job placements' : 'Neighborhood data'}</h2>
     </div>
     {outcome.kind === 'loading' && <PendingLine text="Checking the local data…" />}
     {outcome.kind === 'error' && <div className="answer-card">
@@ -124,6 +150,14 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit 
       <SourceLinks sources={[{ label: 'Poverty Atlas methodology', url: atlasMethodology }, findings]} />
     </>}
     {outcome.kind === 'rates' && <RatesAnswer result={outcome} />}
+    {outcome.kind === 'placements' && <PlacementsAnswer result={outcome} />}
+    {outcome.kind === 'placements-unavailable' && <>
+      <div className="answer-card">
+        <p role="status">{outcome.message}</p>
+        <button type="button" className="text-button" onClick={onEdit}>Edit question</button>
+      </div>
+      <SourceLinks sources={placementSources} />
+    </>}
     <ReplyActions onNewQuestion={onNewQuestion} share={'replay' in outcome
       ? { replay: { area: 'neighborhood-data', question: outcome.replay } } : undefined} />
   </section>;

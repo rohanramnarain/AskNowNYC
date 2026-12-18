@@ -1,6 +1,7 @@
 import { containsPoint } from '../boundaries/geometry';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import { atlasDataTool, boroughs, rateExample, thresholdExample, workforceExample, type Borough, type DataQuery } from './query';
+import { lookupWorkforcePlacement } from './workforce-placements';
 
 type Rate = { rate: number; marks?: string };
 type Geography = 'NYC overall' | Borough;
@@ -11,6 +12,7 @@ type Snapshot = {
 };
 
 export type NeighborhoodDataResult =
+  | Awaited<ReturnType<typeof lookupWorkforcePlacement>>
   | { kind: 'workforce'; replay: string }
   | { kind: 'threshold'; year: number; dollars: number; replay: string }
   | { kind: 'rates'; year: number; rows: { area: Geography; rate: number; difference?: number }[]; replay: string; url: string; cityUrl: string }
@@ -25,6 +27,7 @@ function boroughName(name: string) {
 
 export async function lookupNeighborhoodData(query: DataQuery): Promise<NeighborhoodDataResult> {
   if (query.kind === 'workforce') return { kind: 'workforce', replay: workforceExample };
+  if (query.kind === 'placements') return lookupWorkforcePlacement(query.request);
   const { default: snapshot }: { default: Snapshot } = await import('./poverty-2024.json');
   if (query.kind === 'threshold') {
     const { year, dollars } = snapshot.threshold;

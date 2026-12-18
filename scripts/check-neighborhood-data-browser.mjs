@@ -10,13 +10,26 @@ const boroughData = 'https://povertyatlas.nyc.gov/data-tool?povertyIndicator=6&p
 const live = new URL(origin).hostname === 'asknownyc.web.app';
 const methodology = 'https://povertyatlas.nyc.gov/methodology';
 const cityData = boroughData.replace('&borough=1', '');
-const sources = [workforce, methodology, boroughData, cityData];
+const placementStory = 'https://workforcedata.nyc.gov/en/data-stories/industry-placements';
+const placementDefinitions = 'https://workforcedata.nyc.gov/en/common-metrics-for-workforce-development';
+const sources = [workforce, methodology, boroughData, cityData, placementStory, placementDefinitions];
 const allowed = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$)/;
 const privateInput = /(?:360(?:\s|\+|%20)+adams|adams(?:\s|\+|%20)+st|\b11201\b|40\.69\d+|73\.98\d+|poverty threshold for two adults|where can i find free job training|oakland gardens)/i;
 const thresholdQuestion = 'What was NYC’s poverty threshold for two adults and two children in 2024?';
 const bronxQuestion = 'How did the Bronx poverty rate compare with NYC overall in 2024?';
-
+const placementExample = 'What share of retail job placements through participating workforce programs were full time?';
+const placementQuestion = 'For clients 25+ from Q1 2017 to Q2 2025, what share of retail job placements were full time? This is for my placement-check notes.';
+const placementComparison = 'Compare full-time and part-time workforce program placements across the six industries.';
+const industrySplits = [
+  ['Administrative and Waste Services', '88.0%', '12.0%'],
+  ['Transportation and Warehousing', '87.3%', '12.7%'],
+  ['Accommodation and Food Services', '77.1%', '22.9%'],
+  ['Health Care and Social Assistance', '89.4%', '10.6%'],
+  ['Retail Trade', '63.6%', '36.4%'],
+  ['Professional and Technical Services', '90.9%', '9.1%'],
+];
 const browser = await chromium.launch({ headless: true, ...(process.env.ASKNOWNYC_CHROME ? { executablePath: process.env.ASKNOWNYC_CHROME } : {}) });
+console.log(`Headless Chrome ${browser.version()} at ${origin}`);
 try {
   for (const mobile of [false, true]) {
     const context = await browser.newContext({
@@ -60,6 +73,30 @@ try {
       }
       async function answer(text) {
         await section.getByText(text).first().waitFor();
+      }
+      async function placementAnswer([industry, fullTime, partTime]) {
+        await section.getByRole('heading', { name: 'Workforce job placements' }).waitFor();
+        await answer(`Of ${industry} job placements,`);
+        await answer(`${fullTime} were full time`);
+        await answer(`${partTime} were part time`);
+        await answer(/clients age 25 and older, Q1 2017 through Q2 2025/);
+      }
+      async function comparePlacements() {
+        await answer('6 industries');
+        const table = section.getByRole('table', { name: 'Job placement shares within each industry' });
+        assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows =>
+          rows.map(row => [...row.cells].map(cell => cell.textContent))), industrySplits);
+      }
+      async function sharePlacements(expectedQuestion) {
+        await page.evaluate(() => { window.sharedResult = undefined; });
+        await select(section.getByRole('button', { name: 'Share', exact: true }));
+        const url = new URL(await (await page.waitForFunction(() => window.sharedResult)).jsonValue());
+        assert.equal(url.origin, origin);
+        assert.equal(url.search, '');
+        const hash = decodeURIComponent(url.hash);
+        assert.match(hash, expectedQuestion);
+        assert.doesNotMatch(hash, /placement-check notes/);
+        await page.goto(url.href);
       }
       async function openSource(label, url) {
         const source = section.getByRole('link', { name: label, exact: true }).first();
@@ -139,21 +176,55 @@ try {
       await answer(/Workforce1 offers free job search/);
       await openSource('Explore Workforce1 on Jobs NYC', workforce);
 
+      await composer.fill('retail placements');
+      await select(page.getByRole('option', { name: placementExample }));
+      const beforePlacements = requests.length;
+      await select(page.getByRole('button', { name: 'Check neighborhood data', exact: true }));
+      await placementAnswer(industrySplits[4]);
+      await ask(placementQuestion);
+      await placementAnswer(industrySplits[4]);
+      await openSource('Workforce Data Portal · Industry placements', placementStory);
+      await openSource('Common Metrics definitions', placementDefinitions);
+      await sharePlacements(/Retail Trade.*Q1 2017 through Q2 2025/);
+      await placementAnswer(industrySplits[4]);
+      for (const split of industrySplits) {
+        await ask(`What were the full-time and part-time shares of workforce program placements in ${split[0]}?`);
+        await placementAnswer(split);
+      }
+      await ask(placementComparison);
+      await comparePlacements();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'placements overflow viewport');
+      await sharePlacements(/across the six industries/);
+      await comparePlacements();
+      await ask('How many retail job placements were full time?');
+      await answer(/industry study publishes percentage shares/);
+      await ask('What share of retail job placements in Brooklyn were full time?');
+      await answer(/local industry split has no borough/);
+      const placementRequests = requests.slice(beforePlacements);
+      assert.equal(placementRequests.length, 1);
+      assert.match(new URL(placementRequests[0].url).pathname, /^\/assets\/workforce-placements-snapshot-[\w-]+\.js$/);
+
       const onlineCount = requests.length;
       await context.setOffline(true);
       await ask(bronxQuestion);
       await answer('33.4% in the Bronx');
       await section.getByRole('button', { name: '1. Bronx', exact: true }).waitFor();
+      await ask(placementQuestion);
+      await placementAnswer(industrySplits[4]);
+      await ask(placementComparison);
+      await comparePlacements();
       assert.equal(requests.length, onlineCount, 'warmed lookup made a request offline');
       assert.equal(external.length, sources.length);
       for (const request of [...requests, ...external]) {
         assert.equal(request.method, 'GET');
         assert.equal(request.body, null);
-        assert.doesNotMatch(JSON.stringify(request), privateInput);
+        assert.doesNotMatch(decodeURIComponent(request.url) + JSON.stringify(request.headers), privateInput);
+        assert.doesNotMatch(decodeURIComponent(request.url) + JSON.stringify(request.headers), /retail(?:[ +]job)?[ +]placements|clients[ +]25|placement-check/i);
         if (sources.includes(request.url)) assert.equal(request.headers.referer, undefined);
         else assert.match(new URL(request.url).pathname, allowed);
       }
       console.log(`${mobile ? 'Mobile' : 'Desktop'} passed. ${requests.length} fixed asset GETs, ${sources.length} referrer-free source clicks${live ? ` (HTTP ${sources.map(url => sourceStatuses.get(url)).join(', ')})` : ''}, zero offline requests.`);
+      console.log('All six individual workforce splits and comparison, retail and comparison share links, and warmed offline replay passed.');
     } finally {
       await context.close();
     }

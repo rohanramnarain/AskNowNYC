@@ -89,7 +89,7 @@ function QuestionTable({ questions }: { questions: MeasuredQuestion[] }) {
 function ToolsOverview() {
   const aroundBlockLookups = new Intl.ListFormat('en-US').format([
     'licenses and local activity', 'after-hours construction permits', 'building records', 'stormwater flooding',
-    'step-free stations', ...Object.values(snapshotMapTools).map(tool => tool.guideLabel), 'borough poverty rates and job training through Workforce1',
+    'step-free stations', ...Object.values(snapshotMapTools).map(tool => tool.guideLabel), 'poverty rates, workforce job placement shares, and job training through Workforce1',
   ]);
   return <section className="report-section report-tools" id="tools" aria-labelledby="tools-heading">
     <h2 id="tools-heading">What you can ask AskNowNYC</h2>

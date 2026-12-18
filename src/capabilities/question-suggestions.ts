@@ -3,6 +3,7 @@ import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
 import { snapPantryExample } from '../foodscape/snap';
 import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
+import { placementComparison, placementExample } from '../neighborhood-data/workforce-placements';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { capabilities, type CapabilityId } from './registry';
@@ -100,6 +101,8 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: rateExample, keywords: 'poverty rates citywide compared borough measure' },
     { question: thresholdExample, keywords: 'poverty line income cutoff for household family adults children' },
     { question: workforceExample, keywords: 'workforce 1 free job training career work employment help' },
+    { question: placementExample, keywords: 'retail trade NAICS 44 45 part time industry share employment rate 25 Q1 2017 Q2 2025' },
+    { question: placementComparison, keywords: 'industry breakdown employment retail jobs study full time part time rates' },
   ],
   boardstat: [
     { question: 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?', keywords: 'BoardStat service complaints monthly count' },
@@ -145,7 +148,7 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
   // Civic lookups are also discoverable by topic from the default composer.
   const budgetDraft = (area === 'laws' || area === 'boundaries')
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
-  const category = (area === 'laws' || area === 'neighborhood') && /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*)\b/.test(query) ? 'neighborhood-data'
+  const category = (area === 'laws' || area === 'neighborhood') && /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|job place\w*|retail place\w*)\b/.test(query) ? 'neighborhood-data'
     : budgetDraft ? 'community-budget'
     : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'
