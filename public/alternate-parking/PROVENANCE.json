@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "snapshotDate": "2026-12-19",
+  "signRowsUpdatedAt": "2026-12-19T11:02:16Z",
+  "calendar": {
+    "asset": "calendar-2aac9172feaec180.json.gz",
+    "bytes": 954,
+    "decodedBytes": 4049,
+    "sha256": "2aac9172feaec180e438c3a2ed5e1f0d583e72a03ef4dc9a2450c15babb5b676"
+  },
+  "blocks": {
+    "asset": "blocks-611e548c2168f12a.json.gz",
+    "bytes": 1930291,
+    "decodedBytes": 9126274,
+    "sha256": "611e548c2168f12aa6b2facd214e1420e4b828c29d7c0ebd6dfe3759402ae771"
+  },
+  "verifiedSegmentsByBorough": {
+    "Bronx": 3248,
+    "Brooklyn": 9878,
+    "Manhattan": 1575,
+    "Queens": 5239
+  },
+  "sources": [
+    {
+      "publisher": "NYC DOT",
+      "url": "https://www.nyc.gov/html/dot/html/motorist/alternate-side-parking.shtml",
+      "sha256OfAuditedProjection": "dbca90e8c8cda6c065146c69a5ac2c2f92ad2b490e26d0dd145822f7e4b8b541"
+    },
+    {
+      "publisher": "NYC DOT",
+      "url": "https://data.cityofnewyork.us/d/nfid-uabd",
+      "sha256OfAuditedProjection": "dbed7d0482acff6c28032cf763dcf6497deea7b4a57c2bda8035d9c177941035"
+    },
+    {
+      "publisher": "NYC DOT",
+      "url": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/Parking_Regulation_Active/MapServer/0",
+      "use": "Cross-check of the selected sign orders"
+    },
+    {
+      "publisher": "NYC DOT",
+      "url": "https://data.cityofnewyork.us/d/qt6m-xctn",
+      "use": "Cross-check of current and historical orders"
+    },
+    {
+      "publisher": "NYC Planning",
+      "url": "https://data.cityofnewyork.us/d/2v4z-66xt",
+      "sha256": "9fdf0803d840009d2e25c98b48e3ddb28aa29cb38b9dfd82fe7de8db3b3dac31"
+    }
+  ],
+  "reuse": "NYC Open Data and NYC.gov terms apply. Calendar dates and published sign wording are attributed to NYC DOT.",
+  "coverage": "Calendar covers scheduled 2026\u201327 suspensions. Sign evidence is limited to the audited current street-cleaning subset. Regular blocks join only on unique LION endpoints. Unmatched roadbeds retain text evidence for explicit block questions."
+}

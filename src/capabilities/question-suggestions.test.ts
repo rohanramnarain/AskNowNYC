@@ -32,6 +32,7 @@ describe('local question suggestions', () => {
     ['public-computers', 'library desktop', /public computer/i],
     ['park-projects', 'parks reconstruction', /park projects/i],
     ['trash-pickup', 'garbage schedule', /trash and recycling pickup/i],
+    ['alternate-parking', 'asp street sweeping', /street cleaning hours/i],
     ['rain-gardens', 'constructed bioswales', /rain gardens/i],
     ['neighborhood-data', 'broadband adoption', /broadband access/i],
     ['boardstat', '311 re', /311 requests/i],

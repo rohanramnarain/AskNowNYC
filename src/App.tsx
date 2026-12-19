@@ -28,6 +28,7 @@ import { capabilities, executeCapability, lawInvocation, mapCapabilityExamples, 
   type CapabilityInvocation, type CapabilitySelection, type MapArea, type SearchArea } from './capabilities/registry';
 import { addressSlot } from './capabilities/question-suggestions';
 import { getSnapshotMapTool, isSnapshotMapArea, snapshotMapTools } from './capabilities/snapshot-map-tools';
+import { parseParkingQuestion } from './alternate-parking/query';
 import { useQuestionAutocomplete } from './capabilities/useQuestionAutocomplete';
 import { SnapshotMapToolReply, useSnapshotMapTool } from './capabilities/useSnapshotMapTool';
 import { CommunityBudgetReply } from './community-budget/CommunityBudgetReply';
@@ -85,6 +86,7 @@ const aroundBlockTools = [
   snapshotMapTools['public-computers'],
   snapshotMapTools['park-projects'],
   snapshotMapTools['trash-pickup'],
+  snapshotMapTools['alternate-parking'],
   { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
 ] as const;
 
@@ -389,6 +391,14 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
+    if (area === 'alternate-parking') {
+      const request = parseParkingQuestion(input, address);
+      if (request.kind === 'unsupported' || request.kind === 'clarify' && request.missing === 'date'
+        || request.kind === 'ready' && request.parameters.kind !== 'address') {
+        searchLocalMap(input, area);
+        return;
+      }
+    }
     if (area === 'neighborhood-data' && isWorkforcePlacementQuestion(input)) {
       searchLocalMap(input, area);
       return;
@@ -820,7 +830,7 @@ export function App() {
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}
                 onDate={date => { if (snapshotMapTool.run && (snapshotMapTool.run.context.area === 'open-streets'
-                  || snapshotMapTool.run.context.area === 'public-hearings')) {
+                  || snapshotMapTool.run.context.area === 'public-hearings' || snapshotMapTool.run.context.area === 'alternate-parking')) {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });
                 } }} />
               : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={selectedComposer ? selectedComposer.examplesLabel : isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isStepFree ? 'Suggested step-free station questions' : 'Suggested locations'}>

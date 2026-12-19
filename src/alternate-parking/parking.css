@@ -1,0 +1,36 @@
+.parking-sides, .parking-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block: .75rem;
+}
+
+.parking-sides [aria-pressed="true"] {
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.parking-curbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem;
+  margin-block: .875rem;
+}
+
+.parking-curbs article {
+  padding: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.parking-sources a, .parking-reply form label {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.parking-reply form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}

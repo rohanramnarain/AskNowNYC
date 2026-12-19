@@ -7,12 +7,36 @@ import { depGardenMap, isRainGardenQuestion, rainGardenAddressPrompt, rainGarden
 import { computerAddressPrompt, computerDataset, computerDraft, computerExample, computerQuestion, isPublicComputerQuestion } from '../public-computers/query';
 import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, parkProjectDraft, parkProjectExample, parkProjectQuestion, parkProjectTracker } from '../park-projects/query';
 import { christmasPickupExample, isTrashPickupQuestion, officialPickupLookup, pickupAddressPrompt, pickupDataset, pickupDraft, pickupExample } from '../trash-pickup/query';
+import { isAlternateParkingQuestion, parkingAddressPrompt, parkingBlockExample, parkingCalendar, parkingDatePrompt,
+  parkingDraft, parkingHolidayExample, parkingSigns } from '../alternate-parking/query';
 
 import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
 export const snapshotMapTools = {
+  'alternate-parking': {
+    id: 'dot.alternate_parking', area: 'alternate-parking', label: 'Alternate-side parking', guideLabel: 'alternate-side parking',
+    coverage: 'Scheduled 2026–27 citywide suspensions and selected verified street-cleaning signs.',
+    sources: [{ label: 'NYC DOT suspension calendar', url: parkingCalendar }, { label: 'NYC Open Data signs', url: parkingSigns }],
+    currency: { label: 'Alternate-side parking snapshot provenance', url: '/alternate-parking/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'Date for a citywide suspension', prompt: parkingDatePrompt },
+      { fact: 'NYC street address or block for posted hours', prompt: parkingAddressPrompt }],
+    resultKind: 'parking-block', examples: [parkingBlockExample, parkingHolidayExample],
+    suggestions: [
+      { question: parkingDraft, keywords: 'asp alternate side parking street sweeping curb hours' },
+      { question: 'Is alternate-side parking suspended on Christmas Day 2026?', keywords: 'asp holiday suspension calendar' },
+      { question: 'Is alternate-side parking suspended today?', keywords: 'asp current status in effect today' },
+    ],
+    alternatePhrasings: ['Show street sweeping hours near 175 Pacific St, Brooklyn.'],
+    shareDraft: parkingDraft, shareNeedsAddress: false, matches: isAlternateParkingQuestion,
+    composer: {
+      label: 'Check alternate-side parking', submit: 'Check parking', pending: 'Checking the local parking snapshot…',
+      examplesLabel: 'Suggested alternate-side parking questions', placeholder: 'Is alternate-side parking suspended today?',
+      help: 'Check a suspension date or see published street-cleaning signs for an NYC block.',
+    },
+    loadError: 'The local alternate-side parking snapshot couldn’t load.',
+  },
   'council-funding': {
     id: 'council.schedule_c', area: 'council-funding', label: 'Council funding in your district', guideLabel: 'Council funding',
     coverage: 'Adopted FY2027 Schedule C designations listed under district Council members across all 51 districts.',

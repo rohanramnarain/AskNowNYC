@@ -71,6 +71,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'public-computers': snapshotMapTools['public-computers'].suggestions,
   'park-projects': snapshotMapTools['park-projects'].suggestions,
   'trash-pickup': snapshotMapTools['trash-pickup'].suggestions,
+  'alternate-parking': snapshotMapTools['alternate-parking'].suggestions,
   'rain-gardens': snapshotMapTools['rain-gardens'].suggestions,
   boundaries: [
     { question: `Which community district covers ${addressSlot}?`, keywords: 'community board CD CB area' },

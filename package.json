@@ -34,6 +34,7 @@
     "ingest:public-computers": "python3 scripts/ingest-public-computers.py",
     "ingest:park-projects": "python3 scripts/ingest-park-projects.py",
     "ingest:trash-pickup": "python3 scripts/ingest-trash-pickup.py",
+    "ingest:alternate-parking": "python3 scripts/ingest-alternate-parking.py",
     "ingest:broadband": "python3 scripts/ingest-broadband.py",
     "ingest:school-funding": "python3 scripts/ingest-school-funding.py",
     "ingest:public-hearings": "vite-node scripts/ingest-public-hearings.ts",

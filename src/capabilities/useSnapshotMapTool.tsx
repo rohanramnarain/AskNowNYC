@@ -1,4 +1,7 @@
 import type { MapLocation } from '../addresses/types';
+import { searchParking } from '../alternate-parking/client';
+import { ParkingReply } from '../alternate-parking/ParkingReply';
+import { parseParkingQuestion, type ParkingQuery } from '../alternate-parking/query';
 import { searchCouncilFunding } from '../council-funding/data';
 import { CouncilFundingReply } from '../council-funding/CouncilFundingReply';
 import { parseCouncilFundingQuestion, type CouncilFundingQuery } from '../council-funding/query';
@@ -37,6 +40,7 @@ import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
 type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
+  | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
   | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
   | { area: 'rain-gardens'; query: RainGardenQuery } | { area: 'public-computers'; query: ComputerQuery }
@@ -44,6 +48,10 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
 function parse(question: string, { area, address, date, noticeId }: Context) {
+  if (area === 'alternate-parking') {
+    const query = parseParkingQuestion(question, address, date);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   if (area === 'council-funding') {
     const query = parseCouncilFundingQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
@@ -90,6 +98,7 @@ function parse(question: string, { area, address, date, noticeId }: Context) {
 
 async function lookup(params: Parameters) {
   switch (params.area) {
+    case 'alternate-parking': return searchParking(params.query);
     case 'free-wifi': return searchFreeWifi(params.address);
     case 'restaurants': return searchRestaurants(params.query);
     case 'traffic-crashes': return searchTrafficCrashes(params.query);
@@ -115,6 +124,7 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'parking-calendar' || outcome.kind === 'parking-block') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
   if (outcome.kind === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
@@ -133,6 +143,7 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (context.area === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
   if (context.area === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (context.area === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
+  if (context.area === 'alternate-parking') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'public-hearings') return <PublicHearingsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'council-funding') return <CouncilFundingReply outcome={outcome} {...actions} />;

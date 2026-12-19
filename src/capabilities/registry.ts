@@ -296,6 +296,8 @@ export const capabilities = {
   [snapshotMapTools['public-computers'].id]: snapshotCapability(snapshotMapTools['public-computers']),
   [snapshotMapTools['park-projects'].id]: snapshotCapability(snapshotMapTools['park-projects']),
   [snapshotMapTools['trash-pickup'].id]: snapshotCapability(snapshotMapTools['trash-pickup']),
+  [snapshotMapTools['alternate-parking'].id]: { ...snapshotCapability(snapshotMapTools['alternate-parking']),
+    resultKinds: ['parking-calendar', 'parking-block', 'clarify', 'unsupported', 'error'] },
   [snapshotMapTools['rain-gardens'].id]: snapshotCapability(snapshotMapTools['rain-gardens']),
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools['public-hearings'].id]: snapshotCapability(snapshotMapTools['public-hearings']),
@@ -450,6 +452,7 @@ export function resolveCapability(input: string, options: {
   if (snapshotMapTools['public-hearings'].matches(question)) return { kind: 'ready', invocation: mapInvocation('public-hearings', question, options.location) };
   if (isBuildingRecordsQuestion(question)) return { kind: 'ready', invocation: mapInvocation('building-records', question, options.location) };
   if (isStormwaterQuestion(question)) return { kind: 'ready', invocation: mapInvocation('stormwater', question, options.location) };
+  if (snapshotMapTools['alternate-parking'].matches(question)) return { kind: 'ready', invocation: mapInvocation('alternate-parking', question, options.location) };
   if (snapshotMapTools['trash-pickup'].matches(question)) return { kind: 'ready', invocation: mapInvocation('trash-pickup', question, options.location) };
   if (snapshotMapTools['rain-gardens'].matches(question)) return { kind: 'ready', invocation: mapInvocation('rain-gardens', question, options.location) };
   if (snapshotMapTools['park-projects'].matches(question)) return { kind: 'ready', invocation: mapInvocation('park-projects', question, options.location) };
@@ -475,6 +478,7 @@ export function resolveCapability(input: string, options: {
   if (restroomArea) return { kind: 'ready', invocation: mapInvocation(restroomArea, question, options.location) };
 
   const { area, hasAddressFragment, location } = options;
+  if (area === 'alternate-parking') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'public-hearings' || area === 'council-funding') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'neighborhood-data') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
