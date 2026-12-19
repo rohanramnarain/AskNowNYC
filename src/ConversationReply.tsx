@@ -9,6 +9,7 @@ import type { RankedPassage } from './search/retrieval';
 import type { Passage } from './search/types';
 
 type CitationEvidence = Pick<GroundedClaim, 'sourceId' | 'quote' | 'kind'>;
+const broadbandEnactedText = 'https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=1796A95A-4157-4070-A45C-3281D9637135&ID=7029043&Options=ID%7CText%7C&Search=1122';
 
 function legalReference(passage: Passage, quote?: string) {
   const book = passage.titleNumber && passage.corpus === 'Rules of the City of New York' ? `${passage.titleNumber} RCNY`
@@ -38,6 +39,8 @@ function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; inde
           <span>{passage.versionDate ? `Snapshot ${passage.versionDate} · ` : ''}{passage.sourceId}</span>
           {highlight && <button type="button" className="text-button" onClick={onBack}>Back to answer</button>}
           <a href={passage.sourceUrl} target="_blank" rel="noreferrer">Open legal reference</a>
+          {passage.corpusId === 'admin_code' && passage.sourceId === '0-0-0-231705'
+            && <a href={broadbandEnactedText} target="_blank" rel="noreferrer">Read enacted law at NYC Council</a>}
           {evidence?.kind === 'location' && passage.chapter && <a href={passage.chapter.sourceUrl} target="_blank" rel="noreferrer">Open {passage.chapter.citation}</a>}
         </div>
       </div>

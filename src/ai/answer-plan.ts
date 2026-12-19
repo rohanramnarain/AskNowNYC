@@ -15,7 +15,8 @@ const otherStates = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connect
 const namedLocationOutsideState = new RegExp(`\\b(?:in|near|within|around|at)\\s+[\\p{L}.'’ -]{2,64},\\s*(?:${otherStates})\\b`, 'iu');
 const stateInPlace = new RegExp(`\\b(?:in|near|within|around|at)\\s+(?:${otherStates})(?=\\s+(?:state|parks?|if|when|while|during|under|or|is|are|do|does|can|may|would|must)\\b|[?.!,;]|\\s*$)`, 'i');
 const outOfCityPlace = /\b(?:in|near|within|around|at)\s+(?:an?\s+)?(?:city of\s+)?(?:albany|austin|boston|buffalo|hoboken|jersey city|long island(?!\s+city\b)|newark|philadelphia|rochester|syracuse|westchester(?: county)?|white plains|yonkers)(?=\s+(?:county|city|(?:public\s+)?parks?|if|when|while|during|under|where|new york)\b|\s+(?:california|massachusetts|new jersey|pennsylvania|texas)\b|[?.!,;]|\s*$)/i;
-const citationReferences = new RegExp(`(?:(?<qualifier>\\b${citationAuthorityPattern})\\s+(?:§+\\s*|sections?\\s+)?|§+\\s*|\\bsections?\\s+(?=\\d+[a-z]*[-.]))(?<section>\\d+[a-z]*(?:[-.][a-z\\d]+)*)(?<subdivision>(?:\\s*\\([a-z\\d]+\\))*)`, 'g');
+const subdivisionPath = '(?:\\s*\\([a-z\\d]+\\))+';
+const citationReferences = new RegExp(`(?:(?<qualifier>\\b${citationAuthorityPattern})\\s+(?:§+\\s*|sections?\\s+)?|§+\\s*|\\bsections?\\s+(?=\\d+[a-z]*[-.]))(?<section>\\d+[a-z]*(?:[-.][a-z\\d]+)*)(?<subdivisions>${subdivisionPath}(?:\\s*(?:,\\s*(?:(?:and|or)\\s+)?|(?:and|or)\\s+)${subdivisionPath})*)?`, 'g');
 
 function outsideCityCode(question: string) {
   if (namedLocationOutsideState.test(question) || stateInPlace.test(question) || outOfCityPlace.test(question)
@@ -44,12 +45,15 @@ export function answerScope<Passage extends EvidencePassage>(question: string, p
   const allowed = new Set<Passage>();
   let ambiguous = false;
   for (const { groups } of references) {
-    const { qualifier, section, subdivision } = groups!;
+    const { qualifier, section, subdivisions } = groups!;
     const { book, title } = citationQualifier(qualifier ?? (references.length === 1 ? normalized : ''));
-    const requested = subdivision.replace(/\s+/g, '');
-    const candidates = passages.filter(passage => (!book || citationQualifier(normalizeCitation(passage.corpus ?? '')).book === book)
-      && (!title || passage.titleNumber === title) && citations(passage.citation).includes(section)
-      && (!requested || normalizeCitation(passageCitationSubdivision(passage) ?? '').replace(/\s+/g, '').startsWith(requested)));
+    const requested = subdivisions?.match(new RegExp(subdivisionPath, 'g'))?.map(path => path.replace(/\s+/g, '')) ?? [];
+    const matchingSection = passages.filter(passage => (!book || citationQualifier(normalizeCitation(passage.corpus ?? '')).book === book)
+      && (!title || passage.titleNumber === title) && citations(passage.citation).includes(section));
+    const bySubdivision = requested.map(path => matchingSection.filter(passage =>
+      normalizeCitation(passageCitationSubdivision(passage) ?? '').replace(/\s+/g, '').startsWith(path)));
+    if (bySubdivision.some(matches => !matches.length)) return { kind: 'abstain' as const, allowCitationLink: true };
+    const candidates = requested.length ? bySubdivision.flat() : matchingSection;
     if (!candidates.length) return { kind: 'abstain' as const, allowCitationLink: true };
     ambiguous ||= new Set(candidates.map(passage => `${passage.corpus}:${passage.titleNumber ?? ''}`)).size > 1;
     for (const candidate of candidates) allowed.add(candidate);

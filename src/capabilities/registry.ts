@@ -2,6 +2,7 @@ import benchmarkQuestions from 'virtual:benchmark-questions';
 import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { afterHoursAddressPrompt, afterHoursDatePrompt, isAfterHoursConstructionQuestion } from '../after-hours/query';
+import { isBroadbandPlanLawQuestion } from '../ai/reviewed-broadband-plan';
 import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
@@ -441,6 +442,9 @@ export function resolveCapability(input: string, options: {
   if (!question || question.length > 500) return { kind: 'invalid' };
   if (parseCitationLookup(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
+  }
+  if (isBroadbandPlanLawQuestion(question)) {
+    return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
   if (snapshotMapTools['council-funding'].matches(question)) {
     return { kind: 'ready', invocation: mapInvocation('council-funding', question, options.location) };

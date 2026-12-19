@@ -53,6 +53,7 @@ function selectSection(section) {
   if (corpus === 'admin_code') {
     // Housing maintenance and enforcement, open data, public health, public ways and commerce.
     return number === '28-105.8.1' // Sidewalk shed permit duration
+      || number === '23-314' // Broadband plan disclosures and limits.
       || /^(?:27-20\d\d|27-21[01]\d|17-50\d|24-163|28-220|23-50\d|20-1[01]\d|20-4[456]\d|20-70\d)(?:\.\d+)*$/.test(number)
       // Sanitation, sidewalks and streets, noise, consumer and worker protections, and civil rights.
       || /^(?:8-10[1-9]|10-12\d|16-[134]\d\d|19-1\d\d|20-(?:84|91|92|93|94)\d|24-2\d\d)(?:[a-z]*|[.-][a-z0-9.-]+)$/i.test(number);
@@ -85,20 +86,23 @@ async function asset(path, expectedSha256, localName = basename(path)) {
   return bytes;
 }
 
-function structureChunks(text, blocks) {
+function structureChunks(text, blocks, isolatedAnchor) {
   if (text.length <= maxCharacters || !blocks.length) return splitLongBlock(text, '');
   const parts = [];
   let start = 0;
   let subdivision = '';
+  let previousIsolated = false;
   for (const block of blocks) {
     const startsSubdivision = block.depth === 1 && Boolean(block.anchor);
-    if (block.start > start && (startsSubdivision || block.end - start > maxCharacters)) {
+    const isolated = isolatedAnchor !== undefined && block.anchor === isolatedAnchor;
+    if (block.start > start && (startsSubdivision || isolated || previousIsolated || block.end - start > maxCharacters)) {
       parts.push(...splitLongBlock(text.slice(start, block.start), subdivision));
       start = block.start;
       subdivision = block.anchor ?? subdivision;
     } else if (block.start === start && block.anchor) {
       subdivision = block.anchor;
     }
+    previousIsolated = isolated;
   }
   return parts.concat(splitLongBlock(text.slice(start), subdivision));
 }
@@ -186,7 +190,9 @@ for (const { id, name, slug } of corpora) {
     sectionHash.update(JSON.stringify([id, section.id, section.citation, section.heading, section.text]) + '\n');
     const structureEntry = bySourceId.get(section.id);
     const chapter = parentChapter(structureEntry?.parents, structure.groups, sourceBase);
-    const chunks = structureChunks(section.text, structureEntry?.blocks ?? []);
+    // Retain the usage-policy paragraph as its own exact citation even if it fits with its siblings.
+    const isolatedAnchor = id === 'admin_code' && section.citation === '§ 23-314' ? '(b)(9)' : undefined;
+    const chunks = structureChunks(section.text, structureEntry?.blocks ?? [], isolatedAnchor);
     if (normalizeWhitespace(chunks.map(chunk => chunk.text).join(' ')) !== normalizeWhitespace(section.text)) {
       throw new Error(`Chunk boundaries altered the legal text of ${id} ${section.citation} (${section.id}).`);
     }

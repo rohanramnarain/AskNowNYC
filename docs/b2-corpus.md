@@ -1,13 +1,13 @@
 # Corpus coverage and ingestion
 
-The November 27, 2026 snapshot still contains 1,095 full-text sections and 5,630 search passages. The corpus version is `2fcdf6ca58660e54`. It was built from the upstream revision `c12ccc8ff95eb4cb225b0884fe95896c60ae90e4`. [Corpus manifest](../public/data/manifest.json) · [Pinned source revision](https://github.com/BetaNYC/nyc-charter-laws-rules/tree/c12ccc8ff95eb4cb225b0884fe95896c60ae90e4)
+The December 19 release of the November 27, 2026 snapshot contains 1,096 full-text sections and 5,642 search passages. Corpus version `0403bf96bf2347d0` adds NYC Administrative Code § 23-314 from the same upstream revision. Its usage-policy paragraph, (b)(9), is indexed separately for exact citation lookup. [Corpus manifest](../public/data/manifest.json) · [Pinned source revision](https://github.com/BetaNYC/nyc-charter-laws-rules/tree/c12ccc8ff95eb4cb225b0884fe95896c60ae90e4)
 
 | Book | Indexed text sections | Excluded text sections | Passages | Catalog entries | Catalog-only entries | Upstream index date (UTC) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | NYC Charter | 62 | 706 | 369 | 856 | 794 | November 26 |
-| NYC Administrative Code | 767 | 8,007 | 3,246 | 12,995 | 12,228 | November 27 |
+| NYC Administrative Code | 768 | 8,006 | 3,258 | 12,995 | 12,227 | November 27 |
 | Rules of the City of New York | 266 | 6,886 | 2,015 | 8,786 | 8,520 | November 27 |
-| Total | 1,095 | 15,599 | 5,630 | 22,637 | 21,542 | |
+| Total | 1,096 | 15,598 | 5,642 | 22,637 | 21,541 | |
 
 The text-section denominator counts nonempty upstream records with a section citation beginning with § and a section level or no level. The catalog also includes headings, special citation forms, and records that lack searchable text. Book, title number, and source ID distinguish identical citation numbers in different places. Catalog-only entries can take people to the publisher and supply no text for AI answers.
 
@@ -45,7 +45,7 @@ console.log(`Verified corpus ${manifest.version}`);
 EOF
 ```
 
-A local run with Node 20.19.5 and warm caches took 1 minute 52 seconds. It reproduced the corpus ID, original section text hash, all three versioned assets, and the three notices byte for byte. Timing includes index generation and embedding on an Apple M4, with model downloads already cached. The only changed checked-in corpus file is the manifest.
+During the original audit, a local run with Node 20.19.5 and warm caches took 1 minute 52 seconds. It reproduced corpus `2fcdf6ca58660e54`, the original section text hash, all three versioned assets, and the three notices byte for byte. Timing includes index generation and embedding on an Apple M4, with model downloads already cached.
 
 Keep the last approved build or its exact repository revision before promoting a new corpus. Archive the manifest with its named assets, notices, and matching evaluation report. Restore that set from the archived build or the recorded revision and verify it before rebuilding. The snapshot version check also works for the earlier 1,095-section manifest without separate asset hashes. The ingestion script stages output and moves `manifest.json` into place last. A change to selection or source text produces new asset names so earlier files can be restored together.
 

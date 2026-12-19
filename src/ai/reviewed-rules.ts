@@ -1,4 +1,5 @@
 import type { EvidencePassage } from './grounding';
+import { reviewedBroadbandPlan } from './reviewed-broadband-plan';
 import { reviewedCivicRule } from './reviewed-civic-rules';
 import { reviewedCommerce } from './reviewed-commerce';
 import { reviewedEverydayRule } from './reviewed-everyday';
@@ -15,7 +16,7 @@ export function reviewedCityRule(question: string, passages: readonly EvidencePa
 }
 
 export function reviewedRule(question: string, passages: readonly EvidencePassage[]) {
-  return reviewedCityRule(question, passages) ?? reviewedHousing(question, passages) ?? reviewedPublicSpace(question, passages)
+  return reviewedBroadbandPlan(question, passages) ?? reviewedCityRule(question, passages) ?? reviewedHousing(question, passages) ?? reviewedPublicSpace(question, passages)
     ?? reviewedNeighborhood(question, passages) ?? reviewedCommerce(question, passages) ?? reviewedCivicRule(question, passages)
     ?? reviewedTenantRights(question, passages) ?? reviewedEverydayRule(question, passages);
 }

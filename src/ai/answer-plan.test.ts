@@ -62,3 +62,13 @@ it('uses the common parent when a passage combines sibling subdivisions', () => 
     kind: 'passages', passages: [merged],
   });
 });
+
+it('resolves shared section numbers without admitting unrequested or missing clauses', () => {
+  const broadband = passages.filter(passage => passage.citation === '§ 23-314');
+  const question = 'What do § 23-314(a) and (h) actually limit?';
+  expect(answerScope(question, broadband)).toEqual({ kind: 'passages',
+    passages: broadband.filter(passage => passage.subdivision === '(a)' || passage.subdivision === '(h)'),
+  });
+  expect(answerScope(question, broadband.filter(passage => passage.subdivision !== '(h)')))
+    .toEqual({ kind: 'abstain', allowCitationLink: true });
+});

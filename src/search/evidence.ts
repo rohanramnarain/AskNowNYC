@@ -1,4 +1,5 @@
 import { planAnswer, planVerifiedAnswer } from '../ai/answer-plan';
+import { reviewedBroadbandPlan } from '../ai/reviewed-broadband-plan';
 import { reviewedEverydayRule } from '../ai/reviewed-everyday';
 import { reviewedPublicSpaceSourceId } from '../ai/reviewed-public-space';
 import { reviewedCityRule } from '../ai/reviewed-rules';
@@ -26,7 +27,8 @@ function evidenceFor<T extends ReturnType<typeof planAnswer>>(query: string, hit
   const topic = statutoryTopic(query);
   const statutory = topic === 'window-guards' || topic === 'snow' ? statutoryAnswer(query, corpus) : undefined;
   const city = reviewedCityRule(query, corpus);
-  const citedSources = [everyday, tenant, statutory, city].flatMap(answer => {
+  const broadband = reviewedBroadbandPlan(query, corpus);
+  const citedSources = [everyday, tenant, statutory, city, broadband].flatMap(answer => {
     if (answer?.status === 'clarify') return [answer.condition.sourceId];
     return answer?.status === 'answered' ? answer.claims.map(claim => claim.sourceId) : [];
   });

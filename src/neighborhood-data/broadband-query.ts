@@ -1,5 +1,6 @@
 import { findAddressSpan, hasAddressText } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { isBroadbandPlanLawQuestion } from '../ai/reviewed-broadband-plan';
 import { lastCalendarYear } from '../locations/place-context';
 
 export const broadbandExample = 'How did broadband access near 360 Adams St, Brooklyn compare with NYC overall in 2024?';
@@ -17,7 +18,7 @@ const areaWords = /\b(?:in|at|near|around|for|across)\s+(.+)$/i;
 
 export function isBroadbandQuestion(text: string) {
   return broadbandTopic.test(text) && (/\bbroadband\b/i.test(text) || statisticalInternet.test(text))
-    && !/\b(?:broadband|internet) (?:law|rules?|regulations?)\b/i.test(text);
+    && !isBroadbandPlanLawQuestion(text) && !/\b(?:broadband|internet) rules?\b/i.test(text);
 }
 
 export type BroadbandRequest =
