@@ -1,4 +1,7 @@
 import type { MapLocation } from '../addresses/types';
+import { searchCouncilFunding } from '../council-funding/data';
+import { CouncilFundingReply } from '../council-funding/CouncilFundingReply';
+import { parseCouncilFundingQuestion, type CouncilFundingQuery } from '../council-funding/query';
 import { searchFreeWifi } from '../free-wifi/data';
 import { FreeWifiReply } from '../free-wifi/FreeWifiReply';
 import { parseFreeWifiQuestion } from '../free-wifi/query';
@@ -38,9 +41,13 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
   | { area: 'rain-gardens'; query: RainGardenQuery } | { area: 'public-computers'; query: ComputerQuery }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
-  | { area: 'public-hearings'; query: HearingQuery };
+  | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
 function parse(question: string, { area, address, date, noticeId }: Context) {
+  if (area === 'council-funding') {
+    const query = parseCouncilFundingQuestion(question, address);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   if (area === 'public-hearings') {
     const query = parseHearingsQuestion(question, address, date, noticeId);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
@@ -93,6 +100,7 @@ async function lookup(params: Parameters) {
     case 'trash-pickup': return searchPickup(params.query);
     case 'open-streets': return searchOpenStreets(params.query);
     case 'public-hearings': return searchPublicHearings(params.query);
+    case 'council-funding': return searchCouncilFunding(params.query);
   }
 }
 
@@ -117,6 +125,7 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'public-hearings') return <PublicHearingsReply outcome={outcome} onDate={onDate} {...actions} />;
+  if (outcome.kind === 'council-funding' || outcome.kind === 'council-funding-place') return <CouncilFundingReply outcome={outcome} {...actions} />;
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (context.area === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
@@ -126,5 +135,6 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (context.area === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (context.area === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (context.area === 'public-hearings') return <PublicHearingsReply outcome={outcome} onDate={onDate} {...actions} />;
+  if (context.area === 'council-funding') return <CouncilFundingReply outcome={outcome} {...actions} />;
   return <RestaurantReply outcome={outcome} question={question} {...actions} />;
 }

@@ -9,8 +9,27 @@ import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, pa
 import { christmasPickupExample, isTrashPickupQuestion, officialPickupLookup, pickupAddressPrompt, pickupDataset, pickupDraft, pickupExample } from '../trash-pickup/query';
 
 import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
+import { civicDictionarySource } from '../civic-dictionary';
+import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
 export const snapshotMapTools = {
+  'council-funding': {
+    id: 'council.schedule_c', area: 'council-funding', label: 'Council funding in your district', guideLabel: 'Council funding',
+    coverage: 'Adopted FY2027 Schedule C designations listed under district Council members across all 51 districts.',
+    sources: [{ label: 'NYC Council Schedule C', url: councilSchedule }, { label: 'BetaNYC Civic Dictionary', url: civicDictionarySource }],
+    currency: { label: 'Council funding snapshot provenance', url: '/council-funding/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'Council district, member, or NYC street address', prompt: councilFundingPlacePrompt }],
+    resultKind: 'council-funding', examples: [councilFundingExample],
+    suggestions: [{ question: councilFundingDraft, keywords: 'district council grant discretionary award Schedule C FY27 budget nonprofit tenant services' }],
+    alternatePhrasings: ['Show Lincoln Restler’s FY27 Schedule C awards for tenant services.'],
+    shareDraft: councilFundingDraft, shareNeedsAddress: false, matches: isCouncilFundingQuestion,
+    composer: {
+      label: 'Search Council funding', submit: 'Find Council awards', pending: 'Checking local Council funding records…',
+      examplesLabel: 'Suggested Council funding question', placeholder: 'Ask about FY2027 Schedule C awards by address, district, or Council member.',
+      help: 'Look up adopted FY2027 awards by NYC address, Council district, or Council member.',
+    },
+    loadError: 'The local Council funding snapshot couldn’t load.',
+  },
   'public-hearings': {
     id: 'dcas.public_hearings', area: 'public-hearings', label: 'Public hearings', guideLabel: 'public hearings',
     coverage: 'Selected City Record public hearing notices and verified venues across all five boroughs.',

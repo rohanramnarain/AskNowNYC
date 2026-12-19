@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "fiscalYear": 2027,
+  "adoptedSnapshot": true,
+  "civicDictionaryRevision": "f312a1aa4657d242524caddcfd2b1c4458f07260",
+  "budgetRevision": "87270b49aca5edc440fefd61aa17fb019cb9443a",
+  "officialPdf": "https://council.nyc.gov/budget/wp-content/uploads/sites/54/2026/06/Fiscal-2027-Schedule-C-Final-3.pdf",
+  "officialPdfSha256": "63c03739d3ac5e4f53f8e869dff829e7d832634419067bbdc5699bced6eed955",
+  "councilRoster": "https://council.nyc.gov/districts/print/",
+  "councilRosterChecked": "2026-12-18",
+  "districts": 51,
+  "awardRows": 7234,
+  "excludedRows": {
+    "noDistrictMember": 2743,
+    "reviewFlag": 2
+  },
+  "civicDictionaryRows": 4093,
+  "agencyAliases": 39,
+  "dictionaryMemberVariants": 39,
+  "dictionaryBytes": 4910,
+  "dictionarySha256": "2410d5d66a504eaf470bff177eff7ce7ec3b1d3e37a28c54ffb23f78145df89f",
+  "awardsGzipBytes": 271699,
+  "awardsGzipSha256": "67fe742372d5f09fb2be05ffe4b28b38173071649c746cd1c05b831a16b7fb66",
+  "inputs": {
+    "dictionary-terms.csv": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/hearings-transcripts/f312a1aa4657d242524caddcfd2b1c4458f07260/lexicon/civic-dictionary/terms.csv",
+      "sha256": "e241eaf03342f58511e369182d71f71974d5307ba1b5a410f7daac3fdbed0989"
+    },
+    "dictionary-SOURCES.json": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/hearings-transcripts/f312a1aa4657d242524caddcfd2b1c4458f07260/lexicon/civic-dictionary/SOURCES.json",
+      "sha256": "87ce8c77a97d04aa116e3b828753aee7e592e23037aa4625dbb301d2e909682b"
+    },
+    "dictionary-license.txt": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/hearings-transcripts/f312a1aa4657d242524caddcfd2b1c4458f07260/LICENSE-DATA",
+      "sha256": "e7b4b9ad50bd36e25e78d97781dbac54cb7b0ea634a78616bb267cef4d2914ac"
+    },
+    "schedule-fy27_sc_awards.csv": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/New-York-City-Budget/87270b49aca5edc440fefd61aa17fb019cb9443a/data/fy27/pdf/schedule_c/fy27_sc_awards.csv",
+      "sha256": "a6b84cfdb7fabb803d65d341763ea0b191228b973f69090d73602ac789af1545"
+    },
+    "schedule-license.txt": {
+      "url": "https://raw.githubusercontent.com/BetaNYC/New-York-City-Budget/87270b49aca5edc440fefd61aa17fb019cb9443a/LICENSE",
+      "sha256": "09fe0666ba032d3bed29b6a08dd3f7afaaa9db81492709be48c50786f186ef9f"
+    }
+  },
+  "dictionarySources": {
+    "agencies": {
+      "dataset": "t3jq-9nkf",
+      "name": "NYC Governance Organizations",
+      "publisher": "Mayor's Office of Data Analytics (MODA)",
+      "pulled": "2026-12-02",
+      "rows": 665,
+      "url": "https://data.cityofnewyork.us/d/t3jq-9nkf"
+    },
+    "charter-code-rules": {
+      "name": "NYC Charter, Administrative Code and Rules",
+      "note": "lowercase words seen at least twice; copied from BetaNYC/nyc-public-data-directory-1993 data/wordlists/ (built 2026-12-01)",
+      "publisher": "American Legal Publishing (text), via BetaNYC/nyc-charter-laws-rules",
+      "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview",
+      "words": 30544
+    },
+    "checkbook": {
+      "budget_rows_read": 197650,
+      "name": "Checkbook NYC budget, agency names",
+      "publisher": "Office of the New York City Comptroller",
+      "pulled": "2026-12-02",
+      "rows": 136,
+      "url": "https://www.checkbooknyc.com/data-feeds/api",
+      "via": "nyc-checkbook-mcp search_budget, fiscal_year 2026, all pages"
+    },
+    "council": {
+      "index_source": "jehiah/nyc_legislation@7d5cbe7d",
+      "name": "NYC Council members, committees and other bodies",
+      "publisher": "New York City Council (Legistar), via jehiah/nyc_legislation and NYC Open Data uvw5-9znb",
+      "pulled": "2026-12-02",
+      "rows": 413,
+      "terms_dataset": "https://data.cityofnewyork.us/d/uvw5-9znb",
+      "terms_fetched_at": "2026-11-13T02:13:52Z",
+      "terms_rows_updated_at": "2026-04-10T18:00:29Z",
+      "url": "https://legistar.council.nyc.gov/",
+      "via": "nyc-council-mcp local index"
+    },
+    "greenbook": {
+      "columns": "agency_acronym, office_title, division_name, parent_division, grand_parent_division (no staff names)",
+      "dataset": "mdcw-n682",
+      "name": "The Green Book",
+      "publisher": "Department of Citywide Administrative Services (DCAS)",
+      "pulled": "2026-12-02",
+      "rows": 2355,
+      "url": "https://data.cityofnewyork.us/d/mdcw-n682"
+    },
+    "neighborhoods": {
+      "dataset": "9nt8-h7nd",
+      "name": "2020 Neighborhood Tabulation Areas (NTAs)",
+      "publisher": "Department of City Planning (DCP)",
+      "pulled": "2026-12-02",
+      "rows": 267,
+      "url": "https://data.cityofnewyork.us/d/9nt8-h7nd"
+    },
+    "nys": {
+      "corpus_synced_at": "2026-12-02T06:28:07-05:00",
+      "name": "New York State Senate and Assembly members",
+      "publisher": "New York State Senate (Open Legislation)",
+      "pulled": "2026-12-02",
+      "rows": 538,
+      "sessions": "2009-2025",
+      "url": "https://legislation.nysenate.gov/",
+      "via": "nys-openlegislation-mcp local corpus"
+    },
+    "pdd-1993-reviewed": {
+      "name": "1993 Public Data Directory, words a person checked against the scan",
+      "note": "data/wordlists/reviewed-keep.txt, reviewed 2026-12-02",
+      "publisher": "BetaNYC",
+      "url": "https://github.com/BetaNYC/nyc-public-data-directory-1993",
+      "words": 94
+    }
+  },
+  "changes": [
+    "Select source-supported spellings and agency aliases for the first Council funding integration.",
+    "Use the official Council directory to map members to districts and keep ambiguous surnames distinct.",
+    "Retain individual FY2027 Schedule C designations with a named district member and a verified published row. Exclude unassigned, Speaker-role and citywide rows.",
+    "Keep official PDF page links and amounts. Coverage reflects the adopted Schedule C and excludes later amendments and payment status."
+  ]
+}

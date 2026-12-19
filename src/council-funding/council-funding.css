@@ -1,0 +1,33 @@
+.council-funding-headline { font-size: 1.2rem; font-weight: 750; }
+.council-awards, .council-funding-sources { margin-top: 1rem; }
+.council-funding-content { display: grid; gap: .65rem 1rem; }
+.council-funding-map { min-width: 0; }
+@media (min-width: 900px) {
+  .council-funding-content:has(.council-awards) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.council-awards ol {
+  display: grid;
+  gap: .7rem;
+  padding: 0;
+  margin: .5rem 0 0;
+  list-style: none;
+}
+.council-awards li {
+  border: 1px solid #c4d3c4;
+  border-radius: .7rem;
+  padding: .8rem;
+}
+.council-awards h4 { font-weight: 750; }
+.council-funding-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.1rem;
+}
+.council-awards a, .council-funding-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+}

@@ -209,6 +209,12 @@ Ask **“What public hearings were near 360 Adams St on December 9, 2026?”** T
 
 The December 18, 2026 snapshot covers selected hearing notices from June 18, 2026 through January 17, 2027. To reproduce it, run `npm run ingest:public-hearings -- path/to/export.json` with the audited JSON export and the checked-in NYC address index. The importer verifies the export hash before applying reviewed venue and status updates. [City Record snapshot provenance](public/public-hearings/PROVENANCE.json)
 
+#### Council funding in your district
+
+Ask **“What tenant services did the Council member for 360 Adams St, Brooklyn fund in FY2027?”** The browser resolves the address to Council District 33 and cites the individual Schedule C designations, including the **$5,000** award listed for St. Nick’s Alliance. The lookup covers awards with named district Council members in the adopted FY2027 Schedule C. Use a Council member name, district number, or street address. The chat recognizes supported agency aliases from BetaNYC’s NYC Civic Dictionary. [Official Schedule C](https://council.nyc.gov/budget/schedule-c/) · [BetaNYC Civic Dictionary](https://github.com/BetaNYC/hearings-transcripts/tree/main/lexicon/civic-dictionary) · [Sources and reuse notices](public/council-funding/PROVENANCE.json)
+
+Rebuild the local snapshots with `npm run ingest:council-funding`. Use `-- --inputs <directory>` to reuse the pinned public files listed in the importer, along with the official Council roster HTML.
+
 #### Traffic crashes near you
 
 Search reported 2025 motor vehicle crashes with cyclist or pedestrian injuries within half a mile of a NYC street address. Results use a dated NYPD snapshot and the published coordinates. Counts distinguish reports from people injured. Multiple crashes at the same coordinates share a numbered map pin and keep their individual source links. The 485 KB citywide snapshot loads on demand. Address and radius matching run in the browser. [NYPD crash data](https://data.cityofnewyork.us/d/h9gi-nx95) · [Snapshot provenance](public/traffic-crashes/PROVENANCE.json)

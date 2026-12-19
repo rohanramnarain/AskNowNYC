@@ -297,6 +297,7 @@ export const capabilities = {
   [snapshotMapTools['rain-gardens'].id]: snapshotCapability(snapshotMapTools['rain-gardens']),
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools['public-hearings'].id]: snapshotCapability(snapshotMapTools['public-hearings']),
+  [snapshotMapTools['council-funding'].id]: snapshotCapability(snapshotMapTools['council-funding']),
   [snapshotMapTools.restaurants.id]: snapshotCapability(snapshotMapTools.restaurants),
   'heat.outdoor_exposure': {
     id: 'heat.outdoor_exposure', area: 'urban-heat', label: 'Outdoor heat exposure', readiness: 'available',
@@ -423,6 +424,9 @@ export function resolveCapability(input: string, options: {
   if (parseCitationLookup(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
+  if (snapshotMapTools['council-funding'].matches(question)) {
+    return { kind: 'ready', invocation: mapInvocation('council-funding', question, options.location) };
+  }
   if (isNeighborhoodDataQuestion(question)) return { kind: 'ready', invocation: mapInvocation('neighborhood-data', question, options.location) };
   if (isCommunityBudgetQuestion(question)) return { kind: 'ready', invocation: communityBudgetInvocation(question) };
   if (isBoardStatQuestion(question)) return { kind: 'ready', invocation: boardStatInvocation(question) };
@@ -453,7 +457,7 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'public-hearings') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
+  if (area === 'public-hearings' || area === 'council-funding') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'neighborhood-data') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
   const bikeMode = area === 'bikestat' && isBikeStatQuestion(question, true);

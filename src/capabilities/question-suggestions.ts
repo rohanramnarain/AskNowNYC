@@ -1,6 +1,7 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
+import { councilFundingSuggestions } from '../council-funding/query';
 import { snapPantryExample } from '../foodscape/snap';
 import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
 import { isSchoolFundingDraft, schoolFundingExample, schoolFundingNearbyExample } from '../neighborhood-data/school-funding';
@@ -11,7 +12,7 @@ import { capabilities, type CapabilityId } from './registry';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 export type SuggestionArea = (typeof capabilities)[CapabilityId]['area'];
-export type QuestionSuggestion = { question: string; area: SuggestionArea };
+export type QuestionSuggestion = { question: string; area: SuggestionArea; label?: string };
 export const addressSlot = '[NYC address]';
 
 type Pattern = { question: string; keywords?: string };
@@ -57,6 +58,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   restaurants: snapshotMapTools.restaurants.suggestions,
   'open-streets': snapshotMapTools['open-streets'].suggestions,
   'public-hearings': snapshotMapTools['public-hearings'].suggestions,
+  'council-funding': snapshotMapTools['council-funding'].suggestions,
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
   restrooms: snapshotMapTools.restrooms.suggestions,
   'public-computers': snapshotMapTools['public-computers'].suggestions,
@@ -150,6 +152,8 @@ const catalog = Object.entries(patterns).flatMap(([key, entries]) => {
 export function suggestQuestions(value: string, area: SuggestionArea): QuestionSuggestion[] {
   const query = normalize(value);
   if (query.length < 2 || value.includes(addressSlot)) return [];
+  const civic = councilFundingSuggestions(value, area === 'council-funding');
+  if (civic.length) return civic.map(option => ({ area: 'council-funding', ...option }));
   const terms = words(query);
   // Civic lookups are also discoverable by topic from the default composer.
   const budgetDraft = (area === 'laws' || area === 'boundaries')

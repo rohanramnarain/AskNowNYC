@@ -37,6 +37,7 @@
     "ingest:broadband": "python3 scripts/ingest-broadband.py",
     "ingest:school-funding": "python3 scripts/ingest-school-funding.py",
     "ingest:public-hearings": "vite-node scripts/ingest-public-hearings.ts",
+    "ingest:council-funding": "python3 scripts/ingest-council-funding.py",
     "ingest:restaurants": "python3 scripts/ingest-restaurants.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",
