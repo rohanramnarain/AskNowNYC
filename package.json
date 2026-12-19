@@ -36,6 +36,7 @@
     "ingest:trash-pickup": "python3 scripts/ingest-trash-pickup.py",
     "ingest:broadband": "python3 scripts/ingest-broadband.py",
     "ingest:school-funding": "python3 scripts/ingest-school-funding.py",
+    "ingest:public-hearings": "vite-node scripts/ingest-public-hearings.ts",
     "ingest:restaurants": "python3 scripts/ingest-restaurants.py",
     "evaluate": "vite-node scripts/evaluate.ts",
     "evaluate:new": "vite-node scripts/evaluate-new.ts",

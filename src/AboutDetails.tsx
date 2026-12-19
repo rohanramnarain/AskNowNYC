@@ -48,6 +48,8 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Open Streets</h3>
       <p>Find nearby Open Streets by address and date. See published closure hours, school-day conditions, and mapped blocks across all five boroughs. <a href="https://www.nyc.gov/html/dot/html/pedestrians/openstreets.shtml#locations" target="_blank" rel="noreferrer">NYC DOT locations and hours</a> · <a href={`${base}open-streets/PROVENANCE.json`} target="_blank" rel="noreferrer">Open Streets snapshot coverage</a></p>
+      <h3>Public hearings</h3>
+      <p>Look up published hearing notices by NYC address or borough and date. The browser searches a dated City Record snapshot and maps verified venues. Check the official notice for participation details and schedule changes. <a href="https://a856-cityrecord.nyc.gov/Section" target="_blank" rel="noreferrer">City Record Online</a> · <a href={`${base}public-hearings/PROVENANCE.json`} target="_blank" rel="noreferrer">Hearing snapshot coverage</a></p>
       <h3>Traffic crashes near you</h3>
       <p>Find 2025 NYPD reports of cyclist or pedestrian injuries within half a mile of an address in any borough. The browser searches a dated snapshot and groups crashes recorded at the same map point. <a href="https://data.cityofnewyork.us/d/h9gi-nx95" target="_blank" rel="noreferrer">NYPD collision reports</a> · <a href={`${base}traffic-crashes/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
 

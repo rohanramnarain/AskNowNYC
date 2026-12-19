@@ -8,7 +8,26 @@ import { computerAddressPrompt, computerDataset, computerDraft, computerExample,
 import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, parkProjectDraft, parkProjectExample, parkProjectQuestion, parkProjectTracker } from '../park-projects/query';
 import { christmasPickupExample, isTrashPickupQuestion, officialPickupLookup, pickupAddressPrompt, pickupDataset, pickupDraft, pickupExample } from '../trash-pickup/query';
 
+import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
+
 export const snapshotMapTools = {
+  'public-hearings': {
+    id: 'dcas.public_hearings', area: 'public-hearings', label: 'Public hearings', guideLabel: 'public hearings',
+    coverage: 'Selected City Record public hearing notices and verified venues across all five boroughs.',
+    sources: [{ label: 'City Record Online', url: cityRecordSite }, { label: 'NYC Open Data', url: cityRecordDataset }],
+    currency: { label: 'Public hearings snapshot provenance', url: '/public-hearings/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC street address or borough', prompt: hearingsPlacePrompt }, { fact: 'Calendar date', prompt: hearingsDatePrompt }],
+    resultKind: 'public-hearings', examples: [hearingsExample],
+    suggestions: [{ question: hearingsDraft, keywords: 'city record find public hearing land use ulurp meeting date' }],
+    alternatePhrasings: ['Find land-use hearings in Brooklyn on Dec 9, 2026.'],
+    shareDraft: hearingsDraft, shareNeedsAddress: false, matches: isPublicHearingsQuestion,
+    composer: {
+      label: 'Search public hearing notices', submit: 'Find public hearings', pending: 'Checking City Record notices…',
+      examplesLabel: 'Suggested public hearing question', placeholder: 'Ask about public hearings near an address or in a borough on a date.',
+      help: 'Find published hearing notices and see verified venues on the map.',
+    },
+    loadError: 'The City Record snapshot couldn’t load.',
+  },
   'trash-pickup': {
     id: 'dsny.trash_pickup', area: 'trash-pickup', label: 'Trash and recycling pickup', guideLabel: 'trash and recycling pickup',
     coverage: 'Published DSNY trash and recycling schedules and confirmed holiday changes across all five boroughs.',

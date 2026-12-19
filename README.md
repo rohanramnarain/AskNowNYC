@@ -203,6 +203,12 @@ npm run build
 ASKNOWNYC_PLAYWRIGHT=/path/to/playwright/index.mjs node scripts/check-open-streets-browser.mjs
 ```
 
+#### Public hearings
+
+Ask **“What public hearings were near 360 Adams St on December 9, 2026?”** The City Record lookup shows the Brooklyn Borough President’s 6 p.m. land-use hearing, a venue pin at 209 Joralemon Street, and a link to the notice. Search by address, borough, or citywide and date. The browser searches a fixed snapshot and opens the official source without sending the search address.
+
+The December 18, 2026 snapshot covers selected hearing notices from June 18, 2026 through January 17, 2027. To reproduce it, run `npm run ingest:public-hearings -- path/to/export.json` with the audited JSON export and the checked-in NYC address index. The importer verifies the export hash before applying reviewed venue and status updates. [City Record snapshot provenance](public/public-hearings/PROVENANCE.json)
+
 #### Traffic crashes near you
 
 Search reported 2025 motor vehicle crashes with cyclist or pedestrian injuries within half a mile of a NYC street address. Results use a dated NYPD snapshot and the published coordinates. Counts distinguish reports from people injured. Multiple crashes at the same coordinates share a numbered map pin and keep their individual source links. The 485 KB citywide snapshot loads on demand. Address and radius matching run in the browser. [NYPD crash data](https://data.cityofnewyork.us/d/h9gi-nx95) · [Snapshot provenance](public/traffic-crashes/PROVENANCE.json)

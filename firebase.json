@@ -236,6 +236,10 @@
         ]
       },
       {
+        "source": "/public-hearings/PROVENANCE.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      },
+      {
         "regex": "^/(index\\.html|search-performance/?|search-performance/index\\.html)?$",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }

@@ -1,0 +1,53 @@
+.hearings-headline { font-size: 1.2rem; font-weight: 750; }
+
+.hearings-list, .hearings-undated { margin-top: 1.25rem; }
+.hearings-list ol, .hearings-cancellations {
+  display: grid;
+  gap: .7rem;
+  padding: 0;
+  margin: .5rem 0 0;
+  list-style: none;
+}
+.hearings-list li {
+  border: 1px solid #c4d3c4;
+  border-radius: .7rem;
+  padding: .8rem;
+}
+.hearing-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  color: var(--color-forest);
+  text-align: left;
+  font-weight: 750;
+}
+.hearing-name span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.65rem;
+  height: 1.65rem;
+  border-radius: .35rem;
+  background: #e4efdd;
+}
+.hearings-sources, .hearing-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.1rem;
+  margin-top: .75rem;
+}
+.hearings-sources a, .hearings-list a, .hearings-undated a, .public-hearings-reply .answer-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+.hearing-date input {
+  margin-inline-start: .4rem;
+  padding: .35rem;
+  border: 1px solid #547161;
+  border-radius: .35rem;
+}

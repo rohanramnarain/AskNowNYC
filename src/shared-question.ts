@@ -10,6 +10,7 @@ import { activityCategories, type ActivityCategory } from './neighborhood/types'
 import { stationsDraft } from './step-free/query';
 import { stormwaterDraft } from './stormwater/query';
 import { playgroundFilterIds, type PlaygroundFilter } from './playgrounds/query';
+import { isNoticeId, nearbyHearingQuestion } from './public-hearings/query';
 
 const prefix = '#question-v1=';
 const maxFragment = 8000;
@@ -26,8 +27,9 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number }
   | { area: 'stormwater' }
-  | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets'> }
+  | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets' | 'public-hearings'> }
   | { area: 'open-streets'; date: string }
+  | { area: 'public-hearings'; date: string; noticeId?: string }
   | { area: 'building-records'; buildingId?: number }
   | { area: 'after-hours'; date: string; time?: string }
   | { area: 'street-trees' | 'urban-heat' }
@@ -57,6 +59,9 @@ function valid(value: unknown): value is SharedQuestion {
   if (!record(value) || !text(value.question, 500) || (value.place !== undefined && !location(value.place))
     || (value.edit !== undefined && value.edit !== true)) return false;
   if (value.area === 'open-streets' && (typeof value.date !== 'string' || !isPermitDate(value.date))) return false;
+  if (value.area === 'public-hearings') return typeof value.date === 'string' && isPermitDate(value.date)
+    && (value.noticeId === undefined || isNoticeId(value.noticeId))
+    && (value.edit === undefined || value.place === undefined && value.noticeId === undefined);
   const tool = getSnapshotMapTool(value.area);
   if (tool) return value.edit === true ? value.place === undefined : !tool.shareNeedsAddress || location(value.place);
   switch (value.area) {
@@ -121,6 +126,8 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
   if (withoutAddress) return withoutAddress;
   if (replay.area === 'open-streets') return { ...replay, place: undefined,
     question: `Which Open Streets are near [NYC address] on ${replay.date}?`, edit: true };
+  if (replay.area === 'public-hearings') return { area: replay.area, date: replay.date,
+    question: nearbyHearingQuestion('[NYC address]', replay.date), edit: true };
   if (isSnapshotMapArea(replay.area)) {
     const tool = snapshotMapTools[replay.area];
     return { area: replay.area, question: tool.shareDraft, ...(tool.shareNeedsAddress ? {} : { place: undefined }), edit: true };
