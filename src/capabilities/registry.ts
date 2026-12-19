@@ -294,6 +294,7 @@ export const capabilities = {
   [snapshotMapTools['traffic-crashes'].id]: snapshotCapability(snapshotMapTools['traffic-crashes']),
   [snapshotMapTools.restrooms.id]: snapshotCapability(snapshotMapTools.restrooms),
   [snapshotMapTools['public-computers'].id]: snapshotCapability(snapshotMapTools['public-computers']),
+  [snapshotMapTools['public-seating'].id]: snapshotCapability(snapshotMapTools['public-seating']),
   [snapshotMapTools['park-projects'].id]: snapshotCapability(snapshotMapTools['park-projects']),
   [snapshotMapTools['trash-pickup'].id]: snapshotCapability(snapshotMapTools['trash-pickup']),
   [snapshotMapTools['alternate-parking'].id]: { ...snapshotCapability(snapshotMapTools['alternate-parking']),
@@ -476,6 +477,9 @@ export function resolveCapability(input: string, options: {
       choices: [mapInvocation('playgrounds', question, options.location), mapInvocation('restrooms', question, options.location)] };
   }
   if (restroomArea) return { kind: 'ready', invocation: mapInvocation(restroomArea, question, options.location) };
+  if (snapshotMapTools['public-seating'].matches(question)) {
+    return { kind: 'ready', invocation: mapInvocation('public-seating', question, options.location) };
+  }
 
   const { area, hasAddressFragment, location } = options;
   if (area === 'alternate-parking') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
@@ -491,7 +495,7 @@ export function resolveCapability(input: string, options: {
   const suppliedAddress = Boolean(location ?? (address && streetNumberLead.test(question)));
   const addressOnly = address && streetNumberLead.test(question)
     && (!completedAddress || /^[.,!?]*$/.test(question.slice(completedAddress.end).trim()));
-  if ((area === 'open-streets' || area === 'traffic-crashes' || area === 'restrooms' || area === 'rain-gardens' || area === 'public-computers' || area === 'park-projects' || area === 'trash-pickup') && suppliedAddress) {
+  if ((area === 'open-streets' || area === 'traffic-crashes' || area === 'restrooms' || area === 'rain-gardens' || area === 'public-computers' || area === 'public-seating' || area === 'park-projects' || area === 'trash-pickup') && suppliedAddress) {
     return { kind: 'ready', invocation: mapInvocation(area, question, location) };
   }
   if (area === 'after-hours' && (addressOnly || address && streetNumberLead.test(question))) {

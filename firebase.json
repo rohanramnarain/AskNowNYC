@@ -204,6 +204,17 @@
         ]
       },
       {
+        "source": "/public-seating/PROVENANCE.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      },
+      {
+        "source": "/public-seating/seats-*.json.gz",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+          { "key": "Content-Type", "value": "application/gzip" }
+        ]
+      },
+      {
         "source": "/broadband/*.json.gz",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },

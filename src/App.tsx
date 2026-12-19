@@ -84,6 +84,7 @@ const aroundBlockTools = [
   snapshotMapTools['traffic-crashes'],
   snapshotMapTools.restrooms,
   snapshotMapTools['public-computers'],
+  snapshotMapTools['public-seating'],
   snapshotMapTools['park-projects'],
   snapshotMapTools['trash-pickup'],
   snapshotMapTools['alternate-parking'],

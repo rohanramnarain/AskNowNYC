@@ -1,0 +1,72 @@
+.public-seating-answer > p {
+  margin-block: .35rem;
+}
+
+.public-seating-filter,
+.public-seating-entry > button {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  width: fit-content;
+  font-weight: 700;
+  text-align: left;
+}
+
+.public-seating-filter {
+  cursor: pointer;
+}
+
+.public-seating-filter input {
+  accent-color: #215747;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.public-seating-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-seating-entry {
+  padding: .5rem .65rem;
+}
+
+.public-seating-entry + .public-seating-entry {
+  border-top: 1px solid #d4dfcf;
+}
+
+.public-seating-entry > button span {
+  display: grid;
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #215747;
+  color: white;
+}
+
+.public-seating-entry a,
+.public-seating-answer a,
+.public-seating-sources a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.public-seating-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block: .75rem;
+}
+
+.public-seating-sources a,
+.public-seating-entry a svg,
+.public-seating-answer a svg {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  vertical-align: -.15em;
+}

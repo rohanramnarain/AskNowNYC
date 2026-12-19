@@ -30,6 +30,7 @@ describe('local question suggestions', () => {
     ['council-funding', 'Restl funding', /Council District 33/i],
     ['traffic-crashes', 'cyclist collisions', /cyclist/i],
     ['public-computers', 'library desktop', /public computer/i],
+    ['public-seating', 'backrest', /bench with a back/i],
     ['park-projects', 'parks reconstruction', /park projects/i],
     ['trash-pickup', 'garbage schedule', /trash and recycling pickup/i],
     ['alternate-parking', 'asp street sweeping', /street cleaning hours/i],

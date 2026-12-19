@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "asset": "seats-f94800778ddea5b6.json.gz",
+  "sha256": "f94800778ddea5b62d4680c4be58d020eed0ca300f58ca57268146eabdbcd972",
+  "bytes": 159941,
+  "decodedBytes": 740833,
+  "sourceDate": "2026-12-14",
+  "mapChecked": "2026-12-19",
+  "count": 5907,
+  "boroughCounts": {
+    "Manhattan": 1200,
+    "Bronx": 1612,
+    "Brooklyn": 1707,
+    "Queens": 1199,
+    "Staten Island": 189
+  },
+  "installedOnMap": 3810,
+  "excludedOutsideCity": [
+    "SEAT.2026.0151",
+    "SEAT.2026.0152"
+  ],
+  "source": {
+    "publisher": "NYC Department of Transportation",
+    "catalog": "https://data.cityofnewyork.us/d/esmy-s8q5",
+    "export": "https://data.cityofnewyork.us/resource/esmy-s8q5.json?%24limit=20000&%24order=%3Aid",
+    "sha256": "53f3e6bf0cd2caeaa57b62c70336d2f4c75640a03edc47f63608611b84a0539c",
+    "updatedAt": "2026-12-14T10:20:03-05:00"
+  },
+  "installationSource": {
+    "map": "https://nycdot.maps.arcgis.com/apps/webappviewer/index.html?id=5fab8a876655461f8cbbc6e62d63c003",
+    "layer": "https://services.arcgis.com/wmZOI9vyUBq1zTZx/arcgis/rest/services/Seating_prod_pro_featurelayer/FeatureServer/0",
+    "pageSha256": {
+      "0": "ee843bece80846fd99fab3842248e539029ae3438fe341f737273625833bd1fe",
+      "1000": "a56f254dbe0a8516543f8668e5f606fa23575b3a3d4c1d83d7c0a3ee39dee1d5",
+      "2000": "63ee6671a279999b07ec48a5dfc591b10342dcc0e8e4ba9b8d9c2839088791f5",
+      "3000": "40742508a118c7162a5e7d2d1f95b48d5829bae73e01883864f9935bc7c7d085"
+    },
+    "layerLastEdited": "2026-12-11T12:05:55-05:00"
+  },
+  "terms": [
+    "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+    "https://www.nyc.gov/main/terms-of-use"
+  ],
+  "inspiration": "https://www.beta.nyc/mapping-for-equity/",
+  "transformations": "Retains public site ID, borough, address and street fields, coordinates rounded to six decimals, source subtype and installation date, and the installed viewer match. Two points outside NYC are excluded.",
+  "limitations": "This is a dated inventory of DOT-listed public seating. Missing viewer evidence leaves installation unverified. The data does not report real-time condition or availability."
+}

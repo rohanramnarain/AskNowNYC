@@ -23,6 +23,9 @@ import { RestroomsReply } from '../restrooms/RestroomsReply';
 import { searchPublicComputers } from '../public-computers/data';
 import { parseComputerQuestion, type ComputerQuery } from '../public-computers/query';
 import { PublicComputersReply } from '../public-computers/PublicComputersReply';
+import { searchPublicSeating } from '../public-seating/data';
+import { PublicSeatingReply } from '../public-seating/PublicSeatingReply';
+import { parseSeatingQuestion, type SeatingQuery } from '../public-seating/query';
 import { searchTrafficCrashes } from '../traffic-crashes/data';
 import { parseTrafficCrashQuestion, type CrashQuery } from '../traffic-crashes/query';
 import { TrafficCrashesReply } from '../traffic-crashes/TrafficCrashesReply';
@@ -44,6 +47,7 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
   | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
   | { area: 'rain-gardens'; query: RainGardenQuery } | { area: 'public-computers'; query: ComputerQuery }
+  | { area: 'public-seating'; query: SeatingQuery }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
@@ -84,6 +88,10 @@ function parse(question: string, { area, address, date, noticeId }: Context) {
     const query = parseComputerQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
   }
+  if (area === 'public-seating') {
+    const query = parseSeatingQuestion(question, address);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   if (area === 'park-projects') {
     const query = parseParkProjectQuestion(question, address);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
@@ -105,6 +113,7 @@ async function lookup(params: Parameters) {
     case 'restrooms': return searchRestrooms(params.query);
     case 'rain-gardens': return searchRainGardens(params.query);
     case 'public-computers': return searchPublicComputers(params.query);
+    case 'public-seating': return searchPublicSeating(params.query);
     case 'park-projects': return searchParkProjects(params.query);
     case 'trash-pickup': return searchPickup(params.query);
     case 'open-streets': return searchOpenStreets(params.query);
@@ -131,6 +140,7 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (outcome.kind === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'public-seating') return <PublicSeatingReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
@@ -141,6 +151,7 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (context.area === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
   if (context.area === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (context.area === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
+  if (context.area === 'public-seating') return <PublicSeatingReply outcome={outcome} {...actions} />;
   if (context.area === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (context.area === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (context.area === 'alternate-parking') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;

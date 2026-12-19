@@ -9,12 +9,34 @@ import { isParkProjectQuestion, parkProjectAddressPrompt, parkProjectDataset, pa
 import { christmasPickupExample, isTrashPickupQuestion, officialPickupLookup, pickupAddressPrompt, pickupDataset, pickupDraft, pickupExample } from '../trash-pickup/query';
 import { isAlternateParkingQuestion, parkingAddressPrompt, parkingBlockExample, parkingCalendar, parkingDatePrompt,
   parkingDraft, parkingHolidayExample, parkingSigns } from '../alternate-parking/query';
+import { isPublicSeatingQuestion, seatingAddressPrompt, seatingDataset, seatingDraft, seatingExample,
+  seatingMap, seatingProvenance, seatingQuestion } from '../public-seating/query';
 
 import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
 export const snapshotMapTools = {
+  'public-seating': {
+    id: 'dot.public_seating', area: 'public-seating', label: 'Find a place to sit', guideLabel: 'public seating',
+    coverage: 'NYC DOT’s public seating inventory and published installation records across all five boroughs.',
+    sources: [{ label: 'NYC Open Data Seating Locations', url: seatingDataset }, { label: 'DOT seating map', url: seatingMap }],
+    currency: { label: 'Public seating snapshot provenance', url: seatingProvenance },
+    requiredFacts: [{ fact: 'NYC street address', prompt: seatingAddressPrompt }],
+    resultKind: 'public-seating', examples: [seatingExample],
+    suggestions: [
+      { question: seatingDraft, keywords: 'public seating seat benches nearby closest place to sit down sidewalk' },
+      { question: seatingQuestion('[NYC address]', true), keywords: 'backed benches back rest backrest public seating sidewalk' },
+    ],
+    alternatePhrasings: ['Find public benches near 360 Adams St, Brooklyn.'],
+    shareDraft: seatingDraft, shareNeedsAddress: true, matches: isPublicSeatingQuestion,
+    composer: {
+      label: 'Search public seating', submit: 'Find seating', pending: 'Checking the local seating inventory…',
+      examplesLabel: 'Suggested seating questions', placeholder: seatingExample,
+      help: 'Find DOT-listed public seating within half a mile of an NYC address. Filter for benches with a back.',
+    },
+    loadError: 'The local public seating snapshot couldn’t load.',
+  },
   'alternate-parking': {
     id: 'dot.alternate_parking', area: 'alternate-parking', label: 'Alternate-side parking', guideLabel: 'alternate-side parking',
     coverage: 'Scheduled 2026–27 citywide suspensions and selected verified street-cleaning signs.',

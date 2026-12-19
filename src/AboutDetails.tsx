@@ -60,6 +60,8 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Find a public computer</h3>
       <p>Find City-listed computer centers near a NYC street address. Results show published hours, reported wheelchair access, and operator links for entry and fees. The browser searches a dated inventory of fixed sites in all five boroughs. <a href="https://data.cityofnewyork.us/d/sejx-2gn3" target="_blank" rel="noreferrer">NYC Open Data computer centers</a> · <a href={`${base}public-computers/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
+      <h3>Find a place to sit</h3>
+      <p>Search DOT-listed public seating across all five boroughs and filter for benches with a back. The browser ranks nearby points by straight-line distance and labels seats whose type or installation is unverified. Inspired by <a href="https://www.beta.nyc/mapping-for-equity/" target="_blank" rel="noreferrer">BetaNYC’s Mapping for Equity</a>. <a href="https://data.cityofnewyork.us/d/esmy-s8q5" target="_blank" rel="noreferrer">NYC Open Data Seating Locations</a> · <a href={`${base}public-seating/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>
 
       <h3>Park projects</h3>
       <p>Find nearby NYC Parks projects in any borough and see the published phase and completion estimate. The browser searches a dated snapshot and maps project sites within half a mile. <a href="https://data.cityofnewyork.us/d/4hcv-tc5r" target="_blank" rel="noreferrer">NYC Parks Capital Project Tracker</a> · <a href={`${base}park-projects/PROVENANCE.json`} target="_blank" rel="noreferrer">Snapshot coverage</a></p>

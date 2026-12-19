@@ -69,6 +69,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
   restrooms: snapshotMapTools.restrooms.suggestions,
   'public-computers': snapshotMapTools['public-computers'].suggestions,
+  'public-seating': snapshotMapTools['public-seating'].suggestions,
   'park-projects': snapshotMapTools['park-projects'].suggestions,
   'trash-pickup': snapshotMapTools['trash-pickup'].suggestions,
   'alternate-parking': snapshotMapTools['alternate-parking'].suggestions,
@@ -214,6 +215,8 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
       && !/\b(?:laws?|regulations?)\b/.test(query) ? 'park-projects'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:public comp\w*|computer (?:labs?|access))\b/.test(query)
       && !/\b(?:laws?|regulations?)\b/.test(query) ? 'public-computers'
+    : (area === 'laws' || area === 'neighborhood') && /^(?:backed bench|public seat\w*)$/.test(query)
+      ? 'public-seating'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools['free-wifi'].matches(query, true) ? 'free-wifi'
     : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free'
     : (area === 'laws' || area === 'neighborhood') && /\bopen str\w*|\bcar[- ]free str\w*/.test(query) ? 'open-streets'
