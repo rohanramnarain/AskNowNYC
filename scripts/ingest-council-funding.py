@@ -147,7 +147,12 @@ def build_dictionary(rows, awards, roster):
             and set(normalize(row["term"]).split()) <= set(full)
         })
         member_names.append([district, name, variants])
-    return {"schema": 1, "agencies": agencies, "members": member_names}
+    service_codes = ("HPD", "DOB", "311", "CB")
+    services = {row["term"]: [row["expansion"], row["sources"]] for row in rows
+                if row["term"] in service_codes and "acronym" in row["kind"].split(";") and row["expansion"]}
+    if set(services) != set(service_codes):
+        raise ValueError("The reviewed civic service terms changed")
+    return {"schema": 2, "agencies": agencies, "members": member_names, "services": services}
 
 
 def main():
@@ -169,6 +174,7 @@ def main():
         "officialPdf": PDF, "officialPdfSha256": PDF_SHA, "councilRoster": ROSTER,
         "councilRosterChecked": "2026-12-18", "districts": 51, "awardRows": len(awards), "excludedRows": excluded,
         "civicDictionaryRows": len(dictionary_rows), "agencyAliases": len(dictionary["agencies"]),
+        "sharedServiceTerms": dictionary["services"],
         "dictionaryMemberVariants": sum(len(variants) for _, _, variants in dictionary["members"]),
         "dictionaryBytes": len(dictionary_bytes), "dictionarySha256": digest(dictionary_bytes),
         "awardsGzipBytes": len(award_bytes), "awardsGzipSha256": digest(award_bytes),
@@ -176,6 +182,7 @@ def main():
         "dictionarySources": json.loads(inputs["dictionary-SOURCES.json"]),
         "changes": [
             "Select source-supported spellings and agency aliases for the first Council funding integration.",
+            "Project four service terms for several chat tools without treating them as Council award agency codes.",
             "Use the official Council directory to map members to districts and keep ambiguous surnames distinct.",
             "Retain individual FY2027 Schedule C designations with a named district member and a verified published row. Exclude unassigned, Speaker-role and citywide rows.",
             "Keep official PDF page links and amounts. Coverage reflects the adopted Schedule C and excludes later amendments and payment status.",

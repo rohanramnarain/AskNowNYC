@@ -80,3 +80,11 @@ export function completeCivicTerm(text: string) {
 export function civicAgencyLabel(code: string) {
   return agencies.find(item => item.id === code)?.label ?? code;
 }
+
+export const councilMemberDistrictQuestion = /\b(?:which|what)\s+(?:city\s+)?(?:council\s+)?district\s+does\b/i;
+
+export function completeCouncilDistrictMember(question: string) {
+  if (!councilMemberDistrictQuestion.test(question)) return [];
+  const name = question.replace(/\s+(?:represent|serve)\b[?.!\s]*$/i, '');
+  return completeCivicTerm(name).filter((term): term is Member => term.kind === 'member');
+}

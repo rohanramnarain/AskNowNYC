@@ -1,4 +1,5 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
+import { canonicalizeCivicServices } from '../civic-dictionary/services';
 import { communityBoroughPattern, parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
 import { withoutCommunityNeighborhood } from '../locations/neighborhoods';
 export { communityDistrictLabel as boardStatDistrictLabel } from '../locations/community-districts';
@@ -18,14 +19,14 @@ const currentNYCMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', mont
 
 const metric = '(?:311 (?:service )?(?:requests|complaints)|(?:service )?requests (?:did )?311(?: receive)?|complaints (?:did )?311(?: receive)?)';
 const countLead = "(?:how many(?: total)?|(?:show(?: me)?|give me|what (?:is|was)|what['’]s|find|count) (?:the )?(?:total(?: number)?|count|number)(?: of)?|(?:the )?(?:number|count|total(?: number)?) of)";
-const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|could|would) you )?(?:${countLead}\\s+(?:nyc\\s+)?${metric}|count\\s+${metric}|${metric}\\s+(?:total|count))\\b`, 'i');
+const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|could|would) you )?(?:${countLead}\\s+${metric}|count\\s+${metric}|(?:${metric}|311)\\s+(?:total|count))\\b`, 'i');
 const otherCalculation = /\b(?:compared|comparisons?|compare|versus|vs\.?|more|fewer|change|growth|rate|average|median|percent(?:age)?|trend|breakdown|between|quarter|weekly|annual|yearly|daily|per (?:day|week|month)|since|through|by (?:agency|category|type)|top|most common)\b/i;
 const otherGeography = /\b(?:(?:city )?council districts?|(?:police )?precincts?|school districts?|citywide|all boroughs|across nyc)\b/i;
 const harmless = /\b(?:were|was|are|is|there|been|had|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|at|near|around|by|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This BoardStat preview counts all 311 service requests created in one NYC community district during one calendar month.' };
 
 function normalize(text: string) {
-  return text.trim().replace(/\b3-1-1\b/g, '311').replace(/[‐‑‒–]/g, '-').replace(/\s+/g, ' ');
+  return canonicalizeCivicServices(text.trim().replace(/[‐‑‒–]/g, '-'), '311').replace(/\s+/g, ' ');
 }
 
 export function isBoardStatQuestion(question: string) {

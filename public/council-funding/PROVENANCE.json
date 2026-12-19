@@ -16,9 +16,27 @@
   },
   "civicDictionaryRows": 4093,
   "agencyAliases": 39,
+  "sharedServiceTerms": {
+    "311": [
+      "NYC311",
+      "agencies"
+    ],
+    "CB": [
+      "Community Boards",
+      "agencies"
+    ],
+    "DOB": [
+      "Department of Buildings",
+      "agencies;greenbook"
+    ],
+    "HPD": [
+      "Department of Housing Preservation and Development",
+      "agencies;greenbook"
+    ]
+  },
   "dictionaryMemberVariants": 39,
-  "dictionaryBytes": 4910,
-  "dictionarySha256": "2410d5d66a504eaf470bff177eff7ce7ec3b1d3e37a28c54ffb23f78145df89f",
+  "dictionaryBytes": 5125,
+  "dictionarySha256": "c6ec6b9bf4190e7a1f199ff016b100aa9917a946576d9038bf3aec29eaf9074d",
   "awardsGzipBytes": 271699,
   "awardsGzipSha256": "67fe742372d5f09fb2be05ffe4b28b38173071649c746cd1c05b831a16b7fb66",
   "inputs": {
@@ -117,6 +135,7 @@
   },
   "changes": [
     "Select source-supported spellings and agency aliases for the first Council funding integration.",
+    "Project four service terms for several chat tools without treating them as Council award agency codes.",
     "Use the official Council directory to map members to districts and keep ambiguous surnames distinct.",
     "Retain individual FY2027 Schedule C designations with a named district member and a verified published row. Exclude unassigned, Speaker-role and citywide rows.",
     "Keep official PDF page links and amounts. Coverage reflects the adopted Schedule C and excludes later amendments and payment status."

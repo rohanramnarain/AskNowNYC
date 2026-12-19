@@ -1,8 +1,9 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { canonicalizeCivicServices } from '../civic-dictionary/services';
 
-const topic = /\b(?:ahvs?|after[-\s]+hours?\s+(?:construction|variances?|permits?|work))\b/i;
-const ruleQuestion = /\b(?:allowed|legal|illegal|do (?:i|we|they) need|are (?:permits|variances) required|rules?|regulations?|requirements?|how (?:do|can) (?:i|we|they|you) (?:get|apply|report)|complaints?)\b|§/i;
+const topic = /\b(?:ahvs?|after[-\s\p{Pd}]+hours?\s+(?:construction|variances?|permits?|work)|(?:construction|work|permits?|variances?)\s+after[-\s\p{Pd}]+hours?|dob\s+(?:construction\s+)?variance(?:s|\s+permits?)?)\b/iu;
+const ruleQuestion = /\b(?:allowed|legal|illegal|do (?:i|we|they) need|are (?:permits|variances) required|rules?|regulations?|requirements?|how (?:do|can) (?:i|we|they|you) (?:get|apply|report)|complaints?|zoning)\b|§/i;
 const months = 'january february march april may june july august september october november december'.split(' ');
 const monthSyntax = months.map(name => name.length > 3 ? `(?:${name}|${name.slice(0, 3)}${name === 'september' ? 't?' : ''})` : name).join('|');
 const namedDate = new RegExp(`\\b(${monthSyntax})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+((?:19|20)\\d{2}))?\\b`, 'gi');
@@ -16,7 +17,7 @@ export const afterHoursDatePrompt = 'Which date should I check? Enter one calend
 const afterHoursTimePrompt = 'What time should I check? Use a specific time, such as 7 AM or midnight.';
 
 export function isAfterHoursConstructionQuestion(question: string) {
-  return topic.test(question) && !ruleQuestion.test(question);
+  return topic.test(canonicalizeCivicServices(question, 'DOB')) && !ruleQuestion.test(question);
 }
 
 export function isPermitDate(value: string) {

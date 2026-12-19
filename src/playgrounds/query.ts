@@ -1,6 +1,7 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { outsideLocationMention } from '../addresses/jurisdiction';
+import { civicPlaceTerms } from '../civic-dictionary/place-terms';
 import { readNeighborhoodName, type NeighborhoodName } from '../locations/neighborhoods';
 
 export const playgroundPrompt = 'Which NYC neighborhood or street address should I check for playgrounds?';
@@ -17,10 +18,8 @@ export type PlaygroundQuery = { filters: readonly PlaygroundFilter[] } & (
 );
 export const playgroundFilterIds = Object.keys(playgroundFilters) as PlaygroundFilter[];
 
-const playground = /\bplay\s?grounds?\b/i;
-const legal = /\b(?:laws?|rules?|regulations?|illegal|legal|permits?|fines?|required|mandat\w+|enforc\w+|close[ds]? at|opening hours)\b|\b(?:can|may) (?:i|we) (?:smoke|drink|bike|bring|enter|use)\b/i;
-const access = /\b(?:wheel\s?chair(?:[- ]accessible| access)?|accessible|ada(?:[- ]compliant)?)\b/i;
-const restroom = /\b(?:restrooms?|bathrooms?|toilets?|comfort stations?)\b/i;
+const { playground, restroom, wheelchairAccess: access } = civicPlaceTerms;
+const legal = /\b(?:laws?|rules?|regulations?|illegal|legal|permits?|fines?|required|requirements?|must|have to|mandat\w+|enforc\w+|close[ds]? at|opening hours)\b|\b(?:can|may) (?:i|we) (?:smoke|drink|bike|bring|enter|use)\b|§/i;
 const play = /\b(?:play\s?grounds?|play(?: areas?| equipment)?)\b/i;
 const inclusive = /\b(?:inclusive|sensory[- ]friendly)\b/i;
 const placeReference = /\b(?:near me|my block|(?:same|this|that|my) (?:address|block|place))\b/i;

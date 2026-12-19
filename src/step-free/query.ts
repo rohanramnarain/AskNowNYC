@@ -1,5 +1,6 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { canonicalizeAccessibilityTerms } from '../civic-dictionary/place-terms';
 
 export const stationDataset = 'https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f';
 export const stationDirectory = 'https://www.mta.info/accessibility/stations';
@@ -27,7 +28,7 @@ const lineAfter = new RegExp(`\\b(${lineList})\\s+(?:subway\\s+)?(?:trains?|line
 const lineBefore = new RegExp(`\\b(?:trains?|lines?|routes?)\\s+(${lineList})\\b`, 'gi');
 
 export function isStepFreeQuestion(question: string) {
-  return transit.test(question) && accessibility.test(question) && !otherTopic.test(question);
+  return accessibility.test(question) && !otherTopic.test(question) && transit.test(canonicalizeAccessibilityTerms(question));
 }
 
 function addressFreeText(question: string) {

@@ -1,6 +1,7 @@
 import { findAddressSpan, hasAddressText, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { civicAgencyLabel, completeCivicTerm, matchCivicTerms, normalizeCivicTerm } from '../civic-dictionary';
+import { hasNumberedCommunityBoardOrDistrict as communityBoard } from '../locations/community-districts';
 
 export const councilSchedule = 'https://council.nyc.gov/budget/schedule-c/';
 export const councilSchedulePdf = 'https://council.nyc.gov/budget/wp-content/uploads/sites/54/2026/06/Fiscal-2027-Schedule-C-Final-3.pdf';
@@ -13,7 +14,6 @@ const schedule = /\bschedule\s+c\b|\bdiscretionary (?:funding|awards?|grants?|al
 const awardWords = /\b(?:fund(?:ing|ed|s)?|awards?|grants?|allocat(?:e[ds]?|ions?)|designat(?:e[ds]?|ions?))\b/i;
 const councilWords = /\b(?:council\s*(?:member|district|person|funding|awards?|grants?)|city council)\b/i;
 const nonCouncil = /\b(?:IRS|tax (?:returns?|forms?)|form 1040|federal tax|self[- ]employ(?:ed|ment))\b/i;
-const communityBoard = /\b(?:community (?:board|district)|c[bd])\s*#?\s*\d+\b/i;
 const unsupported = /\b(?:already paid|disburs\w*|actual (?:payments?|spending)|how (?:do|can) .*apply|application deadline|capital (?:projects?|funding|budgets?))\b/i;
 const districtPattern = /\b(?:city\s+)?council\s+(?:district|dist\.?)\s*#?\s*(\d{1,2})\b/gi;
 const shortDistrictPattern = /(?<!community )\bdistrict\s*#?\s*(\d{1,2})\b/gi;
@@ -37,7 +37,7 @@ function withoutAddress(question: string) {
 
 function readDistricts(words: string) {
   const matches = [...words.matchAll(districtPattern)];
-  if (!matches.length && !communityBoard.test(words)) matches.push(...words.matchAll(shortDistrictPattern));
+  if (!matches.length && !communityBoard(words)) matches.push(...words.matchAll(shortDistrictPattern));
   return [...new Set(matches.map(([, number]) => Number(number)))];
 }
 
@@ -54,7 +54,7 @@ export function isCouncilFundingQuestion(question: string) {
   if (schedule.test(question)) return true;
   if (!awardWords.test(question)) return false;
   if (councilWords.test(question)) return true;
-  return !communityBoard.test(question) && !!matchCivicTerms(withoutAddress(question)).members.length;
+  return !communityBoard(question) && !!matchCivicTerms(withoutAddress(question)).members.length;
 }
 
 export function councilFundingQuestion(district: number | undefined, year = 2027, topic?: FundingTopic, agency?: string, label?: string) {
@@ -63,17 +63,27 @@ export function councilFundingQuestion(district: number | undefined, year = 2027
 }
 
 export function councilFundingSuggestions(question: string, selected: boolean) {
-  if (nonCouncil.test(question) || !(selected || isCouncilFundingQuestion(question)
-    || /\bschedule\s+c?\b|\bdiscretionary\b/i.test(question))) return [];
+  if (nonCouncil.test(question) || unsupported.test(question)) return [];
   const words = withoutAddress(question);
+  const awards = awardWords.test(words) && !communityBoard(words);
+  const tail = words.trim().replace(new RegExp(`${awardWords.source}[.!?]*$`, 'i'), '').trim();
+  const matches = completeCivicTerm(tail).filter(match => match.kind === 'member' || tail === words.trim());
+  const routed = isCouncilFundingQuestion(question);
+  if (!(selected || routed || awards && matches.some(match => match.kind === 'member')
+    || /\bschedule\s+c?\b|\bdiscretionary\b/i.test(question))) return [];
   const parsed = matchCivicTerms(words);
-  const [district] = readDistricts(words);
-  const [year = 2027] = readYears(words);
-  const [topic] = readTopics(parsed.remaining);
+  const districts = readDistricts(words);
+  const years = readYears(words);
+  const requestedTopics = readTopics(parsed.remaining);
+  const [district] = districts;
+  const [year = 2027] = years;
+  const [topic] = requestedTopics;
+  if (districts.length > 1 || years.length > 1 || requestedTopics.length > 1 || parsed.agencies.length > 1
+    || district && parsed.members.length && !parsed.members.some(member => member.id === district)) return [];
   const [agency] = parsed.agencies;
   const [member] = parsed.members;
-  const matches = completeCivicTerm(words);
-  const options = matches.map(match => {
+  const candidates = matches.length ? matches : parsed.members;
+  const options = candidates.filter(match => match.kind !== 'member' || !district || match.id === district).map(match => {
     const id = match.kind === 'member' ? match.id : district ?? (parsed.members.length === 1 ? member.id : undefined);
     const code = match.kind === 'agency' ? match.id : parsed.agencies.length === 1 ? agency.id : undefined;
     return {
@@ -83,7 +93,7 @@ export function councilFundingSuggestions(question: string, selected: boolean) {
     };
   }).filter(option => normalizeCivicTerm(option.question) !== normalizeCivicTerm(question));
   if (options.length) return options;
-  if (!isCouncilFundingQuestion(question) || question.length > 160 || hasAddressText(question)) return [];
+  if (!routed || communityBoard(words) || question.length > 160 || hasAddressText(question)) return [];
   const original = normalizeCivicTerm(question);
   const completion = councilFundingQuestion(district ?? (parsed.members.length === 1 ? member.id : undefined), year, topic,
     parsed.agencies.length === 1 ? agency.id : undefined);
@@ -106,7 +116,7 @@ export function parseCouncilFundingQuestion(question: string, location?: MapLoca
   if (districts.length > 1 || district !== undefined && (district < 1 || district > 51)) {
     return clarify('Which one NYC Council district should I check? Enter a district from 1 to 51.');
   }
-  if (!district && communityBoard.test(words)) {
+  if (!district && communityBoard(words)) {
     return clarify('Which City Council district should I check? Enter its number, Council member, or a NYC street address.');
   }
   if (!district && entities.members.length > 1) {

@@ -1,10 +1,10 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
-import { communityBoroughPattern, parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
+import { communityBoroughPattern, hasNumberedCommunityBoardOrDistrict, parseCommunityDistrictDetail, parseCommunityDistricts } from '../locations/community-districts';
 import { withoutCommunityNeighborhood } from '../locations/neighborhoods';
 import type { CommunityBudgetContext, CommunityBudgetQuery } from './types';
 
 const financialTerms = /\b(?:budget(?:ing|s)?|spend(?:ing|s)?|spent|expenditures?|outlays?|allocated|appropriat(?:e|ed|ions?))\b/i;
-const boardTerms = /\b(?:community\s+(?:boards?|districts?)|c\.?[db]\.?\s*#?\d{1,3}|(?:same|my|our|this|that)\s+(?:board|district)|board\s+budget)\b/i;
+const boardTerms = /\b(?:community\s+(?:boards?|districts?)|(?:same|my|our|this|that)\s+(?:board|district)|board\s+budget)\b/i;
 const namedBoard = new RegExp(`\\b${communityBoroughPattern}\\s+(?:district|board|c\\.?[db]\\.?)\\s*#?\\d`, 'i');
 const laws = /§|\b(?:charter|(?:nyc\s+)?administrative code|rcny|(?:city|local|nyc|state|federal) law|what law|what (?:does|do) (?:the )?law|what (?:is|are) the rules?|legally|is it legal)\b/i;
 const budgetProcedure = /^(?:what (?:is|are) a community board budget\b|(?:how (?:does|do|can)|when (?:must|does|do)|what are)\b.*\b(?:approve|adopt|prepare|submit|votes?|duties|responsibilities|public hearing|powers|requirements)\b)/i;
@@ -23,7 +23,8 @@ function normalize(text: string) {
 
 export function isCommunityBudgetQuestion(question: string) {
   const text = normalize(question);
-  return !laws.test(text) && !budgetProcedure.test(text) && financialTerms.test(text) && (boardTerms.test(text) || namedBoard.test(text));
+  return !laws.test(text) && !budgetProcedure.test(text) && financialTerms.test(text)
+    && (boardTerms.test(text) || namedBoard.test(text) || hasNumberedCommunityBoardOrDistrict(text));
 }
 
 function yearsIn(text: string) {

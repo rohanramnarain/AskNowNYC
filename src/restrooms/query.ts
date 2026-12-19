@@ -1,5 +1,6 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { civicPlaceTerms } from '../civic-dictionary/place-terms';
 
 export const restroomDataset = 'https://data.cityofnewyork.us/d/i7jb-7jku';
 export const restroomLocator = 'https://portal.311.nyc.gov/article/?kanumber=KA-03643';
@@ -13,12 +14,12 @@ export type RestroomFilters = { wheelchair: boolean; changing: boolean };
 export type RestroomTime = { weekday: string; minute: number };
 export type RestroomQuery = { location: MapLocation; filters: RestroomFilters; time?: RestroomTime };
 
-const restroom = /\b(?:rest\s?rooms?|bath\s?rooms?|toilets?|comfort stations?)\b/i;
+const { restroom, wheelchairAccess: wheelchair } = civicPlaceTerms;
 const publicLookup = /\b(?:public|near(?:by|est)?|closest|around|find|where|locator|open now|looking for|with(?: a)? changing)\b/i;
 const legalQuestion = /\b(?:laws?|rules?|regulations?|legal|illegal|required|requirements?|mandate[ds]?|must|entitled|have to|permit)\b|§/i;
 const playgroundLookup = /\bplay\s?grounds?\s+(?:near|around|in|with|that|have)\b/i;
 const privateFacility = /\b(?:my|our|your)\s+(?:apartment|office|restaurant|building)\b/i;
-const wheelchair = /\b(?:wheel\s?chair|accessible|accessibility|ada)\b/i;
+const publicRestroom = new RegExp(`\\bpublic\\s+(?:${wheelchair.source}\\s+)?${restroom.source}`, 'i');
 const changing = /\b(?:changing (?:tables?|stations?)|baby changing)\b/i;
 const openNow = /\b(?:open (?:right )?now|(?:currently|now) open|open at the moment)\b/i;
 const otherTime = /\b(?:open (?:at|on|after|before|until|past|late|today|tomorrow|tonight|this)|(?:today|tomorrow|tonight|weekends?)\b|on (?:mon|tues|wednes|thurs|fri|satur|sun)days?\b)/i;
@@ -35,6 +36,10 @@ export const restroomDraft = restroomQuestion('[NYC address]', { wheelchair: fal
 export function isRestroomQuestion(question: string, selected = false) {
   return !legalQuestion.test(question) && !playgroundLookup.test(question) && !privateFacility.test(question)
     && restroom.test(question) && (selected || publicLookup.test(question) || wheelchair.test(question));
+}
+
+export function specifiesPublicRestroomSearch(question: string) {
+  return publicRestroom.test(question) || changing.test(question) || openNow.test(question) || otherTime.test(question);
 }
 
 export function parseRestroomQuestion(question: string, location?: MapLocation, now = new Date()) {

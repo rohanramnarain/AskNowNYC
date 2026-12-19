@@ -1,3 +1,5 @@
+import { canonicalizeCivicServices } from '../civic-dictionary/services';
+
 const boroughs = [
   { label: 'Manhattan', number: 1, districts: 12 },
   { label: 'Bronx', number: 2, districts: 12 },
@@ -12,11 +14,16 @@ const districtNumber = '(\\d{1,3})(?:st|nd|rd|th)?\\b';
 const namedDistrict = new RegExp(`\\b${communityBoroughPattern}\\s+(?:${districtTerm}\\s*)?#?${districtNumber}(?![-./]\\d)`, 'gi');
 const districtInBorough = new RegExp(`\\b${districtTerm}\\s*#?${districtNumber}(?:\\s+in\\s+|,\\s*|\\s+)${communityBoroughPattern}\\b`, 'gi');
 const numberedDistrict = new RegExp(`\\b${districtTerm}\\s*#?${districtNumber}(?![-./]\\d)`, 'gi');
+const communityBoardOrDistrict = /\b(?:community districts?|c\.?[db]\.?)\s*#?\s*\d{1,3}\b/i;
 const sameDistrict = /\b(?:the\s+)?same\s+(?:community\s+)?district\b/gi;
 const unspecifiedDistrict = /\b(?:my|our|this|that)\s+(?:community\s+)?district\b/gi;
 const ordinalDistrict = new RegExp(`\\b${districtNumber}\\s+${districtTerm}\\s+(?:in\\s+)?${communityBoroughPattern}\\b`, 'gi');
 const sameBoard = /\b(?:the\s+)?same\s+(?:community\s+)?(?:board|district)\b/gi;
 const unspecifiedBoard = /\b(?:my|our|this|that)\s+(?:community\s+)?(?:board|district)\b/gi;
+
+export function hasNumberedCommunityBoardOrDistrict(text: string) {
+  return communityBoardOrDistrict.test(canonicalizeCivicServices(text, 'CB'));
+}
 
 export function communityDistrictLabel(value: string) {
   if (!/^[1-5]\d{2}$/.test(value)) return;

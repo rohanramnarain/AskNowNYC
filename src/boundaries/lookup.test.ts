@@ -28,6 +28,14 @@ describe('NYC district lookup', () => {
     expect(lookupBoundaries('Show the school districts in Queens', snapshot)).toMatchObject({ kind: 'overview', layerId: 'school', focusBoroughId: '4' });
   });
 
+  it('uses the shared Council roster for district names and keeps shared surnames ambiguous', () => {
+    expect(isBoundaryQuestion('Which district does Lincoln Restler represent?')).toBe(true);
+    expect(lookupBoundaries('Which district does Lincoln Restler represent?', snapshot)).toMatchObject({ kind: 'region', layerId: 'council', regionId: '33' });
+    expect(lookupBoundaries('Which district does Sanchez represent?', snapshot)).toMatchObject({ kind: 'ambiguous', choices: [
+      { query: 'Show Council District 14' }, { query: 'Show Council District 17' },
+    ] });
+  });
+
   it('shows intersecting districts using the mapped public address and an equivalent point', () => {
     const result = lookupBoundaries('Which City Council district covers 375 Greenwich St, Manhattan?', snapshot, addresses);
     expect(result).toMatchObject({ kind: 'address', layerId: 'council', regionId: '1', title: '375 Greenwich St, Manhattan' });

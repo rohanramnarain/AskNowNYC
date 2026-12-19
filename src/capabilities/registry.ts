@@ -10,6 +10,7 @@ import { rentListingsUrl } from '../building-records/rent-stabilization';
 import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
+import { civicPlaceTerms } from '../civic-dictionary/place-terms';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { broadbandExample, equityBroadband } from '../neighborhood-data/broadband-query';
 import { atlasDataTool, atlasMethodology, isNeighborhoodDataQuestion, neighborhoodDataComposer, rateExample, thresholdExample, workforceExample, workforceUrl } from '../neighborhood-data/query';
@@ -18,6 +19,7 @@ import { placementComparison, placementExample, placementSource } from '../neigh
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
 import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { isRainGardenLegalQuestion } from '../rain-gardens/query';
+import { specifiesPublicRestroomSearch } from '../restrooms/query';
 import { parseCitationLookup } from '../search/citations';
 import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationsExample } from '../step-free/query';
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
@@ -414,6 +416,19 @@ const bareBorough = /^(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)
 const streetNumberLead = /^\d+[a-z]?(?:[-–]\d+[a-z]?)?\s/i;
 const questionJoin = /\b(?:and|or)\s+(?=(?:which|what|where|show|list|find|map)\b)/i;
 
+export function restroomSearchArea(question: string, area: Capability['area']) {
+  const term = civicPlaceTerms.restroom.exec(question);
+  if (!term || explicitLegalSource.test(question) || parseCitationLookup(question)) return;
+  const playground = isPlaygroundQuestion(question);
+  const restroom = snapshotMapTools.restrooms.matches(question,
+    area === 'restrooms' || area === 'playgrounds' || term[0] === question.trim());
+  if (!restroom) return playground ? 'playgrounds' : undefined;
+  if (specifiesPublicRestroomSearch(question)) return 'restrooms';
+  if (playground || area === 'playgrounds') return 'playgrounds';
+  if ((area === 'neighborhood' || area === 'laws') && civicPlaceTerms.wheelchairAccess.test(question)) return 'choose';
+  return 'restrooms';
+}
+
 export function resolveCapability(input: string, options: {
   area: SearchArea;
   hasAddressFragment?: boolean;
@@ -452,9 +467,12 @@ export function resolveCapability(input: string, options: {
   if (statutoryTopic(question) || reviewedRule(question, [])) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
-  if (snapshotMapTools.restrooms.matches(question, options.area === 'restrooms')) {
-    return { kind: 'ready', invocation: mapInvocation('restrooms', question, options.location) };
+  const restroomArea = restroomSearchArea(question, options.area);
+  if (restroomArea === 'choose') {
+    return { kind: 'choose', prompt: 'Do you want playgrounds with accessible restrooms or any accessible public restroom?',
+      choices: [mapInvocation('playgrounds', question, options.location), mapInvocation('restrooms', question, options.location)] };
   }
+  if (restroomArea) return { kind: 'ready', invocation: mapInvocation(restroomArea, question, options.location) };
 
   const { area, hasAddressFragment, location } = options;
   if (area === 'public-hearings' || area === 'council-funding') return { kind: 'ready', invocation: mapInvocation(area, question, location) };

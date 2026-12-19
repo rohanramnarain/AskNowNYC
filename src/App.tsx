@@ -580,14 +580,14 @@ export function App() {
     : sameQuestion && outcome?.kind === 'pending');
   const targetArea = currentSelection.kind === 'ready' || currentSelection.kind === 'missing'
     ? capabilities[currentSelection.invocation.id].area : !question.trim() ? searchArea : undefined;
-  const questionAutocomplete = useQuestionAutocomplete(question, targetArea && targetArea !== 'laws' ? targetArea : searchArea,
+  const questionAutocomplete = useQuestionAutocomplete(question, searchArea,
     addressAutocomplete.questionInputActive && !addressSpan && !buttonBusy, searchInput, suggestion => {
       cancelAddressLookup();
       setIntent(undefined);
       addressAutocomplete.reset();
       setSearchArea(suggestion.area === 'boardstat' || suggestion.area === 'community-budget' ? 'laws' : suggestion.area);
       setQuestion(suggestion.question);
-    });
+    }, question.trim() ? targetArea ?? null : null);
   const questionOptionsOpen = questionAutocomplete.options.length > 0;
   const composerAutocomplete = questionOptionsOpen ? {
     'aria-controls': questionAutocomplete.listId,

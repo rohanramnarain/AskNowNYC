@@ -1,5 +1,6 @@
 import { findAddressSpan } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { councilMemberDistrictQuestion, matchCivicTerms } from '../civic-dictionary';
 import { indexedAddressMatches, outsideNeighborhoodJurisdiction } from '../neighborhood/lookup';
 import type { NeighborhoodSnapshot } from '../neighborhood/types';
 import { containsPoint, nearBoundary } from './geometry';
@@ -39,6 +40,7 @@ function layerFor(question: string): BoundaryLayerId | undefined {
 export function isBoundaryQuestion(question: string, hasAddressFragment = false) {
   const text = question.trim();
   if (legalIntent.test(text) || recordIntent.test(text)) return false;
+  if (councilMemberDistrictQuestion.test(text) && matchCivicTerms(text).members.length) return true;
   if (layerFor(text)) return civicIntent.test(text) || /\b(?:map|where|which|show|draw|cover)\b/i.test(text) || /\d/.test(text);
   return /\b(?:district|borough)\s+(?:maps?|bounds|boundaries)\b/i.test(text)
     || /\b(?:map|show|draw)\b/i.test(text) && (/\bboundar(?:y|ies)\b/i.test(text) || boroughTerm.test(text))
@@ -61,7 +63,8 @@ function regionNumber(question: string, layer: BoundaryLayerId) {
 
 export function lookupBoundaries(question: string, snapshot: BoundarySnapshot, addresses?: NeighborhoodSnapshot, confirmedAddress?: MapLocation): BoundaryResult {
   const borough = boroughTerm.exec(question)?.[0]?.toLowerCase();
-  const layerId = layerFor(question) ?? (borough && !/\bdistricts?\b/i.test(question) ? 'borough' : 'council');
+  const members = !confirmedAddress && councilMemberDistrictQuestion.test(question) ? matchCivicTerms(question).members : [];
+  const layerId = members.length ? 'council' : layerFor(question) ?? (borough && !/\bdistricts?\b/i.test(question) ? 'borough' : 'council');
   const layer = snapshot.layers.find(item => item.id === layerId);
   const base = { layerId, snapshot };
   const noMatch = (title: string, detail: string): BoundaryResult => ({ ...base, kind: 'unmatched', title, detail });
@@ -98,6 +101,14 @@ export function lookupBoundaries(question: string, snapshot: BoundarySnapshot, a
   }
 
   const regions = layer?.regions ?? [];
+  if (members.length > 1) return { ...base, kind: 'ambiguous', title: 'Which Council member did you mean?',
+    detail: 'Choose a member to see their Council district.', choices: members.map(member => ({
+      label: `${member.label} · Council District ${member.id}`, query: `Show Council District ${member.id}`,
+    })) };
+  if (members.length === 1) {
+    const region = regions.find(item => Number(item.id) === members[0].id);
+    if (region) return { ...base, kind: 'region', title: region.name, regionId: region.id };
+  }
   if (layerId === 'borough' && borough) {
     const region = regions.find(item => item.name.toLowerCase().replace(/^the /, '') === borough);
     if (region) return { ...base, kind: 'region', title: region.name, regionId: region.id };

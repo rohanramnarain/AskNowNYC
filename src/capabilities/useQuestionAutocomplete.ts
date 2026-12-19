@@ -3,15 +3,16 @@ import { isSchoolFundingDraft, schoolBorough, schoolFundingQuestion, suggestFund
 import { addressSlot, suggestQuestions, type QuestionSuggestion, type SuggestionArea } from './question-suggestions';
 
 export function useQuestionAutocomplete(value: string, area: SuggestionArea, enabled: boolean,
-  input: RefObject<HTMLTextAreaElement | null>, apply: (suggestion: QuestionSuggestion) => void) {
+  input: RefObject<HTMLTextAreaElement | null>, apply: (suggestion: QuestionSuggestion) => void, routedArea: SuggestionArea | null) {
   const listId = useId();
   const revision = `${area}:${value}`;
   const [dismissed, setDismissed] = useState<string>();
   const [selection, setSelection] = useState<{ revision: string; question: string }>();
   const [schools, setSchools] = useState<{ revision: string; options: (QuestionSuggestion & { label: string })[] }>();
   const accepted = useRef<string>(undefined);
+  const schoolArea = routedArea && routedArea !== 'laws' ? routedArea : area;
   const schoolDraft = enabled && dismissed !== revision && !value.includes(addressSlot)
-    && ['neighborhood-data', 'neighborhood', 'laws'].includes(area) && isSchoolFundingDraft(value, area === 'neighborhood-data');
+    && ['neighborhood-data', 'neighborhood', 'laws'].includes(schoolArea) && isSchoolFundingDraft(value, schoolArea === 'neighborhood-data');
 
   useEffect(() => {
     if (!schoolDraft) return;
@@ -28,8 +29,8 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
   }, [schoolDraft, revision, value]);
 
   const schoolOptions = schoolDraft && schools?.revision === revision ? schools.options : [];
-  const templates = useMemo(() => enabled && dismissed !== revision ? suggestQuestions(value, area) : [],
-    [enabled, dismissed, revision, value, area]);
+  const templates = useMemo(() => enabled && dismissed !== revision ? suggestQuestions(value, area, routedArea) : [],
+    [enabled, dismissed, revision, value, area, routedArea]);
   const options: (QuestionSuggestion & { label?: string })[] = schoolOptions.length ? schoolOptions : templates;
   const active = selection?.revision === revision ? options.findIndex(option => option.question === selection.question) : -1;
   const optionId = (index: number) => `${listId}-question-${index}`;

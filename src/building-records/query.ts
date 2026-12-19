@@ -1,5 +1,6 @@
 import { hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { canonicalizeCivicServices } from '../civic-dictionary/services';
 
 export const buildingAddressPrompt = 'Which NYC street address should I check for open HPD housing violations?';
 export const buildingQuestion = 'Does the building at 101 Post Ave, Manhattan have any open housing violations?';
@@ -8,7 +9,7 @@ export const rentAddressPrompt = 'Which NYC street address should I check in the
 export const rentQuestionDraft = 'Is the building at [NYC address] on the rent-stabilized building list?';
 export const rentQuestion = rentQuestionDraft.replace('[NYC address]', '101 Post Ave, Manhattan');
 
-const recordTopic = /\b(?:(?:open\s+)?(?:housing(?:\s+(?:maintenance\s+)?code)?|hpd)\s+violations?|(?:open|outstanding)\s+violations?|building\s+records)\b/i;
+const recordTopic = /\b(?:(?:open\s+)?(?:housing(?:\s+(?:maintenance\s+)?code)?|hpd)\s+violations?|(?:open|outstanding)\s+violations?|(?:hpd\s+)?building\s+records|hpd\s+records?)\b|^hpd[?.!\s]*$/i;
 const reportingOrLaw = /\b(?:how (?:do|can|should|would) (?:i|we|you) (?:report|file|clear|fix|correct|dismiss|challenge|remove|pay)|what (?:does|is) (?:the law|a housing violation|an hpd violation)|do(?:es)? .+ count as|can .+ be (?:a violation|fined)|is .+ (?:allowed|legal|illegal|an? (?:hpd |housing )?violation))\b/i;
 const otherRecords = /\b(?:dob|oath|construction\s+code|noise|parking|traffic|sanitation)\s+(?:code\s+)?violations?\b/i;
 const narrowerQuestion = /\b(?:closed|past|historical|since|last (?:year|month)|class [abci]|rent[ -]stabili[sz](?:ed|ation)|311 complaints?)\b/i;
@@ -24,8 +25,9 @@ export function isRentStabilizationQuestion(question: string) {
 }
 
 export function isBuildingRecordsQuestion(question: string) {
+  const wording = canonicalizeCivicServices(question.trim(), 'HPD', 'DOB');
   return isRentStabilizationQuestion(question)
-    || recordTopic.test(question) && !reportingOrLaw.test(question) && !otherRecords.test(question);
+    || recordTopic.test(wording) && !reportingOrLaw.test(wording) && !otherRecords.test(wording);
 }
 
 export function validHpdBuildingId(value: unknown): value is number {
@@ -44,7 +46,8 @@ export function parseBuildingRecordsQuestion(question: string, context: Building
   if (hasOutsideNYCAddress(question)) {
     return { kind: 'unsupported', message: 'The HPD building snapshot covers street addresses in New York City.' } as const;
   }
-  if (narrowerQuestion.test(question) || otherRecords.test(question)) {
+  const wording = canonicalizeCivicServices(question, 'DOB', '311');
+  if (narrowerQuestion.test(wording) || otherRecords.test(wording)) {
     return { kind: 'unsupported', message: 'This lookup covers the building’s current open HPD records in the dated snapshot. Check HPD Online for other housing records.' } as const;
   }
   if (!context.address) return { kind: 'clarify', missing: 'address', prompt: buildingAddressPrompt } as const;

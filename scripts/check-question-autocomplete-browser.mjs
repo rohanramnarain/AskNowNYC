@@ -7,7 +7,7 @@ const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const local = 'http://127.0.0.1:4198';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
-const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|foodscape\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|bikestat\/(?:PROVENANCE\.json|map-[\da-f]{16}\.json\.gz)$)/;
+const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|(?:foodscape|playgrounds)\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|(?:restrooms|bikestat|after-hours|building-records)\/(?:PROVENANCE\.json|(?:restrooms|map|permits|buildings)-[\da-f]{16}\.json\.gz)$|boardstat\/monthly-311\.json$|community-budget\/adopted\.json$)/;
 
 const drafts = [
   ['NYC laws', 'landlord heat', /landlord.*winter/i],
@@ -16,10 +16,41 @@ const drafts = [
   ['Outdoor heat', 'hottest historical', /how hot/i],
   ['BikeStat', 'e-bike tickets', /e-bike (?:tickets|summonses)/i],
   ['Find food', 'food bank saturday', /pantries.*saturdays/i],
+  ['Find food', 'despensa solicitud', /SNAP/i],
   ['Street trees', 'tree species', /street trees/i],
   ['Playgrounds', 'wheelchair bathrooms', /accessible restrooms/i],
+  ['Find public restrooms', 'changing table', /changing table/i],
+  ['Find free Wi-Fi', 'wireless hotspot', /wi-fi|linknyc/i],
+  ['Find step-free stations', 'subway no stairs', /step-free/i],
+  ['Restaurant inspection grades', 'pending inspection', /pending grade/i],
+  ['Find Open Streets', 'car free', /open streets|car-free streets/i],
+  ['Public hearings', 'city record', /public hearings/i],
+  ['Traffic crashes near you', 'cyclist collisions', /cyclist/i],
+  ['Find a public computer', 'library desktop', /public computer/i],
+  ['Park projects', 'parks reconstruction', /park projects/i],
+  ['Trash and recycling pickup', 'garbage schedule', /trash and recycling pickup/i],
+  ['Rain gardens near you', 'constructed bioswales', /rain gardens/i],
+  ['Stormwater flooding', 'stormwater', /stormwater map/i],
+  ['Neighborhood data and job training', 'broadband adoption', /broadband access/i],
   ['NYC laws', '311 re', /311 requests/i],
   ['NYC laws', 'community board budg', /adopted budget/i],
+];
+
+const civicCases = [
+  { draft: 'Department of Housing Preservation and Development violations', address: '101 Post Ave, Manhattan 10034',
+    option: /open housing violations|open HPD violations/i, button: 'Check building records', region: 'Building records',
+    text: /25 open/, source: 'hpdonline.nyc.gov' },
+  { draft: 'Department of Buildings variance permits on November 28, 2026', address: '360 Adams St, Brooklyn 11201',
+    option: /November 28, 2026.*\[NYC address\]/, button: 'Check permits', region: 'After-hours construction',
+    text: /DOB record B5770017/, source: 'ahv_permit_number=B5770017' },
+  { draft: 'NYC311 count for Brooklyn CB 4 in October 2026', option: /311 requests.*October 2026/i,
+    button: 'Check 311 count', region: 'District 311 activity', text: /5,143 311 service requests/, source: 'boardstat/district.html' },
+  { draft: 'CB 4 budget for FY2027', option: /adopted budget.*Community Board 4.*FY2027/i,
+    button: 'Check adopted budget', region: 'Community board budget', text: /\$349,003 adopted budget/, source: 'boards.html#board=474', board: true },
+  { draft: 'Restl funding', direct: 'Restler funding', option: /Lincoln Restler.*District 33/,
+    button: 'Find Council awards', region: 'Council funding in your district', text: /adopted designations.*Council District 33/i, source: 'Schedule-C-Final-3.pdf' },
+  { draft: 'Which district does Restl represent?', direct: 'Which district does Lincoln Restler represent?', option: /Lincoln Restler.*District 33/,
+    button: 'Show districts', region: 'District map', text: /Council District 33/, source: '872g-cjhh' },
 ];
 
 async function check(browser, width) {
@@ -58,7 +89,12 @@ async function check(browser, width) {
 
     async function typeIn(category, draft) {
       await prompt.fill('');
-      await categories.getByRole('button', { name: category, exact: true })[action]();
+      const top = categories.getByRole('button', { name: category, exact: true });
+      if (await top.count()) await top[action]();
+      else {
+        await firstCategory[action]();
+        await page.getByRole('group', { name: 'Around your block tools' }).getByRole('button', { name: category, exact: true })[action]();
+      }
       await prompt.fill(draft);
     }
 
@@ -134,6 +170,102 @@ async function check(browser, width) {
     await food.getByText(/Closest match.*NEXT STEP COMMUNITY CHURCH/).waitFor();
     await food.getByRole('button', { name: 'New question', exact: true })[action]();
 
+    const playgrounds = page.getByRole('region', { name: 'Playgrounds near you' });
+    const playgroundButton = page.getByRole('button', { name: 'Find playgrounds', exact: true });
+    const restroomFilter = playgrounds.getByRole('checkbox', { name: 'Wheelchair-accessible restroom', exact: true });
+    const playFilter = playgrounds.getByRole('checkbox', { name: 'Wheelchair-accessible play', exact: true });
+    const playgroundDraft = 'wheelchair bathrooms';
+    const playgroundQuery = `${playgroundDraft} near 360 Adams St, Brooklyn 11201`;
+    async function checkPlaygrounds() {
+      await restroomFilter.waitFor();
+      assert.equal(await restroomFilter.isChecked(), true);
+      assert.equal(await playFilter.isChecked(), false);
+      await playgrounds.locator('.local-marker').first().waitFor({ state: 'attached' });
+      const count = await playgrounds.locator('.playground-count').innerText();
+      assert.match(count, /[1-9]\d* match(?:es)? · Closest is/);
+      assert.match(await playgrounds.getByRole('link', { name: /NYC Open Data/ }).first().getAttribute('href'), /data\.cityofnewyork\.us/);
+      await playgrounds.getByRole('button', { name: 'New question' })[action]();
+      return count;
+    }
+
+    await typeIn('Playgrounds', playgroundDraft);
+    const playgroundSuggestion = questions.getByRole('option', { name: 'Which playgrounds with wheelchair-accessible restrooms are near [NYC address]?', exact: true });
+    await choose(questions, playgroundSuggestion);
+    await page.keyboard.insertText('360 Adams St');
+    await choose(addresses, address);
+    await playgroundButton[action]();
+    const playgroundResult = await checkPlaygrounds();
+
+    const beforeReplay = requests.length;
+    await context.setOffline(true);
+    await typeIn('Playgrounds', playgroundQuery);
+    await playgroundButton[action]();
+    assert.equal(await checkPlaygrounds(), playgroundResult);
+    assert.equal(requests.length, beforeReplay, 'A warmed direct playground lookup should make no requests offline');
+    await context.setOffline(false);
+
+    await typeIn('Around your block', playgroundDraft);
+    await checkActiveMenu(questions);
+    const accessibleOptions = await questions.getByRole('option').allTextContents();
+    assert.equal(accessibleOptions.length, 2);
+    assert.match(accessibleOptions[0], /playgrounds.*accessible restrooms/i);
+    assert.match(accessibleOptions[1], /accessible public restrooms/i);
+    await prompt.fill(playgroundQuery);
+    await page.getByRole('button', { name: 'Continue', exact: true })[action]();
+    const intent = page.getByRole('region', { name: 'One more detail' });
+    await intent.getByText('Do you want playgrounds with accessible restrooms or any accessible public restroom?').waitFor();
+    await intent.getByRole('button', { name: 'Playgrounds near you' }).waitFor();
+    await intent.getByRole('button', { name: 'Find public restrooms' })[action]();
+    const publicRestrooms = page.getByRole('region', { name: 'Find public restrooms' });
+    await publicRestrooms.getByText(/Closest listed restroom is/).waitFor();
+    assert.equal(await publicRestrooms.getByRole('checkbox', { name: /wheelchair/i }).isChecked(), true);
+    await publicRestrooms.getByRole('button', { name: 'New question' })[action]();
+
+    async function checkCivicResult(sample) {
+      const composer = prompt.locator('xpath=ancestor::form');
+      await composer.getByRole('button', { name: sample.button, exact: true })[action]();
+      if (sample.board) {
+        const clarification = page.getByRole('region', { name: 'One more detail' });
+        await clarification.getByText(/Include the borough and board number/).waitFor();
+        await clarification.getByRole('textbox', { name: 'Community board' }).fill('Brooklyn CB 4');
+        await clarification.getByRole('button', { name: sample.button, exact: true })[action]();
+      }
+      const result = page.getByRole('region', { name: sample.region, exact: true });
+      const text = await result.getByText(sample.text).first().innerText();
+      await result.locator(`a[href*="${sample.source}"]`).first().waitFor({ state: 'attached' });
+      await result.getByRole('button', { name: 'New question' })[action]();
+      return text;
+    }
+
+    const fromSuggestions = [];
+    for (const sample of civicCases) {
+      await typeIn('Around your block', sample.draft);
+      await choose(questions, questions.getByRole('option', { name: sample.option }).first());
+      if (sample.address) {
+        const street = sample.address.split(',')[0];
+        await page.keyboard.insertText(street);
+        await choose(addresses, addresses.getByRole('option', { name: new RegExp(street) }).first());
+      }
+      fromSuggestions.push(await checkCivicResult(sample));
+    }
+
+    const beforeCivicReplay = requests.length;
+    await context.setOffline(true);
+    for (const [index, sample] of civicCases.entries()) {
+      const direct = sample.direct ?? `${sample.draft}${sample.address ? ` near ${sample.address}` : ''}`;
+      await typeIn('Around your block', direct);
+      assert.equal(await checkCivicResult(sample), fromSuggestions[index], sample.draft);
+    }
+    await typeIn('Around your block', 'Sanchez funding');
+    await checkActiveMenu(questions);
+    assert.deepEqual((await questions.getByRole('option').allTextContents()).map(label => label.match(/District (\d+)/)?.[1]), ['14', '17']);
+    await page.getByRole('button', { name: 'Find Council awards', exact: true })[action]();
+    const ambiguousMember = page.getByRole('region', { name: 'Council funding in your district' });
+    await ambiguousMember.getByText(/Which Council member.*Pierina Ana Sanchez.*Justin Sanchez/).waitFor();
+    await ambiguousMember.getByRole('button', { name: 'New question' })[action]();
+    assert.equal(requests.length, beforeCivicReplay, 'Warmed civic lookups should make no requests offline');
+    await context.setOffline(false);
+
     await typeIn('NYC laws', 'landlord heat');
     const heating = questions.getByRole('option', { name: 'How warm does my landlord have to keep my apartment in winter?', exact: true });
     await choose(questions, heating);
@@ -155,10 +287,11 @@ async function check(browser, width) {
       assert.equal(method, 'GET');
       assert.equal(body, null);
       assert.doesNotMatch(`${decodeURIComponent(url.href)} ${JSON.stringify(headers)}`,
-        /360 Adams St|11201|73\.9892|40\.6939|landlord heat|food bank saturday|which food pantries/i);
+        /360 Adams St|101 Post Ave|11201|10034|73\.9892|40\.6939|landlord heat|food bank saturday|which food pantries|wheelchair bathrooms|311 count|restler funding/i);
     }
     console.log(JSON.stringify({ width, input: mobile ? 'touch' : 'keyboard', topics: drafts.length, catalogRequests: 0,
-      totalRequests: requests.length, addressManifests: manifest.length, foodMatches: 3, heatCitation: '27-2029' }));
+      totalRequests: requests.length, addressManifests: manifest.length, foodMatches: 3, heatCitation: '27-2029',
+      playgroundResult, accessibleOptions: accessibleOptions.length, offlinePlaygroundRequests: 0, civicCases: civicCases.length, offlineCivicRequests: 0 }));
   } finally {
     await context.close();
   }
@@ -176,7 +309,7 @@ try {
       server.once('exit', code => { clearTimeout(timeout); fail(new Error(`Preview exited ${code}`)); });
     });
   }
-  browser = await chromium.launch({ executablePath: process.env.ASKNOWNYC_CHROME || undefined, args: ['--disable-background-networking'] });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.ASKNOWNYC_CHROME || undefined, args: ['--disable-background-networking'] });
   console.log(`Chromium ${browser.version()}`);
   for (const width of [1440, 390, 320]) await check(browser, width);
 } finally {

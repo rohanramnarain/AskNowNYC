@@ -1,6 +1,12 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
+import { readNycCalendarDate } from '../after-hours/query';
+import { parseBoardStatQuestion } from '../boardstat/query';
 import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
+import { completeCouncilDistrictMember } from '../civic-dictionary';
+import { canonicalizeAccessibilityTerms } from '../civic-dictionary/place-terms';
+import { canonicalizeCivicServices } from '../civic-dictionary/services';
+import { parseCommunityBudgetQuestion } from '../community-budget/query';
 import { councilFundingSuggestions } from '../council-funding/query';
 import { snapPantryExample } from '../foodscape/snap';
 import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
@@ -8,7 +14,7 @@ import { isSchoolFundingDraft, schoolFundingExample, schoolFundingNearbyExample 
 import { placementComparison, placementExample } from '../neighborhood-data/workforce-placements';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
-import { capabilities, type CapabilityId } from './registry';
+import { capabilities, resolveCapability, restroomSearchArea, type CapabilityId } from './registry';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 export type SuggestionArea = (typeof capabilities)[CapabilityId]['area'];
@@ -37,6 +43,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: 'Which street events are in Brooklyn Community District 4?', keywords: 'SLAM block party parades street fairs permits' },
   ],
   'after-hours': [
+    { question: `Were there any DOB after-hours variance permits near ${addressSlot}?` },
     { question: `Were there after-hours construction permits near ${addressSlot} on November 28, 2026?`, keywords: 'DOB variance AHV weekend Saturday noise work hours' },
     { question: `Which after-hours variance permits were listed near ${addressSlot} on November 28, 2026 at 8 AM?`, keywords: 'DOB construction time window' },
   ],
@@ -96,7 +103,8 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: `How many street trees are around ${addressSlot}?`, keywords: 'count new recent plantings street tree' },
   ],
   playgrounds: [
-    { question: `Which wheelchair-accessible playgrounds with accessible restrooms are near ${addressSlot}?`, keywords: 'ADA bathrooms toilets mobility' },
+    { question: `Which playgrounds with wheelchair-accessible restrooms are near ${addressSlot}?` },
+    { question: `Which wheelchair-accessible playgrounds with accessible restrooms are near ${addressSlot}?` },
     { question: `Which playgrounds with inclusive play elements are near ${addressSlot}?`, keywords: 'sensory friendly adaptive play wheelchair play' },
     { question: `Which playgrounds with public restrooms are near ${addressSlot}?`, keywords: 'bathrooms toilets public comfort station' },
     { question: `Which wheelchair-accessible playgrounds are near ${addressSlot}?`, keywords: 'ADA access wheelchair play equipment' },
@@ -113,6 +121,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: placementComparison, keywords: 'industry breakdown employment retail jobs study full time part time rates' },
   ],
   boardstat: [
+    { question: 'Count 311 requests.', keywords: 'BoardStat service complaints monthly total' },
     { question: 'How many 311 requests were made in Brooklyn Community District 4 in October 2026?', keywords: 'BoardStat service complaints monthly count' },
   ],
   'community-budget': [
@@ -145,23 +154,56 @@ const catalog = Object.entries(patterns).flatMap(([key, entries]) => {
     const normalized = normalize(question);
     if (seen.has(normalized)) return [];
     seen.add(normalized);
-    return [{ suggestion: { area, question }, normalized, terms: words(normalize(`${question.replace(addressSlot, '')} ${keywords ?? ''}`)) }];
+    const wording = `${question.replace(addressSlot, '')} ${keywords ?? ''}`;
+    const searchable = area === 'playgrounds' || area === 'restrooms' ? `${wording} ${canonicalizeAccessibilityTerms(wording)}` : wording;
+    return [{ suggestion: { area, question }, normalized, terms: words(normalize(`${searchable} ${canonicalizeCivicServices(searchable)}`)) }];
   });
 });
 
-export function suggestQuestions(value: string, area: SuggestionArea): QuestionSuggestion[] {
+function scopedCivicSuggestion(value: string, area: SuggestionArea): QuestionSuggestion | undefined {
+  if (findAddressSpan(value, value.length) || findAddressSpan(value, value.length, true)) return;
+  const text = value.trim();
+  if (area === 'boardstat' && parseBoardStatQuestion(text).kind !== 'unsupported') {
+    const question = canonicalizeCivicServices(text, '311').replace(/^311\s+(?:count|total)\b/i, 'Count 311 requests');
+    if (normalize(question) !== normalize(text)) return { area, question };
+  }
+  if (area === 'community-budget' && parseCommunityBudgetQuestion(text).kind !== 'unsupported') {
+    const question = canonicalizeCivicServices(text, 'CB').replace(/\bCB(?=\s*#?\d)/gi, 'Community Board');
+    if (normalize(question) !== normalize(text)) return { area, question, label: `Check adopted budget · ${question}` };
+  }
+  if (area === 'after-hours' && readNycCalendarDate(text)) {
+    return { area, question: `${text.replace(/[?.!]+$/, '')} near ${addressSlot}?` };
+  }
+}
+
+export function suggestQuestions(value: string, area: SuggestionArea, routedArea?: SuggestionArea | null): QuestionSuggestion[] {
   const query = normalize(value);
   if (query.length < 2 || value.includes(addressSlot)) return [];
-  const civic = councilFundingSuggestions(value, area === 'council-funding');
+  if (routedArea === undefined) {
+    const selected = resolveCapability(value, { area: area === 'boardstat' || area === 'community-budget' ? 'laws' : area });
+    routedArea = selected.kind === 'ready' || selected.kind === 'missing' ? capabilities[selected.invocation.id].area : null;
+  }
+  const routedTool = routedArea && routedArea !== 'laws' ? routedArea : undefined;
+  const civic = councilFundingSuggestions(value, (routedTool ?? area) === 'council-funding');
   if (civic.length) return civic.map(option => ({ area: 'council-funding', ...option }));
-  const terms = words(query);
+  const members = completeCouncilDistrictMember(value).flatMap(member => {
+    const question = `Which Council district does ${member.label} represent?`;
+    return normalize(question) === query ? [] : [{ area: 'boundaries' as const, question, label: `${member.label} · Council District ${member.id}` }];
+  });
+  if (members.length) return members;
+  const scoped = routedTool && scopedCivicSuggestion(value, routedTool);
+  if (scoped) return [scoped];
+  const restroomArea = restroomSearchArea(value, area);
+  const civicWords = canonicalizeCivicServices(value);
+  const terms = words(normalize(restroomArea ? canonicalizeAccessibilityTerms(civicWords) : civicWords));
   // Civic lookups are also discoverable by topic from the default composer.
-  const budgetDraft = (area === 'laws' || area === 'boundaries')
+  const budgetDraft = (area === 'laws' || area === 'boundaries' || area === 'neighborhood')
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
-  const category = (area === 'laws' || area === 'neighborhood') && (isSchoolFundingDraft(value)
+  const countPrefix = /^311\s+([a-z]{2,})$/.exec(normalize(civicWords))?.[1];
+  const category = (budgetDraft && (!routedTool || routedTool === 'boundaries') ? 'community-budget' : routedTool)
+    ?? restroomArea ?? ((area === 'laws' || area === 'neighborhood') && (isSchoolFundingDraft(value)
     || /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|broadb\w*|internet acc\w*|job place\w*|retail place\w*)\b/.test(query)) ? 'neighborhood-data'
-    : budgetDraft ? 'community-budget'
-    : area === 'laws' && /\b(?:311|boardstat)\b/.test(query) ? 'boardstat'
+    : (area === 'laws' || area === 'neighborhood') && countPrefix && 'requests'.startsWith(countPrefix) ? 'boardstat'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:rain ga\w*|bio ?swa\w*)\b/.test(query) ? 'rain-gardens'
@@ -176,15 +218,19 @@ export function suggestQuestions(value: string, area: SuggestionArea): QuestionS
     : (area === 'laws' || area === 'neighborhood') && /\bopen str\w*|\bcar[- ]free str\w*/.test(query) ? 'open-streets'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:(?:public|ulurp|land use) hear\w*|city record)\b/.test(query) ? 'public-hearings'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:traffic cra\w*|cyclist inj\w*|pedestrian inj\w*)\b/.test(query) ? 'traffic-crashes'
-    : (area === 'laws' || area === 'neighborhood') && /\b(?:restroo\w*|bathroo\w*|toilet\w*|comfort station\w*)\b/.test(query)
+    : (area === 'laws' || area === 'neighborhood') && /\b(?:restroo|bathroo|toile|comfort stat)\b/.test(query)
       && !/\b(?:playground\w*|laws?|regulations?)\b/.test(query) ? 'restrooms'
-    : (area === 'laws' || area === 'neighborhood') && snapshotMapTools.restaurants.matches(query) ? 'restaurants' : area;
+    : (area === 'laws' || area === 'neighborhood') && snapshotMapTools.restaurants.matches(query) ? 'restaurants' : area);
+  const categories = category === 'choose' ? ['playgrounds', 'restrooms'] : [category];
 
-  return catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
-    if (suggestion.area !== category || normalized === query) return [];
+  const matches = catalog.flatMap(({ suggestion, normalized, terms: candidates }) => {
+    if (!categories.includes(suggestion.area) || normalized === query) return [];
     if (normalized.startsWith(query)) return [{ suggestion, score: 100 + terms.length }];
     if (!terms.length || !terms.every(term => candidates.some(candidate => candidate.startsWith(term)))) return [];
     const exact = terms.filter(term => candidates.includes(term)).length;
     return [{ suggestion, score: (normalized.includes(query) ? 10 : 0) + exact }];
-  }).sort((a, b) => b.score - a.score).slice(0, 5).map(result => result.suggestion);
+  }).sort((a, b) => b.score - a.score).map(result => result.suggestion);
+  return category === 'choose'
+    ? categories.flatMap(candidate => matches.find(suggestion => suggestion.area === candidate) ?? [])
+    : matches.slice(0, 5);
 }
