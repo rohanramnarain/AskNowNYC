@@ -1,0 +1,794 @@
+{
+  "date": "2026-12-19",
+  "scope": "Pre-change engineering probes. Independent question and pass criteria pending. Unscored.",
+  "replay": {
+    "browser": "159.0.8154.112",
+    "mode": "Headless Chrome, Data Saver on, Vite production preview on loopback",
+    "steps": "For each question open a fresh page, select NYC laws, paste the exact text, click the primary search button, and record the rendered reply, source IDs, and request paths. The mobile run uses touch emulation.",
+    "network": "Only fixed app requests to loopback are allowed during browser replay. No source links are opened. Public deployment bytes were checked separately without sending question text.",
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 960,
+        "mobileTouchEmulation": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mobileTouchEmulation": true
+      }
+    ],
+    "observationsMatchAcrossViewports": true,
+    "dataSaver": true,
+    "requestsPerViewport": 48,
+    "externalRequestsPerViewport": 0,
+    "localBuildArchive": ".cache/b3-broadband/release"
+  },
+  "app": {
+    "baseGitCommit": "eb98ff2762e549ffee161e98915bc04fe07e9055",
+    "build": "B29.3 deployed build including then-uncommitted seating work",
+    "publicOrigin": "https://asknownyc.web.app",
+    "bundle": "/assets/home-CBNyFyH_.js",
+    "publishedAssetChecks": [
+      {
+        "path": "/",
+        "sha256": "25e1604a0f9b63380b368c933669540f9c0a8d48fdeacbae1c80379a9b119879"
+      },
+      {
+        "path": "/assets/home-CBNyFyH_.js",
+        "sha256": "3ab64e8dcb91ae37421cf45146b1f7a049ceaf7ff567689697fb4a6ecacfcfb1"
+      },
+      {
+        "path": "/data/manifest.json",
+        "sha256": "44cb8e818d49bc7d407de2443e449035953ae6b9d971fd79434fedbedc3801f4"
+      },
+      {
+        "path": "/data/catalog-2fcdf6ca58660e54.json",
+        "sha256": "2c89ce9f48a09978170dd1443601ce266a193ed9524db71982fbcbf1e8a75cbd"
+      },
+      {
+        "path": "/data/passages-2fcdf6ca58660e54.json",
+        "sha256": "a62037cb086582907efbf7cbc5a2eedc2c8cf6bffd8410ed37df9e472dbfc88a"
+      }
+    ]
+  },
+  "corpus": {
+    "version": "2fcdf6ca58660e54",
+    "snapshotDate": "2026-11-27",
+    "upstreamRevision": "c12ccc8ff95eb4cb225b0884fe95896c60ae90e4",
+    "section": {
+      "corpus": "admin_code",
+      "sourceId": "0-0-0-231705",
+      "citation": "§ 23-314",
+      "catalogTitle": "§ 23-314 Plan for broadband internet access.",
+      "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705",
+      "indexedPassageCount": 0
+    }
+  },
+  "observations": [
+    {
+      "id": "scope",
+      "question": "Does NYC’s broadband plan ban City agencies from using broadband for surveillance?",
+      "composer": {
+        "label": "Neighborhood data and job training",
+        "button": "Check neighborhood data"
+      },
+      "observed": {
+        "heading": "Broadband access",
+        "status": [
+          "I couldn’t match one published survey area. Enter a NYC street address or the full area name."
+        ],
+        "answer": "I couldn’t match one published survey area. Enter a NYC street address or the full area name.\n\nEdit question",
+        "passages": [],
+        "catalog": [],
+        "sourceLinks": [
+          {
+            "title": "EquityNYC broadband",
+            "url": "https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access"
+          },
+          {
+            "title": "U.S. Census Bureau · 2024 ACS data",
+            "url": "https://www.census.gov/programs-surveys/acs/microdata/access.2024.html"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/broadband-2024-B578jq6Y.js",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "id": "plan-prohibition",
+      "question": "Can NYC’s home broadband plan promote using those connections for video surveillance by an agency that does not provide home internet?",
+      "composer": {
+        "label": "Neighborhood data and job training",
+        "button": "Check neighborhood data"
+      },
+      "observed": {
+        "heading": "Broadband access",
+        "status": [
+          "I couldn’t match one published survey area. Enter a NYC street address or the full area name."
+        ],
+        "answer": "I couldn’t match one published survey area. Enter a NYC street address or the full area name.\n\nEdit question",
+        "passages": [],
+        "catalog": [],
+        "sourceLinks": [
+          {
+            "title": "EquityNYC broadband",
+            "url": "https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access"
+          },
+          {
+            "title": "U.S. Census Bureau · 2024 ACS data",
+            "url": "https://www.census.gov/programs-surveys/acs/microdata/access.2024.html"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/broadband-2024-B578jq6Y.js",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "id": "blanket-ban",
+      "question": "Does NYC’s broadband plan law ban all City surveillance?",
+      "composer": {
+        "label": "Neighborhood data and job training",
+        "button": "Check neighborhood data"
+      },
+      "observed": {
+        "heading": "Broadband access",
+        "status": [
+          "92.8% of NYC households had broadband access in 2024."
+        ],
+        "answer": "92.8% of NYC households had broadband access in 2024.\n\nEstimated share of households with wired broadband or a cellular data plan.",
+        "passages": [],
+        "catalog": [],
+        "sourceLinks": [
+          {
+            "title": "EquityNYC broadband",
+            "url": "https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access"
+          },
+          {
+            "title": "U.S. Census Bureau · 2024 ACS data",
+            "url": "https://www.census.gov/programs-surveys/acs/microdata/access.2024.html"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/broadband-2024-B578jq6Y.js",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "id": "law-search-control",
+      "question": "What does the NYC Administrative Code say about surveillance in the City’s broadband plan?",
+      "composer": {
+        "label": "Search New York City law",
+        "button": "Search laws"
+      },
+      "observed": {
+        "heading": "Legal sources",
+        "status": [
+          "I found related legal text but couldn’t verify a direct answer.",
+          "Data Saver is on. Using keyword search and available rule summaries."
+        ],
+        "answer": null,
+        "passages": [
+          {
+            "passageId": "rules-0-0-0-57117-1",
+            "placement": "ranked",
+            "title": "§ 25-91 Rules for Enforcement of Subdivision (4) of § 27-2098 of the Administrative Code of the City of New York.",
+            "citation": "28 RCNY § 25-91",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57117"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-1",
+            "placement": "ranked",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (a)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-3",
+            "placement": "ranked",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (c)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "rules-0-0-0-57155-1",
+            "placement": "ranked",
+            "title": "§ 25-121 Signs Indicating Floors in Multiple Dwellings Pursuant to § 27-2047 Administrative Code.",
+            "citation": "28 RCNY § 25-121",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57155"
+          },
+          {
+            "passageId": "charter-0-0-0-826-4",
+            "placement": "ranked",
+            "title": "Section 197-a. Plans.",
+            "citation": "NYC Charter § 197-a (d)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-826"
+          },
+          {
+            "passageId": "charter-0-0-0-6574-18",
+            "placement": "ranked",
+            "title": "Section 20. Office of long-term planning and sustainability.",
+            "citation": "NYC Charter § 20 (l)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "passageId": "charter-0-0-0-6574-10",
+            "placement": "ranked",
+            "title": "Section 20. Office of long-term planning and sustainability.",
+            "citation": "NYC Charter § 20 (e)(2)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "passageId": "admin_code-0-0-0-207390-4",
+            "placement": "ranked",
+            "title": "§ 16-423 Manufacturer electronic waste management plan.",
+            "citation": "NYC Admin. Code § 16-423 (d)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390"
+          },
+          {
+            "passageId": "admin_code-0-0-0-209175-3",
+            "placement": "ranked",
+            "title": "§ 24-220 Noise mitigation plan.",
+            "citation": "NYC Admin. Code § 24-220 (c)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209175"
+          },
+          {
+            "passageId": "admin_code-0-0-0-207390-5",
+            "placement": "ranked",
+            "title": "§ 16-423 Manufacturer electronic waste management plan.",
+            "citation": "NYC Admin. Code § 16-423 (d)(3)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390"
+          },
+          {
+            "passageId": "charter-0-0-0-6574-9",
+            "placement": "related",
+            "title": "Section 20. Office of long-term planning and sustainability.",
+            "citation": "NYC Charter § 20 (e)(2)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-2",
+            "placement": "related",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (b)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-4",
+            "placement": "related",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (c)(3)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-5",
+            "placement": "related",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (d)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "rules-0-0-0-88098-6",
+            "placement": "related",
+            "title": "§ 2-11 Seizure of Vehicles Operated on Beaches Pursuant to Administrative Code § 18-108.1.",
+            "citation": "56 RCNY § 2-11 (e)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-1",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (a)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-2",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (a)(2)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-3",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (a)(3)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-4",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (a)(4)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-5",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (a)(6)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "passageId": "admin_code-0-0-0-61171-6",
+            "placement": "related",
+            "title": "§ 27-2098 Registration statement; contents.",
+            "citation": "NYC Admin. Code § 27-2098 (b)",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          }
+        ],
+        "catalog": [
+          {
+            "title": "§ 23-314 Plan for broadband internet access.",
+            "citation": "NYC Admin. Code § 23-314",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705"
+          },
+          {
+            "title": "Section 13-a. Code of administrative judicial conduct.",
+            "citation": "NYC Charter § 13-a",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-5731"
+          },
+          {
+            "title": "§ 109-02 Consolidation of Administrative Code Provisions for Enforcement Purposes.",
+            "citation": "3 RCNY § 109-02",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-8782"
+          },
+          {
+            "title": "Chapter 18: Seizure of Bicycles Pursuant to Administrative Code § 19-176",
+            "citation": "38 RCNY Chapter 18",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-78379"
+          }
+        ],
+        "sourceLinks": [
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57117"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-57155"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-826"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-209175"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-207390"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-6574"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-88098"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-61171"
+          },
+          {
+            "title": "§ 23-314 Plan for broadband internet access.",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705"
+          },
+          {
+            "title": "Section 13-a. Code of administrative judicial conduct.",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-5731"
+          },
+          {
+            "title": "§ 109-02 Consolidation of Administrative Code Provisions for Enforcement Purposes.",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-8782"
+          },
+          {
+            "title": "Chapter 18: Seizure of Bicycles Pursuant to Administrative Code § 19-176",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-78379"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/search.worker-CQeg6u6Y.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/manifest.json",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/passages-2fcdf6ca58660e54.json",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/catalog-2fcdf6ca58660e54.json",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "id": "exact-citation-control",
+      "question": "NYC Administrative Code § 23-314",
+      "composer": {
+        "label": "Search New York City law",
+        "button": "Search laws"
+      },
+      "observed": {
+        "heading": "Citation lookup",
+        "status": [],
+        "answer": null,
+        "passages": [],
+        "catalog": [
+          {
+            "title": "§ 23-314 Plan for broadband internet access.",
+            "citation": "NYC Admin. Code § 23-314",
+            "publisher": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705"
+          }
+        ],
+        "sourceLinks": [
+          {
+            "title": "§ 23-314 Plan for broadband internet access.",
+            "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/search.worker-CQeg6u6Y.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/manifest.json",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/catalog-2fcdf6ca58660e54.json",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/data/passages-2fcdf6ca58660e54.json",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "id": "statistics-control",
+      "question": "What percentage of NYC households had broadband access in 2024?",
+      "composer": {
+        "label": "Neighborhood data and job training",
+        "button": "Check neighborhood data"
+      },
+      "observed": {
+        "heading": "Broadband access",
+        "status": [
+          "92.8% of NYC households had broadband access in 2024."
+        ],
+        "answer": "92.8% of NYC households had broadband access in 2024.\n\nEstimated share of households with wired broadband or a cellular data plan.",
+        "passages": [],
+        "catalog": [],
+        "sourceLinks": [
+          {
+            "title": "EquityNYC broadband",
+            "url": "https://equity.nyc.gov/domains/empowered-residents-and-neighborhoods/broadband-access-wired-or-mobile-access"
+          },
+          {
+            "title": "U.S. Census Bureau · 2024 ACS data",
+            "url": "https://www.census.gov/programs-surveys/acs/microdata/access.2024.html"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "phase": "page-load",
+          "path": "/",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-CBNyFyH_.js",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/home-Dk98Uw8k.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/styles-CyNUek_6.css",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/dm-sans-latin-Xz1IZZA0.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "page-load",
+          "path": "/assets/bricolage-grotesque-latin-DLoelf7F.woff2",
+          "method": "GET",
+          "allowed": true
+        },
+        {
+          "phase": "question",
+          "path": "/assets/broadband-2024-B578jq6Y.js",
+          "method": "GET",
+          "allowed": true
+        }
+      ]
+    }
+  ]
+}
