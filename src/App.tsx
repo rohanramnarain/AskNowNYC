@@ -45,6 +45,7 @@ import { PlaceContextBar } from './locations/PlaceContextBar';
 import { usePlaceContext } from './locations/usePlaceContext';
 import { lookupNeighborhoodData } from './neighborhood-data/data';
 import { NeighborhoodDataReply } from './neighborhood-data/NeighborhoodDataReply';
+import { internetPrivacyComposer, isInternetPrivacyQuestion } from './neighborhood-data/internet-privacy';
 import { neighborhoodDataComposer, parseNeighborhoodDataQuestion } from './neighborhood-data/query';
 import { isWorkforcePlacementQuestion } from './neighborhood-data/workforce-placements';
 import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
@@ -144,7 +145,8 @@ export function App() {
   const searchInput = useRef<HTMLTextAreaElement>(null);
   const addressLookup = useRef<AbortController | undefined>(undefined);
   const [resolvingAddress, setResolvingAddress] = useState(false);
-  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput);
+  const internetPrivacy = isInternetPrivacyQuestion(question);
+  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
 
@@ -422,7 +424,7 @@ export function App() {
         return;
       }
     }
-    if (area === 'neighborhood-data' && isWorkforcePlacementQuestion(input)) {
+    if (area === 'neighborhood-data' && (isWorkforcePlacementQuestion(input) || isInternetPrivacyQuestion(input))) {
       searchLocalMap(input, area);
       return;
     }
@@ -655,7 +657,8 @@ export function App() {
     'aria-activedescendant': questionAutocomplete.active < 0 ? undefined : questionAutocomplete.optionId(questionAutocomplete.active),
   } : addressAutocomplete.inputProps;
   const submitArea = targetArea && targetArea !== 'laws' && targetArea !== 'boardstat' && targetArea !== 'community-budget' ? targetArea : undefined;
-  const snapshotComposer = submitArea === 'neighborhood-data' ? neighborhoodDataComposer : getSnapshotMapTool(submitArea)?.composer;
+  const snapshotComposer = submitArea === 'neighborhood-data'
+    ? (internetPrivacy ? internetPrivacyComposer : neighborhoodDataComposer) : getSnapshotMapTool(submitArea)?.composer;
   const selectedComposer = searchArea === 'neighborhood-data' ? neighborhoodDataComposer : selectedSnapshotMapTool?.composer;
   const activeAroundBlockTool = aroundBlockTools.find(tool => tool.area === (submitArea ?? searchArea));
   const autoAroundBlock = aroundBlockTools.some(tool => tool.area === targetArea);

@@ -12,6 +12,7 @@ import { parseCommunityBudgetQuestion } from '../community-budget/query';
 import { councilFundingSuggestions } from '../council-funding/query';
 import { snapPantryExample } from '../foodscape/snap';
 import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
+import { internetPrivacyQuestion, isInternetPrivacyDraft } from '../neighborhood-data/internet-privacy';
 import { isSchoolFundingDraft, schoolFundingExample, schoolFundingNearbyExample } from '../neighborhood-data/school-funding';
 import { placementComparison, placementExample } from '../neighborhood-data/workforce-placements';
 import { isStepFreeQuestion, stationQuestion, stationsDraft } from '../step-free/query';
@@ -196,6 +197,10 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     if (!topic) return [];
     const question = topic === 'restriction' ? broadbandRestrictionQuestion : broadbandDisclosureQuestion;
     return normalize(question) === query ? [] : [{ area: 'laws', question }];
+  }
+  if (isInternetPrivacyDraft(value)) {
+    if (normalize(internetPrivacyQuestion) === query || findAddressSpan(value, value.length, true)) return [];
+    return [{ area: 'neighborhood-data', question: internetPrivacyQuestion }];
   }
   if (routedArea === undefined) {
     const selected = resolveCapability(value, { area: area === 'boardstat' || area === 'community-budget' ? 'laws' : area });

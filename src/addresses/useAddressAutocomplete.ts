@@ -15,7 +15,7 @@ function includesAddress(question: string, match: AddressMatch) {
     && question.indexOf(match.label, end) === -1;
 }
 
-export function useAddressAutocomplete(value: string, setValue: (value: string) => void, input: RefObject<HTMLTextAreaElement | null>) {
+export function useAddressAutocomplete(value: string, setValue: (value: string) => void, input: RefObject<HTMLTextAreaElement | null>, enabled = true) {
   const listId = useId();
   const [editing, setEditing] = useState<{ value: string; caret: number; focused: boolean }>();
   const [query, setQuery] = useState<RequestState>();
@@ -35,7 +35,7 @@ export function useAddressAutocomplete(value: string, setValue: (value: string) 
   const confirmedAddress = confirmed && includesAddress(value, confirmed) ? confirmed : undefined;
   const overlapsConfirmed = confirmedAddress && span && value.slice(span.start, span.end).includes(confirmedAddress.streetAddress)
     && value.indexOf(confirmedAddress.label) === span.start;
-  const key = editing?.focused && !offer && !overlapsConfirmed && revision !== dismissed ? revision : undefined;
+  const key = enabled && editing?.focused && !offer && !overlapsConfirmed && revision !== dismissed ? revision : undefined;
   const searchText = key ? span?.text : undefined;
   const shown = query && query.key === key ? query : undefined;
   const addresses = offer?.addresses ?? (shown?.state === 'done' ? shown.addresses : []);

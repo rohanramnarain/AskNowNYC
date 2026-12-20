@@ -1,5 +1,5 @@
-import { ChartNoAxesCombined, ExternalLink } from 'lucide-react';
-import { useId, useLayoutEffect, useRef } from 'react';
+import { ChartNoAxesCombined, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { boundaryLabelPoint } from '../boundaries/boundary-map-layout';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
@@ -8,6 +8,7 @@ import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { censusBroadband, equityBroadband, pumaBoundaries } from './broadband-query';
 import { rateLabel, type NeighborhoodDataResult } from './data';
+import { internetPrivacyRequest, internetPrivacySources } from './internet-privacy';
 import { atlasDataTool, atlasFindings, atlasMethodology, workforceUrl } from './query';
 import { schoolBorough, schoolFundingQuestion, schoolFundingReport, schoolFundingWorkbook, schoolFundingYear, schoolPointSource,
   schoolProfile, type SchoolFundingResult } from './school-funding';
@@ -133,6 +134,33 @@ function SourceLinks({ sources }: { sources: readonly { label: string; url: stri
     <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}<ExternalLink size={14} aria-hidden="true" /></a></li>)}</ul>;
 }
 
+function InternetPrivacyAnswer() {
+  const [feedback, setFeedback] = useState('');
+  async function copyRequest() {
+    try {
+      await navigator.clipboard.writeText(internetPrivacyRequest);
+      setFeedback('Request copied.');
+    } catch {
+      setFeedback('Select the request above to copy it manually.');
+    }
+  }
+
+  return <>
+    <div className="answer-card neighborhood-data-answer internet-privacy">
+      <p role="status"><strong>I couldn’t verify which privacy policy covers your building’s home internet.</strong></p>
+      <p>Ask your building manager or email HPD’s Broadband team at <a href="mailto:GetConnected@hpd.nyc.gov">GetConnected@hpd.nyc.gov</a>.</p>
+      <p>The New York Public Library operates Neighborhood Internet. You can also call AskNYPL at <a href="tel:+19172756975">917-275-6975</a> and ask for the program team.</p>
+      <div className="privacy-request">
+        <h3>What to ask</h3>
+        <blockquote>{internetPrivacyRequest}</blockquote>
+        <button type="button" className="new-question-button" onClick={copyRequest}><Copy size={16} aria-hidden="true" />Copy request</button>
+        <span role="status">{feedback}</span>
+      </div>
+    </div>
+    <SourceLinks sources={internetPrivacySources} />
+  </>;
+}
+
 type SchoolRecord = Extract<SchoolFundingResult, { kind: 'school-funding' }>['school'];
 type SchoolMapResult = Extract<SchoolFundingResult, { kind: 'school-funding' | 'school-funding-nearby' }>;
 
@@ -235,8 +263,9 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit,
 
   return <section className="conversation-reply neighborhood-data-reply" aria-labelledby={titleId}>
     <div className="reply-head">
-      <span className="reply-avatar" aria-hidden="true"><ChartNoAxesCombined size={19} /></span>
+      <span className="reply-avatar" aria-hidden="true">{outcome.kind === 'internet-privacy' ? <ShieldCheck size={19} /> : <ChartNoAxesCombined size={19} />}</span>
       <h2 id={titleId} ref={heading} tabIndex={-1}>{outcome.kind === 'workforce' ? 'Job training through Workforce1'
+        : outcome.kind === 'internet-privacy' ? 'Neighborhood Internet privacy'
         : outcome.kind === 'broadband' || outcome.kind === 'broadband-unavailable' ? 'Broadband access'
         : outcome.kind === 'placements' || outcome.kind === 'placements-unavailable' ? 'Workforce job placements'
         : schoolFunding ? 'Public school funding' : 'Neighborhood data'}</h2>
@@ -254,6 +283,7 @@ export function NeighborhoodDataReply({ outcome, onNewQuestion, onRetry, onEdit,
       <SourceLinks sources={[{ label: 'Explore Poverty Atlas', url: atlasDataTool }, { label: 'Poverty Atlas methodology', url: atlasMethodology },
         ...(outcome.kind === 'unsupported' ? [{ label: 'Jobs NYC Workforce1', url: workforceUrl }] : [])]} />
     </>}
+    {outcome.kind === 'internet-privacy' && <InternetPrivacyAnswer />}
     {outcome.kind === 'workforce' && <>
       <div className="answer-card neighborhood-data-answer">
         <p role="status"><strong>NYC Workforce1 offers free job search and training services.</strong></p>

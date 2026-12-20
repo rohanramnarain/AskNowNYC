@@ -14,6 +14,7 @@ import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { civicPlaceTerms } from '../civic-dictionary/place-terms';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { broadbandExample, equityBroadband } from '../neighborhood-data/broadband-query';
+import { internetPrivacyQuestion, internetPrivacySources } from '../neighborhood-data/internet-privacy';
 import { atlasDataTool, atlasMethodology, isNeighborhoodDataQuestion, neighborhoodDataComposer, rateExample, thresholdExample, workforceExample, workforceUrl } from '../neighborhood-data/query';
 import { schoolFundingExample, schoolFundingNearbyExample, schoolFundingReport } from '../neighborhood-data/school-funding';
 import { placementComparison, placementExample, placementSource } from '../neighborhood-data/workforce-placements';
@@ -150,7 +151,7 @@ const playgroundExample: QuestionExample = { id: 'playgrounds', label: playgroun
 const afterHoursQuestion = 'Were there after-hours construction permits near 360 Adams St, Brooklyn on November 28, 2026?';
 
 const neighborhoodDataExamples = [rateExample, thresholdExample, workforceExample, broadbandExample, placementExample, placementComparison,
-  schoolFundingExample, schoolFundingNearbyExample].map((question, index): QuestionExample => ({
+  schoolFundingExample, schoolFundingNearbyExample, internetPrivacyQuestion].map((question, index): QuestionExample => ({
   id: `neighborhood-data-${index}`, label: question, question, invocation: mapInvocation('neighborhood-data', question),
 }));
 
@@ -368,13 +369,13 @@ export const capabilities = {
   },
   'neighborhood_data.lookup': {
     id: 'neighborhood_data.lookup', area: 'neighborhood-data', label: neighborhoodDataComposer.label, readiness: 'available',
-    coverage: 'NYC Poverty Atlas rates and the 2024 family threshold, 2024 household broadband rates, six workforce industry splits, 2024–25 public school funding, and the Jobs NYC Workforce1 program.',
+    coverage: 'NYC Poverty Atlas rates and the 2024 family threshold, 2024 household broadband rates, Neighborhood Internet privacy contacts, six workforce industry splits, 2024–25 public school funding, and the Jobs NYC Workforce1 program.',
     currency: { label: 'Poverty Atlas data tool', url: atlasDataTool },
     sources: [{ label: 'Poverty Atlas methodology', url: atlasMethodology }, { label: 'EquityNYC broadband', url: equityBroadband },
       { label: 'Jobs NYC Workforce1', url: workforceUrl }, { label: 'Workforce Data Portal industry placements', url: placementSource },
-      { label: 'NYC Public Schools Fair Student Funding', url: schoolFundingReport }],
+      { label: 'NYC Public Schools Fair Student Funding', url: schoolFundingReport }, ...internetPrivacySources],
     requiredFacts: [{ fact: 'Location for a local comparison', prompt: 'Which NYC address or area should I check?' }],
-    resultKinds: ['rates', 'threshold', 'workforce', 'broadband', 'broadband-unavailable', 'placements', 'placements-unavailable',
+    resultKinds: ['rates', 'threshold', 'workforce', 'internet-privacy', 'broadband', 'broadband-unavailable', 'placements', 'placements-unavailable',
       'school-funding', 'school-funding-choices', 'school-funding-nearby', 'school-funding-unavailable', 'clarify', 'unavailable', 'unsupported', 'error'],
     templates: neighborhoodDataExamples,
     alternatePhrasings: ['What was the poverty rate in Queens in 2024?', 'What was the 2024 NYC poverty rate in all five boroughs?'],

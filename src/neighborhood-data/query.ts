@@ -2,6 +2,7 @@ import { findAddressSpan, hasAddressText, hasOutsideNYCAddress } from '../addres
 import type { MapLocation } from '../addresses/types';
 import { lastCalendarYear } from '../locations/place-context';
 import { isBroadbandQuestion, parseBroadbandQuestion, type BroadbandRequest } from './broadband-query';
+import { isInternetPrivacyQuestion } from './internet-privacy';
 import { isSchoolFundingDraft, isSchoolFundingQuestion, parseSchoolFundingQuestion } from './school-funding';
 import { isWorkforcePlacementQuestion, parseWorkforcePlacementQuestion } from './workforce-placements';
 
@@ -39,11 +40,12 @@ const otherShape = /\b(?:without children|no (?:children|kids)|single (?:adult|p
 const rateContext = /\b(?:show(?:ing)?|map|tell|find|check|look|up|can|could|would|please|let|me|you|what|which|how|much|many|was|were|did|do|does|is|are|had|has|a|an|the|that|there|it|poverty|atlas|measure|line|rates?|rate's|of|in|for|at|to|between|versus|vs|against|compared?|comparison|difference|higher|lower|than|and|with|overall|all|across|five|5|each|boroughs?|citywide|city|new york(?: city)?|nyc|people|residents?|households?|all ages|overall population|percent|percentage|share|living|lived|live|below|under|above|this|latest|last|previous|calendar|current|most recent|annual|reporting|available|year|newest|estimate|data|around|by|near)\b/gi;
 
 export function isNeighborhoodDataQuestion(question: string) {
-  return !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question)
+  return isInternetPrivacyQuestion(question) || !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question)
     || isBroadbandQuestion(question) || isSchoolFundingQuestion(question) || isWorkforcePlacementQuestion(question));
 }
 
 export type DataQuery =
+  | { kind: 'internet-privacy' }
   | { kind: 'workforce' }
   | { kind: 'placements'; request: ReturnType<typeof parseWorkforcePlacementQuestion> }
   | { kind: 'threshold'; year?: number }
@@ -58,6 +60,7 @@ const scopeMessage = 'This snapshot can compare all-ages poverty rates by boroug
 
 export function parseNeighborhoodDataQuestion(question: string, location?: MapLocation): DataSelection {
   const text = question.normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  if (isInternetPrivacyQuestion(text)) return { kind: 'ready', parameters: { kind: 'internet-privacy' } };
   if (!statute.test(text) && (isSchoolFundingQuestion(text) || !isNeighborhoodDataQuestion(text) && isSchoolFundingDraft(text, true))) {
     return { kind: 'ready', parameters: { kind: 'school-funding', request: parseSchoolFundingQuestion(text, location) } };
   }
