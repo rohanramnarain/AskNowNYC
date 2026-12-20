@@ -35,6 +35,7 @@ import { CommunityBudgetReply } from './community-budget/CommunityBudgetReply';
 import type { CommunityBudgetContext } from './community-budget/types';
 import { useCommunityBudgetLookup } from './community-budget/useCommunityBudgetLookup';
 import { FoodReply } from './foodscape/FoodReply';
+import { FoodSourceDetails } from './foodscape/FoodSourceDetails';
 import { wantsFoodSavedPlace } from './foodscape/query';
 import { useFoodLookup } from './foodscape/useFoodLookup';
 import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
@@ -367,7 +368,9 @@ export function App() {
       prepareSnapshotQuestion(input);
       if (link.area !== 'laws' && link.area !== 'boardstat' && link.area !== 'community-budget') setSearchArea(link.area);
       setSharedNotice(link.area === 'laws' ? 'The shared link omitted private details. Edit the question to run your own search.'
-        : 'The shared link omitted the exact location. Replace [NYC address] with a location to run your own search.');
+        : link.area === 'foodscape' && link.sourceRecord?.language === 'es'
+          ? 'El enlace no incluye la ubicación exacta. Sustituye [NYC address] por un lugar para hacer tu propia búsqueda.'
+          : 'The shared link omitted the exact location. Replace [NYC address] with a location to run your own search.');
     } else {
       setSharedNotice(undefined);
       switch (link.area) {
@@ -670,7 +673,10 @@ export function App() {
               <p className="hero-description">Explore your block, city services, and the laws that shape them.</p>
             </div>
             <div className="composer">
-              {sharedNotice && <p className="shared-notice" role="status">{sharedNotice}</p>}
+              {sharedNotice && <p className="shared-notice" role="status"
+                lang={sharedView?.area === 'foodscape' ? sharedView.sourceRecord?.language : undefined}>{sharedNotice}</p>}
+              {sharedView?.area === 'foodscape' && sharedView.sourceRecord && <FoodSourceDetails record={sharedView.sourceRecord} recipient
+                currentVersion={food.run?.state === 'ready' ? food.run.result.directory.version : undefined} />}
               <form className="query" onSubmit={submit} aria-label={snapshotComposer ? snapshotComposer.label
                 : targetArea === 'laws' ? 'Search New York City law'
                 : targetArea === 'community-budget' ? 'Search community board budgets'

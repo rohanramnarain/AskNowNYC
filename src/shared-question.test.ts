@@ -53,4 +53,24 @@ describe('shared result links', () => {
     expect(readSharedQuestion(encode({ area: 'playgrounds', question: 'Playgrounds', filters: ['play'], radius: 17 }))).toBeUndefined();
     expect(readSharedQuestion(encode({ ...heat, place: { label: 'Invalid', point: [999, 900] } }))).toBeUndefined();
   });
+
+  it('preserves the food source record in redacted and exact replays without adding any location to the record', () => {
+    const sourceRecord = { version: '2d30a80bd46d0422', sourceDate: '2026-12-05', checkedDate: '2026-12-12',
+      scope: 'nearby', services: ['pantry'], days: [5], minute: 540, language: 'en', snap: true } satisfies NonNullable<Extract<SharedQuestion, { area: 'foodscape' }>['sourceRecord']>;
+    const draft = { area: 'foodscape', question: 'Find food pantries near [NYC address] on Saturday at 9 AM', edit: true, sourceRecord } satisfies SharedQuestion;
+    const replay = { area: 'foodscape', question: 'Find food pantries near 219-55 67 Ave on Saturday at 9 AM', place, sourceRecord } satisfies SharedQuestion;
+    const publicLink = new URL(sharedQuestionUrl(publicShareReplay({ replay, withoutAddress: draft })));
+    expect(readSharedQuestion(publicLink.hash)).toEqual(draft);
+    expect(decodeURIComponent(publicLink.hash)).not.toMatch(/219|67 Ave|11364|73\.7562|40\.7454|distance|point/);
+    expect(readSharedQuestion(new URL(sharedQuestionUrl(replay)).hash)).toMatchObject({ sourceRecord, place: { label: place.label, point: place.point } });
+    const encode = (value: unknown) => '#question-v1=' + encodeURIComponent(JSON.stringify(value));
+    const legacy = { area: 'foodscape', question: 'Food pantries in Brooklyn CD 2', district: '302' };
+    expect(readSharedQuestion(encode(legacy))).toEqual(legacy);
+    for (const change of [{ url: 'https://example.com' }, { point: place.point }, { sourceDate: '2026-02-30' },
+      { version: 'anything' }, { days: [7] }, { days: [5, 5] }, { days: undefined }, { minute: 1440 }, { services: ['other'] }]) {
+      expect(readSharedQuestion(encode({ ...draft, sourceRecord: { ...sourceRecord, ...change } }))).toBeUndefined();
+    }
+    expect(readSharedQuestion(encode({ ...draft, place }))).toBeUndefined();
+    expect(readSharedQuestion(encode({ ...heat, sourceRecord }))).toBeUndefined();
+  });
 });

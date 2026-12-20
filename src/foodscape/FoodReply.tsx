@@ -1,31 +1,21 @@
-import { ArrowUpRight, Utensils } from 'lucide-react';
-import { useId, useLayoutEffect, useRef } from 'react';
+import { ArrowUpRight, TrainFront, Utensils } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { useMapPreview } from '../boundaries/useMapPreview';
 import { communityDistrictLabel } from '../locations/community-districts';
 import { ReplyActions } from '../ReplyActions';
-import { foodHelpUrl, foodRadiusMiles, foodServiceNames, foodSources, type FoodMatch, type FoodResult } from './data';
-import { foodCopy, spanishServiceNames } from './copy';
+import { foodHelpUrl, foodRadiusMiles, foodServiceNames, foodSources, type FoodDirectory, type FoodMatch, type FoodResult } from './data';
+import { foodCopy, foodFormats, foodTime, spanishServiceNames } from './copy';
+import { FoodSourceDetails } from './FoodSourceDetails';
+import { FoodTransit } from './FoodTransit';
 import type { FoodRequest } from './query';
 import { snapGuides, snapQuestionEnding, type FoodLanguage } from './snap';
+import type { FoodSourceRecord } from './source-record';
 import type { FoodRun } from './useFoodLookup';
 import './foodscape.css';
 
-const formats = (locale: string) => ({
-  date: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }),
-  days: new Intl.ListFormat(locale, { type: 'disjunction' }),
-  weeks: new Intl.ListFormat(locale),
-});
-const localizedFormats = { en: formats('en-US'), es: formats('es-US') };
 const alternatePantryDirectory = 'https://www.nyc.gov/assets/hra/downloads/pdf/services/efap/CFC_ACTIVE.pdf';
-
-function time(minute: number, language: FoodLanguage) {
-  const hours = Math.floor(minute / 60);
-  const rest = minute % 60;
-  const period = language === 'es' ? ['a. m.', 'p. m.'] : ['AM', 'PM'];
-  return `${hours % 12 || 12}${rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`} ${period[Number(hours >= 12)]}`;
-}
 
 function dailyHours(schedule: FoodMatch['matching'][number]['schedule'], day: number, language: FoodLanguage, at?: number) {
   const copy = foodCopy(language);
@@ -34,8 +24,8 @@ function dailyHours(schedule: FoodMatch['matching'][number]['schedule'], day: nu
   const windows = at === undefined ? published : published?.filter(([a, b]) => a <= at && at < b);
   if (!windows?.length) return;
   const weeks = schedule.weeks?.[day];
-  return windows.map(([a, b]) => `${time(a, language)}–${time(b, language)}`).join(', ')
-    + (weeks?.length ? ` · ${localizedFormats[language].weeks.format(weeks.map(week => copy.ordinals[week]))} ${copy.eachMonth}` : '');
+  return windows.map(([a, b]) => `${foodTime(a, language)}–${foodTime(b, language)}`).join(', ')
+    + (weeks?.length ? ` · ${foodFormats[language].weeks.format(weeks.map(week => copy.ordinals[week]))} ${copy.eachMonth}` : '');
 }
 
 function Schedule({ match, request, language }: { match: FoodMatch; request: FoodRequest; language: FoodLanguage }) {
@@ -84,27 +74,36 @@ function SnapHandoff({ language }: { language: FoodLanguage }) {
 }
 
 function Results({ result, question, asOf, snapLanguage, onNewQuestion }: {
-  result: FoodResult; question: string; asOf: number; snapLanguage?: FoodLanguage; onNewQuestion: () => void;
+  result: FoodResult<FoodDirectory>; question: string; asOf: number; snapLanguage?: FoodLanguage; onNewQuestion: () => void;
 }) {
   const map = useMapPreview<number>();
+  const [transitSite, setTransitSite] = useState<number>();
+  const transitId = useId();
   const highlighted = map.preview ?? map.selected;
   const { request, directory, region, matches, unknown, shown } = result;
   const language = snapLanguage ?? 'en';
   const copy = foodCopy(language);
-  const dayFormat = localizedFormats[language].date;
+  const formats = foodFormats[language];
+  const dayFormat = formats.date;
   const dayLabel = (day: string) => dayFormat.format(new Date(`${day}T00:00:00Z`));
   const label = request.area.kind === 'address' ? request.area.location.label
     : communityDistrictLabel(request.area.id) ?? region?.name ?? copy.requestedDistrict;
   const scope = request.area.kind === 'address' ? copy.scope(foodRadiusMiles, label) : copy.district(label);
-  const at = request.minute === undefined ? '' : time(request.minute, language);
+  const at = request.minute === undefined ? '' : foodTime(request.minute, language);
   const days = request.days?.map(day => copy.days[day]);
-  const schedule = days ? copy.schedule(localizedFormats[language].days.format(days), at) : copy.weekly;
+  const schedule = days ? copy.schedule(formats.days.format(days), at) : copy.weekly;
   const lead = matches[0];
   const sharedServices = request.services.map(kind => kind === 'pantry' ? 'food pantries' : 'community kitchens').join(' and ');
   const fallbackQuestion = (language === 'es'
-    ? `Busca despensas de alimentos cerca de [NYC address]${days ? ` los ${days.join(' y ')}` : ''}${at ? ` a las ${at}` : ''}`
+    ? `Busca despensas de alimentos${request.services.includes('kitchen') ? ' y comedores comunitarios' : ''} cerca de [NYC address]${days ? ` los ${days.join(' y ')}` : ''}${at ? ` a las ${at}` : ''}`
     : `Find ${sharedServices} near [NYC address]${days ? ` on ${days.join(' and ')}` : ''}${at ? ` at ${at}` : ''}`)
     + (snapLanguage ? snapQuestionEnding[snapLanguage] : '.');
+  const showSnap = Boolean(snapLanguage) || request.services.includes('pantry');
+  const sourceRecord: FoodSourceRecord = {
+    version: directory.version, checkedDate: directory.checkedDate, sourceDate: directory.sourceDate,
+    scope: request.area.kind === 'district' ? 'district' : 'nearby',
+    services: request.services, days: request.days, minute: request.minute, language, snap: showSnap ? true : undefined,
+  };
   const stale = Date.now() - Date.parse(directory.checkedDate) > 30 * 24 * 60 * 60 * 1000;
   const alternateSource = { label: copy.alternateDirectory, url: alternatePantryDirectory };
   return <>
@@ -154,6 +153,15 @@ function Results({ result, question, asOf, snapLanguage, onNewQuestion }: {
             {hasPantryLocationConflict(item.site) && <p className="food-location-note">{copy.conflictingLocation}{' '}
               <a href={alternateSource.url} target="_blank" rel="noreferrer">{alternateSource.label}<ArrowUpRight size={13} aria-hidden="true" /></a>
             </p>}
+            {item.matching.length > 0 && !hasPantryLocationConflict(item.site) && <>
+              <button type="button" className="map-result-action" aria-expanded={transitSite === item.site.id}
+                aria-label={`${copy.stationButton} · ${item.site.name}`}
+                aria-controls={transitSite === item.site.id ? transitId : undefined}
+                onClick={() => setTransitSite(transitSite === item.site.id ? undefined : item.site.id)}>
+                <TrainFront size={16} aria-hidden="true" />{copy.stationButton}
+              </button>
+              {transitSite === item.site.id && <FoodTransit key={item.site.id} id={transitId} site={item.site} language={language} />}
+            </>}
           </div>
         </li>)}</ol>
       </section>
@@ -163,11 +171,11 @@ function Results({ result, question, asOf, snapLanguage, onNewQuestion }: {
       <ul aria-label={copy.sources}>{foodSources.map(({label, url}) =>
         <li key={url}><a href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={13} aria-hidden="true" /></a></li>)}</ul>
     </div>
-    {snapLanguage && <SnapHandoff language={snapLanguage} />}
-    <ReplyActions onNewQuestion={onNewQuestion} share={{
+    {showSnap && <SnapHandoff language={language} />}
+    <ReplyActions onNewQuestion={onNewQuestion} language={language} shareDetails={<FoodSourceDetails record={sourceRecord} />} share={{
       replay: { area: 'foodscape', question, place: request.area.kind === 'address' ? request.area.location : undefined,
-        district: request.area.kind === 'district' ? request.area.id : undefined, asOf: request.dateSensitive ? asOf : undefined },
-      withoutAddress: request.area.kind === 'address' ? { area: 'foodscape', edit: true, question: fallbackQuestion } : undefined,
+        district: request.area.kind === 'district' ? request.area.id : undefined, asOf: request.dateSensitive ? asOf : undefined, sourceRecord },
+      withoutAddress: { area: 'foodscape', edit: true, question: fallbackQuestion, sourceRecord },
     }} />
   </>;
 }
@@ -210,7 +218,7 @@ export function FoodReply({ run, question, onEdit, onNewQuestion, onRetry }: {
     {run.state === 'ready' && <Results result={run.result} question={run.question} asOf={run.asOf} snapLanguage={run.snapLanguage} onNewQuestion={onNewQuestion} />}
     {(run.state === 'detail' || run.state === 'error') && <>
       {run.snapLanguage && <SnapHandoff language={run.snapLanguage} />}
-      <ReplyActions onNewQuestion={onNewQuestion} />
+      <ReplyActions onNewQuestion={onNewQuestion} language={language} />
     </>}
   </section>;
 }

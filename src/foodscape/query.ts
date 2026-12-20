@@ -8,7 +8,7 @@ export const foodDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
 export type FoodService = 'pantry' | 'kitchen';
 export type FoodQuery = { kind: 'address'; location: MapLocation } | { kind: 'district'; id: string };
 
-const kitchen = /\b(?:soup|community) kitchens?\b|\bfree (?:hot )?meals?\b/i;
+const kitchen = /\b(?:(?:soup|community) kitchens?|free (?:hot )?meals?|comedor(?:es)? comunitarios?)\b/i;
 const foodHelp = /\b(?:foodscape|food help|food assistance|free food|find food|help (?:getting|with) food)\b/i;
 const legalOrServiceEligibility = /\b(?:laws?|illegal|regulations?|rules?|permits?|licenses?|snap|wic|apply|eligib\w*|qualif\w*)\b/i;
 const savedPlace = /\b(?:near me|where I live|(?:same|this|that|my) (?:address|block|place))\b/i;

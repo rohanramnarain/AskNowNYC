@@ -44,6 +44,14 @@ const labels = {
     snapHelp: 'Get help applying',
     conflictingLocation: 'Another HRA list gives 18 Herkimer Place for this pantry. Call to confirm the location before going.',
     alternateDirectory: 'HRA Community Food Connection list',
+    stationButton: 'Nearby step-free station',
+    stationLoading: 'Checking the MTA station directory…',
+    stationError: 'The MTA station directory couldn’t load.',
+    stationEmpty: 'The MTA directory lists no step-free station within one mile.',
+    stationDistance: (miles: number) => `${miles.toFixed(2)} mi from the food site in a straight line.`,
+    stationDirections: 'Step-free service toward',
+    stationStatus: 'Check current MTA elevator status',
+    stationNote: 'Listed routes reflect weekday daytime service. Check elevator and train service before traveling.',
   },
   es: {
     heading: 'Ayuda alimentaria cerca de ti',
@@ -87,9 +95,31 @@ const labels = {
     snapHelp: 'Obtener ayuda para solicitar SNAP',
     conflictingLocation: 'Otra lista de HRA indica 18 Herkimer Place para esta despensa. Llama para confirmar la dirección antes de ir.',
     alternateDirectory: 'Lista de Community Food Connection de HRA',
+    stationButton: 'Estación cercana sin escalones',
+    stationLoading: 'Consultando el directorio de estaciones de la MTA…',
+    stationError: 'No se pudo cargar el directorio de estaciones de la MTA.',
+    stationEmpty: 'El directorio de la MTA no indica estaciones sin escalones a una milla o menos.',
+    stationDistance: (miles: number) => `A ${miles.toFixed(2)} mi del lugar en línea recta.`,
+    stationDirections: 'Servicio sin escalones hacia',
+    stationStatus: 'Consultar el estado de los ascensores de la MTA',
+    stationNote: 'Las líneas corresponden al servicio diurno entre semana. Consulta el estado de los ascensores y del servicio antes de viajar.',
   },
 };
 
 export const foodCopy = (language: FoodLanguage) => labels[language];
 
 export const spanishServiceNames = { pantry: 'Despensa de alimentos', kitchen: 'Comedor comunitario' };
+
+const formats = (locale: string) => ({
+  date: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }),
+  days: new Intl.ListFormat(locale, { type: 'disjunction' }),
+  weeks: new Intl.ListFormat(locale),
+});
+export const foodFormats = { en: formats('en-US'), es: formats('es-US') };
+
+export function foodTime(minute: number, language: FoodLanguage) {
+  const hours = Math.floor(minute / 60);
+  const rest = minute % 60;
+  const period = language === 'es' ? ['a. m.', 'p. m.'] : ['AM', 'PM'];
+  return `${hours % 12 || 12}${rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`} ${period[Number(hours >= 12)]}`;
+}

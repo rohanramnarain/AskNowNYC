@@ -1,8 +1,29 @@
 import { Plus, Share2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { hasShareLocation, publicShareReplay, sharedQuestionUrl, type SharedQuestion, type ShareResult } from './shared-question';
 
-export function ReplyActions({ onNewQuestion, share }: { onNewQuestion: () => void; share?: ShareResult }) {
+const labels = {
+  en: {
+    newQuestion: 'New question', share: 'Share', shareLink: 'Share link', title: 'AskNowNYC result',
+    include: 'Include the exact address or location',
+    exact: 'Anyone with this link can see the exact location and the question.',
+    area: 'The link opens the area result without the exact location.',
+    draft: 'The link opens a question the recipient can complete with their own details.',
+    copied: 'Link copied.', copy: 'Copy this link',
+  },
+  es: {
+    newQuestion: 'Nueva pregunta', share: 'Compartir', shareLink: 'Compartir enlace', title: 'Resultado de AskNowNYC',
+    include: 'Incluir la dirección o ubicación exacta',
+    exact: 'Cualquier persona con el enlace puede ver la ubicación exacta y la pregunta.',
+    area: 'El enlace abre el resultado de la zona sin la ubicación exacta.',
+    draft: 'El enlace abre una pregunta que la otra persona puede completar con sus propios datos.',
+    copied: 'Enlace copiado.', copy: 'Copiar este enlace',
+  },
+};
+
+export function ReplyActions({ onNewQuestion, share, shareDetails, language = 'en' }: {
+  onNewQuestion: () => void; share?: ShareResult; shareDetails?: ReactNode; language?: keyof typeof labels;
+}) {
   const copyId = useId();
   const optionsId = useId();
   const copyField = useRef<HTMLTextAreaElement>(null);
@@ -11,6 +32,8 @@ export function ReplyActions({ onNewQuestion, share }: { onNewQuestion: () => vo
   const [includeAddress, setIncludeAddress] = useState(false);
   const [feedback, setFeedback] = useState<{ payload: string; kind: 'copied' | 'manual' }>();
   const privateLocation = Boolean(share && hasShareLocation(share.replay));
+  const hasOptions = privateLocation || Boolean(shareDetails);
+  const copy = labels[language];
   const status = feedback?.kind;
 
   useEffect(() => {
@@ -21,7 +44,7 @@ export function ReplyActions({ onNewQuestion, share }: { onNewQuestion: () => vo
 
   async function shareLink(replay: SharedQuestion) {
     const url = sharedQuestionUrl(replay);
-    const payload: ShareData = { title: 'AskNowNYC result', url };
+    const payload: ShareData = { title: copy.title, url };
     setFeedback(undefined);
     setSharing(true);
     try {
@@ -49,33 +72,34 @@ export function ReplyActions({ onNewQuestion, share }: { onNewQuestion: () => vo
     }
   }
 
-  return <div className="reply-actions" lang="en">
-    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />New question</button>
+  return <div className="reply-actions" lang={language}>
+    <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />{copy.newQuestion}</button>
     {share && <>
       <button type="button" className="share-answer-button" disabled={sharing}
-        aria-expanded={privateLocation ? optionsOpen : undefined} aria-controls={privateLocation ? optionsId : undefined}
+        aria-expanded={hasOptions ? optionsOpen : undefined} aria-controls={optionsOpen ? optionsId : undefined}
         onClick={() => {
-          if (!privateLocation) { void shareLink(share.replay); return; }
+          if (!hasOptions) { void shareLink(share.replay); return; }
           setIncludeAddress(false);
           setFeedback(undefined);
           setOptionsOpen(!optionsOpen);
         }}>
-        <Share2 size={16} aria-hidden="true" />Share
+        <Share2 size={16} aria-hidden="true" />{copy.share}
       </button>
-      {privateLocation && optionsOpen && <div className="share-copy" id={optionsId}>
-        <label className="share-address-option">
-          <input type="checkbox" checked={includeAddress} onChange={event => { setIncludeAddress(event.target.checked); setFeedback(undefined); }} />
-          Include the exact address or location
-        </label>
-        <p>{includeAddress ? 'Anyone with this link can see the exact location and the question.'
-          : share.withoutAddress && !share.withoutAddress.edit ? 'The link opens the area result without the exact location.'
-            : 'The link opens a question the recipient can complete with their own details.'}</p>
+      {hasOptions && optionsOpen && <div className="share-copy share-options" id={optionsId}>
+        {privateLocation && <>
+          <label className="share-address-option">
+            <input type="checkbox" checked={includeAddress} onChange={event => { setIncludeAddress(event.target.checked); setFeedback(undefined); }} />
+            {copy.include}
+          </label>
+          <p>{includeAddress ? copy.exact : share.withoutAddress && !share.withoutAddress.edit ? copy.area : copy.draft}</p>
+        </>}
+        {shareDetails}
         <button type="button" className="new-question-button" disabled={sharing}
-          onClick={() => { void shareLink(includeAddress ? share.replay : publicShareReplay(share)); }}>Share link</button>
+          onClick={() => { void shareLink(includeAddress ? share.replay : publicShareReplay(share)); }}>{copy.shareLink}</button>
       </div>}
-      <p role="status" className="share-feedback">{status === 'copied' ? 'Link copied.' : ''}</p>
+      <p role="status" className="share-feedback">{status === 'copied' ? copy.copied : ''}</p>
       {status === 'manual' && <div className="share-copy">
-        <label htmlFor={copyId}>Copy this link</label>
+        <label htmlFor={copyId}>{copy.copy}</label>
         <textarea id={copyId} ref={copyField} readOnly value={feedback?.payload} rows={3} spellCheck={false} />
       </div>}
     </>}

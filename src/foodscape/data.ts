@@ -1,5 +1,6 @@
 import { containsPoint, distanceMiles } from '../boundaries/geometry';
 import type { BoundaryPoint, BoundaryRegion, BoundarySnapshot } from '../boundaries/types';
+import { isPermitDate } from '../after-hours/query';
 import type { FoodRequest, FoodService } from './query';
 
 const base = import.meta.env.BASE_URL;
@@ -22,10 +23,11 @@ export type FoodSite = {
   point: BoundaryPoint; phone?: string; services: Partial<Record<FoodService, FoodSchedule>>;
 };
 export type FoodSnapshot = { schema: 1; checkedDate: string; sourceDate: string; sites: FoodSite[] };
+export type FoodDirectory = FoodSnapshot & { version: string };
 type ServiceMatch = { kind: FoodService; schedule: FoodSchedule };
 export type FoodMatch = { site: FoodSite; distance?: number; matching: ServiceMatch[]; unknown: ServiceMatch[] };
-export type FoodResult = {
-  request: FoodRequest; directory: FoodSnapshot; boundaries: BoundarySnapshot; region?: BoundaryRegion;
+export type FoodResult<Directory extends FoodSnapshot = FoodSnapshot> = {
+  request: FoodRequest; directory: Directory; boundaries: BoundarySnapshot; region?: BoundaryRegion;
   matches: FoodMatch[]; unknown: FoodMatch[]; shown: FoodMatch[];
 };
 
@@ -44,11 +46,12 @@ export const loadFoodDirectory = cache(async () => {
   const provenance = await staticJson<{ file: string; version: string; counts: { official: number } }>(foodProvenanceUrl);
   if (!/^sites-[\da-f]{16}\.json$/.test(provenance.file) || provenance.file !== `sites-${provenance.version}.json`) throw new Error('Invalid Foodscape asset name');
   const data = await staticJson<FoodSnapshot>(`${base}foodscape/${provenance.file}`);
-  if (data.schema !== 1 || !Array.isArray(data.sites) || data.sites.length !== provenance.counts.official) throw new Error('Invalid Foodscape snapshot');
-  return data;
+  if (data.schema !== 1 || !Array.isArray(data.sites) || data.sites.length !== provenance.counts.official
+    || !isPermitDate(data.checkedDate) || !isPermitDate(data.sourceDate)) throw new Error('Invalid Foodscape snapshot');
+  return { ...data, version: provenance.version };
 });
 
-export function lookupFood(directory: FoodSnapshot, boundaries: BoundarySnapshot, request: FoodRequest): FoodResult {
+export function lookupFood<Directory extends FoodSnapshot>(directory: Directory, boundaries: BoundarySnapshot, request: FoodRequest): FoodResult<Directory> {
   const { area, days, minute } = request;
   const region = area.kind === 'district' ? boundaries.layers.find(layer => layer.id === 'community')?.regions.find(item => item.id === area.id) : undefined;
   const sites = directory.sites.flatMap((site): FoodMatch[] => {

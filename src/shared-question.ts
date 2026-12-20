@@ -5,6 +5,7 @@ import { bikeVehicles, type BikeFilter } from './bikestat/query';
 import { boundaryLayerIds, type BoundaryLayerId } from './boundaries/types';
 import { buildingQuestionDraft, isRentStabilizationQuestion, rentQuestionDraft, validHpdBuildingId } from './building-records/query';
 import { getSnapshotMapTool, isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea } from './capabilities/snapshot-map-tools';
+import { validFoodSourceRecord, type FoodSourceRecord } from './foodscape/source-record';
 import { communityDistrictLabel } from './locations/community-districts';
 import { activityCategories, type ActivityCategory } from './neighborhood/types';
 import { stationsDraft } from './step-free/query';
@@ -25,7 +26,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
       liquor?: 'all' | 'pending' | 'active'; filter: ActivityCategory | 'all' }
   | { area: 'boundaries'; layer: BoundaryLayerId; region?: string; citywide: boolean }
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
-  | { area: 'foodscape'; district?: string; asOf?: number }
+  | { area: 'foodscape'; district?: string; asOf?: number; sourceRecord?: FoodSourceRecord }
   | { area: 'stormwater' }
   | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets' | 'public-hearings'> }
   | { area: 'open-streets'; date: string }
@@ -58,6 +59,7 @@ function location(value: unknown) {
 function valid(value: unknown): value is SharedQuestion {
   if (!record(value) || !text(value.question, 500) || (value.place !== undefined && !location(value.place))
     || (value.edit !== undefined && value.edit !== true)) return false;
+  if (value.sourceRecord !== undefined && (value.area !== 'foodscape' || !validFoodSourceRecord(value.sourceRecord))) return false;
   if (value.area === 'open-streets' && (typeof value.date !== 'string' || !isPermitDate(value.date))) return false;
   if (value.area === 'public-hearings') return typeof value.date === 'string' && isPermitDate(value.date)
     && (value.noticeId === undefined || isNoticeId(value.noticeId))
@@ -77,6 +79,7 @@ function valid(value: unknown): value is SharedQuestion {
       && (value.region === undefined || typeof value.region === 'string' && /^\d{1,3}$/.test(value.region));
     case 'playgrounds': return allIn(value.filters, playgroundFilterIds) && (value.radius === 1 || value.radius === 2);
     case 'foodscape': return (value.district === undefined || district(value.district))
+      && (value.edit === undefined || value.place === undefined)
       && (value.asOf === undefined || finiteWithin(value.asOf, 0, 4_102_444_800_000));
     case 'after-hours': return typeof value.date === 'string' && isPermitDate(value.date)
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));

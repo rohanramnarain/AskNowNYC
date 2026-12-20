@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
-import { loadFoodDirectory, lookupFood, type FoodResult } from './data';
+import { loadFoodDirectory, lookupFood, type FoodDirectory, type FoodResult } from './data';
 import { parseFoodQuestion } from './query';
 import type { FoodLanguage } from './snap';
 
@@ -9,7 +9,7 @@ type Request = { id: number; question: string; address?: MapLocation; districtId
 export type FoodRun = Request & (
   | { state: 'loading' | 'error' }
   | { state: 'detail'; message: string }
-  | { state: 'ready'; result: FoodResult }
+  | { state: 'ready'; result: FoodResult<FoodDirectory> }
 );
 
 export function useFoodLookup() {

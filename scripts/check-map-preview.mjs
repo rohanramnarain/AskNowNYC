@@ -5,8 +5,9 @@ export async function checkMapPreview({ page, context, map, list, name, summary,
   const marker = stage.getByRole('button', { name: `1. ${name}`, exact: true });
   const tooltip = stage.getByRole('tooltip');
   const card = map.getByRole('region', { name, exact: true });
-  const row = list.getByRole('listitem').filter({ has: page.getByRole('button', { name }) });
-  const item = row.getByRole('button', { name });
+  const mapToggle = page.getByRole('button', { name }).and(page.locator('[aria-pressed]'));
+  const row = list.getByRole('listitem').filter({ has: mapToggle });
+  const item = row.getByRole('button', { name }).and(mapToggle);
   const requestCount = requests.length;
   await context.setOffline(true);
 

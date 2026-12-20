@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -8,7 +9,9 @@ const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href :
 const local = 'http://127.0.0.1:4248';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
 const access = 'https://access.nyc.gov';
+const mta = 'https://www.mta.info/elevator-escalator-status';
 const program = '/programs/supplemental-nutrition-assistance-program-snap/';
+const { version, checkedDate, sourceDate } = JSON.parse(readFileSync(new URL('../public/foodscape/PROVENANCE.json', import.meta.url)));
 const sites = ['NEXT STEP COMMUNITY CHURCH', 'THE TEMPLE OF RESTORATION TTOR FOOD PANTRY (FP)', 'FEEDING THE VULNERABLE-FORT GREENE'];
 const expected = {
   en: {
@@ -21,6 +24,12 @@ const expected = {
     hours: [/Saturday · 9 AM–10:30 AM · 2nd, 3rd, and 4th of each month/, /Saturday · 10 AM–1 PM/, /Saturday · 9 AM–1 PM/],
     mismatch: /Call to confirm the location/,
     action: 'Help buying groceries with SNAP',
+    station: 'Nearby step-free station',
+    share: 'Share',
+    shareLink: 'Share link',
+    copied: 'Link copied.',
+    original: 'Original sources and filters',
+    reset: 'New question',
     remoteHeadings: ['How to apply', 'Get help'],
   },
   es: {
@@ -33,25 +42,33 @@ const expected = {
     hours: [/sábado · 9 a\. m\.–10:30 a\. m\. · 2\.º, 3\.º y 4\.º de cada mes/, /sábado · 10 a\. m\.–1 p\. m\./, /sábado · 9 a\. m\.–1 p\. m\./],
     mismatch: /Llama para confirmar la dirección/,
     action: 'Ayuda para comprar alimentos con SNAP',
+    station: 'Estación cercana sin escalones',
+    share: 'Compartir',
+    shareLink: 'Compartir enlace',
+    copied: 'Enlace copiado.',
+    original: 'Fuentes y filtros del enlace original',
+    reset: 'Nueva pregunta',
     remoteHeadings: ['Cómo presentar una solicitud', 'Obtenga ayuda'],
   },
 };
-const privateText = /360(?:[,+\s]|%20)+adams|brooklyn(?:[,+\s]|%20)+11201|40\.6939|73\.9892|which food pantries|qué despensas/i;
-const appAsset = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|foodscape\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|bikestat\/(?:PROVENANCE\.json|map-[\da-f]{16}\.json\.gz)$)/;
+const privateText = /360(?:[,+\s]|%20)+adams|brooklyn(?:[,+\s]|%20)+11201|40\.6939|73\.9892|101 post ave|which food pantries|qué despensas/i;
+const appAsset = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|foodscape\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|bikestat\/(?:PROVENANCE\.json|map-[\da-f]{16}\.json\.gz)$|step-free\/(?:PROVENANCE\.json|stations-[\da-f]{16}\.json\.gz)$)/;
 
-async function verifyRequests(requests, isApp) {
-  for (const request of requests) {
-    const url = new URL(request.url());
-    const headers = await request.allHeaders();
-    assert.equal(request.method(), 'GET');
-    assert.equal(request.postData(), null);
-    assert.doesNotMatch(decodeURIComponent(request.url()) + JSON.stringify(headers), privateText);
-    if (isApp) {
+async function capture(request) {
+  return { url: new URL(request.url()), headers: await request.allHeaders(), method: request.method(), body: request.postData() };
+}
+
+function verifyRequests(requests, externalOrigin) {
+  for (const { url, headers, method, body } of requests) {
+    assert.equal(method, 'GET');
+    assert.equal(body, null);
+    assert.doesNotMatch(decodeURIComponent(url.href) + JSON.stringify(headers), privateText);
+    if (!externalOrigin) {
       assert.equal(url.origin, origin);
       assert.equal(url.search, '');
       assert.match(url.pathname, appAsset);
     } else {
-      assert.equal(url.origin, access);
+      assert.equal(url.origin, externalOrigin);
       assert.equal(url.search, '');
       assert.equal(headers.referer, undefined);
       assert.equal(headers.origin, undefined);
@@ -65,16 +82,24 @@ async function check(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 960 },
     hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   try {
+    if (!mobile) await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+    await context.addInitScript(isMobile => {
+      Object.defineProperty(navigator, 'share', { configurable: true,
+        value: isMobile ? async payload => { window.sharedPayload = payload; } : undefined });
+      if (isMobile) Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    }, mobile);
     const lookups = [];
     let verifiedHandoffs = 0;
-    let publicPath;
+    let publicTarget;
+    let verifiedMta = 0;
     await context.route('**/*', async route => {
       const request = route.request();
       const url = new URL(request.url());
-      if (publicPath && url.origin === access && url.pathname === publicPath && request.isNavigationRequest()) {
-        return route.continue();
+      if (url.href === publicTarget && request.isNavigationRequest()) {
+        // MTA may reject automated browsers. Verify the outbound navigation and its headers independently.
+        return publicTarget === mta ? route.fulfill({ status: 200, contentType: 'text/html', body: '' }) : route.continue();
       }
-      if (!publicPath || url.origin === origin) lookups.push(request);
+      if (!publicTarget || url.origin === origin) lookups.push(await capture(request));
       return url.origin === origin ? route.continue() : route.abort();
     });
     const page = await context.newPage();
@@ -146,7 +171,7 @@ async function check(browser, width) {
         const href = access + path + '#' + anchor;
         assert.equal(await links.nth(index).getAttribute('href'), href);
         assert.equal(await links.nth(index).getAttribute('rel'), 'noreferrer');
-        publicPath = path;
+        publicTarget = access + path;
         const [popup, response] = await Promise.all([
           page.waitForEvent('popup'),
           context.waitForEvent('response', res => res.request().isNavigationRequest() && new URL(res.url()).origin === access
@@ -160,24 +185,140 @@ async function check(browser, width) {
           const heading = await popup.locator(`section[id="${anchor}"]`).getByRole('heading').first().textContent();
           assert.equal(heading.trim(), expected[language].remoteHeadings[index]);
           assert.equal(await popup.evaluate(() => document.referrer), '');
-          await verifyRequests([response.request()], false);
+          verifyRequests([await capture(response.request())], access);
           verifiedHandoffs++;
         } finally {
           await popup.close();
-          publicPath = undefined;
+          publicTarget = undefined;
         }
       }
     }
 
-    async function reset(reply) {
-      await reply.getByRole('button', { name: 'New question' })[action]();
+    async function verifyTransit(reply, language, openSource) {
+      const label = expected[language].station;
+      const button = reply.getByRole('button', { name: `${label} · ${sites[0]}` });
+      assert.equal(await button.getAttribute('aria-expanded'), 'false');
+      assert.equal(await reply.getByRole('button', { name: `${label} · ${sites[1]}` }).count(), 0);
+      if (mobile) await button.tap();
+      else await button.press('Enter');
+      const panel = reply.getByRole('region', { name: `${label} · ${sites[0]}` });
+      await panel.getByText('Atlantic Av-Barclays Ctr', { exact: true }).waitFor();
+      await panel.getByText('2 / 3 / 4 / 5', { exact: true }).waitFor();
+      await panel.getByText(/0\.\d{2} mi/).waitFor();
+      const link = panel.getByRole('link');
+      assert.equal(await link.getAttribute('href'), mta);
+      assert.equal(await link.getAttribute('rel'), 'noreferrer');
+      if (openSource) {
+        publicTarget = mta;
+        const [popup, response] = await Promise.all([
+          page.waitForEvent('popup'),
+          context.waitForEvent('response', res => res.url() === mta && res.request().isNavigationRequest()),
+          mobile ? link.tap() : link.press('Enter'),
+        ]);
+        try {
+          await popup.waitForURL(mta);
+          assert.equal(await popup.evaluate(() => document.referrer), '');
+          verifyRequests([await capture(response.request())], new URL(mta).origin);
+          verifiedMta++;
+        } finally {
+          await popup.close();
+          publicTarget = undefined;
+        }
+      }
+      await button[action]();
+      await panel.waitFor({ state: 'hidden' });
+    }
+
+    async function verifyShare(reply, language) {
+      const copy = expected[language];
+      const share = reply.getByRole('button', { name: copy.share, exact: true });
+      const originalQuestion = await input.inputValue();
+      if (language === 'en') await input.fill('Find food pantries near 101 Post Ave');
+      for (const exact of [false, true]) {
+        if (mobile) await page.evaluate(() => { window.sharedPayload = undefined; });
+        if (exact) await share[action]();
+        await share[action]();
+        const consent = reply.getByRole('checkbox');
+        assert.equal(await consent.isChecked(), false);
+        if (exact) await consent[action]();
+        const details = reply.locator('.food-source-record');
+        assert.equal(await details.locator('code').textContent(), version);
+        await details.getByText(language === 'en' ? /Published schedule for Saturday/i : /Horario publicado para sábado/i).waitFor();
+        assert.equal(await details.getByRole('link').count(), 3);
+        const beforeShare = lookups.length;
+        await reply.getByRole('button', { name: copy.shareLink, exact: true })[action]();
+        let url;
+        if (mobile) {
+          await page.waitForFunction(() => Boolean(window.sharedPayload));
+          const payload = await page.evaluate(() => window.sharedPayload);
+          assert.deepEqual(Object.keys(payload).sort(), ['title', 'url']);
+          url = new URL(payload.url);
+        } else {
+          await reply.getByText(copy.copied, { exact: true }).waitFor();
+          url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+        }
+        assert.equal(url.origin, origin);
+        assert.equal(url.pathname, '/');
+        assert.equal(url.search, '');
+        assert.equal(lookups.length, beforeShare, 'Sharing should make no request.');
+        const decoded = decodeURIComponent(url.hash);
+        assert.match(decoded, /^#question-v1=/);
+        const payload = JSON.parse(decoded.slice('#question-v1='.length));
+        assert.deepEqual(payload.sourceRecord, { version, checkedDate, sourceDate, scope: 'nearby',
+          services: ['pantry'], days: [5], language, snap: true });
+        if (exact) {
+          assert.equal(payload.question, originalQuestion);
+          assert.match(payload.place.label, /360 Adams St/);
+          assert.equal(payload.place.point.length, 2);
+          assert.equal(payload.edit, undefined);
+        } else {
+          assert.doesNotMatch(decoded, /360 Adams|11201|40\.69|73\.98|101 Post Ave|Schermerhorn|distance|"point"|"place"/i);
+          assert.match(payload.question, /\[NYC address\]/);
+          assert.equal(payload.edit, true);
+        }
+        const recipient = await context.newPage();
+        try {
+          assert.ok((await recipient.goto(url.href)).ok());
+          const source = recipient.locator('.food-source-record[data-recipient="true"]');
+          await source.getByText(copy.original, { exact: true })[action]();
+          await source.getByText(version, { exact: true }).waitFor();
+          assert.equal(await source.locator('a[href^="https://access.nyc.gov"]').getAttribute('href'),
+            access + (language === 'es' ? '/es' : '') + program + '#how-to-apply');
+          if (exact) {
+            await recipient.getByText(copy.count, { exact: true }).waitFor();
+            await recipient.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+            assert.equal(await recipient.getByRole('textbox', { name: 'Your question' }).inputValue(), originalQuestion);
+          } else {
+            assert.equal(await recipient.getByRole('region', { name: copy.reply }).count(), 0);
+            const recipientInput = recipient.getByRole('textbox', { name: 'Your question' });
+            assert.match(await recipientInput.inputValue(), /\[NYC address\]/);
+            await recipient.getByText(language === 'es' ? /El enlace no incluye la ubicación/ : /The shared link omitted the exact location/).waitFor();
+            await recipientInput.fill(payload.question.replace('[NYC address]', '360 Adams St, Brooklyn 11201'));
+            await recipient.getByRole('button', { name: 'Find food sites', exact: true })[action]();
+            await recipient.getByText(copy.count, { exact: true }).waitFor();
+            await recipient.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
+            assert.equal(await source.locator('code').textContent(), version);
+            assert.equal(recipient.url(), origin + '/');
+          }
+          assert.ok(await recipient.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        } finally {
+          await recipient.close();
+        }
+        assert.equal(page.url(), origin + '/');
+      }
+    }
+
+    async function reset(reply, language) {
+      await reply.getByRole('button', { name: expected[language].reset })[action]();
       assert.equal(await input.inputValue(), '');
     }
 
     for (const language of ['en', 'es']) {
       const reply = await search(language, { autocomplete: true });
       await verifyLinks(await verifyPantries(reply, language), language);
-      await reset(reply);
+      await verifyTransit(reply, language, language === 'en');
+      await verifyShare(reply, language);
+      await reset(reply, language);
     }
 
     for (const [language, question, message] of [
@@ -187,7 +328,7 @@ async function check(browser, width) {
       const reply = await search(language, { question });
       await reply.getByText(message, { exact: true }).waitFor();
       await reply.getByRole('region', { name: expected[language].action }).waitFor();
-      await reset(reply);
+      await reset(reply, language);
     }
 
     const online = lookups.length;
@@ -195,14 +336,17 @@ async function check(browser, width) {
     for (const language of ['en', 'es']) {
       const reply = await search(language, { autocomplete: true });
       await verifyPantries(reply, language);
-      await reset(reply);
+      await verifyTransit(reply, language, false);
+      await reset(reply, language);
     }
     assert.equal(lookups.length, online);
     assert.equal(verifiedHandoffs, 4);
-    await verifyRequests(lookups, true);
+    assert.equal(verifiedMta, 1);
+    verifyRequests(lookups);
     assert.equal(page.url(), origin + '/');
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ width, languages: ['en', 'es'], pantryMatches: 3, guideSections200: verifiedHandoffs,
+      mtaNavigations: verifiedMta, station: 'Atlantic Av-Barclays Ctr', shareReplays: 4,
       fixedAssetGets: online, offlineRequests: 0, emptyAndUnknownHours: true }));
   } finally {
     await context.close();

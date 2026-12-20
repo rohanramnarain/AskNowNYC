@@ -229,7 +229,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .share-feedback:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .share-copy label { display: block; margin-bottom: .3rem; font-weight: 700; }
 .share-copy textarea { display: block; width: 100%; padding: .55rem .65rem; resize: vertical; border: 1px solid var(--color-line); border-radius: .46rem; background: var(--color-card); color: var(--color-ink); }
-.share-copy:has(.share-address-option) { padding: .65rem .8rem; border: 1px solid #b9cab8; border-radius: .5rem; background: #f4f8ee; }
+.share-options { padding: .65rem .8rem; border: 1px solid #b9cab8; border-radius: .5rem; background: #f4f8ee; }
 .share-copy .share-address-option { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; color: var(--color-forest); cursor: pointer; }
 .share-address-option input { width: 1.05rem; height: 1.05rem; accent-color: #185e49; }
 .share-copy p { margin: 0 0 .55rem; }
