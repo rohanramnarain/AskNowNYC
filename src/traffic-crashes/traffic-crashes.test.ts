@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { resolveCapability } from '../capabilities/registry';
-import { suggestQuestions } from '../capabilities/question-suggestions';
+import { addressSlot, suggestQuestions } from '../capabilities/question-suggestions';
 import { publicShareReplay } from '../shared-question';
 import { nearbyTrafficCrashes, type CrashSnapshot } from './data';
 import { crashExample, crashRecordUrl, parseTrafficCrashQuestion } from './query';
@@ -57,5 +57,18 @@ describe('2025 traffic crashes', () => {
     expect(share.question).not.toContain('360 Adams');
     const source = new URL(crashRecordUrl('e9054686f0b50677e7a882dbc3d9372c'));
     expect([...source.searchParams]).toEqual([['collision_id', 'e9054686f0b50677e7a882dbc3d9372c']]);
+  });
+
+  it.each([
+    ['NYPD MVCs cyclists injured', 'cyclist'],
+    ['ped injury MVCs', 'pedestrian'],
+    ['People on foot and bike riders injured in MVCs', 'either'],
+  ])('uses the same injury filter for %s and its suggestion', (draft, filter) => {
+    const suggestion = suggestQuestions(draft, 'neighborhood')[0];
+    expect(suggestion.area).toBe('traffic-crashes');
+    for (const question of [draft + ' near ' + location.label + ' in 2025', suggestion.question.replace(addressSlot, location.label)]) {
+      expect(parseTrafficCrashQuestion(question, location)).toMatchObject({ kind: 'ready', parameters: { location, filter } });
+    }
+    expect(suggestQuestions(draft + ' in 2024', 'neighborhood')).toEqual([]);
   });
 });

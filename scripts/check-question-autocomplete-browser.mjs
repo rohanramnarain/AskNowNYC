@@ -7,7 +7,7 @@ const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const local = 'http://127.0.0.1:4198';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
-const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|(?:foodscape|playgrounds)\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|(?:restrooms|bikestat|after-hours|building-records)\/(?:PROVENANCE\.json|(?:restrooms|map|permits|buildings)-[\da-f]{16}\.json\.gz)$|boardstat\/monthly-311\.json$|community-budget\/adopted\.json$)/;
+const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|(?:foodscape|playgrounds)\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|(?:restrooms|bikestat|after-hours|building-records|traffic-crashes|free-wifi)\/(?:PROVENANCE\.json|(?:restrooms|map|permits|buildings|crashes|kiosks)-[\da-f]{16}\.json\.gz)$|boardstat\/monthly-311\.json$|community-budget\/adopted\.json$)/;
 
 const drafts = [
   ['NYC laws', 'landlord heat', /landlord.*winter/i],
@@ -51,6 +51,24 @@ const civicCases = [
     button: 'Find Council awards', region: 'Council funding in your district', text: /adopted designations.*Council District 33/i, source: 'Schedule-C-Final-3.pdf' },
   { draft: 'Which district does Restl represent?', direct: 'Which district does Lincoln Restler represent?', option: /Lincoln Restler.*District 33/,
     button: 'Show districts', region: 'District map', text: /Council District 33/, source: '872g-cjhh' },
+  { draft: 'NYPD MVCs cyclists injured', address: '360 Adams St, Brooklyn 11201',
+    direct: 'How many cyclists were injured in NYPD MVCs near 360 Adams St, Brooklyn 11201 in 2025?',
+    option: /cyclists injured.*2025/, button: 'Find traffic crashes', region: 'Traffic crashes near you',
+    text: /32 reported crashes/, metric: /^34 cyclists injured$/, source: 'h9gi-nx95' },
+  { draft: 'ped injury MVCs', address: '360 Adams St, Brooklyn 11201', direct: 'Show ped injury MVCs near 360 Adams St, Brooklyn 11201 in 2025',
+    option: /pedestrians injured.*2025/, button: 'Find traffic crashes', region: 'Traffic crashes near you',
+    text: /reported crashes with pedestrian injuries/, metric: /^\d+ pedestrians injured$/, source: 'h9gi-nx95' },
+  { draft: 'ISP policies LL 153 of 2025', direct: 'What must LL 153 of 2025 say about my ISP’s policies?',
+    option: /What must NYC.*usage policies/, button: 'Search laws', region: 'Rule summary', text: /preliminary broadband plan must include/,
+    citations: ['(b)(9)', '(e)'] },
+  { draft: 'Liberty Link surveillance', direct: 'Can NYC’s Liberty Link broadband plan promote surveillance?',
+    option: /Does NYC.*ban all City surveillance/, button: 'Search laws', region: 'Rule summary', text: /no blanket citywide surveillance ban/,
+    citations: ['(h)', '(a)'] },
+  { draft: 'Link kiosk', address: '360 Adams St, Brooklyn 11201', direct: 'Where is a free Link kiosk near 360 Adams St, Brooklyn 11201?',
+    option: /LinkNYC kiosks/, button: 'Find Wi-Fi', region: 'Find free Wi-Fi', text: /280 Cadman Plaza West/, source: 'link.nyc/find-a-link' },
+  { draft: 'DBN 15K261 funding', school: true, direct: 'How much funding did DBN 15K261 get in 2024–25?',
+    option: /15K261/, button: 'Check neighborhood data', region: 'Public school funding', text: /\$6,662,318/,
+    source: 'infohub.nyced.org' },
 ];
 
 async function check(browser, width) {
@@ -232,15 +250,28 @@ async function check(browser, width) {
       }
       const result = page.getByRole('region', { name: sample.region, exact: true });
       const text = await result.getByText(sample.text).first().innerText();
-      await result.locator(`a[href*="${sample.source}"]`).first().waitFor({ state: 'attached' });
+      const metric = sample.metric ? await result.getByText(sample.metric).first().innerText() : '';
+      if (sample.source) await result.locator(`a[href*="${sample.source}"]`).first().waitFor({ state: 'attached' });
+      if (sample.citations) {
+        const buttons = result.locator('.answer-content .citation-button');
+        assert.deepEqual(await buttons.allInnerTexts(), sample.citations.map(subdivision => `NYC Admin. Code § 23-314 ${subdivision}`));
+        for (const citation of await buttons.all()) {
+          const source = await citation.getAttribute('aria-controls');
+          await citation[action]();
+          const card = result.locator(`#${source}`);
+          await card.locator('mark').waitFor();
+          await card.getByRole('button', { name: 'Back to answer' })[action]();
+        }
+      }
       await result.getByRole('button', { name: 'New question' })[action]();
-      return text;
+      return [text, metric];
     }
 
     const fromSuggestions = [];
     for (const sample of civicCases) {
       await typeIn('Around your block', sample.draft);
-      await choose(questions, questions.getByRole('option', { name: sample.option }).first());
+      const menu = sample.school ? page.getByRole('listbox', { name: 'Matching NYC schools' }) : questions;
+      await choose(menu, menu.getByRole('option', { name: sample.option }).first());
       if (sample.address) {
         const street = sample.address.split(',')[0];
         await page.keyboard.insertText(street);
@@ -254,7 +285,7 @@ async function check(browser, width) {
     for (const [index, sample] of civicCases.entries()) {
       const direct = sample.direct ?? `${sample.draft}${sample.address ? ` near ${sample.address}` : ''}`;
       await typeIn('Around your block', direct);
-      assert.equal(await checkCivicResult(sample), fromSuggestions[index], sample.draft);
+      assert.deepEqual(await checkCivicResult(sample), fromSuggestions[index], sample.draft);
     }
     await typeIn('Around your block', 'Sanchez funding');
     await checkActiveMenu(questions);
@@ -263,6 +294,13 @@ async function check(browser, width) {
     const ambiguousMember = page.getByRole('region', { name: 'Council funding in your district' });
     await ambiguousMember.getByText(/Which Council member.*Pierina Ana Sanchez.*Justin Sanchez/).waitFor();
     await ambiguousMember.getByRole('button', { name: 'New question' })[action]();
+    await typeIn('Around your block', 'DSNY organics collection');
+    await questions.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Check pickup', exact: true })[action]();
+    const organics = page.getByRole('region', { name: 'Trash and recycling pickup', exact: true });
+    await organics.getByText(/Check the official DSNY address lookup for compost and organics pickup/).waitFor();
+    await organics.getByRole('link', { name: 'Check your address with DSNY' }).waitFor();
+    await organics.getByRole('button', { name: 'New question' })[action]();
     assert.equal(requests.length, beforeCivicReplay, 'Warmed civic lookups should make no requests offline');
     await context.setOffline(false);
 
@@ -287,7 +325,7 @@ async function check(browser, width) {
       assert.equal(method, 'GET');
       assert.equal(body, null);
       assert.doesNotMatch(`${decodeURIComponent(url.href)} ${JSON.stringify(headers)}`,
-        /360 Adams St|101 Post Ave|11201|10034|73\.9892|40\.6939|landlord heat|food bank saturday|which food pantries|wheelchair bathrooms|311 count|restler funding/i);
+        /360 Adams St|101 Post Ave|11201|10034|73\.9892|40\.6939|landlord heat|food bank saturday|which food pantries|wheelchair bathrooms|311 count|restler funding|ped injury|liberty link|isp policies|nypd mvcs/i);
     }
     console.log(JSON.stringify({ width, input: mobile ? 'touch' : 'keyboard', topics: drafts.length, catalogRequests: 0,
       totalRequests: requests.length, addressManifests: manifest.length, foodMatches: 3, heatCitation: '27-2029',

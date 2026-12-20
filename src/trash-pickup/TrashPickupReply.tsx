@@ -148,7 +148,8 @@ export function TrashPickupReply({ outcome, onNewQuestion, onEdit, onRetry }: Ac
         <button type="button" className="text-button" onClick={outcome.kind === 'error' ? onRetry : onEdit}>
           {outcome.kind === 'error' ? 'Retry pickup lookup' : 'Edit question'}
         </button>
-        {outcome.kind === 'error' && <div className="pickup-links"><SourceLink label="Check your address with DSNY" url={officialPickupLookup} /></div>}
+        {(outcome.kind === 'error' || outcome.kind === 'unsupported')
+          && <div className="pickup-links"><SourceLink label="Check your address with DSNY" url={officialPickupLookup} /></div>}
       </div>
       <ReplyActions onNewQuestion={onNewQuestion} />
     </>}

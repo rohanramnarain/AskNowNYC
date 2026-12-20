@@ -1,6 +1,7 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { canonicalizeAccessibilityTerms } from '../civic-dictionary/place-terms';
+import { statenIslandRailwayTerms } from '../civic-dictionary/service-aliases';
 
 export const stationDataset = 'https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f';
 export const stationDirectory = 'https://www.mta.info/accessibility/stations';
@@ -15,11 +16,10 @@ export type StationSystem = 'subway' | 'sir';
 export type StationQuery = { location: MapLocation; routes: string[]; direction?: string; system?: StationSystem };
 export type CardinalDirection = 'northbound' | 'southbound';
 
-const transit = /\b(?:subway|stations?|trains?|staten island railway|sir)\b/i;
-const accessibility = /\b(?:step[\s\p{Pd}]*free|stair[\s\p{Pd}]*free|without (?:stairs|steps)|wheelchair|ada|accessible|accessibility|elevators?)\b/iu;
+const transit = /\b(?:subway|stations?|trains?)\b/i;
+const accessibility = /\b(?:step[\s\p{Pd}]*free|stair[\s\p{Pd}]*free|(?:without|no) (?:stairs|steps)|wheelchair|ada|accessible|accessibility|elevators?)\b/iu;
 const otherTopic = /\b(?:law|legal|landlord|building code|repair my|hpd|playgrounds?|public restrooms?|lirr|long island rail\s?road|metro[\s-]?north|airtrain|path train)\b/i;
 const currentStatus = /\b(?:right now|today|tonight|tomorrow|this weekend|currently|live status|out of service|outages?|broken|running|working|first train|last train|arrival times?|schedules?)\b/i;
-const sir = /\b(?:staten island railway|sir)\b/i;
 const directionPlace = '(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island|st[.]? george|ferry|south shore|tottenville|canarsie|coney island|bay ridge|astoria|jamaica|far rockaway|rockaways|flatbush|woodlawn|pelham bay|eastchester|van cortlandt)';
 const destination = new RegExp(`\\b(${directionPlace})[ -]*bound\\b|\\b(?:towards?)\\s+(${directionPlace})\\b`, 'i');
 const line = '[1-7A-GJLMNQRSWZ]';
@@ -28,7 +28,8 @@ const lineAfter = new RegExp(`\\b(${lineList})\\s+(?:subway\\s+)?(?:trains?|line
 const lineBefore = new RegExp(`\\b(?:trains?|lines?|routes?)\\s+(${lineList})\\b`, 'gi');
 
 export function isStepFreeQuestion(question: string) {
-  return accessibility.test(question) && !otherTopic.test(question) && transit.test(canonicalizeAccessibilityTerms(question));
+  return accessibility.test(question) && !otherTopic.test(question)
+    && (transit.test(canonicalizeAccessibilityTerms(question)) || statenIslandRailwayTerms.test(question));
 }
 
 function addressFreeText(question: string) {
@@ -64,7 +65,7 @@ export function parseStepFreeQuestion(question: string, location?: MapLocation) 
   if (!location) return { kind: 'clarify', missing: 'address', prompt: stationAddressPrompt } as const;
   const parameters: StationQuery = {
     location, routes: requestedRoutes(terms), direction: requestedDirection(terms),
-    system: sir.test(terms) ? 'sir' : /\bsubway\b/i.test(terms) ? 'subway' : undefined,
+    system: statenIslandRailwayTerms.test(terms) ? 'sir' : /\bsubway\b/i.test(terms) ? 'subway' : undefined,
   };
   return { kind: 'ready', parameters } as const;
 }

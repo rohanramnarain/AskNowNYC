@@ -1,10 +1,12 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { readNycCalendarDate } from '../after-hours/query';
+import { broadbandDisclosureQuestion, broadbandPlanAnswerTopic, broadbandRestrictionQuestion, isBroadbandPlanLawQuestion } from '../ai/reviewed-broadband-plan';
 import { parseBoardStatQuestion } from '../boardstat/query';
 import { buildingQuestionDraft, rentQuestionDraft } from '../building-records/query';
 import { completeCouncilDistrictMember } from '../civic-dictionary';
 import { canonicalizeAccessibilityTerms } from '../civic-dictionary/place-terms';
+import { organicsTerms } from '../civic-dictionary/service-aliases';
 import { canonicalizeCivicServices } from '../civic-dictionary/services';
 import { parseCommunityBudgetQuestion } from '../community-budget/query';
 import { councilFundingSuggestions } from '../council-funding/query';
@@ -14,6 +16,7 @@ import { isSchoolFundingDraft, schoolFundingExample, schoolFundingNearbyExample 
 import { placementComparison, placementExample } from '../neighborhood-data/workforce-placements';
 import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
+import { crashQuestion, parseTrafficCrashQuestion, trafficCrashFilter } from '../traffic-crashes/query';
 import { capabilities, resolveCapability, restroomSearchArea, type CapabilityId } from './registry';
 import { snapshotMapTools } from './snapshot-map-tools';
 
@@ -29,7 +32,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: 'How warm must my NYC apartment be overnight?', keywords: 'heat heating night midnight temperature' },
     { question: 'Where is smoking banned in NYC?', keywords: 'smoke cigarette tobacco ban' },
     { question: 'How soon do I have to shovel my sidewalk after it snows?', keywords: 'snow removal ice clear shoveling' },
-    { question: 'When are dogs allowed off leash in NYC parks?', keywords: 'offleash dogs leash hours' },
+    { question: 'When are dogs allowed off leash in NYC parks?', keywords: 'offleash dogs leash hours 56 RCNY' },
     { question: 'Can I double park my personal car beside a parked car on a NYC street to unload a couple boxes if I turn on my hazard lights?', keywords: 'parking unloading curb' },
     { question: 'Can my NYC boss cut my shifts because I asked about using protected paid sick leave?', keywords: 'sick time retaliation worker rights' },
     { question: 'My apartment building has an elevator without a viewing mirror. Does the landlord have to put one in?', keywords: 'tenant rights elevator mirror self-service' },
@@ -60,7 +63,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'step-free': [
     { question: stationsDraft, keywords: 'wheelchair accessible subway train stations ADA elevator no stairs' },
     { question: `Where can I catch a Manhattan-bound 4 train without stairs near ${addressSlot}?`, keywords: 'subway 4 5 borough hall northbound' },
-    { question: `Find a step-free Staten Island Railway station near ${addressSlot}.`, keywords: 'SIR accessible train st george ferry' },
+    { question: `Find a step-free Staten Island Railway station near ${addressSlot}.`, keywords: 'SIR no stairs steps accessible train st george ferry' },
   ],
   restaurants: snapshotMapTools.restaurants.suggestions,
   'open-streets': snapshotMapTools['open-streets'].suggestions,
@@ -96,7 +99,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   foodscape: [
     { question: `Which food pantries near ${addressSlot} serve on Saturdays?`, keywords: 'food bank free groceries pantry opens hours weekend open' },
     { question: `Which community kitchens near ${addressSlot} serve on weekdays?`, keywords: 'soup kitchens free hot meals hours open' },
-    { question: snapPantryExample(addressSlot, 'en'), keywords: 'SNAP benefits apply food stamps application assistance' },
+    { question: snapPantryExample(addressSlot, 'en'), keywords: 'food bank SNAP benefits apply food stamps application assistance' },
     { question: snapPantryExample(addressSlot, 'es'), keywords: 'despensa alimentos ayuda solicitud' },
     { question: 'Which food pantries in Brooklyn Community District 4 serve on Saturdays at 10 AM?', keywords: 'food bank pantry groceries schedule hours open' },
   ],
@@ -116,7 +119,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: schoolFundingNearbyExample, keywords: 'school budget funds nearby address' },
     { question: `How did broadband access near ${addressSlot} compare with NYC overall in 2024?`,
       keywords: 'internet adoption household subscription cellular wired mobile neighborhood statistics' },
-    { question: rateExample, keywords: 'poverty rates citywide compared borough measure' },
+    { question: rateExample, keywords: 'Poverty Atlas poverty rates citywide compared borough measure' },
     { question: thresholdExample, keywords: 'poverty line income cutoff for household family adults children' },
     { question: workforceExample, keywords: 'workforce 1 free job training career work employment help' },
     { question: placementExample, keywords: 'retail trade NAICS 44 45 part time industry share employment rate 25 Q1 2017 Q2 2025' },
@@ -176,11 +179,21 @@ function scopedCivicSuggestion(value: string, area: SuggestionArea): QuestionSug
   if (area === 'after-hours' && readNycCalendarDate(text)) {
     return { area, question: `${text.replace(/[?.!]+$/, '')} near ${addressSlot}?` };
   }
+  if (area === 'traffic-crashes' && parseTrafficCrashQuestion(text).kind === 'clarify') {
+    return { area, question: crashQuestion(addressSlot, trafficCrashFilter(text)) };
+  }
 }
 
 export function suggestQuestions(value: string, area: SuggestionArea, routedArea?: SuggestionArea | null): QuestionSuggestion[] {
   const query = normalize(value);
   if (query.length < 2 || value.includes(addressSlot)) return [];
+  if (isBroadbandPlanLawQuestion(value)) {
+    if (findAddressSpan(value, value.length, true) || /(?:§|\b23-314\s*\()/i.test(value)) return [];
+    const topic = broadbandPlanAnswerTopic(value);
+    if (!topic) return [];
+    const question = topic === 'restriction' ? broadbandRestrictionQuestion : broadbandDisclosureQuestion;
+    return normalize(question) === query ? [] : [{ area: 'laws', question }];
+  }
   if (routedArea === undefined) {
     const selected = resolveCapability(value, { area: area === 'boardstat' || area === 'community-budget' ? 'laws' : area });
     routedArea = selected.kind === 'ready' || selected.kind === 'missing' ? capabilities[selected.invocation.id].area : null;
@@ -193,6 +206,8 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     return normalize(question) === query ? [] : [{ area: 'boundaries' as const, question, label: `${member.label} · Council District ${member.id}` }];
   });
   if (members.length) return members;
+  if (routedTool === 'traffic-crashes' && parseTrafficCrashQuestion(value).kind === 'unsupported') return [];
+  if (routedTool === 'trash-pickup' && organicsTerms.test(value)) return [];
   const scoped = routedTool && scopedCivicSuggestion(value, routedTool);
   if (scoped) return [scoped];
   const restroomArea = restroomSearchArea(value, area);
@@ -203,6 +218,7 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     && /\b(?:board|fiscal year)\b/.test(query) && /\bbudg\w*/.test(query);
   const countPrefix = /^311\s+([a-z]{2,})$/.exec(normalize(civicWords))?.[1];
   const category = (budgetDraft && (!routedTool || routedTool === 'boundaries') ? 'community-budget' : routedTool)
+    ?? (/\b(?:rcny|administrative code)\b/i.test(value) ? 'laws' : undefined)
     ?? restroomArea ?? ((area === 'laws' || area === 'neighborhood') && (isSchoolFundingDraft(value)
     || /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|broadb\w*|internet acc\w*|job place\w*|retail place\w*)\b/.test(query)) ? 'neighborhood-data'
     : (area === 'laws' || area === 'neighborhood') && countPrefix && 'requests'.startsWith(countPrefix) ? 'boardstat'
@@ -215,7 +231,7 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
       && !/\b(?:laws?|regulations?)\b/.test(query) ? 'park-projects'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:public comp\w*|computer (?:labs?|access))\b/.test(query)
       && !/\b(?:laws?|regulations?)\b/.test(query) ? 'public-computers'
-    : (area === 'laws' || area === 'neighborhood') && /^(?:backed bench|public seat\w*)$/.test(query)
+    : (area === 'laws' || area === 'neighborhood') && /^(?:backed bench|backrest|public seat\w*)$/.test(query)
       ? 'public-seating'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools['free-wifi'].matches(query, true) ? 'free-wifi'
     : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free'

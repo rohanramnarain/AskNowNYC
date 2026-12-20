@@ -1,5 +1,6 @@
 import type { MapLocation } from '../addresses/types';
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
+import { snapProgramTerms } from '../civic-dictionary/service-aliases';
 import { parseCommunityDistricts } from '../locations/community-districts';
 import { englishPantry, foodSnapHandoff, spanishPantry, type FoodLanguage } from './snap';
 
@@ -39,7 +40,8 @@ type FoodLookupQuestion = { kind: 'ready'; request: FoodRequest } | { kind: 'det
 export type FoodQuestion = FoodLookupQuestion & { snapLanguage?: FoodLanguage };
 
 export const isFoodQuestion = (text: string, selected = false) =>
-  Boolean(foodSnapHandoff(text)) || !legalOrServiceEligibility.test(text) && (selected || englishPantry.test(text) || kitchen.test(text) || foodHelp.test(text));
+  Boolean(foodSnapHandoff(text)) || !legalOrServiceEligibility.test(text) && !snapProgramTerms.test(text)
+    && (selected || englishPantry.test(text) || kitchen.test(text) || foodHelp.test(text));
 export const wantsFoodSavedPlace = (text: string, selected = false) => isFoodQuestion(text, selected) && savedPlace.test(text);
 
 export function isFoodDistrictShorthand(text: string) {

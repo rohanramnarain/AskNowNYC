@@ -1,24 +1,44 @@
+import { broadbandPlanLaw, broadbandPlanName, broadbandProgram, cityBroadbandContext, internetProviderTerms, providerPolicyTerms } from '../civic-dictionary/broadband-terms';
 import type { EvidencePassage } from './grounding';
 import { reviewedInsufficient, reviewMatchingClauses, type ReviewedRule } from './reviewed-evidence';
 
-const broadbandPlan = /\b(?:broadband|internet)(?: (?:master|preliminary|strategic))? plans?\b/i;
-const broadbandLaw = /\b(?:broadband|internet) (?:law|regulations?)\b|\b23-314\b/i;
 const legalIntent = /\b(?:law|rules?|legal|mandat\w*|must|required?|requires?|(?:have|has|need) to|disclos\w*|tell|includ\w*|ban\w*|prohibit\w*|privacy|polic(?:y|ies))\b/i;
-const cityPlan = /\b(?:nyc|new york city|the city|internet master plans?|preliminary (?:internet|broadband) plans?)\b/i;
-const providerPolicies = /\b(?:(?:usage|data|privacy) polic(?:y|ies)|terms of (?:use|service))\b/i;
-const disclosure = /\b(?:disclos\w*|tell|includ\w*|list|publish\w*|report\w*|explain\w*|describe\w*)\b/i;
+const disclosure = /\b(?:disclos\w*|tell|say|includ\w*|list|publish\w*|report\w*|explain\w*|describe\w*|must|required?|requires?)\b/i;
+const programPlan = /\b(?:plans?|law|statute)\b/i;
 const restrictionQuestion = /\b(?:surveillance|spy|spying|browsing history|secondary (?:uses?|purposes?))\b|\b23-314\s*\((a|h)\)\s*(?:,\s*(?:and\s+)?|and\s+)(?:§\s*23-314\s*)?\((?!\1\))[ah]\)/i;
 const providerPractice = /\b(?:my|our|this|that) (?:(?:internet (?:service )?)?provider|isp) (?:actually )?(?:keeps?|retains?|stores?|records?|shares?|sells?|logs?|tracks?|collects?|transfers?|analy[sz]es?|sp(?:y|ies)|monitors?)\b/i;
 const practiceQualifier = /\b(?:actually|in practice)\b/i;
-const providers = /\b(?:providers?|isps?)\b/i;
 const ban = /\b(?:ban\w*|prohibit\w*)\b/i;
+const programRestrictionDraft = /^(?:liberty link|neighborhood internet)\s+(?:surveillance|secondary (?:uses?|purposes?))[?.!]*$/i;
+const compoundQuestion = /\n|\b(?:and|or)\s+(?:can|do|how|what|when|where|who|why|is|are|does|would)\b/i;
+
+export const broadbandDisclosureQuestion = 'What must NYC’s broadband plan disclose about providers’ usage policies?';
+export const broadbandRestrictionQuestion = 'Does NYC’s broadband plan law ban all City surveillance?';
 
 export function isBroadbandPlanLawQuestion(question: string) {
-  return broadbandLaw.test(question) || broadbandPlan.test(question) && (legalIntent.test(question) || restrictionQuestion.test(question));
+  return broadbandPlanLaw.test(question) || programRestrictionDraft.test(question)
+    || (broadbandPlanName.test(question) || broadbandProgram.test(question) && programPlan.test(question))
+    && (legalIntent.test(question) || restrictionQuestion.test(question));
+}
+
+function asksAboutProviderPractice(question: string) {
+  return providerPractice.test(question) || practiceQualifier.test(question) && internetProviderTerms.test(question);
+}
+
+export function broadbandPlanAnswerTopic(question: string) {
+  const program = broadbandProgram.test(question);
+  if (!isBroadbandPlanLawQuestion(question)
+    || !(broadbandPlanLaw.test(question) || cityBroadbandContext.test(question) || program)
+    || asksAboutProviderPractice(question)
+    || compoundQuestion.test(question)) return;
+  const restricts = restrictionQuestion.test(question);
+  const discloses = providerPolicyTerms.test(question) && (broadbandPlanLaw.test(question) || disclosure.test(question));
+  if (restricts && !discloses) return 'restriction';
+  if (discloses && !restricts && !ban.test(question)) return 'disclosure';
 }
 
 const disclosureRule: ReviewedRule = {
-  topic: [providerPolicies, disclosure],
+  topic: [providerPolicyTerms],
   clauses: [
     {
       citation: '§ 23-314',
@@ -51,14 +71,14 @@ const restrictionRule: ReviewedRule = {
 
 export function reviewedBroadbandPlan(question: string, passages: readonly EvidencePassage[]) {
   if (!isBroadbandPlanLawQuestion(question)) return;
-  if (providerPractice.test(question) || practiceQualifier.test(question) && providers.test(question)) return reviewedInsufficient;
-  if (!cityPlan.test(question) && !broadbandLaw.test(question)) return;
-  if (restrictionQuestion.test(question)) {
-    if (providerPolicies.test(question) && disclosure.test(question)) return reviewedInsufficient;
+  const topic = broadbandPlanAnswerTopic(question);
+  if (topic === 'restriction') {
     const clauses = passages.filter(({ subdivision }) => subdivision === '(h)' || subdivision === '(a)');
     return reviewMatchingClauses(question, clauses, [restrictionRule]) ?? reviewedInsufficient;
   }
-  if (ban.test(question)) return reviewedInsufficient;
-  const clauses = passages.filter(({ subdivision }) => subdivision === '(b)(9)' || subdivision === '(e)');
-  return reviewMatchingClauses(question, clauses, [disclosureRule]);
+  if (topic === 'disclosure') {
+    const clauses = passages.filter(({ subdivision }) => subdivision === '(b)(9)' || subdivision === '(e)');
+    return reviewMatchingClauses(question, clauses, [disclosureRule]);
+  }
+  if (asksAboutProviderPractice(question) || restrictionQuestion.test(question) || ban.test(question)) return reviewedInsufficient;
 }

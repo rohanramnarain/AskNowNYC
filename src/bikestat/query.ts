@@ -21,6 +21,7 @@ const dayOfMonth = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${monthNames
 const dateRange = /\b(?:19|20)\d{2}\s*(?:to|[-–—]|and|or)\s*(?:19|20)\d{2}\b|\b(?:\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d\d?-\d\d?)\b/;
 const addressReference = /\b(?:(?:my|our|this|the same|same|that) (?:address|block|location|place)|nearby|where I live|(?:near|around) me)\b/i;
 const sameDistrictReference = /\b(?:same|my|this|that)\s+(?:community\s+)?(?:district|board)\b/i;
+const ticketDraft = /^(?:e[ -]?bikes?|e[ -]?scooters?|bikes?|bicycles?|mopeds?|dirt[ -]?bikes?) (?:tickets?|summons(?:es)?)\s*[?.!]*$/i;
 const nycMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' });
 
 export const bikeDistrictPrompt = 'Which NYC address, neighborhood, or community district should I check?';
@@ -41,7 +42,7 @@ export type BikeStatQuery = typeof unsupported
 export function isBikeStatQuestion(text: string, selected = false) {
   text = text.replace(/[‐‑‒–]/g, '-');
   return !legalQuestion.test(text) && (selected || /\bbike\s*stat\b/i.test(text)
-    || [bikeCategory, enforcement, lookup].every(pattern => pattern.test(text)));
+    || ticketDraft.test(text.trim()) || [bikeCategory, enforcement, lookup].every(pattern => pattern.test(text)));
 }
 
 export function wantsBikeSavedPlace(text: string) {

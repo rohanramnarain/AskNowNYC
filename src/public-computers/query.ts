@@ -1,5 +1,6 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { publicComputerAliases } from '../civic-dictionary/service-aliases';
 
 export const computerAssetPath = (import.meta.env?.BASE_URL ?? '/') + 'public-computers/';
 export const computerProvenance = computerAssetPath + 'PROVENANCE.json';
@@ -10,7 +11,7 @@ export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
 export type ComputerDay = (typeof weekdays)[number];
 export type ComputerQuery = { location: MapLocation; wheelchair: boolean; day?: ComputerDay };
 
-const publicComputer = /\b(?:public computers?|public (?:pc|desktop)s?|computer (?:labs?|access|centers?|workstations?))\b/i;
+const publicComputer = /\b(?:public computers?|computer (?:labs?|access|centers?|workstations?))\b/i;
 const facility = /\b(?:librar(?:y|ies)|community centers?)\b/i;
 const computer = /\b(?:computers?|desktops?|pcs?)\b/i;
 const lookup = /\b(?:find|where|closest|near(?:by|est)?|around|looking for|use)\b/i;
@@ -27,7 +28,7 @@ export const computerExample = computerQuestion('360 Adams St, Brooklyn', false,
 export const computerDraft = computerQuestion('[NYC address]');
 
 export function isPublicComputerQuestion(question: string) {
-  return !legal.test(question) && (publicComputer.test(question)
+  return !legal.test(question) && (publicComputer.test(question) || publicComputerAliases.test(question)
     || computer.test(question) && lookup.test(question) && (facility.test(question) || /\buse (?:a |the )?computers?\b/i.test(question)));
 }
 

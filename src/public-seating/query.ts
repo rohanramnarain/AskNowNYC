@@ -26,7 +26,8 @@ const seatingNoun = /\b(?:bench(?:es)?|seating)\b/i;
 export function isPublicSeatingQuestion(question: string) {
   if (legal.test(question) || otherSeating.test(question)) return false;
   return civicPlaceTerms.publicSeating.test(question) || sittingRequest.test(question)
-    || (seatingNoun.test(question) && (locationCue.test(question) || /^(?:backed )?bench(?:es)?$/i.test(question.trim())));
+    || (seatingNoun.test(question) && (locationCue.test(question) || civicPlaceTerms.seatingWithBack.test(question)
+      || /^bench(?:es)?$/i.test(question.trim())));
 }
 
 export function parseSeatingQuestion(question: string, location?: MapLocation) {

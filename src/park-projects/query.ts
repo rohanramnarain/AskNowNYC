@@ -1,5 +1,6 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { parksAgencyTerms } from '../civic-dictionary/service-aliases';
 
 export const parkProjectDataset = 'https://data.cityofnewyork.us/d/4hcv-tc5r';
 export const parkProjectTracker = 'https://www.nycgovparks.org/planning-and-building/capital-project-tracker';
@@ -27,7 +28,8 @@ const construction = /\b(?:in construction|under construction|underway|being (?:
 const upcoming = /\b(?:upcoming|planned|proposed|design|procurement|future)\b/i;
 
 export function isParkProjectQuestion(question: string) {
-  return !legal.test(question) && park.test(question) && work.test(question);
+  return !legal.test(question) && (park.test(question) && work.test(question)
+    || parksAgencyTerms.test(question) && /\bcapital (?:projects?|work|construction)\b/i.test(question));
 }
 
 export function parkProjectQuestion(address: string, filter: ParkProjectFilter = 'construction') {

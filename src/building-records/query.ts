@@ -17,7 +17,7 @@ const narrowerQuestion = /\b(?:closed|past|historical|since|last (?:year|month)|
 export type BuildingRecordsContext = { address?: MapLocation; buildingId?: number };
 
 const rentTopic = /\brent[\s-]+stabili[sz](?:ed|ation)\b/i;
-const rentLegalQuestion = /\b(?:rights?|legal|laws?|evict\w*|increase\w*|renew\w*|qualif\w*|overcharg\w*|deregulat\w*|eligib\w*|(?:what|how) (?:is|does) rent[\s-]+stabili[sz]ation)\b/i;
+const rentLegalQuestion = /\b(?:rights?|legal|laws?|window guards?|window fall prevention devices?|evict\w*|increase\w*|renew\w*|qualif\w*|overcharg\w*|deregulat\w*|eligib\w*|(?:what|how) (?:is|does) rent[\s-]+stabili[sz]ation)\b/i;
 const rentStatusQuestion = /\b(?:is|are|check|find|look\s*up|listed|registered|registration|list|status|whether|do i live)\b/i;
 
 export function isRentStabilizationQuestion(question: string) {

@@ -1,6 +1,7 @@
 import { findAddressSpan, hasAddressText, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
 import { isPermitDate, readNycCalendarDate } from '../after-hours/query';
+import { cityRecordHearingTerms } from '../civic-dictionary/service-aliases';
 
 export const cityRecordDataset = 'https://data.cityofnewyork.us/d/dg92-zbpx';
 export const cityRecordSite = 'https://a856-cityrecord.nyc.gov/Section';
@@ -20,7 +21,7 @@ export const nearbyHearingQuestion = (address: string, date: string) => `What pu
 export const areaHearingQuestion = (area: string, date: string) => `What public hearings were in ${area} on ${date}?`;
 
 export function isPublicHearingsQuestion(text: string) {
-  return /\b(?:public hearings?|land[- ]use hearings?|ulurp hearings?|city record (?:public )?hearings?)\b/i.test(text)
+  return (/\b(?:public hearings?|land[- ]use hearings?|ulurp hearings?)\b/i.test(text) || cityRecordHearingTerms.test(text))
     && !/\b(?:laws?|rules?|regulations?|requirements?|definition)\b|§/i.test(text)
     && !/^\s*what (?:is|are) (?:an? |the )?public hearings?[?.!\s]*$/i.test(text);
 }

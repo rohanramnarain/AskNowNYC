@@ -1,5 +1,6 @@
 import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span';
 import type { MapLocation } from '../addresses/types';
+import { cyclistTerms, motorVehicleCollision, pedestrianShorthand, pedestrianTerms } from '../civic-dictionary/traffic-terms';
 
 export const crashDataset = 'https://data.cityofnewyork.us/d/h9gi-nx95';
 export const crashAssetPath = `${import.meta.env?.BASE_URL ?? '/'}traffic-crashes/`;
@@ -12,12 +13,11 @@ export const crashAddressPrompt = 'Which NYC street address should I check for r
 export type CrashFilter = 'cyclist' | 'pedestrian' | 'either';
 export type CrashQuery = { location: MapLocation; filter: CrashFilter };
 
-const bike = /\b(?:bicyclists?|cyclists?|bike riders?|bicycle riders?)\b/i;
-const walking = /\b(?:pedestrians?|people walking)\b/i;
 const crash = /\b(?:crash(?:es)?|collisions?|accidents?)\b/i;
-const traffic = /\b(?:traffic|vehicle|car|bike|bicycle|pedestrian|motorcycle|street|road)\b/i;
+const traffic = /\b(?:nypd|traffic|vehicle|car|bike|bicycle|pedestrian|motorcycle|street|road)\b/i;
 const injury = /\b(?:injur\w*|hurt|struck|hit)\b/i;
-const legal = /\b(?:legal|laws?|fault|liable|liability|insurance|how to report|report (?:a|an|my|the) (?:crash|collision|accident)|lawsuit|sue|filing a claim)\b|§/i;
+const legal = /\b(?:legal|laws?|fault|liable|liability|insurance|how to report|report (?:a|an|my|the) (?:crash|collision|accident)|lawsuit|sue|filing a claim|mv[ -]?104)\b|§/i;
+const trafficLookup = /\b(?:near|around|within|reported|injur\w*)\b/i;
 const unsupportedType = /\b(?:fatal\w*|killed|deaths?|died|motorist\w*|drivers? injured|e[- ]?bike\w*|scooter\w*|property damage|unreported)\b/i;
 const extraPeriod = /\b(?:today|tonight|yesterday|tomorrow|this (?:year|month|week)|(?:last|past|next) (?:\d+\s+)?(?:years?|months?|weeks?|days?)|january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b|\bin may\b|\b(?:before|after|since)\s+(?:19|20)\d{2}\b|\b\d{4}-\d{2}-\d{2}\b/i;
 const explicitRadius = /\b(?:within|radius of)\s+((?:[\w./]+\s+){0,6}?)(miles?|mi|feet|foot|ft|kilometers?|km|meters?|m|blocks?)\b/ig;
@@ -31,9 +31,16 @@ export function crashQuestion(address: string, filter: CrashFilter) {
 export const crashDraft = crashQuestion('[NYC address]', 'either');
 
 export function isTrafficCrashQuestion(question: string) {
-  const vulnerableUser = bike.test(question) || walking.test(question);
-  return !legal.test(question) && (crash.test(question) && (traffic.test(question) || vulnerableUser ||
-    /\b(?:near|around|within|reported|injur\w*)\b/i.test(question)) || vulnerableUser && injury.test(question));
+  const vulnerableUser = cyclistTerms.test(question) || pedestrianTerms.test(question);
+  const collision = crash.test(question) || motorVehicleCollision.test(question);
+  return !legal.test(question) && (vulnerableUser && injury.test(question)
+    || collision && (traffic.test(question) || vulnerableUser || pedestrianShorthand.test(question) || trafficLookup.test(question)));
+}
+
+export function trafficCrashFilter(wording: string): CrashFilter {
+  const cyclist = cyclistTerms.test(wording);
+  const pedestrian = pedestrianTerms.test(wording) || pedestrianShorthand.test(wording);
+  return cyclist === pedestrian ? 'either' : cyclist ? 'cyclist' : 'pedestrian';
 }
 
 export function parseTrafficCrashQuestion(question: string, address?: MapLocation) {
@@ -52,8 +59,5 @@ export function parseTrafficCrashQuestion(question: string, address?: MapLocatio
     return { kind: 'unsupported', message: 'This lookup uses a half-mile straight-line radius. Try asking for crashes near an address.' } as const;
   }
   if (!address) return { kind: 'clarify', missing: 'address', prompt: crashAddressPrompt } as const;
-  const cyclist = bike.test(wording);
-  const pedestrian = walking.test(wording);
-  const filter: CrashFilter = cyclist === pedestrian ? 'either' : cyclist ? 'cyclist' : 'pedestrian';
-  return { kind: 'ready', parameters: { location: address, filter } } as const;
+  return { kind: 'ready', parameters: { location: address, filter: trafficCrashFilter(wording) } } as const;
 }

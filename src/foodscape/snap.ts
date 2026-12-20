@@ -1,17 +1,18 @@
+import { foodPantryTerms, snapProgramTerms } from '../civic-dictionary/service-aliases';
+
 export type FoodLanguage = 'en' | 'es';
 
-export const englishPantry = /\b(?:food\s+)?pantr(?:y|ies)\b|\bfree groceries\b/i;
+export const englishPantry = foodPantryTerms;
 export const spanishPantry = /\b(?:despensas?(?: de alimentos)?|bancos? de alimentos|comida gratis|alimentos gratis)\b/iu;
-const snap = /\bsnap\b/i;
 const application = /\b(?:apply|applying|application|enroll|sign up)\b/i;
 const spanishApplication = /\b(?:solicit\p{L}*|postul\p{L}*|tramitar|inscrib\p{L}*)(?!\p{L})/iu;
 const legal = /\b(?:laws?|rules?|regulations?|licenses?|permits?|ley(?:es)?|reglamentos?|licencias?|permisos?)\b/iu;
 const separator = /\s*(?:[?;.!]+\s*|[, ]+(?:and|y|also|también)\s+|,\s*)(?=[¿¡]?\s*(?:how|where|what|which|can|help|apply|find|show|c[oó]mo|d[oó]nde|qu[eé]|puedo|ayuda|solicitar|busca|encuentra)(?!\p{L}))/iu;
 
 export function foodSnapHandoff(question: string) {
-  if (!snap.test(question) || legal.test(question)) return;
+  if (!snapProgramTerms.test(question) || legal.test(question)) return;
   const clauses = question.split(separator);
-  const snapClause = clauses.find(clause => snap.test(clause) && (application.test(clause) || spanishApplication.test(clause)));
+  const snapClause = clauses.find(clause => snapProgramTerms.test(clause) && (application.test(clause) || spanishApplication.test(clause)));
   if (!snapClause) return;
   const pantry = clauses.filter(clause => clause !== snapClause).join(' ').trim();
   if (!englishPantry.test(pantry) && !spanishPantry.test(pantry)) return;

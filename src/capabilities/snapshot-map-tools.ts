@@ -83,7 +83,7 @@ export const snapshotMapTools = {
     currency: { label: 'Public hearings snapshot provenance', url: '/public-hearings/PROVENANCE.json' },
     requiredFacts: [{ fact: 'NYC street address or borough', prompt: hearingsPlacePrompt }, { fact: 'Calendar date', prompt: hearingsDatePrompt }],
     resultKind: 'public-hearings', examples: [hearingsExample],
-    suggestions: [{ question: hearingsDraft, keywords: 'city record find public hearing land use ulurp meeting date' }],
+    suggestions: [{ question: hearingsDraft, keywords: 'city record online CROL find public hearing land use ulurp meeting date' }],
     alternatePhrasings: ['Find land-use hearings in Brooklyn on Dec 9, 2026.'],
     shareDraft: hearingsDraft, shareNeedsAddress: false, matches: isPublicHearingsQuestion,
     composer: {
@@ -101,7 +101,7 @@ export const snapshotMapTools = {
     requiredFacts: [{ fact: 'NYC street address for weekly pickup', prompt: pickupAddressPrompt }],
     resultKind: 'trash-pickup', examples: [pickupExample, christmasPickupExample],
     suggestions: [
-      { question: pickupDraft, keywords: 'trash garbage refuse recycling pickup collection schedule days sanitation' },
+      { question: pickupDraft, keywords: 'trash garbage refuse recycling pickup collection schedule days sanitation DSNY' },
       { question: christmasPickupExample, keywords: 'trash garbage recycling holiday exception Friday collection Christmas' },
     ],
     alternatePhrasings: ['What day does DSNY collect garbage at 360 Adams St, Brooklyn?'],
@@ -121,7 +121,7 @@ export const snapshotMapTools = {
     requiredFacts: [{ fact: 'NYC street address', prompt: parkProjectAddressPrompt }],
     resultKind: 'park-projects', examples: [parkProjectExample],
     suggestions: [
-      { question: parkProjectDraft, keywords: 'parks playground reconstruction capital renovations repairs construction ongoing' },
+      { question: parkProjectDraft, keywords: 'parks DPR playground reconstruction capital renovations repairs construction ongoing' },
       { question: parkProjectQuestion('[NYC address]', 'upcoming'), keywords: 'planned design procurement neighborhood park building work' },
       { question: parkProjectQuestion('[NYC address]', 'completed'), keywords: 'finished completed park projects renovation' },
     ],
@@ -142,8 +142,8 @@ export const snapshotMapTools = {
     requiredFacts: [{ fact: 'NYC street address', prompt: computerAddressPrompt }],
     resultKind: 'public-computers', examples: [computerExample],
     suggestions: [
-      { question: computerDraft, keywords: 'find public computer computers desktop laptop library internet access' },
-      { question: computerQuestion('[NYC address]', false, 'Saturday'), keywords: 'saturday weekend public computer hours library use' },
+      { question: computerDraft, keywords: 'find public computer computers desktop laptop library PC internet access' },
+      { question: computerQuestion('[NYC address]', false, 'Saturday'), keywords: 'saturday weekend public computer hours library PC use' },
       { question: computerQuestion('[NYC address]', true), keywords: 'wheelchair accessible ada public computer library' },
     ],
     alternatePhrasings: ['Find a nearby library with public computers near 360 Adams St, Brooklyn.'],
@@ -183,7 +183,7 @@ export const snapshotMapTools = {
     resultKind: 'wifi', examples: [wifiExample],
     suggestions: [
       { question: wifiDraft, keywords: 'wireless public internet hotspot LinkNYC' },
-      { question: 'Show LinkNYC kiosks near [NYC address].', keywords: 'wifi free wi-fi connect internet' },
+      { question: 'Show LinkNYC kiosks near [NYC address].', keywords: 'wifi free wi-fi connect internet Link kiosk' },
     ],
     alternatePhrasings: ['Show LinkNYC kiosks near 360 Adams St, Brooklyn.'],
     shareDraft: wifiDraft, shareNeedsAddress: true, matches: isFreeWifiQuestion,
