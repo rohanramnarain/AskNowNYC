@@ -62,7 +62,7 @@ function getCatalog(manifest: CorpusManifest) {
   return catalogRequest.catch(() => undefined);
 }
 
-async function search(id: number, query: string, saveData = false, followUpSourceIds?: string[]) {
+async function search({ id, query, saveData = false, keywordOnly, followUpSourceIds }: Extract<SearchRequest, { type: 'search' }>) {
   try {
     const manifest = await getManifest();
     const lookup = parseCitationLookup(query);
@@ -98,8 +98,8 @@ async function search(id: number, query: string, saveData = false, followUpSourc
       return;
     }
     const keyword = index.keyword(query, limit);
-    if (saveData) {
-      await publish(keyword, 'keyword', 'Data Saver is on. Using keyword search and available rule summaries.', true);
+    if (saveData || keywordOnly) {
+      await publish(keyword, 'keyword', saveData ? 'Data Saver is on. Using keyword search and available rule summaries.' : undefined, saveData);
       return;
     }
     post({ type: 'results', id, hits: keyword, done: false, mode: 'keyword', evidence: false });
@@ -157,6 +157,6 @@ scope.onmessage = ({ data }: MessageEvent<SearchRequest>) => {
     void getManifest().then((metadata) => post({ type: 'metadata', metadata })).catch(() => post({ type: 'metadata-error' }));
   } else {
     latestSearch = data.id;
-    void search(data.id, data.query, data.saveData, data.followUpSourceIds);
+    void search(data);
   }
 };

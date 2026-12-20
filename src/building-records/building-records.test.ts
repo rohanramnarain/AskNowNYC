@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { indexSnapshot, lookupBuildingRecords } from './data';
-import { isBuildingRecordsQuestion, parseBuildingRecordsQuestion } from './query';
+import { housingDraft, isBuildingRecordsQuestion, isHousingOverviewQuestion, parseBuildingRecordsQuestion, tenantTopics, wantsHousingSavedPlace } from './query';
+import { resolveCapability } from '../capabilities/registry';
+import { suggestQuestions } from '../capabilities/question-suggestions';
 import { publicShareReplay, readSharedQuestion, sharedQuestionUrl, type SharedQuestion } from '../shared-question';
 
 const location = (label: string) => ({ label, point: [-73.99, 40.7] as [number, number] });
@@ -17,6 +19,48 @@ const index = indexSnapshot({ schema: 1, streets: {
 const lookup = (label: string, buildingId?: number) => lookupBuildingRecords(index, dates, { address: location(label), buildingId });
 
 describe('building records', () => {
+  it('offers a housing overview and routes it to both address-based lookups', () => {
+    const address = location('101 Post Ave, Manhattan 10034');
+    for (const input of ['housing journey', 'tenant rights', 'housing overview']) {
+      expect(suggestQuestions(input, 'neighborhood')).toContainEqual({ area: 'building-records', question: housingDraft });
+    }
+    for (const question of [housingDraft.replace('[NYC address]', address.label),
+      'What are my tenant rights at 101 Post Ave, Manhattan?', 'Check HPD violations and rent stabilization at this building']) {
+      expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'building_records.hpd' } });
+      expect(parseBuildingRecordsQuestion(question, { address })).toMatchObject({ kind: 'ready', parameters: { lookup: 'housing', address } });
+    }
+    expect(wantsHousingSavedPlace('Is this building rent stabilized?')).toBe(true);
+    expect(wantsHousingSavedPlace('Check HPD records at this address')).toBe(true);
+    expect(parseBuildingRecordsQuestion('Show the housing overview', {})).toMatchObject({ kind: 'clarify' });
+    expect(parseBuildingRecordsQuestion('Housing overview at 100 Main St, Newark, NJ', {})).toMatchObject({ kind: 'unsupported' });
+    expect(parseBuildingRecordsQuestion('Check HPD records last year and rent stabilization', { address })).toMatchObject({ kind: 'unsupported' });
+  });
+
+  it('keeps specific legal questions and single lookups out of the combined search', () => {
+    for (const question of ['Can my landlord evict me from a rent-stabilized apartment?',
+      'What are my rights after a rent increase?', 'What are rent-stabilized tenant rights?', 'Check HPD violations at 101 Post Ave',
+      'Is my building rent stabilized?', ...tenantTopics.map(topic => topic.question)]) {
+      expect(isHousingOverviewQuestion(question)).toBe(false);
+    }
+  });
+
+  it('redacts the address, HPD identifier and unit by default and reopens a general rule without a place', () => {
+    const place = location('101 Post Ave, Manhattan 10034');
+    const replay: SharedQuestion = { area: 'building-records', question: housingDraft.replace('[NYC address]', place.label),
+      place, buildingId: 26984 };
+    const roundTrip = (link: SharedQuestion) => readSharedQuestion(new URL(sharedQuestionUrl(link)).hash);
+    expect(roundTrip(replay)).toEqual(replay);
+    expect(publicShareReplay({ replay })).toEqual({ area: 'building-records', question: housingDraft, edit: true });
+    expect(roundTrip({ ...replay, edit: true })).toBeUndefined();
+    for (const { question } of tenantTopics) {
+      const rule = { area: 'laws', question, place } as const;
+      expect(roundTrip(rule)).toEqual(rule);
+      expect(publicShareReplay({ replay: rule })).toEqual({ area: 'laws', question });
+      expect(roundTrip({ ...rule, detail: 'Unit 8Q' })).toBeUndefined();
+    }
+    expect(roundTrip({ area: 'laws', question: 'An unrelated question', place })).toBeUndefined();
+  });
+
   it('matches canonical street spelling, explicitly listed aliases, and Queens house numbers', () => {
     expect(lookup('15 W 50th St, Manhattan 10020')).toMatchObject({ kind: 'building', building: { id: 100, counts: [2, 3, 1, 4, 0] } });
     expect(lookup('17 W 50 St, Manhattan 10020')).toMatchObject({ kind: 'building', building: { id: 100 } });

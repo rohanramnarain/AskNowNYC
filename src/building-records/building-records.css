@@ -15,3 +15,22 @@
 .building-record-answer a, .building-record-sources a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .3rem; }
 .building-record-choices { display: grid; gap: .4rem; padding: 0; margin: .6rem 0 0; list-style: none; }
 .building-record-choices button { min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #91af97; border-radius: .45rem; text-align: left; }
+.housing-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.housing-overview .building-record-count { font-size: clamp(1.14rem, 3vw, 1.45rem); }
+.housing-overview .building-record-answer { margin-block: 0; height: 100%; padding: 1rem; }
+.housing-overview h3 { font-size: .83rem; font-weight: 700; color: #38583f; }
+.housing-overview .building-record-date, .building-record-answer .hpd-handoff { font-size: .84rem; color: #415d4d; }
+.housing-overview .building-record-answer a { font-size: .88rem; font-weight: 650; }
+.housing-counts { display: flex; flex-wrap: wrap; gap: .35rem; padding-block: .3rem; }
+.housing-counts span { background: #fcfff8; border-radius: .4rem; border: 1px solid #c7dbc0; padding: .25rem .32rem; font-size: .82rem; }
+.housing-counts strong { margin-left: .12rem; }
+.housing-overview > * { min-width: 0; overflow-wrap: anywhere; }
+.housing-links { margin-block: .9rem; color: var(--color-forest); }
+.housing-links h3 { display: flex; gap: .45rem; align-items: center; font-size: 1.05rem; font-weight: 750; margin-top: .55rem; }
+.housing-links p { margin-top: .25rem; font-size: .92rem; color: #415d4d; overflow-wrap: anywhere; }
+.housing-views, .housing-topics { display: flex; flex-wrap: wrap; gap: .45rem; }
+.housing-views button { margin: 0; }
+.housing-topics { margin-top: .6rem; }
+.housing-topics button { min-height: 2.75rem; border: 1px solid #91af97; border-radius: .55rem; padding: .45rem .8rem; font-size: .9rem; font-weight: 650; }
+.housing-topics button:hover { background: #eef5e9; }
+.housing-topics button[aria-current] { color: #fff; background: var(--color-forest); opacity: 1; }

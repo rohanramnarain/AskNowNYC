@@ -1,4 +1,6 @@
-import type { BuildingRecordsRequest } from './data';
+import type { MapLocation } from '../addresses/types';
+import type { BuildingRecordsRequest, BuildingRecordsResult } from './data';
+import type { RentStabilizationResult } from './rent-stabilization';
 import { createSnapshotWorkerClient } from '../search/snapshot-worker-client';
 import type { BuildingLookupResult, BuildingRequest } from './building-records.worker';
 
@@ -7,6 +9,24 @@ const lookup = createSnapshotWorkerClient<BuildingRequest, BuildingLookupResult>
   'The building records lookup couldn’t load.',
 );
 
-export function searchBuildingRecords(request: BuildingRecordsRequest) {
-  return lookup({ request });
+type OverviewRequest = { lookup: 'housing'; address: MapLocation; buildingId?: number };
+export type BuildingView = BuildingLookupResult | {
+  kind: 'housing'; location: MapLocation; hpd?: BuildingRecordsResult; rent?: RentStabilizationResult;
+};
+
+export async function searchBuildingRecords(request: BuildingRecordsRequest | OverviewRequest): Promise<BuildingView> {
+  if (request.lookup !== 'housing') return lookup({ request });
+  const { address, buildingId } = request;
+  // Each snapshot has its own coverage and can be retried independently.
+  const [records, registrations] = await Promise.allSettled([
+    lookup({ request: { address, buildingId } }),
+    lookup({ request: { address, lookup: 'rent-stabilization' } }),
+  ]);
+  const hpd = records.status === 'fulfilled' ? records.value : undefined;
+  const rent = registrations.status === 'fulfilled' ? registrations.value : undefined;
+  return {
+    kind: 'housing', location: address,
+    hpd: hpd && (hpd.kind === 'building' || hpd.kind === 'unmatched' || hpd.kind === 'ambiguous') ? hpd : undefined,
+    rent: rent && (rent.kind === 'rent-listed' || rent.kind === 'rent-unverified') ? rent : undefined,
+  };
 }

@@ -3,7 +3,7 @@ import type { MapLocation } from './addresses/types';
 import { isPermitDate, isPermitTime } from './after-hours/query';
 import { bikeVehicles, type BikeFilter } from './bikestat/query';
 import { boundaryLayerIds, type BoundaryLayerId } from './boundaries/types';
-import { buildingQuestionDraft, isRentStabilizationQuestion, rentQuestionDraft, validHpdBuildingId } from './building-records/query';
+import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic, rentQuestionDraft, validHpdBuildingId } from './building-records/query';
 import { getSnapshotMapTool, isSnapshotMapArea, snapshotMapTools, type SnapshotMapArea } from './capabilities/snapshot-map-tools';
 import { validFoodSourceRecord, type FoodSourceRecord } from './foodscape/source-record';
 import { communityDistrictLabel } from './locations/community-districts';
@@ -67,7 +67,8 @@ function valid(value: unknown): value is SharedQuestion {
   const tool = getSnapshotMapTool(value.area);
   if (tool) return value.edit === true ? value.place === undefined : !tool.shareNeedsAddress || location(value.place);
   switch (value.area) {
-    case 'laws': return value.detail === undefined || text(value.detail, 500);
+    case 'laws': return value.place === undefined ? value.detail === undefined || text(value.detail, 500)
+      : !value.edit && value.detail === undefined && isTenantTopic(value.question);
     case 'boardstat': return district(value.district) && month(value.month);
     case 'community-budget': return district(value.district) && year(value.year);
     case 'bikestat': return district(value.district) && oneOf(value.vehicle, ['all', ...bikeVehicles])
@@ -84,8 +85,11 @@ function valid(value: unknown): value is SharedQuestion {
     case 'after-hours': return typeof value.date === 'string' && isPermitDate(value.date)
       && (value.time === undefined || typeof value.time === 'string' && isPermitTime(value.time));
     case 'stormwater': case 'step-free': return value.edit === true ? value.place === undefined : location(value.place);
-    case 'building-records': return value.edit === true ? value.place === undefined && value.buildingId === undefined
-      : location(value.place) && (isRentStabilizationQuestion(value.question) ? value.buildingId === undefined : validHpdBuildingId(value.buildingId));
+    case 'building-records':
+      if (value.edit) return value.place === undefined && value.buildingId === undefined;
+      if (!location(value.place)) return false;
+      if (isHousingOverviewQuestion(value.question)) return value.buildingId === undefined || validHpdBuildingId(value.buildingId);
+      return isRentStabilizationQuestion(value.question) ? value.buildingId === undefined : validHpdBuildingId(value.buildingId);
     case 'street-trees': case 'urban-heat': return true;
     case 'neighborhood-data': return value.place === undefined;
     default: return false;
@@ -127,6 +131,9 @@ export function hasShareLocation(replay: SharedQuestion) {
 export function publicShareReplay({ replay, withoutAddress }: ShareResult): SharedQuestion {
   if (!hasShareLocation(replay)) return replay;
   if (withoutAddress) return withoutAddress;
+  if (replay.area === 'laws' && isTenantTopic(replay.question) && replay.detail === undefined) {
+    return { area: 'laws', question: replay.question };
+  }
   if (replay.area === 'open-streets') return { ...replay, place: undefined,
     question: `Which Open Streets are near [NYC address] on ${replay.date}?`, edit: true };
   if (replay.area === 'public-hearings') return { area: replay.area, date: replay.date,
@@ -142,7 +149,8 @@ export function publicShareReplay({ replay, withoutAddress }: ShareResult): Shar
     neighborhood: 'What is licensed near [NYC address]?', boundaries: 'Which districts cover [NYC address]?',
     stormwater: stormwaterDraft,
     'step-free': stationsDraft,
-    'building-records': isRentStabilizationQuestion(replay.question) ? rentQuestionDraft : buildingQuestionDraft,
+    'building-records': isHousingOverviewQuestion(replay.question) ? housingDraft
+      : isRentStabilizationQuestion(replay.question) ? rentQuestionDraft : buildingQuestionDraft,
     'after-hours': 'Were there after-hours construction permits near [NYC address]?',
     'urban-heat': 'How hot does it get near [NYC address]?', bikestat: 'Find reported bike summonses',
     boardstat: 'Find the monthly 311 count', 'community-budget': 'Find the adopted community board budget',

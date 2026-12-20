@@ -20,7 +20,8 @@ import { BoardStatReply } from './boardstat/BoardStatReply';
 import type { BoardStatQueryContext } from './boardstat/types';
 import { BuildingRecordsReply } from './building-records/BuildingRecordsReply';
 import { searchBuildingRecords } from './building-records/client';
-import { isRentStabilizationQuestion, parseBuildingRecordsQuestion, rentQuestionDraft } from './building-records/query';
+import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic,
+  parseBuildingRecordsQuestion, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
 import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
@@ -204,7 +205,7 @@ export function App() {
     }
   }, [run, outcome]);
 
-  function search(input: string, continuation?: ConditionContinuation) {
+  function search(input: string, continuation?: ConditionContinuation, housing?: { location?: MapLocation }) {
     const query = input.trim();
     if (!query || query.length > 500) return;
     cancelAddressLookup();
@@ -215,10 +216,11 @@ export function App() {
     clearMapReplies();
     setQuestion(query);
     const id = ++searchSequence.current;
-    setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching', continuation });
+    setRun({ id, question: query, lookup: isCitationLookup(query), hits: [], phase: 'searching', continuation, housing });
     try {
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
       const request: SearchRequest = { type: 'search', id, query };
+      if (housing) request.keywordOnly = true;
       if (connection?.saveData) request.saveData = true;
       if (continuation) request.followUpSourceIds = continuation.bound?.sourceIds ?? [continuation.option.sourceId];
       getWorker().postMessage(request);
@@ -307,6 +309,17 @@ export function App() {
     runCapability(mapInvocation(area, mobilityQuestion(area, location.label), location));
   }
 
+  function exploreHousing(destination: HousingDestination, location: MapLocation) {
+    if (typeof destination === 'object') {
+      forgetSharedQuestion();
+      questionAutocomplete.dismiss();
+      search(destination.question, undefined, { location });
+      return;
+    }
+    const draft = destination === 'overview' ? housingDraft : destination === 'rent' ? rentQuestionDraft : buildingQuestionDraft;
+    runCapability(mapInvocation('building-records', draft.replace(addressSlot, location.label), location));
+  }
+
   function showMapAt(area: 'boundaries' | 'neighborhood' | 'urban-heat' | 'stormwater', location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
       : area === 'urban-heat' ? `How does summer heat around ${location.label} compare with the rest of NYC?`
@@ -380,7 +393,8 @@ export function App() {
       setSharedNotice(undefined);
       switch (link.area) {
         case 'laws': {
-          const id = search(input);
+          if (link.place) remember(link.place, 'resolved');
+          const id = search(input, undefined, isTenantTopic(input) && !link.detail ? { location: link.place } : undefined);
           if (link.detail && id !== undefined) sharedFollowUp.current = { id, detail: link.detail };
           break;
         }
@@ -498,11 +512,31 @@ export function App() {
     });
   }
 
+  function changePlace() {
+    clearPlace();
+    clearQuestion();
+    if (run?.housing?.location || buildingRecords.run) {
+      const previous = buildingRecords.run?.question;
+      const draft = !previous || isHousingOverviewQuestion(previous) ? housingDraft
+        : isRentStabilizationQuestion(previous) ? rentQuestionDraft : buildingQuestionDraft;
+      setSearchArea('building-records');
+      setQuestion(draft);
+      requestAnimationFrame(() => {
+        const start = draft.indexOf(addressSlot);
+        if (searchInput.current?.value === draft) searchInput.current.setSelectionRange(start, start + addressSlot.length);
+      });
+    } else if (searchArea === 'laws') setSearchArea('boundaries');
+  }
+
   function chooseSearchArea(next: SearchArea) {
     if (next === searchArea && !snapshotRun) return;
     forgetSharedQuestion();
     questionAutocomplete.reset();
     const submitted = question.trim();
+    if (next === 'building-records' && run?.housing?.location && submitted === run.question) {
+      exploreHousing('overview', run.housing.location);
+      return;
+    }
     const neighborhoodResult = neighborhood.run?.state === 'ready' && neighborhood.run.question === submitted ? neighborhood.run.result : undefined;
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
     const heatLocation = urbanHeat.run?.state === 'ready' && urbanHeat.run.result.kind === 'heat'
@@ -563,7 +597,7 @@ export function App() {
   const treesAtSavedPlace = wantsStreetTreeSavedPlace(question, searchArea === 'street-trees');
   const playgroundsAtSavedPlace = wantsPlaygroundSavedPlace(question, searchArea === 'playgrounds');
   const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace
-    || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace || playgroundsAtSavedPlace)
+    || wantsHousingSavedPlace(question) || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace || playgroundsAtSavedPlace)
     ? place?.location : undefined;
   const selection = resolveCapability(question, { area: searchArea, hasAddressFragment: Boolean(addressSpan) || addressSlotStart >= 0, location: inheritedAddress });
   const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' || searchArea === 'playgrounds' || searchArea === 'after-hours' || searchArea === 'building-records' || searchArea === 'stormwater' || searchArea === 'step-free' || isSnapshotMapArea(searchArea) ? searchArea
@@ -632,6 +666,7 @@ export function App() {
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'stormwater' ? (buttonBusy ? 'Checking stormwater…' : 'Check stormwater map')
     : submitArea === 'step-free' ? (buttonBusy ? 'Checking station access…' : 'Find stations')
+    : submitArea === 'building-records' && isHousingOverviewQuestion(question) ? (buttonBusy ? 'Checking housing…' : 'Check housing')
     : submitArea === 'building-records' ? (isRentStabilizationQuestion(question)
       ? (buttonBusy ? 'Checking rent stabilization…' : 'Check rent stabilization')
       : (buttonBusy ? 'Checking HPD records…' : 'Check building records'))
@@ -666,7 +701,7 @@ export function App() {
       : submitArea === 'playgrounds' ? 'Enter a neighborhood or address. You can ask for wheelchair access, restrooms, or inclusive play.'
       : submitArea === 'stormwater' ? 'Enter an address to check modeled stormwater depth bands.'
       : submitArea === 'step-free' ? 'Enter an address. Add a subway line and direction to check step-free access.'
-      : submitArea === 'building-records' ? 'Enter a street address to check open HPD records or the rent-stabilized building lists.'
+      : submitArea === 'building-records' ? 'Enter a street address to check HPD records, rent stabilization, and tenant rights.'
       : submitArea === 'after-hours' ? 'Enter an address and date to look up after-hours construction permits.'
       : submitArea === 'urban-heat' ? 'Enter a neighborhood name or address to compare historical outdoor heat.'
       : submitArea === 'boundaries' ? 'Search by district name, address, or coordinates.'
@@ -765,8 +800,7 @@ export function App() {
                     onClick={() => chooseSearchArea(tool.area)}>{tool.label}</button>)}
                 </div>}
               </form>
-              {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }}
-                onChange={() => { clearPlace(); clearQuestion(); if (searchArea === 'laws') setSearchArea('boundaries'); }} />}
+              {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }} onChange={changePlace} />}
               {intent ? <section className="conversation-reply" aria-label="One more detail">
                 <h2>One more detail</h2><p role="status">{intent.prompt}</p>
                 {intent.kind === 'choose' ? <div className="neighborhood-examples">{intent.choices.map(choice =>
@@ -830,7 +864,7 @@ export function App() {
                 rentLookup={isRentStabilizationQuestion(buildingRecords.run.question)}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, buildingRecords.run.context); }}
-                onRentLookup={location => runCapability(mapInvocation('building-records', rentQuestionDraft.replace(addressSlot, location.label), location))}
+                onExplore={exploreHousing}
                 onChoose={buildingId => {
                   if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, { ...buildingRecords.run.context, buildingId });
                 }} />
@@ -858,7 +892,8 @@ export function App() {
               </div>
               : run && outcome ? <ConversationReply key={run.id} run={run} outcome={outcome}
                 editedQuestion={question} onNewQuestion={canClearQuestion ? clearQuestion : undefined}
-                onRetry={() => search(run.question, run.continuation)}
+                onExploreHousing={exploreHousing}
+                onRetry={() => search(run.question, run.continuation, run.housing)}
                 onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onClarify={detail => {
                   if (outcome.kind !== 'clarify') return;

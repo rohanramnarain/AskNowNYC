@@ -8,6 +8,7 @@ const labels = {
     include: 'Include the exact address or location',
     exact: 'Anyone with this link can see the exact location and the question.',
     area: 'The link opens the area result without the exact location.',
+    law: 'The link opens the same NYC rule without your building address.',
     draft: 'The link opens a question the recipient can complete with their own details.',
     copied: 'Link copied.', copy: 'Copy this link',
   },
@@ -16,6 +17,7 @@ const labels = {
     include: 'Incluir la dirección o ubicación exacta',
     exact: 'Cualquier persona con el enlace puede ver la ubicación exacta y la pregunta.',
     area: 'El enlace abre el resultado de la zona sin la ubicación exacta.',
+    law: 'El enlace abre la misma norma de NYC sin la dirección del edificio.',
     draft: 'El enlace abre una pregunta que la otra persona puede completar con sus propios datos.',
     copied: 'Enlace copiado.', copy: 'Copiar este enlace',
   },
@@ -91,7 +93,8 @@ export function ReplyActions({ onNewQuestion, share, shareDetails, language = 'e
             <input type="checkbox" checked={includeAddress} onChange={event => { setIncludeAddress(event.target.checked); setFeedback(undefined); }} />
             {copy.include}
           </label>
-          <p>{includeAddress ? copy.exact : share.withoutAddress && !share.withoutAddress.edit ? copy.area : copy.draft}</p>
+          <p>{includeAddress ? copy.exact : share.replay.area === 'laws' && share.replay.place ? copy.law
+            : share.withoutAddress && !share.withoutAddress.edit ? copy.area : copy.draft}</p>
         </>}
         {shareDetails}
         <button type="button" className="new-question-button" disabled={sharing}

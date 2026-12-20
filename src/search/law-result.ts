@@ -1,4 +1,5 @@
 import { answerScope, planVerifiedPassages } from '../ai/answer-plan';
+import type { MapLocation } from '../addresses/types';
 import { resolveConditionDetail, resolveVerifiedFact } from '../ai/condition-resolution';
 import type { ConditionOption } from '../ai/conditional-evidence';
 import { containsModelInstruction, type GroundedClaim } from '../ai/grounding';
@@ -18,6 +19,7 @@ export type ConditionContinuation = { question: string; option: ConditionOption;
 export type SearchRun = {
   id: number;
   question: string;
+  housing?: { location?: MapLocation };
   lookup: boolean;
   hits: RankedPassage[];
   related?: Passage[];

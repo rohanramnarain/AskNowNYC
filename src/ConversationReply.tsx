@@ -2,6 +2,8 @@ import { BookOpen, ChevronDown, FileSearch } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { GroundedClaim } from './ai/grounding';
 import { PendingLine } from './ai/SearchControls';
+import { HousingLinks } from './building-records/HousingLinks';
+import type { ExploreHousing } from './building-records/query';
 import { ReplyActions } from './ReplyActions';
 import type { LawOutcome, SearchRun } from './search/law-result';
 import { passageCitationSubdivision } from './search/passage-citation';
@@ -56,9 +58,10 @@ interface ReplyProps {
   onEdit: () => void;
   onClarify: (detail: string) => void;
   onNewQuestion?: () => void;
+  onExploreHousing?: ExploreHousing;
 }
 
-export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdit, onClarify, onNewQuestion }: ReplyProps) {
+export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdit, onClarify, onNewQuestion, onExploreHousing }: ReplyProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const lastCitation = useRef<HTMLButtonElement>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>();
@@ -165,8 +168,10 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
         })}
         {outcome.kind === 'answer' && outcome.scopeNote && <p className="inline-note">{outcome.scopeNote}</p>}
       </div>}
+      {run.housing?.location && onExploreHousing && outcome.kind !== 'pending' && <HousingLinks current="law"
+        location={run.housing.location} activeQuestion={run.question} onExplore={onExploreHousing} />}
       {onNewQuestion && <ReplyActions onNewQuestion={onNewQuestion} share={shareable ? { replay: {
-        area: 'laws', question: run.continuation?.question ?? run.question, detail: run.continuation?.detail,
+        area: 'laws', question: run.continuation?.question ?? run.question, detail: run.continuation?.detail, place: run.housing?.location,
       } } : undefined} />}
       {run.notice && outcome.kind !== 'error' && <p className="inline-note" role="status">{run.notice}</p>}
       {sources.length > 0 && <div className="reply-sources">

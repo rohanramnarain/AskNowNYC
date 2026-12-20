@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { reviewedTenantRights } from '../ai/reviewed-tenant-rights';
+import { tenantTopics } from '../building-records/query';
 import { assessVerifiedEvidence } from './evidence';
 import { lawResult, type ConditionContinuation } from './law-result';
 import { LegalSearch } from './retrieval';
@@ -17,6 +18,17 @@ function ask(question: string, continuation?: ConditionContinuation) {
   const { related } = assessVerifiedEvidence(question, hits, passages, continuation ? [continuation.option.sourceId] : []);
   return lawResult({ id: 1, question, lookup: false, hits, related, phase: 'done', mode: 'keyword', continuation });
 }
+
+it.each(tenantTopics)('grounds the $label housing link in the indexed law without a building address', ({ label, question }) => {
+  const expected = { 'Winter heat': '§ 27-2029', 'Hot water': '§ 27-2031', 'Pest inspections': '§ 27-2017.2', 'Lead paint reports': '§ 27-2056.4' };
+  const result = ask(question);
+  if (result.kind !== 'answer') throw new Error(`No answer for ${question}`);
+  for (const claim of result.claims) {
+    const passage = passages.find(item => item.id === claim.sourceId);
+    expect(passage?.citation).toBe(expected[label]);
+    expect(passage?.text).toContain(claim.quote);
+  }
+});
 
 function answerWithDetail(question: string, detail: string) {
   const reply = ask(question);
