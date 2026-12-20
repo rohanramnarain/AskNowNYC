@@ -14,7 +14,7 @@ import { snapPantryExample } from '../foodscape/snap';
 import { rateExample, thresholdExample, workforceExample } from '../neighborhood-data/query';
 import { isSchoolFundingDraft, schoolFundingExample, schoolFundingNearbyExample } from '../neighborhood-data/school-funding';
 import { placementComparison, placementExample } from '../neighborhood-data/workforce-placements';
-import { isStepFreeQuestion, stationsDraft } from '../step-free/query';
+import { isStepFreeQuestion, stationQuestion, stationsDraft } from '../step-free/query';
 import { stormwaterDraft } from '../stormwater/query';
 import { crashQuestion, parseTrafficCrashQuestion, trafficCrashFilter } from '../traffic-crashes/query';
 import { capabilities, resolveCapability, restroomSearchArea, type CapabilityId } from './registry';
@@ -62,6 +62,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'free-wifi': snapshotMapTools['free-wifi'].suggestions,
   'step-free': [
     { question: stationsDraft, keywords: 'wheelchair accessible subway train stations ADA elevator no stairs' },
+    { question: stationQuestion(addressSlot, { includeAmenities: true }), keywords: 'mobility journey subway bathroom bench' },
     { question: `Where can I catch a Manhattan-bound 4 train without stairs near ${addressSlot}?`, keywords: 'subway 4 5 borough hall northbound' },
     { question: `Find a step-free Staten Island Railway station near ${addressSlot}.`, keywords: 'SIR no stairs steps accessible train st george ferry' },
   ],
@@ -160,7 +161,8 @@ const catalog = Object.entries(patterns).flatMap(([key, entries]) => {
     if (seen.has(normalized)) return [];
     seen.add(normalized);
     const wording = `${question.replace(addressSlot, '')} ${keywords ?? ''}`;
-    const searchable = area === 'playgrounds' || area === 'restrooms' ? `${wording} ${canonicalizeAccessibilityTerms(wording)}` : wording;
+    const searchable = area === 'playgrounds' || area === 'restrooms' || area === 'step-free'
+      ? `${wording} ${canonicalizeAccessibilityTerms(wording)}` : wording;
     return [{ suggestion: { area, question }, normalized, terms: words(normalize(`${searchable} ${canonicalizeCivicServices(searchable)}`)) }];
   });
 });
@@ -234,7 +236,7 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     : (area === 'laws' || area === 'neighborhood') && /^(?:backed bench|backrest|public seat\w*)$/.test(query)
       ? 'public-seating'
     : (area === 'laws' || area === 'neighborhood') && snapshotMapTools['free-wifi'].matches(query, true) ? 'free-wifi'
-    : (area === 'laws' || area === 'neighborhood') && isStepFreeQuestion(query) ? 'step-free'
+    : (area === 'laws' || area === 'neighborhood') && (isStepFreeQuestion(query) || /^mobility(?: journey)?$/.test(query)) ? 'step-free'
     : (area === 'laws' || area === 'neighborhood') && /\bopen str\w*|\bcar[- ]free str\w*/.test(query) ? 'open-streets'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:(?:public|ulurp|land use) hear\w*|city record)\b/.test(query) ? 'public-hearings'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:traffic cra\w*|cyclist inj\w*|pedestrian inj\w*)\b/.test(query) ? 'traffic-crashes'

@@ -19,6 +19,7 @@ import { parseRestroomQuestion, type RestroomQuery } from '../restrooms/query';
 import { searchRainGardens } from '../rain-gardens/data';
 import { parseRainGardenQuestion, type RainGardenQuery } from '../rain-gardens/query';
 import { RainGardensReply } from '../rain-gardens/RainGardensReply';
+import type { ExploreMobility } from '../locations/MobilityLinks';
 import { RestroomsReply } from '../restrooms/RestroomsReply';
 import { searchPublicComputers } from '../public-computers/data';
 import { parseComputerQuestion, type ComputerQuery } from '../public-computers/query';
@@ -126,9 +127,10 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
+  onExplore: ExploreMobility;
   onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
@@ -137,10 +139,10 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
   if (outcome.kind === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
-  if (outcome.kind === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'restrooms') return <RestroomsReply onExplore={onExplore} outcome={outcome} {...actions} />;
   if (outcome.kind === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (outcome.kind === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
-  if (outcome.kind === 'public-seating') return <PublicSeatingReply outcome={outcome} {...actions} />;
+  if (outcome.kind === 'public-seating') return <PublicSeatingReply onExplore={onExplore} outcome={outcome} {...actions} />;
   if (outcome.kind === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
@@ -148,10 +150,10 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'council-funding' || outcome.kind === 'council-funding-place') return <CouncilFundingReply outcome={outcome} {...actions} />;
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
-  if (context.area === 'restrooms') return <RestroomsReply outcome={outcome} {...actions} />;
+  if (context.area === 'restrooms') return <RestroomsReply onExplore={onExplore} outcome={outcome} {...actions} />;
   if (context.area === 'rain-gardens') return <RainGardensReply outcome={outcome} onStormwater={onStormwater} {...actions} />;
   if (context.area === 'public-computers') return <PublicComputersReply outcome={outcome} {...actions} />;
-  if (context.area === 'public-seating') return <PublicSeatingReply outcome={outcome} {...actions} />;
+  if (context.area === 'public-seating') return <PublicSeatingReply onExplore={onExplore} outcome={outcome} {...actions} />;
   if (context.area === 'park-projects') return <ParkProjectsReply outcome={outcome} {...actions} />;
   if (context.area === 'trash-pickup') return <TrashPickupReply outcome={outcome} {...actions} />;
   if (context.area === 'alternate-parking') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;

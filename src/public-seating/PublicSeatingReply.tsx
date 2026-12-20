@@ -4,6 +4,7 @@ import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
 import { useMapPreview } from '../boundaries/useMapPreview';
+import { MobilityLinks, type ExploreMobility } from '../locations/MobilityLinks';
 import { ReplyActions } from '../ReplyActions';
 import { matchingSeats, seatingPoints, seatingRecord, seatingStatus, seatingType, type SeatingMatch, type SeatingResult } from './data';
 import { seatingDataset, seatingMap, seatingProvenance, seatingQuestion, seatingRadius } from './query';
@@ -29,7 +30,7 @@ function SeatDetails({ seat }: { seat: SeatingMatch }) {
   </>;
 }
 
-function SeatingResults({ result, onNewQuestion }: { result: SeatingResult; onNewQuestion: () => void }) {
+function SeatingResults({ result, onExplore, onNewQuestion }: { result: SeatingResult; onExplore: ExploreMobility; onNewQuestion: () => void }) {
   const { request: { location }, sourceDate, mapChecked } = result;
   const [backed, setBacked] = useState(result.request.backed);
   const matches = matchingSeats(result, backed);
@@ -50,6 +51,7 @@ function SeatingResults({ result, onNewQuestion }: { result: SeatingResult; onNe
       <p><small>DOT inventory updated <time dateTime={sourceDate}>{dateLabel(sourceDate)}</time>.
         {' '}Installation checked against DOT’s map on <time dateTime={mapChecked}>{dateLabel(mapChecked)}</time>.</small></p>
     </div>
+    <MobilityLinks current="public-seating" location={location} onExplore={onExplore} />
     <label className="public-seating-filter">
       <input type="checkbox" checked={backed} onChange={event => { map.close(); setBacked(event.target.checked); }} />
       With a back
@@ -97,7 +99,7 @@ function SeatingResults({ result, onNewQuestion }: { result: SeatingResult; onNe
   </>;
 }
 
-export function PublicSeatingReply({ outcome, onNewQuestion, onEdit, onRetry }: { outcome: Outcome } & Actions) {
+export function PublicSeatingReply({ outcome, onExplore, onNewQuestion, onEdit, onRetry }: { outcome: Outcome; onExplore: ExploreMobility } & Actions) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -109,7 +111,7 @@ export function PublicSeatingReply({ outcome, onNewQuestion, onEdit, onRetry }: 
     <div className="reply-head"><span className="reply-avatar" aria-hidden="true"><Armchair size={19} /></span>
       <h2 id={headingId} ref={heading} tabIndex={-1}>Find a place to sit</h2></div>
     {outcome.kind === 'loading' ? <PendingLine text="Checking the local seating inventory…" />
-      : outcome.kind === 'public-seating' ? <SeatingResults result={outcome} onNewQuestion={onNewQuestion} />
+      : outcome.kind === 'public-seating' ? <SeatingResults onExplore={onExplore} result={outcome} onNewQuestion={onNewQuestion} />
       : <>
         <div className="answer-card">
           <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>

@@ -39,6 +39,7 @@ import { FoodSourceDetails } from './foodscape/FoodSourceDetails';
 import { wantsFoodSavedPlace } from './foodscape/query';
 import { useFoodLookup } from './foodscape/useFoodLookup';
 import { inheritNeighborhoodFilters, lastCalendarYear, placeFollowUp } from './locations/place-context';
+import { isMobilityArea, mobilityQuestion, type MobilityArea } from './locations/MobilityLinks';
 import { PlaceContextBar } from './locations/PlaceContextBar';
 import { usePlaceContext } from './locations/usePlaceContext';
 import { lookupNeighborhoodData } from './neighborhood-data/data';
@@ -302,6 +303,10 @@ export function App() {
     }
   }
 
+  function exploreMobility(area: MobilityArea, location: MapLocation) {
+    runCapability(mapInvocation(area, mobilityQuestion(area, location.label), location));
+  }
+
   function showMapAt(area: 'boundaries' | 'neighborhood' | 'urban-heat' | 'stormwater', location: MapLocation) {
     const question = area === 'boundaries' ? `Which districts cover ${location.label}?`
       : area === 'urban-heat' ? `How does summer heat around ${location.label} compare with the rest of NYC?`
@@ -502,6 +507,14 @@ export function App() {
     const boundaryResult = boundaries.run?.state === 'ready' && boundaries.run.question === submitted ? boundaries.run.result : undefined;
     const heatLocation = urbanHeat.run?.state === 'ready' && urbanHeat.run.result.kind === 'heat'
       && urbanHeat.run.question === submitted ? place?.location : undefined;
+    if (isMobilityArea(next)) {
+      const previous = stepFree.run ?? snapshotMapTool.run;
+      const result = previous?.outcome;
+      if (previous?.question === submitted && result && (result.kind === 'stations' || result.kind === 'restrooms' || result.kind === 'public-seating')) {
+        exploreMobility(next, result.request.location);
+        return;
+      }
+    }
     const gardenResult = snapshotMapTool.run?.question === submitted && snapshotMapTool.run.outcome.kind === 'rain-gardens'
       ? snapshotMapTool.run.outcome : undefined;
     if (next === 'stormwater' && gardenResult) {
@@ -824,7 +837,7 @@ export function App() {
               : stormwater.run ? <StormwaterReply key={stormwater.run.id} outcome={stormwater.run.outcome}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (stormwater.run) stormwater.search(stormwater.run.question, stormwater.run.context); }} />
-              : stepFree.run ? <StepFreeReply key={stepFree.run.id} outcome={stepFree.run.outcome}
+              : stepFree.run ? <StepFreeReply onExplore={exploreMobility} key={stepFree.run.id} outcome={stepFree.run.outcome}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (stepFree.run) stepFree.search(stepFree.run.question, stepFree.run.context, stepFree.run.parameters); }}
                 onDirection={direction => {
@@ -832,7 +845,7 @@ export function App() {
                   if (!active?.parameters) return;
                   stepFree.search(active.question, active.parameters.location, { ...active.parameters, direction });
                 }} />
-              : snapshotMapTool.run ? <SnapshotMapToolReply key={snapshotMapTool.run.id} run={snapshotMapTool.run}
+              : snapshotMapTool.run ? <SnapshotMapToolReply onExplore={exploreMobility} key={snapshotMapTool.run.id} run={snapshotMapTool.run}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}

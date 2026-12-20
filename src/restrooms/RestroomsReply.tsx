@@ -4,6 +4,7 @@ import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
 import { useMapPreview } from '../boundaries/useMapPreview';
+import { MobilityLinks, type ExploreMobility } from '../locations/MobilityLinks';
 import { ReplyActions } from '../ReplyActions';
 import { changingTable, matchingRestrooms, restroomHours, restroomMapPoints, restroomSiteSources, type RestroomResult, type RestroomSite } from './data';
 import { restroomDataset, restroomLocator, restroomProvenance, restroomQuestion, restroomRadius, type RestroomFilters } from './query';
@@ -28,7 +29,7 @@ function EntryNotes({ site }: { site: RestroomSite }) {
   </>;
 }
 
-function RestroomResults({ result, onNewQuestion }: { result: RestroomResult; onNewQuestion: () => void }) {
+function RestroomResults({ result, onExplore, onNewQuestion }: { result: RestroomResult; onExplore: ExploreMobility; onNewQuestion: () => void }) {
   const { request, nearby, sourceDate } = result;
   const { location, time } = request;
   const [filters, setFilters] = useState(request.filters);
@@ -62,6 +63,7 @@ function RestroomResults({ result, onNewQuestion }: { result: RestroomResult; on
         ? 'Scheduled hours are based on New York local time. Check the operator for current availability.'
         : 'Check published hours and current availability before visiting.'}</p>
     </div>
+    <MobilityLinks current="restrooms" location={location} onExplore={onExplore} />
     <fieldset className="restroom-filters">
       <legend>Accessibility filters</legend>
       <div>{(Object.keys(filterLabels) as (keyof RestroomFilters)[]).map(filter => <label key={filter}>
@@ -111,8 +113,8 @@ function RestroomResults({ result, onNewQuestion }: { result: RestroomResult; on
   </>;
 }
 
-export function RestroomsReply({ outcome, onNewQuestion, onEdit, onRetry }: {
-  outcome: Outcome; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
+export function RestroomsReply({ outcome, onExplore, onNewQuestion, onEdit, onRetry }: {
+  outcome: Outcome; onExplore: ExploreMobility; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
@@ -131,7 +133,7 @@ export function RestroomsReply({ outcome, onNewQuestion, onEdit, onRetry }: {
     <div className="reply-head"><span className="reply-avatar" aria-hidden="true"><Accessibility size={19} /></span>
       <h2 id={headingId} ref={heading} tabIndex={-1}>Find public restrooms</h2></div>
     {outcome.kind === 'loading' && <PendingLine text="Checking the City’s restroom snapshot…" />}
-    {outcome.kind === 'restrooms' && <RestroomResults result={outcome} onNewQuestion={onNewQuestion} />}
+    {outcome.kind === 'restrooms' && <RestroomResults onExplore={onExplore} result={outcome} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'restrooms' && outcome.kind !== 'loading' && <>
       <div className="answer-card">
         <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>

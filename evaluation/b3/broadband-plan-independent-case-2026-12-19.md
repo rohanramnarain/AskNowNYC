@@ -38,7 +38,7 @@ Each layout requested nine fixed same-origin assets for the question and eleven 
 
 ## Scorecard
 
-Both sets of grades are engineering observations. Reviewer confirmation is pending.
+Both sets of grades are engineering observations. The independent reviewer confirmed the substance of both answers on December 20, 2026 and suggested one change to citation placement. [Review follow-up](#review-follow-up)
 
 | Check | Before | After |
 | --- | --- | --- |
@@ -59,3 +59,17 @@ Headless Chrome with Data Saver at 1440 × 960 desktop and 390 × 844 mobile tou
 **Live verification, December 19, 2026.** Firebase Hosting served `home-Ccjf1rhB.js` with corpus `0403bf96bf2347d0`. Both questions produced the same answers in headless Chrome on desktop and in mobile touch emulation. Each of the four inline citations opened and highlighted its clause. All four Council source clicks per layout returned HTTP 200 without a referrer. Eleven fixed same-origin GETs served the full suite on each layout, and the four source clicks were the only external navigations. Neither question was transmitted. The surveillance paraphrase replayed offline with zero requests on both layouts. [Live AskNowNYC](https://asknownyc.web.app/) · [NYC Council enacted text](https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=1796A95A-4157-4070-A45C-3281D9637135&ID=7029043&Options=ID%7CText%7C&Search=1122)
 
 The 31-second demo shows both answers, all four clause highlights, and the city’s enacted text. [Broadband plan law demo](../../AskNowNYC%20-%20Broadband%20plan%20law%20demo.mp4)
+
+## Review follow-up
+
+On December 20, 2026, the reviewer found both answers accurate and asked to put (e) immediately after the sentence about the final plan. The reviewer confirmed the distinction between the plans’ disclosure duties and a provider’s actual practices, and the limited scope of (h). The review covers these two answers. The original question, criteria, baseline, demo and December 19 replay above remain unchanged.
+
+The local revision places (b)(9) after the preliminary plan requirement and (e) after “The final internet master plan must also describe each provider’s usage policies.” A separate line follows both citations.
+
+> Neither provision tells you what your provider actually logs, keeps, or shares.
+
+The surveillance answer is unchanged. [§ 23-314](https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-231705) limits the plans’ support for secondary uses by agencies uninvolved in providing home internet. It creates no citywide surveillance ban.
+
+The [local browser replay](../../scripts/check-broadband-law-browser.mjs) passed with Data Saver in headless Chrome 159 at 1440 × 960 and 390 × 844 with touch emulation. Both layouts showed the revised citation order, opened and highlighted all four clauses, and withheld a conclusion about provider practices. Each layout used eleven fixed local GETs and zero external requests. The disclosure question and a surveillance paraphrase replayed offline without requests.
+
+**Live replay, December 20, 2026.** [Firebase Hosting](https://asknownyc.web.app/) served `home-DlZZHqgM.js` with the same corpus `0403bf96bf2347d0`. Both layouts reproduced the local results. The final plan sentence ended with the (e) citation, followed by the separate scope note. All four clause highlights opened, and each [Council source](https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=1796A95A-4157-4070-A45C-3281D9637135&ID=7029043) click returned HTTP 200 without a referrer. The searches stayed in the browser. Each layout made eleven fixed same-origin GETs and four requested source navigations. Both warmed offline checks made zero requests.

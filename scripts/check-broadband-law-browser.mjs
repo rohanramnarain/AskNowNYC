@@ -120,16 +120,24 @@ async function verify(browser, mobile) {
       return { answer, citations };
     }
 
+    async function checkDisclosure(openPublisher = false) {
+      await ask(question, 'Search laws');
+      assert.match(await reply.locator('.result-state').innerText(), /Keyword matches/);
+      const result = await checkAnswer([
+        /preliminary broadband plan must include information about each internet provider’s usage policies/,
+        /^The final internet master plan must also describe each provider’s usage policies\.\s*NYC Admin\. Code § 23-314 \(e\)$/,
+      ], [['(b)(9)', /usage policies of each internet service provider/],
+        ['(e)', /including the recommendations as set forth in paragraphs 1 through 13 of subdivision b/]], openPublisher);
+      const scopeNote = await reply.locator('.answer-content > .answer-point:nth-of-type(2) + .inline-note').innerText();
+      assert.equal(scopeNote, 'Neither provision tells you what your provider actually logs, keeps, or shares.');
+      return { ...result, scopeNote };
+    }
+
     await form.getByRole('button', { name: 'NYC laws', exact: true })[activate]();
-    await ask(question, 'Search laws');
-    assert.match(await reply.locator('.result-state').innerText(), /Keyword matches/);
-    const disclosure = await checkAnswer([
-      /preliminary broadband plan must include information about each internet provider’s usage policies/,
-      /internet master plan must include the same usage-policy item.*you’d need separate evidence/,
-    ], [['(b)(9)', /usage policies of each internet service provider/],
-      ['(e)', /including the recommendations as set forth in paragraphs 1 through 13 of subdivision b/]], live);
+    const disclosure = await checkDisclosure(live);
     await ask(surveillanceQuestion, 'Search laws');
     const restriction = await checkAnswer(surveillanceClaims, surveillanceCitations, live);
+    assert.equal(await reply.locator('.answer-content .inline-note').count(), 0);
     await ask('What do § 23-314(a) and (h) actually limit?', 'Search laws');
     await checkAnswer(surveillanceClaims, surveillanceCitations);
     const fixedRequests = [...requests];
@@ -145,6 +153,7 @@ async function verify(browser, mobile) {
     assert.match(await reply.innerText(), /92\.8%/);
     const warmedRequests = requests.length;
     await context.setOffline(true);
+    assert.deepEqual(await checkDisclosure(), disclosure);
     await ask('Can the City’s broadband plan promote police video surveillance?', 'Search laws');
     await checkAnswer(surveillanceClaims, surveillanceCitations);
     assert.equal(requests.length, warmedRequests);

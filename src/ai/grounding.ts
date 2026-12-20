@@ -12,7 +12,7 @@ export interface EvidencePassage { id: string; citation: string; text: string; t
 export interface Excerpt { sourceId: string; quote: string; guidance?: { task: string; required?: string[] }; }
 export interface GroundedClaim extends Excerpt { text: string; kind?: 'location' | 'rule' | 'excerpt'; }
 export type GroundedAnswer =
-  | { status: 'answered'; claims: GroundedClaim[] }
+  | { status: 'answered'; claims: GroundedClaim[]; scopeNote?: string }
   | { status: 'insufficient' }
   | { status: 'invalid' };
 type Message = { role: 'system' | 'user'; content: string };

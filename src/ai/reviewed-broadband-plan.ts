@@ -48,9 +48,10 @@ const disclosureRule: ReviewedRule = {
     {
       citation: '§ 23-314',
       excerpt: /^e\. No later than May 1, 2027, the department shall post on its website an internet master plan, including the recommendations as set forth in paragraphs 1 through 13 of subdivision b, and consideration of the feedback received on the preliminary internet master plan\./,
-      summary: 'The internet master plan must include the same usage-policy item. To verify what your provider actually keeps or shares, you’d need separate evidence about that provider.',
+      summary: 'The final internet master plan must also describe each provider’s usage policies.',
     },
   ],
+  scopeNote: 'Neither provision tells you what your provider actually logs, keeps, or shares.',
 };
 
 const restrictionRule: ReviewedRule = {

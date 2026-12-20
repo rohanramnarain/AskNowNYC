@@ -5,9 +5,10 @@ import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { loadLocalMapBoundaries } from '../boundaries/local-map-data';
 import type { BoundarySnapshot } from '../boundaries/types';
 import { useMapPreview } from '../boundaries/useMapPreview';
+import { MobilityLinks, type ExploreMobility } from '../locations/MobilityLinks';
 import { ReplyActions } from '../ReplyActions';
 import { stationRadius, type StationService, type StepFreeResult } from './data';
-import { elevatorStatus, stationDataset, stationDirectory, stationProvenance, type CardinalDirection, type StationQuery } from './query';
+import { elevatorStatus, stationDataset, stationDirectory, stationProvenance, stationQuestion, type CardinalDirection } from './query';
 import './step-free.css';
 
 type Outcome = StepFreeResult | { kind: 'loading' } | { kind: 'clarify'; prompt: string }
@@ -33,16 +34,8 @@ function ServiceDetails({ services }: { services: StationService[] }) {
   })}</ul>;
 }
 
-function shareQuestion({ routes, direction, system }: StationQuery, address: string) {
-  const rail = system === 'sir' ? ' Staten Island Railway' : system === 'subway' ? ' subway' : '';
-  const service = routes.length ? ` for ${routes.join('/')} trains` : '';
-  const way = !direction ? '' : ['both directions', 'northbound', 'southbound'].includes(direction)
-    ? ` ${direction}` : ` toward ${direction}`;
-  return `Find step-free${rail} stations near ${address}${service}${way}.`;
-}
-
-function StationsResults({ result, onDirection, onNewQuestion }: {
-  result: StepFreeResult; onDirection: (direction: CardinalDirection) => void; onNewQuestion: () => void;
+function StationsResults({ result, onExplore, onDirection, onNewQuestion }: {
+  result: StepFreeResult; onExplore: ExploreMobility; onDirection: (direction: CardinalDirection) => void; onNewQuestion: () => void;
 }) {
   const [boundaries, setBoundaries] = useState<BoundarySnapshot | null>();
   const [mapAttempt, setMapAttempt] = useState(0);
@@ -83,6 +76,7 @@ function StationsResults({ result, onDirection, onNewQuestion }: {
         {' '}Routes reflect weekday daytime service. Check elevator and service status before traveling.</p>
       <a href={elevatorStatus} target="_blank" rel="noreferrer">Check MTA elevator status <ArrowUpRight size={14} aria-hidden="true" /></a>
     </div>
+    <MobilityLinks current="step-free" location={request.location} onExplore={onExplore} showPreviews={request.includeAmenities} />
     {!needsDirection && (boundaries ? <LocalResultsMap boundaries={boundaries} center={request.location.point} radius={stationRadius}
       label={`Step-free stations map near ${request.location.label}`}
       descriptionText="The address pin shows the searched location. Numbered pins match the station list and represent station locations."
@@ -112,14 +106,14 @@ function StationsResults({ result, onDirection, onNewQuestion }: {
       <a href={stationProvenance} target="_blank" rel="noreferrer">Snapshot provenance <ArrowUpRight size={14} aria-hidden="true" /></a>
     </section>
     <ReplyActions onNewQuestion={onNewQuestion} share={needsDirection ? undefined : {
-      replay: { area: 'step-free', question: shareQuestion(request, request.location.label), place: request.location },
-      withoutAddress: { area: 'step-free', question: shareQuestion(request, '[NYC address]'), edit: true },
+      replay: { area: 'step-free', question: stationQuestion(request.location.label, request), place: request.location },
+      withoutAddress: { area: 'step-free', question: stationQuestion('[NYC address]', request), edit: true },
     }} />
   </>;
 }
 
-export function StepFreeReply({ outcome, onNewQuestion, onEdit, onRetry, onDirection }: {
-  outcome: Outcome; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
+export function StepFreeReply({ outcome, onExplore, onNewQuestion, onEdit, onRetry, onDirection }: {
+  outcome: Outcome; onExplore: ExploreMobility; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
   onDirection: (direction: CardinalDirection) => void;
 }) {
   const headingId = useId();
@@ -142,7 +136,7 @@ export function StepFreeReply({ outcome, onNewQuestion, onEdit, onRetry, onDirec
       <h2 id={headingId} ref={heading} tabIndex={-1}>Find step-free stations</h2>
     </div>
     {outcome.kind === 'loading' && <PendingLine text="Checking station accessibility on this device…" />}
-    {outcome.kind === 'stations' && <StationsResults result={outcome} onDirection={onDirection} onNewQuestion={onNewQuestion} />}
+    {outcome.kind === 'stations' && <StationsResults onExplore={onExplore} result={outcome} onDirection={onDirection} onNewQuestion={onNewQuestion} />}
     {outcome.kind !== 'stations' && outcome.kind !== 'loading' && <>
       <div className="answer-card">
         <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>

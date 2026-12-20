@@ -28,7 +28,8 @@ it.each([question, 'What usage policies must the City’s internet master plan p
     const [preliminary, master] = assessment.plan.answer.claims;
     expect(assessment.plan.answer.claims).toHaveLength(2);
     expect(preliminary.text).toContain('preliminary broadband plan must include information about each internet provider’s usage policies');
-    expect(master.text).toContain('you’d need separate evidence about that provider');
+    expect(master.text).toBe('The final internet master plan must also describe each provider’s usage policies.');
+    expect(assessment.plan.answer.scopeNote).toBe('Neither provision tells you what your provider actually logs, keeps, or shares.');
     expect(assessment.plan.answer.claims.map(({ sourceId, quote }) => {
       const passage = assessment.related.find(({ id }) => id === sourceId)!;
       expect(passage.text).toContain(quote);
@@ -57,6 +58,7 @@ it.each([
   if (assessment.plan?.kind !== 'direct' || assessment.plan.answer.status !== 'answered') throw new Error('Expected a grounded answer');
   const [restriction, definition] = assessment.plan.answer.claims;
   expect(assessment.plan.answer.claims).toHaveLength(2);
+  expect(assessment.plan.answer.scopeNote).toBeUndefined();
   expect(restriction.text).toMatch(/preliminary, master, and updated.*consider, facilitate, or promote.*agencies uninvolved.*no blanket citywide surveillance ban/);
   expect(definition.text).toMatch(/broadband service or network infrastructure.*video and data surveillance.*user data/);
   expect(assessment.plan.answer.claims.map(({ sourceId, quote }) => {

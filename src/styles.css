@@ -235,6 +235,16 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .share-copy p { margin: 0 0 .55rem; }
 .shared-notice { margin-bottom: .55rem; padding: .7rem .9rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #a7bea1; border-radius: .5rem; }
 .map-result-action { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin: .45rem 0; padding: .35rem .7rem; color: var(--color-forest); background: #eef5e9; border: 1px solid #b9cab8; border-radius: .46rem; font-size: .87rem; font-weight: 750; }
+.mobility-links { margin-block: .7rem; color: var(--color-forest); }
+.mobility-links p { overflow-wrap: anywhere; font-size: .9rem; }
+.mobility-links > div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+.mobility-links .map-result-action { text-align: left; }
+.mobility-links svg { flex-shrink: 0; }
+.mobility-links .mobility-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem; margin-top: .45rem; }
+.mobility-previews .map-result-action { align-items: start; gap: .6rem; margin: 0; padding: .75rem; }
+.mobility-previews svg { margin-top: .13rem; }
+.mobility-previews svg:last-child { margin-left: auto; }
+.mobility-preview { display: block; margin-top: .2rem; font-weight: 500; overflow-wrap: anywhere; }
 .map-result-action:hover { background: #e1efd8; border-color: #699b78; }
 .catalog-references { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--color-line); }
 .catalog-references h3 { font-weight: 750; }

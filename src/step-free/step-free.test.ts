@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { MapLocation } from '../addresses/types';
+import { suggestQuestions } from '../capabilities/question-suggestions';
 import { resolveCapability } from '../capabilities/registry';
 import { publicShareReplay, readSharedQuestion } from '../shared-question';
 import { lookupStepFree } from './data';
-import { parseStepFreeQuestion, railwayExample, stationsExample } from './query';
+import { parseStepFreeQuestion, railwayExample, stationQuestion, stationsExample } from './query';
 
 const fixtures = new URL('../../public/step-free/', import.meta.url);
 const provenance = JSON.parse(readFileSync(new URL('PROVENANCE.json', fixtures), 'utf8'));
@@ -82,6 +83,27 @@ describe('step-free station search', () => {
     expect(resolveCapability('360 Adams St, Brooklyn', { area: 'step-free' })).toMatchObject({ kind: 'ready', invocation: { id: 'mta.step_free_stations' } });
     expect(parseStepFreeQuestion('Find a wheelchair accessible station.')).toMatchObject({ kind: 'clarify', missing: 'address' });
     expect(parseStepFreeQuestion('Is the subway station elevator working right now?', adams)).toMatchObject({ kind: 'unsupported' });
+  });
+
+  it('routes the combined mobility suggestion and preserves the original point on replay', () => {
+    const draft = stationQuestion('[NYC address]', { includeAmenities: true });
+    for (const text of ['mobility journey', 'step-free stations, accessible bathrooms']) {
+      expect(suggestQuestions(text, 'neighborhood')).toContainEqual({ area: 'step-free', question: draft });
+    }
+    const question = draft.replace('[NYC address]', adams.label);
+    const result = ask(question, adams);
+    expect(result.request.includeAmenities).toBe(true);
+    expect(result.request.location).toEqual(adams);
+    expect(stationQuestion('[NYC address]', result.request)).toBe(draft);
+    expect(ask(stationsExample, adams).request.includeAmenities).toBe(false);
+  });
+
+  it('allows public restroom and seating terms alongside a specific step-free train', () => {
+    const question = 'Find step-free 4/5 trains, accessible public restrooms and benches near 360 Adams St, Brooklyn.';
+    expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ kind: 'ready', invocation: { id: 'mta.step_free_stations' } });
+    const result = ask(question, adams);
+    expect(result.request).toMatchObject({ includeAmenities: true, routes: ['4', '5'] });
+    expect(ask(stationQuestion(adams.label, result.request), adams).request).toEqual(result.request);
   });
 
   it('permits exact-address replay only with a location and removes it from the default share draft', () => {

@@ -22,7 +22,7 @@ import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
 import { isRainGardenLegalQuestion } from '../rain-gardens/query';
 import { specifiesPublicRestroomSearch } from '../restrooms/query';
 import { parseCitationLookup } from '../search/citations';
-import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationsExample } from '../step-free/query';
+import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationQuestion, stationsExample } from '../step-free/query';
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
 import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
 import { isIndoorOrLegalHeatQuestion, isOutdoorHeatQuestion, isOutdoorWeatherQuestion, isOutsideHeatCoverage, outdoorHeatPlace } from '../urban-heat/query';
@@ -288,7 +288,8 @@ export const capabilities = {
       { label: 'MTA elevator status', url: elevatorStatus }],
     requiredFacts: [{ fact: 'NYC street address', prompt: stationAddressPrompt }],
     resultKinds: ['stations', 'clarify', 'unsupported', 'error'],
-    templates: [stationsExample, railwayExample].map(question => ({ label: question, invocation: mapInvocation('step-free', question) })),
+    templates: [stationsExample, railwayExample, stationQuestion('360 Adams St, Brooklyn', { includeAmenities: true })]
+      .map(question => ({ label: question, invocation: mapInvocation('step-free', question) })),
     alternatePhrasings: ['Find wheelchair-accessible subway stations near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('step-free', question, location),
   },

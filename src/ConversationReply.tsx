@@ -163,6 +163,7 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
             <button className="citation-button" type="button" aria-controls={'source-' + claim.sourceId} aria-label={'Read ' + label + ' in source ' + (index + 1)} onClick={event => showSource(claim, event.currentTarget)}>{label}</button>
           </p>;
         })}
+        {outcome.kind === 'answer' && outcome.scopeNote && <p className="inline-note">{outcome.scopeNote}</p>}
       </div>}
       {onNewQuestion && <ReplyActions onNewQuestion={onNewQuestion} share={shareable ? { replay: {
         area: 'laws', question: run.continuation?.question ?? run.question, detail: run.continuation?.detail,

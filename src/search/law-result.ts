@@ -9,7 +9,7 @@ import type { CatalogReference, Passage } from './types';
 
 type BoundSources = { question: string; sourceIds: string[] };
 export type LawOutcome = { kind: 'pending' | 'citation' | 'unsupported' | 'error' }
-  | { kind: 'answer' | 'location'; claims: GroundedClaim[] }
+  | { kind: 'answer' | 'location'; claims: GroundedClaim[]; scopeNote?: string }
   | { kind: 'clarify'; question: string; condition?: ConditionOption; bound?: BoundSources }
   | { kind: 'sources'; reason: 'related' | 'unresolved' };
 
@@ -77,7 +77,9 @@ export function lawResult(run: SearchRun): LawOutcome {
   if (plan?.kind === 'direct' && plan.answer.status === 'answered') {
     const answer = verifiedClaims(plan.answer.claims, run.question, scope.passages);
     if (answer && (!run.continuation || answer.kind === 'location'
-      || plan.answer.claims.some(claim => claim.sourceId === run.continuation?.option.sourceId))) return answer;
+      || plan.answer.claims.some(claim => claim.sourceId === run.continuation?.option.sourceId))) {
+      return answer.kind === 'answer' && plan.answer.scopeNote ? { ...answer, scopeNote: plan.answer.scopeNote } : answer;
+    }
   }
   if (plan?.kind === 'clarify' && (!plan.condition || hasQuote(plan.condition, scope.passages))) {
     const evidence = plan.followUp ? followUpEvidence(plan.followUp) : [];
