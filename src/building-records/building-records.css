@@ -34,3 +34,47 @@
 .housing-topics button { min-height: 2.75rem; border: 1px solid #91af97; border-radius: .55rem; padding: .45rem .8rem; font-size: .9rem; font-weight: 650; }
 .housing-topics button:hover { background: #eef5e9; }
 .housing-topics button[aria-current] { color: #fff; background: var(--color-forest); opacity: 1; }
+.permit-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; margin-block: .9rem; }
+.permit-layout .answer-card { margin: 0; }
+.permit-detail { scroll-margin-top: 1.25rem; overflow-wrap: anywhere; }
+.permit-location .district-map-pin > * { transform: scale(1.65); }
+@media (min-width: 900px) {
+  .permit-layout { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+}
+.permit-summary, .permit-dates { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem; }
+.permit-summary h3 { font-size: clamp(1.35rem, 4vw, 1.9rem); line-height: 1.15; font-weight: 800; }
+.permit-summary > span { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; background: var(--color-forest); color: white; border-radius: 2rem; padding: .25rem .7rem; font-size: .92rem; }
+.permit-summary + p, .permit-address { color: #34574a; font-size: .95rem; }
+.permit-card .permit-dates { margin-block: .75rem; }
+.permit-description summary { padding: .65rem .8rem; cursor: pointer; background: #fffdf7; font-weight: 650; border-radius: .4rem; }
+.permit-description p { padding: .5rem .8rem; border-left: 3px solid #82a86d; font-size: .94rem; line-height: 1.55; }
+.permit-address { margin: 0 0 .45rem; display: flex; gap: .15rem .85rem; justify-content: space-between; flex-wrap: wrap; }
+.permit-card a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.permit-jobs { margin-top: 1.1rem; }
+.permit-jobs h3 { font-weight: 750; font-size: 1.15rem; }
+.permit-job h4 { margin: 1rem 0 .25rem; font-weight: 700; }
+.permit-job button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto auto; gap: .75rem; align-items: center; padding: .75rem .9rem; border: 1px solid #bbd1b8; border-radius: .7rem; margin-block: .4rem; text-align: left; }
+.permit-job button > span { display: grid; gap: .1rem; overflow-wrap: anywhere; }
+.permit-job button > span:nth-child(2) { text-align: right; }
+.permit-job button span span { font-size: .86rem; color: #34574a; }
+.permit-job button:hover { background: #f1f6ec; }
+.permit-job button[aria-pressed="true"] { background: #e5f3d8; border-color: var(--color-forest); }
+.permit-identity { overflow-wrap: anywhere; color: #34574a; }
+.permit-comparison { margin: .8rem 0 1.2rem; }
+.permit-comparison h3 { font-weight: 800; font-size: clamp(1.2rem, 3vw, 1.5rem); color: var(--color-forest); }
+.permit-comparison > p { color: #34574a; font-size: .9rem; }
+.permit-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .65rem; margin-block: .65rem; }
+.permit-snapshot { border-radius: .8rem; border: 1px solid #bbd1b8; padding: .8rem 1rem; overflow-wrap: anywhere; background: #f8fbf5; }
+.permit-snapshot:last-child { background: #eef5e5; }
+.permit-snapshot h4 { display: inline; font-weight: 750; margin-right: .65rem; }
+.permit-snapshot time, .permit-snapshot dt { font-size: .88rem; color: #34574a; }
+.permit-snapshot p, .permit-snapshot dl { margin: .55rem 0; }
+.permit-snapshot dl { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.permit-snapshot dt strong { margin-left: .45rem; background: #dcf777; padding: .08rem .42rem; border-radius: .45rem; color: var(--color-forest); }
+.permit-snapshot dd { margin: .1rem 0 0; font-weight: 600; }
+.permit-snapshot a { display: inline-block; padding-block: .65rem; color: #12563b; text-decoration: underline; text-underline-offset: .18rem; font-size: .84rem; }
+@media (max-width: 520px) {
+  .permit-job button { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; padding: .7rem; }
+  .permit-job button > span:nth-child(2) { grid-row: 2; display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; text-align: left; font-size: .9rem; }
+  .permit-job svg { grid-row: 1 / span 2; grid-column: 2; }
+}

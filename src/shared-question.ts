@@ -110,12 +110,16 @@ export function readSharedQuestion(hash: string): SharedQuestion | undefined {
   }
 }
 
-export function sharedQuestionUrl(replay: SharedQuestion) {
+export function sharedFragmentUrl(hash: string) {
   const url = new URL(import.meta.env.BASE_URL, window.location.origin);
+  url.hash = hash;
+  return url.href;
+}
+
+export function sharedQuestionUrl(replay: SharedQuestion) {
   // Only copy the public shape of a resolved point. Address records can carry additional fields.
   const place = replay.place && { label: replay.place.label, point: replay.place.point };
-  url.hash = prefix + encodeURIComponent(JSON.stringify({ ...replay, place }));
-  return url.href;
+  return sharedFragmentUrl(prefix + encodeURIComponent(JSON.stringify({ ...replay, place })));
 }
 
 function hasPrivateText(value: string) {

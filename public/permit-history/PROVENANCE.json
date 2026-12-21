@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "version": "37c970391b356208",
+  "date": "2026-12-20",
+  "file": "permits-37c970391b356208.tsv.gz",
+  "sha256": "37c970391b35620897084f2e152ebe539c9ef0ea7d773bfaf549cb7300b3980e",
+  "bytes": 7821551,
+  "decodedBytes": 40828301,
+  "decodedSha256": "2e7d18b1dac6250dc9d55f5abd5f9bb6573ce93be186c99fff4a93d3c4c65ef6",
+  "counts": {
+    "nowRows": 172385,
+    "descriptionsWithheldRows": 4797,
+    "incompleteRows": 4,
+    "bisRows": 6788,
+    "conflictingKeys": 65,
+    "nowPermits": 146427,
+    "multipleWorkTypes": 17686,
+    "bisPermits": 6788,
+    "buildings": 44398
+  },
+  "issuancesByBorough": {
+    "Brooklyn": 40657,
+    "Manhattan": 59891,
+    "Queens": 27873,
+    "Bronx": 16636,
+    "Staten Island": 8158
+  },
+  "publisher": "NYC Department of Buildings",
+  "terms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
+  "window": {
+    "from": "2026-01-01",
+    "through": "2026-12-18"
+  },
+  "sources": {
+    "now": {
+      "dataset": "rbx6-tga4",
+      "updated": "2026-12-19T19:44:31+00:00",
+      "last": "2026-12-18T00:00:00.000",
+      "capture": {
+        "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.csv?%24select=job_filing_number%2Cwork_permit%2Csequence_number%2Ctracking_number%2Cfiling_reason%2Cwork_type%2Cpermit_status%2Cissued_date%2Cexpired_date%2Cborough%2Cbin%2Cbbl%2Chouse_no%2Cstreet_name%2Clatitude%2Clongitude%2Cjob_description&%24where=issued_date+%3E%3D+%272026-01-01T00%3A00%3A00%27+AND+issued_date+%3C+%272027-01-01T00%3A00%3A00%27&%24limit=240000",
+        "bytes": 64020377,
+        "sha256": "62e0608ea2bd82ccb0c105931e6c7394f3e0b2ffb950ca31a8d45513541100be"
+      }
+    },
+    "bis": {
+      "dataset": "ipu4-2q9a",
+      "updated": "2026-12-19T00:35:40+00:00",
+      "last": "2026-12-17",
+      "capture": {
+        "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.csv?%24select=job__%2Cjob_doc___%2Cpermit_type%2Cpermit_subtype%2Cwork_type%2Cpermit_si_no%2Cpermit_sequence__%2Cfiling_status%2Cpermit_status%2Cissuance_date%2Cexpiration_date%2Cborough%2Cbin__%2Cbbl%2Chouse__%2Cstreet_name%2Cgis_latitude%2Cgis_longitude&%24where=issuance_date+like+%27%25%2F2026%27+or+issuance_date+like+%272026-%25%27&%24limit=240000",
+        "bytes": 1149622,
+        "sha256": "755bfee3692be47c3df483da1823abc2402b753e904f9513ed7ead9bac3e772e"
+      }
+    }
+  },
+  "method": "Group DOB NOW by work permit, sequence and tracking number. BIS uses permit_si_no. Combine work types only for agreeing rows. Match street addresses within a borough, then group by BIN.",
+  "limitations": [
+    "Issued dates only. Older active permits, separate DOB NOW electrical, elevator and limited alteration feeds and after-hours variances are outside this history.",
+    "Records with conflicting identifiers are withheld. Addresses may be missing or listed under a different entrance.",
+    "Applicant and owner fields are excluded. Descriptions are public filing text with whitespace normalized. Potential contact details cause the description to be withheld. BIS supplies codes only.",
+    "Check DOB for corrections. A sign-off concerns the listed work and does not establish building operations or funding."
+  ],
+  "archives": []
+}

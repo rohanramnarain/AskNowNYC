@@ -1,6 +1,6 @@
 import { Plus, Share2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { hasShareLocation, publicShareReplay, sharedQuestionUrl, type SharedQuestion, type ShareResult } from './shared-question';
+import { hasShareLocation, publicShareReplay, sharedQuestionUrl, type ShareResult } from './shared-question';
 
 const labels = {
   en: {
@@ -26,15 +26,32 @@ const labels = {
 export function ReplyActions({ onNewQuestion, share, shareDetails, language = 'en' }: {
   onNewQuestion: () => void; share?: ShareResult; shareDetails?: ReactNode; language?: keyof typeof labels;
 }) {
+  const copy = labels[language];
+  const choice = share && hasShareLocation(share.replay) ? {
+    label: copy.include, selected: copy.exact,
+    default: share.replay.area === 'laws' && share.replay.place ? copy.law
+      : share.withoutAddress && !share.withoutAddress.edit ? copy.area : copy.draft,
+  } : undefined;
+  return <ReplyActionButtons onNewQuestion={onNewQuestion} language={language} shareDetails={shareDetails} choice={choice}
+    link={share && (optIn => sharedQuestionUrl(optIn ? share.replay : publicShareReplay(share)))} />;
+}
+
+export function ReplyActionButtons({ onNewQuestion, link, choice, shareDetails, language = 'en' }: {
+  onNewQuestion: () => void;
+  link?: (optIn: boolean) => string;
+  choice?: { label: string; default: ReactNode; selected: ReactNode };
+  shareDetails?: ReactNode;
+  language?: keyof typeof labels;
+}) {
   const copyId = useId();
   const optionsId = useId();
+  const hintId = useId();
   const copyField = useRef<HTMLTextAreaElement>(null);
   const [sharing, setSharing] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [includeAddress, setIncludeAddress] = useState(false);
+  const [optIn, setOptIn] = useState(false);
   const [feedback, setFeedback] = useState<{ payload: string; kind: 'copied' | 'manual' }>();
-  const privateLocation = Boolean(share && hasShareLocation(share.replay));
-  const hasOptions = privateLocation || Boolean(shareDetails);
+  const hasOptions = Boolean(choice || shareDetails);
   const copy = labels[language];
   const status = feedback?.kind;
 
@@ -44,8 +61,7 @@ export function ReplyActions({ onNewQuestion, share, shareDetails, language = 'e
     copyField.current?.select();
   }, [status]);
 
-  async function shareLink(replay: SharedQuestion) {
-    const url = sharedQuestionUrl(replay);
+  async function shareLink(url: string) {
     const payload: ShareData = { title: copy.title, url };
     setFeedback(undefined);
     setSharing(true);
@@ -76,29 +92,29 @@ export function ReplyActions({ onNewQuestion, share, shareDetails, language = 'e
 
   return <div className="reply-actions" lang={language}>
     <button type="button" className="new-question-button" onClick={onNewQuestion}><Plus size={17} aria-hidden="true" />{copy.newQuestion}</button>
-    {share && <>
+    {link && <>
       <button type="button" className="share-answer-button" disabled={sharing}
         aria-expanded={hasOptions ? optionsOpen : undefined} aria-controls={optionsOpen ? optionsId : undefined}
         onClick={() => {
-          if (!hasOptions) { void shareLink(share.replay); return; }
-          setIncludeAddress(false);
+          if (!hasOptions) { void shareLink(link(false)); return; }
+          setOptIn(false);
           setFeedback(undefined);
           setOptionsOpen(!optionsOpen);
         }}>
         <Share2 size={16} aria-hidden="true" />{copy.share}
       </button>
       {hasOptions && optionsOpen && <div className="share-copy share-options" id={optionsId}>
-        {privateLocation && <>
+        {choice && <>
           <label className="share-address-option">
-            <input type="checkbox" checked={includeAddress} onChange={event => { setIncludeAddress(event.target.checked); setFeedback(undefined); }} />
-            {copy.include}
+            <input type="checkbox" aria-describedby={hintId} checked={optIn} disabled={sharing}
+              onChange={event => { setOptIn(event.target.checked); setFeedback(undefined); }} />
+            {choice.label}
           </label>
-          <p>{includeAddress ? copy.exact : share.replay.area === 'laws' && share.replay.place ? copy.law
-            : share.withoutAddress && !share.withoutAddress.edit ? copy.area : copy.draft}</p>
+          <p id={hintId} aria-live="polite">{optIn ? choice.selected : choice.default}</p>
         </>}
         {shareDetails}
         <button type="button" className="new-question-button" disabled={sharing}
-          onClick={() => { void shareLink(includeAddress ? share.replay : publicShareReplay(share)); }}>{copy.shareLink}</button>
+          onClick={() => { void shareLink(link(Boolean(choice) && optIn)); }}>{copy.shareLink}</button>
       </div>}
       <p role="status" className="share-feedback">{status === 'copied' ? copy.copied : ''}</p>
       {status === 'manual' && <div className="share-copy">

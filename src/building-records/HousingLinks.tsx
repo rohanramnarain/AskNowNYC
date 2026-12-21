@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ClipboardList, KeyRound } from 'lucide-react';
+import { BookOpen, Building2, ClipboardList, HardHat, KeyRound } from 'lucide-react';
 import type { MapLocation } from '../addresses/types';
 import { tenantTopics, type ExploreHousing } from './query';
 
@@ -6,6 +6,7 @@ const views = [
   { id: 'overview', label: 'Housing overview', Icon: Building2 },
   { id: 'hpd', label: 'HPD records', Icon: ClipboardList },
   { id: 'rent', label: 'Rent stabilization', Icon: KeyRound },
+  { id: 'permits', label: 'Permit history', Icon: HardHat },
 ] as const;
 
 export function HousingLinks({ location, current, activeQuestion, onExplore }: {

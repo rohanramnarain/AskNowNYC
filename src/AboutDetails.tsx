@@ -77,6 +77,7 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Building records</h3>
       <p>Check open housing records for one building using dated NYC HPD data. Address matching and counts run in your browser. Open HPD Online to check for updates. <a href={`${base}building-records/PROVENANCE.json`} target="_blank" rel="noreferrer">HPD snapshot coverage</a> · <a href="https://www.beta.nyc/featured-tools/tenants-map/" target="_blank" rel="noreferrer">BetaNYC Tenants Map</a></p>
+      <p>Search 2026 construction permits by address or type of work. Sharing sends an editable question unless you choose to reveal the exact permit and its building. The browser compares available citywide DOB snapshots on this device. Older permits and some permit classes are outside the snapshot. <a href={`${base}permit-history/PROVENANCE.json`} target="_blank" rel="noreferrer">Permit history coverage</a></p>
       <p>Look up a building in the Rent Guidelines Board’s published rent-stabilized building lists. Ask HCR about an individual apartment. <a href={`${base}rent-stabilization/PROVENANCE.json`} target="_blank" rel="noreferrer">Registration snapshot coverage</a></p>
 
       <h3>District maps</h3>

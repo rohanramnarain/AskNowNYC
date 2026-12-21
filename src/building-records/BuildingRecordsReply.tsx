@@ -9,6 +9,8 @@ import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { hpdBuildingUrl, hpdOnline, hpdProvenanceUrl, hpdViolationsDataset, type BuildingRecordsResult } from './data';
 import { HousingLinks } from './HousingLinks';
+import { PermitHistoryReply } from './PermitHistoryReply';
+import { PermitReplayReply } from './PermitReplayReply';
 import { buildingQuestionDraft, housingDraft, rentQuestionDraft, type ExploreHousing } from './query';
 import { askHcrUrl, publishedRentAddress, rentListingsUrl, rentProvenanceUrl, type RentStabilizationResult } from './rent-stabilization';
 import type { BuildingView } from './client';
@@ -31,7 +33,8 @@ function BuildingMap({ location }: { location: MapLocation }) {
     return () => { active = false; };
   }, [attempt]);
   if (boundaries) return <LocalResultsMap boundaries={boundaries} center={location.point} radius={.15} markers={[]}
-    label={`Building location at ${location.label}`} descriptionText="The pin marks the searched street address." interaction={interaction} />;
+    label={`Building location at ${location.label}`} centerPinLabel="Building address"
+    descriptionText="The pin marks the displayed building address." interaction={interaction} />;
   if (boundaries === null) return <p>The map couldn’t load. <button className="text-button" type="button" onClick={() => {
     setBoundaries(undefined); setAttempt(value => value + 1);
   }}>Retry map</button></p>;
@@ -111,8 +114,9 @@ function HpdRecords({ result, onChoose, compact }: { result: BuildingRecordsResu
   </div>;
 }
 
-export function BuildingRecordsReply({ outcome, rentLookup, onNewQuestion, onEdit, onRetry, onChoose, onExplore }: {
+export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, onChoosePermit, onNewQuestion, onEdit, onRetry, onChoose, onExplore }: {
   outcome: Outcome; rentLookup: boolean; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
+  permitLookup: boolean; onChoosePermit: (bin: string) => void;
   onChoose: (id: number) => void; onExplore: ExploreHousing;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -138,9 +142,14 @@ export function BuildingRecordsReply({ outcome, rentLookup, onNewQuestion, onEdi
   return <section className="conversation-reply building-records-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><Building2 size={19} /></span>
-      <h2 id={headingId} ref={heading} tabIndex={-1}>{overview ? 'Housing overview' : 'Building records'}</h2>
+      <h2 id={headingId} ref={heading} tabIndex={-1}>{permitLookup ? 'Permit history' : overview ? 'Housing overview' : 'Building records'}</h2>
     </div>
-    {outcome.kind === 'loading' && <PendingLine text={rentLookup ? 'Checking rent-stabilized building lists…' : 'Checking HPD records…'} />}
+    {outcome.kind === 'loading' && <PendingLine text={permitLookup ? 'Checking construction permits…' : rentLookup ? 'Checking rent-stabilized building lists…' : 'Checking HPD records…'} />}
+    {outcome.kind === 'permits' && <PermitHistoryReply result={outcome}
+      map={outcome.state === 'history' && outcome.location && <BuildingMap location={outcome.location} />}
+      onChoose={onChoosePermit} onEdit={onEdit} onNewQuestion={onNewQuestion} />}
+    {outcome.kind === 'shared-permit' && <PermitReplayReply result={outcome}
+      map={outcome.location && <BuildingMap location={outcome.location} />} onRetry={onRetry} onNewQuestion={onNewQuestion} />}
     {outcome.kind === 'clarify' && <div className="answer-card">
       <p role="status">{outcome.prompt}</p>
       <button type="button" className="text-button" onClick={onEdit}>Enter an address</button>
@@ -158,7 +167,7 @@ export function BuildingRecordsReply({ outcome, rentLookup, onNewQuestion, onEdi
     </div>}
     {location && <HousingLinks current={overview ? 'overview' : registration ? 'rent' : 'hpd'} location={location} onExplore={onExplore} />}
     {location && (building || registration) && <BuildingMap location={location} />}
-    {outcome.kind !== 'loading' && <ReplyActions onNewQuestion={onNewQuestion} share={location && (building || registration) && result?.kind !== 'ambiguous' ? {
+    {outcome.kind !== 'loading' && outcome.kind !== 'permits' && outcome.kind !== 'shared-permit' && <ReplyActions onNewQuestion={onNewQuestion} share={location && (building || registration) && result?.kind !== 'ambiguous' ? {
       replay: { area: 'building-records', question: shareDraft.replace('[NYC address]', location.label),
         place: location, buildingId: building?.id },
       withoutAddress: { area: 'building-records', question: shareDraft, edit: true },

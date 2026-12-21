@@ -21,7 +21,7 @@ import type { BoardStatQueryContext } from './boardstat/types';
 import { BuildingRecordsReply } from './building-records/BuildingRecordsReply';
 import { searchBuildingRecords } from './building-records/client';
 import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic,
-  parseBuildingRecordsQuestion, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
+  isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
 import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
@@ -52,6 +52,7 @@ import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
 import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
 import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from './shared-question';
+import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
 import { PlaygroundReply } from './playgrounds/PlaygroundReply';
 import { parsePlaygroundQuestion, wantsPlaygroundSavedPlace } from './playgrounds/query';
@@ -123,7 +124,8 @@ export function App() {
   const afterHours = useSnapshotLookup({ parse: parseAfterHoursQuestion, lookup: searchAfterHours,
     loadError: 'The DOB permit snapshot couldn’t load.' });
   const buildingRecords = useSnapshotLookup({ parse: parseBuildingRecordsQuestion, lookup: searchBuildingRecords,
-    loadError: 'The building records snapshot couldn’t load.' });
+    loadError: context => context.permitRecord ? 'The permit catalog couldn’t be verified. Reconnect and retry to open the shared record.'
+      : 'The building records snapshot couldn’t load.' });
   const stormwater = useSnapshotLookup({ parse: parseStormwaterQuestion, lookup: searchStormwater,
     loadError: 'The City’s stormwater snapshot couldn’t load.' });
   const stepFree = useSnapshotLookup({ parse: parseStepFreeQuestion, lookup: searchStepFree,
@@ -181,6 +183,18 @@ export function App() {
     function openLink() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
+      const permitRecord = readPermitHash(hash);
+      if (permitRecord) {
+        const input = 'What changed since this construction permit was shared?';
+        prepareSnapshotQuestion(input);
+        clearPlace();
+        setSharedView(undefined);
+        setSharedNotice(undefined);
+        sharedFollowUp.current = undefined;
+        setSearchArea('building-records');
+        buildingRecords.search(input, { permitRecord });
+        return;
+      }
       const link = readSharedQuestion(hash);
       if (!link) {
         prepareSnapshotQuestion('');
@@ -318,7 +332,7 @@ export function App() {
       search(destination.question, undefined, { location });
       return;
     }
-    const draft = destination === 'overview' ? housingDraft : destination === 'rent' ? rentQuestionDraft : buildingQuestionDraft;
+    const draft = destination === 'permits' ? permitDraft : destination === 'overview' ? housingDraft : destination === 'rent' ? rentQuestionDraft : buildingQuestionDraft;
     runCapability(mapInvocation('building-records', draft.replace(addressSlot, location.label), location));
   }
 
@@ -485,6 +499,11 @@ export function App() {
     }
     if (buttonBusy || currentSelection.kind === 'invalid') return;
     questionAutocomplete.dismiss();
+    const active = buildingRecords.run;
+    if (active?.context.permitRecord && active.question === question.trim()) {
+      buildingRecords.search(active.question, active.context);
+      return;
+    }
     if (currentSelection.kind === 'ready') {
       runCapability(currentSelection.invocation, requestFilters(currentSelection.invocation));
       return;
@@ -520,7 +539,7 @@ export function App() {
     if (run?.housing?.location || buildingRecords.run) {
       const previous = buildingRecords.run?.question;
       const draft = !previous || isHousingOverviewQuestion(previous) ? housingDraft
-        : isRentStabilizationQuestion(previous) ? rentQuestionDraft : buildingQuestionDraft;
+        : isPermitHistoryQuestion(previous) ? permitDraft : isRentStabilizationQuestion(previous) ? rentQuestionDraft : buildingQuestionDraft;
       setSearchArea('building-records');
       setQuestion(draft);
       requestAnimationFrame(() => {
@@ -664,11 +683,14 @@ export function App() {
   const autoAroundBlock = aroundBlockTools.some(tool => tool.area === targetArea);
   const isCivicToggle = targetArea === 'foodscape' || targetArea === 'bikestat' || targetArea === 'street-trees' || targetArea === 'playgrounds';
   const buttonLabel = resolvingAddress ? 'Finding address…'
+    : buildingRecords.run?.context.permitRecord && buildingRecords.run.question === question.trim()
+      ? (buttonBusy ? 'Checking for changes…' : 'Check for changes')
     : snapshotComposer ? (buttonBusy ? snapshotComposer.pending : snapshotComposer.submit)
     : submitArea === 'boundaries' ? (buttonBusy ? 'Loading districts…' : 'Show districts')
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'stormwater' ? (buttonBusy ? 'Checking stormwater…' : 'Check stormwater map')
     : submitArea === 'step-free' ? (buttonBusy ? 'Checking station access…' : 'Find stations')
+    : submitArea === 'building-records' && isPermitHistoryQuestion(question) ? (buttonBusy ? 'Checking permits…' : 'Check permit history')
     : submitArea === 'building-records' && isHousingOverviewQuestion(question) ? (buttonBusy ? 'Checking housing…' : 'Check housing')
     : submitArea === 'building-records' ? (isRentStabilizationQuestion(question)
       ? (buttonBusy ? 'Checking rent stabilization…' : 'Check rent stabilization')
@@ -704,7 +726,7 @@ export function App() {
       : submitArea === 'playgrounds' ? 'Enter a neighborhood or address. You can ask for wheelchair access, restrooms, or inclusive play.'
       : submitArea === 'stormwater' ? 'Enter an address to check modeled stormwater depth bands.'
       : submitArea === 'step-free' ? 'Enter an address. Add a subway line and direction to check step-free access.'
-      : submitArea === 'building-records' ? 'Enter a street address to check HPD records, rent stabilization, and tenant rights.'
+      : submitArea === 'building-records' ? 'Enter an address for 2026 construction permits, HPD records, rent stabilization or tenant rights.'
       : submitArea === 'after-hours' ? 'Enter an address and date to look up after-hours construction permits.'
       : submitArea === 'urban-heat' ? 'Enter a neighborhood name or address to compare historical outdoor heat.'
       : submitArea === 'boundaries' ? 'Search by district name, address, or coordinates.'
@@ -738,7 +760,7 @@ export function App() {
                 : targetArea === 'playgrounds' ? 'Search NYC playgrounds'
                 : activeAroundBlockTool?.area === 'stormwater' ? 'Search NYC stormwater flooding'
                 : activeAroundBlockTool?.area === 'step-free' ? 'Search for step-free stations'
-                : activeAroundBlockTool?.area === 'building-records' ? 'Check HPD records and rent-stabilized building lists'
+                : activeAroundBlockTool?.area === 'building-records' ? 'Check permit history, HPD records and rent stabilization'
                 : targetArea === 'after-hours' ? 'Search after-hours construction'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
@@ -865,6 +887,10 @@ export function App() {
                 }} />
               : buildingRecords.run ? <BuildingRecordsReply key={buildingRecords.run.id} outcome={buildingRecords.run.outcome}
                 rentLookup={isRentStabilizationQuestion(buildingRecords.run.question)}
+                permitLookup={isPermitHistoryQuestion(buildingRecords.run.question)}
+                onChoosePermit={permitBin => {
+                  if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, { ...buildingRecords.run.context, permitBin });
+                }}
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (buildingRecords.run) buildingRecords.search(buildingRecords.run.question, buildingRecords.run.context); }}
                 onExplore={exploreHousing}

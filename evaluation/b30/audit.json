@@ -1,0 +1,270 @@
+{
+  "captured": "2026-12-20",
+  "publisher": "NYC Department of Buildings",
+  "terms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
+  "sources": {
+    "bis": {
+      "dataset": "ipu4-2q9a",
+      "metadata": {
+        "url": "https://data.cityofnewyork.us/api/views/ipu4-2q9a.json",
+        "bytes": 99726,
+        "sha256": "519190e20c3d8bcfe47a71729459693f617572dd49f03f9763533ae6d0620747"
+      },
+      "dictionary": {
+        "url": "https://data.cityofnewyork.us/api/views/ipu4-2q9a/files/12265875-36c8-4f5c-8a8c-657952bd1484?download=true&filename=DD_DOB_Permit_Issuance_2019-07-29.xlsx",
+        "bytes": 75267,
+        "sha256": "a0e9973ca75851016dd960a2515a1e2aaee36bfaed418bbfafc7e1d8fd2318e7"
+      },
+      "updated": "2026-12-19T00:35:40+00:00",
+      "rows": 3991869,
+      "nullBIN": 0,
+      "nullBBL": 119860,
+      "undated": 20962,
+      "byBorough": {
+        "Bronx": 344398,
+        "Brooklyn": 947843,
+        "Staten Island": 233142,
+        "Queens": 841500,
+        "Manhattan": 1624986
+      },
+      "issues": {
+        "wrongBorough": 1423,
+        "invalid": 4
+      },
+      "first": "1989-05-11",
+      "last": "2026-12-17"
+    },
+    "now": {
+      "dataset": "rbx6-tga4",
+      "metadata": {
+        "url": "https://data.cityofnewyork.us/api/views/rbx6-tga4.json",
+        "bytes": 79921,
+        "sha256": "32fcb68f7e4784f57a6ef28a9081224191da8ee8365e5e06c9e24d613955980d"
+      },
+      "dictionary": {
+        "url": "https://data.cityofnewyork.us/api/views/rbx6-tga4/files/9a9d025e-5bd0-437c-92ea-41e78c9e8d4c?download=true&filename=DOB_NOW_Build_Approved_Permits_Data_Dictionary.xlsx",
+        "bytes": 71304,
+        "sha256": "7572109bab08b84df4161ecd8720a4e87b61c9e0c10e9d92c263c97e6da2e87f"
+      },
+      "updated": "2026-12-19T19:44:31+00:00",
+      "rows": 1047806,
+      "nullBIN": 0,
+      "nullBBL": 24630,
+      "undated": 371,
+      "byBorough": {
+        "Queens": 204701,
+        "Staten Island": 60774,
+        "Brooklyn": 273579,
+        "Manhattan": 406823,
+        "Bronx": 101929
+      },
+      "issues": {
+        "wrongBorough": 404,
+        "placeholder": 39,
+        "invalid": 19
+      },
+      "first": "2016-06-23T08:15:04.000",
+      "last": "2026-12-18T00:00:00.000"
+    },
+    "ahv": {
+      "dataset": "g76y-dcqj",
+      "metadata": {
+        "url": "https://data.cityofnewyork.us/api/views/g76y-dcqj.json",
+        "bytes": 41030,
+        "sha256": "d5d9b3d60648ff8c22b1cc4810593153ec92146a1e9e85cf08dccd2490436d4f"
+      },
+      "dictionary": {
+        "url": "https://data.cityofnewyork.us/api/views/g76y-dcqj/files/769542e6-cbd2-401a-ac58-6b42fd82344b?download=true&filename=Data%20Dictionary%20-%20DOB%20NOW%20Buil%20-%20After%20Hour%20Variances.xlsx",
+        "bytes": 68422,
+        "sha256": "09976ea9ddf0fa169381fec9cf7e73b4ec36a46bf6d63478db4485ccdfcc8df5"
+      },
+      "updated": "2026-12-19T20:29:41+00:00",
+      "rows": 1190464,
+      "nullBIN": 0,
+      "nullBBL": 18911,
+      "undated": 1,
+      "byBorough": {
+        "Brooklyn": 247588,
+        "Manhattan": 657959,
+        "Bronx": 108992,
+        "Queens": 148216,
+        "Staten Island": 27709
+      },
+      "issues": {
+        "invalid": 112,
+        "placeholder": 916,
+        "wrongBorough": 187
+      },
+      "first": "2017-11-18T08:00:00.000",
+      "last": "2028-11-04T08:00:00.000"
+    }
+  },
+  "queries": {
+    "bis-boroughs.json": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.json?%24select=borough%2Ccount%28%2A%29+as+n%2Ccount%28bin__%29+as+bins%2Ccount%28bbl%29+as+lots%2Ccount%28issuance_date%29+as+dated&%24group=borough&%24limit=100",
+      "bytes": 436,
+      "sha256": "5d26c7a97b08d3ccfbe28c06b65a07a91e793b651d1da35eadd44446fed57b8a"
+    },
+    "bis-bins.csv": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.csv?%24select=bin__%2Cborough%2Ccount%28%2A%29+as+n&%24group=bin__%2Cborough&%24limit=1200000",
+      "bytes": 10254713,
+      "sha256": "bfe11f1f540ad7e2a133f44b0376792132588e0c25edc8796caccdf8c224ddc5"
+    },
+    "bis-null.json": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.json?%24select=count%28%2A%29+as+n%2Ccount%28permit_si_no%29+as+n0%2Ccount%28permit_sequence__%29+as+n1%2Ccount%28job__%29+as+n2%2Ccount%28job_doc___%29+as+n3%2Ccount%28permit_type%29+as+n4%2Ccount%28permit_subtype%29+as+n5",
+      "bytes": 108,
+      "sha256": "816a1e0d4597bbb0ab7fc3ff4d98863b90e45c4795313280881c9cb695b0e1d9"
+    },
+    "now-boroughs.json": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.json?%24select=borough%2Ccount%28%2A%29+as+n%2Ccount%28bin%29+as+bins%2Ccount%28bbl%29+as+lots%2Ccount%28issued_date%29+as+dated%2Cmin%28issued_date%29+as+first%2Cmax%28issued_date%29+as+last&%24group=borough&%24limit=100",
+      "bytes": 762,
+      "sha256": "6713b32351aea536a593c05cddf9866f960880014b5a9e1754ff94f0bdefb4f4"
+    },
+    "now-bins.csv": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.csv?%24select=bin%2Cborough%2Ccount%28%2A%29+as+n&%24group=bin%2Cborough&%24limit=1200000",
+      "bytes": 3726007,
+      "sha256": "56ef91589e2ca68a8e694485e00896ef53f16ae79e4896763d91ff7296c937c6"
+    },
+    "now-null.json": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.json?%24select=count%28%2A%29+as+n%2Ccount%28job_filing_number%29+as+n0%2Ccount%28work_permit%29+as+n1%2Ccount%28sequence_number%29+as+n2%2Ccount%28tracking_number%29+as+n3",
+      "bytes": 78,
+      "sha256": "815bc47e8a2a7429deeae16794ed9347c56ec876a0360ad2047754971fd80090"
+    },
+    "ahv-boroughs.json": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.json?%24select=borough%2Ccount%28%2A%29+as+n%2Ccount%28bin%29+as+bins%2Ccount%28bbl%29+as+lots%2Ccount%28variance_start_date_time%29+as+dated%2Cmin%28variance_start_date_time%29+as+first%2Cmax%28variance_start_date_time%29+as+last&%24group=borough&%24limit=100",
+      "bytes": 1501,
+      "sha256": "5bb2ed8e8a7af5b2ab45457fc27c4283e4a1e4970c0518fad16136ce34bf78a9"
+    },
+    "ahv-bins.csv": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.csv?%24select=bin%2Cborough%2Ccount%28%2A%29+as+n&%24group=bin%2Cborough&%24limit=1200000",
+      "bytes": 392582,
+      "sha256": "61d6f32dabb9085c1060689f63aa5ff21fd152e84dc72d7fc6888d97a78273ac"
+    },
+    "ahv-null.json": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.json?%24select=count%28%2A%29+as+n%2Ccount%28ahv_permit_number%29+as+n0%2Ccount%28workpermitnumber%29+as+n1%2Ccount%28job_number%29+as+n2%2Ccount%28variance_end_date_time%29+as+n3",
+      "bytes": 75,
+      "sha256": "44af089ae293c62f2f04ccc83ac73681bb687bc1b4430014018e5d600feee108"
+    },
+    "bis-dt.csv": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.csv?%24select=issuance_date%2Ccount%28%2A%29+as+n&%24group=issuance_date&%24limit=100000",
+      "bytes": 339620,
+      "sha256": "4eeac71c9d6c4be5767492b8a7f6a542ccb384568f759e98ee18ac24bf20d11a"
+    },
+    "bis-dups0-permit_si_no.json": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.json?%24select=permit_si_no%2Ccount%28%2A%29+as+n&%24group=permit_si_no&%24having=count%28%2A%29%3E1&%24limit=8",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "now-keys.csv": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.csv?%24select=job_filing_number%2Cwork_permit%2Csequence_number%2Ctracking_number%2Cbin%2Cbbl%2Cissued_date%2Cexpired_date%2Cpermit_status%2Cfiling_reason&%24limit=1200000",
+      "bytes": 167763560,
+      "sha256": "7bf276c6c15f7524bd014ddec4204a7564f41eeaaf51f9c11c5fa77d5ade06ab"
+    },
+    "ahv-dups3-ahv_permit_number.json": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.json?%24select=ahv_permit_number%2Cbin%2Cvariance_start_date_time%2Cvariance_end_date_time%2Ccount%28%2A%29+as+n&%24group=ahv_permit_number%2Cbin%2Cvariance_start_date_time%2Cvariance_end_date_time&%24having=count%28%2A%29%3E1&%24limit=8",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "ahv-overlap.csv": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.csv?%24select=bin%2Cjob_number%2Cworkpermitnumber%2Cahv_permit_number%2Cahvpermitstatus%2Cvariancetype%2Cvariance_start_date_time%2Cvariance_end_date_time%2Cborough%2Cbbl&%24where=variance_start_date_time+%3C+%272026-12-13T00%3A00%3A00%27+AND+variance_end_date_time+%3E+%272026-11-01T00%3A00%3A00%27&%24limit=125000",
+      "bytes": 6154896,
+      "sha256": "36c693ba13b0266cdd3e0a5ecf1c397f4d01a06f6c100e3daf79d7e9c4967652"
+    },
+    "ahv-pearl.json": {
+      "url": "https://data.cityofnewyork.us/resource/g76y-dcqj.json?%24where=bin%3D%271001389%27&%24select=bin%2Cjob_number%2Cworkpermitnumber%2Cahv_permit_number%2Cahvpermitstatus%2Cvariancetype%2Cvariance_start_date_time%2Cvariance_end_date_time%2Cborough%2Cbbl&%24limit=20000",
+      "bytes": 17082,
+      "sha256": "0ef20f81d5b4806889854b46612b9bfc7cb2cef38fda84802048e87d43ef90f8"
+    },
+    "bis-2026.csv": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.csv?%24select=job__%2Cjob_doc___%2Cpermit_type%2Cpermit_subtype%2Cwork_type%2Cpermit_si_no%2Cpermit_sequence__%2Cfiling_status%2Cpermit_status%2Cissuance_date%2Cexpiration_date%2Cborough%2Cbin__%2Cbbl%2Chouse__%2Cstreet_name%2Cgis_latitude%2Cgis_longitude&%24where=issuance_date+like+%27%25%2F2026%27+or+issuance_date+like+%272026-%25%27&%24limit=240000",
+      "bytes": 1149622,
+      "sha256": "755bfee3692be47c3df483da1823abc2402b753e904f9513ed7ead9bac3e772e"
+    },
+    "bis-2025.csv": {
+      "url": "https://data.cityofnewyork.us/resource/ipu4-2q9a.csv?%24select=job__%2Cjob_doc___%2Cpermit_type%2Cpermit_subtype%2Cwork_type%2Cpermit_si_no%2Cpermit_sequence__%2Cfiling_status%2Cpermit_status%2Cissuance_date%2Cexpiration_date%2Cborough%2Cbin__%2Cbbl%2Chouse__%2Cstreet_name%2Cgis_latitude%2Cgis_longitude&%24where=issuance_date+like+%27%25%2F2025%27+or+issuance_date+like+%272025-%25%27&%24limit=240000",
+      "bytes": 1703182,
+      "sha256": "4a7f7126520a717fb244952a385ece2be4e38cb90ba65272372f095c9e7dcd75"
+    },
+    "now-2026.csv": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.csv?%24select=job_filing_number%2Cwork_permit%2Csequence_number%2Ctracking_number%2Cfiling_reason%2Cwork_type%2Cpermit_status%2Cissued_date%2Cexpired_date%2Cborough%2Cbin%2Cbbl%2Chouse_no%2Cstreet_name%2Clatitude%2Clongitude%2Cjob_description&%24where=issued_date+%3E%3D+%272026-01-01T00%3A00%3A00%27+AND+issued_date+%3C+%272027-01-01T00%3A00%3A00%27&%24limit=240000",
+      "bytes": 64020377,
+      "sha256": "62e0608ea2bd82ccb0c105931e6c7394f3e0b2ffb950ca31a8d45513541100be"
+    },
+    "now-2025.csv": {
+      "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.csv?%24select=job_filing_number%2Cwork_permit%2Csequence_number%2Ctracking_number%2Cfiling_reason%2Cwork_type%2Cpermit_status%2Cissued_date%2Cexpired_date%2Cborough%2Cbin%2Cbbl%2Chouse_no%2Cstreet_name%2Clatitude%2Clongitude%2Cjob_description&%24where=issued_date+%3E%3D+%272025-01-01T00%3A00%3A00%27+AND+issued_date+%3C+%272026-01-01T00%3A00%3A00%27&%24limit=240000",
+      "bytes": 61046589,
+      "sha256": "ef0955dcc520ad0f1eca8398ad37f7da22368cbb84f9bc54ee0ab03b7acd8744"
+    }
+  },
+  "b9Comparison": {
+    "baselineVersion": "057528f6fa88663b",
+    "baselineRowsUpdatedAt": "2026-12-12T20:29:46+00:00",
+    "baselineRawSHA256": "a69f3fb37e3395cc054fb6642817c6bc76b4b4b924da9c2b4613f9dc67051aae",
+    "oldRows": 40691,
+    "newRows": 40691,
+    "commonWindows": 40682,
+    "changedStatusLabels": 209,
+    "oldOnly": 9,
+    "newOnly": 9
+  },
+  "nowKeyCheck": {
+    "fields": [
+      "work_permit",
+      "sequence_number",
+      "tracking_number"
+    ],
+    "completeRows": 1047215,
+    "distinctKeys": 911207,
+    "keysWithRepeatedRows": 96605,
+    "disagreementsOnFilingBinBblIssueExpiryStatusReason": 0,
+    "trackingNumbersWithMultipleKeys": 3923,
+    "permitSequencePairsWithMultipleKeys": 498,
+    "workPermitsWithMultipleSequences": 172909
+  },
+  "sizeProbe": {
+    "python": "3.13.2",
+    "zlib": "1.2.12",
+    "encoding": "UTF-8 JSON arrays, no extra whitespace. Prefix each projected CSV row with bis or now. Preserve strings and blank fields. Sort by BIN then row. Omit the last NOW field for the structured trial. Gzip level 9 with mtime 0.",
+    "chrome": "159.0.8154.112",
+    "viewport": "390x844 mobile touch emulation",
+    "method": "Separate headless contexts with intercepted local files. Subtract empty-page CDP Runtime.getHeapUsage usedSize + backingStorageSize. Sample after decode, parse and Map by BIN with input held. Drop input and outer array, then collect garbage with Map retained.",
+    "trials": {
+      "2026Structured": {
+        "rows": 179173,
+        "plain": 43681747,
+        "gzip": 4719950,
+        "sha256": "f2d8a32e48e668b0bd66f3ada1c1c72aea0f6107d1d67278a25c9afd718b6cf7",
+        "chromeBytesAboveBaseline": {
+          "decoded": 59414587,
+          "parsed": 134012442,
+          "indexed": 143953613,
+          "retained": 94025792
+        }
+      },
+      "2026WithDescriptions": {
+        "rows": 179173,
+        "plain": 66631113,
+        "gzip": 9197243,
+        "sha256": "83e2c1ab3c7c67fa0d1df4d6c52a38000e3eabf25497a67d0f5274a13917718f",
+        "chromeBytesAboveBaseline": {
+          "decoded": 66706364,
+          "parsed": 182404476,
+          "indexed": 192253147,
+          "retained": 119663088
+        }
+      },
+      "2025And2026WithDescriptions": {
+        "rows": 355467,
+        "plain": 130820097,
+        "gzip": 16948338,
+        "sha256": "232fa48c58ab5bf1d11f24417afe8c30743618feceb4156c46fca2869346855d",
+        "chromeBytesAboveBaseline": {
+          "decoded": 130895340,
+          "parsed": 359331723,
+          "indexed": 368512414,
+          "retained": 234630661
+        }
+      }
+    }
+  }
+}

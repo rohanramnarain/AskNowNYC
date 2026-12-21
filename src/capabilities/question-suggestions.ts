@@ -3,7 +3,7 @@ import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { readNycCalendarDate } from '../after-hours/query';
 import { broadbandDisclosureQuestion, broadbandPlanAnswerTopic, broadbandRestrictionQuestion, isBroadbandPlanLawQuestion } from '../ai/reviewed-broadband-plan';
 import { parseBoardStatQuestion } from '../boardstat/query';
-import { buildingQuestionDraft, housingDraft, rentQuestionDraft } from '../building-records/query';
+import { buildingQuestionDraft, housingDraft, permitDraft, permitWorkDraft, rentQuestionDraft } from '../building-records/query';
 import { completeCouncilDistrictMember } from '../civic-dictionary';
 import { canonicalizeAccessibilityTerms } from '../civic-dictionary/place-terms';
 import { organicsTerms } from '../civic-dictionary/service-aliases';
@@ -56,6 +56,9 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: `How many open HPD violations are at ${addressSlot}?`, keywords: 'building record counts severity' },
     { question: rentQuestionDraft, keywords: 'rent stabilization HCR registered rental apartment rent-stabilized building' },
     { question: housingDraft, keywords: 'housing journey overview tenant rights renter building violations' },
+    { question: permitDraft, keywords: 'DOB NOW permit history building records construction jobs filings issued sign off' },
+    { question: permitWorkDraft, keywords: 'data centre datacenter DOB permits signed off interior modifications' },
+    { question: `Show sprinkler permits at ${addressSlot}.`, keywords: 'DOB construction sprinkler work filing' },
   ],
   stormwater: [
     { question: stormwaterDraft, keywords: 'heavy rain flooding flood risk ponding modeled storm' },
@@ -230,7 +233,7 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     ?? restroomArea ?? ((area === 'laws' || area === 'neighborhood') && (isSchoolFundingDraft(value)
     || /\b(?:pov\w*|workforce\s*1?|job train\w*|career train\w*|broadb\w*|internet acc\w*|job place\w*|retail place\w*)\b/.test(query)) ? 'neighborhood-data'
     : (area === 'laws' || area === 'neighborhood') && countPrefix && 'requests'.startsWith(countPrefix) ? 'boardstat'
-    : (area === 'laws' || area === 'neighborhood') && (/\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr)\b/.test(query)
+    : (area === 'laws' || area === 'neighborhood') && (/\b(?:hpd|housing viol\w*|building rec\w*|rent stabili\w*|hcr|permit hist\w*|(?:building|construction|dob) perm\w*|data cent\w*)\b/.test(query)
       || /^(?:housing(?: jour\w*| over\w*)?|tenant rights?)$/.test(query)) ? 'building-records'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:stormwater|flood(?:ing)? (?:map|risk))\b/.test(query) ? 'stormwater'
     : (area === 'laws' || area === 'neighborhood') && /\b(?:rain ga\w*|bio ?swa\w*)\b/.test(query) ? 'rain-gardens'

@@ -1,0 +1,69 @@
+{
+  "captured": "2026-12-20",
+  "publisher": "NYC Department of Buildings",
+  "dataset": "rbx6-tga4",
+  "rowsUpdatedAt": "2026-12-19T19:44:31+00:00",
+  "source": {
+    "url": "https://data.cityofnewyork.us/resource/rbx6-tga4.json?%24where=work_permit+in+%28%27M01415768-I1-GC%27%2C%27M01415559-I1-EW-SP%27%2C%27M01463904-I1-SC%27%29&%24select=job_filing_number%2Cwork_permit%2Csequence_number%2Cfiling_reason%2Ctracking_number%2Chouse_no%2Cstreet_name%2Cborough%2Cbin%2Cbbl%2Cwork_type%2Cjob_description%2Cpermit_status%2Cissued_date%2Cexpired_date&%24order=work_permit%2Csequence_number&%24limit=100",
+    "bytes": 1692,
+    "sha256": "529e2161742bd9181cff0566bc0661b664067b556911a7fda2dbb27ee8cc8a22"
+  },
+  "issuanceKey": [
+    "work_permit",
+    "sequence_number",
+    "tracking_number"
+  ],
+  "rows": [
+    {
+      "job_filing_number": "M01415768-I1",
+      "work_permit": "M01415768-I1-GC",
+      "sequence_number": "1",
+      "filing_reason": "Initial Permit",
+      "tracking_number": "470007496",
+      "house_no": "375",
+      "street_name": "PEARL STREET",
+      "borough": "Manhattan",
+      "bin": "1001389",
+      "bbl": "1001137501",
+      "work_type": "General Construction",
+      "job_description": "MODIFY EXISTING DATA CENTER LAYOUT WITH NEW INTERIOR METAL MESH CAGE PARTITIONS & DOORS FOR 6,234 SF OF SPACE. INSTALL DATA RACKS,CABLE TRAY, MODIFICATION OF LIGHTING PER NEW RACK LAYOUT. NO CHANGE TO USE EGRESS OR OCCUPANCY.",
+      "permit_status": "Signed-off",
+      "issued_date": "2026-06-24T00:00:00.000",
+      "expired_date": "2026-09-21T00:00:00.000"
+    },
+    {
+      "job_filing_number": "M01415559-I1",
+      "work_permit": "M01415559-I1-EW-SP",
+      "sequence_number": "1",
+      "filing_reason": "Initial Permit",
+      "tracking_number": "180333269",
+      "house_no": "375",
+      "street_name": "PEARL STREET",
+      "borough": "Manhattan",
+      "bin": "1001389",
+      "bbl": "1001137501",
+      "work_type": "Sprinklers",
+      "job_description": "Herewith filing for modification of existing sprinkler system on the 6th floor as per the drawings. No change in use, egress or occupancy.",
+      "permit_status": "Permit Issued",
+      "issued_date": "2026-06-25T00:00:00.000",
+      "expired_date": "2027-05-01T00:00:00.000"
+    },
+    {
+      "job_filing_number": "M01463904-I1",
+      "work_permit": "M01463904-I1-SC",
+      "sequence_number": "1",
+      "filing_reason": "Initial Permit",
+      "tracking_number": "768065907",
+      "house_no": "375",
+      "street_name": "PEARL STREET",
+      "borough": "Manhattan",
+      "bin": "1001389",
+      "bbl": "1001137501",
+      "work_type": "Suspended Scaffold",
+      "job_description": "SUSPENDED SCAFFOLD PLANS FOR FACADE REPAIRS AND INSPECTIONS",
+      "permit_status": "Permit Issued",
+      "issued_date": "2026-09-23T00:00:00.000",
+      "expired_date": "2027-03-11T05:00:00.000"
+    }
+  ]
+}

@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { findAddressSpan, replaceAddressSpan } from './address-span';
 
 describe('address fragments in questions', () => {
+  it('stops at the abbreviated Grand Concourse suffix in a submitted question', () => {
+    const question = 'Show construction permits at 851 Grand Conc for this year';
+    expect(findAddressSpan(question, question.length, true)?.text).toBe('851 Grand Conc');
+  });
+
   it('detects a plausible street fragment and preserves the surrounding question', () => {
     const question = 'What’s licensed near 375 Greenw?';
     const span = findAddressSpan(question, question.length);

@@ -14,7 +14,7 @@ const streetWord = /[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/uy;
 const streetWordTail = /^[’'-]?[\p{L}\d]+(?:[’'-][\p{L}\d]+)*/u;
 const wordBreak = /^(?:and|or|is|are|was|were|can|could|will|would|do|did|does|have|has|had|got|get|may|must|should|why|when|where|what|which|who|near|around|at|in|for|from|since|during|before|after|today|tonight|tomorrow|yesterday|please|right|ever|receives?|receiv(?:ed|ing)|cover(?:s|ed)?|licen[cs](?:e|ed|es|ing)|permits?|apply|application|approved|approval|files?|filed|submits?|submitted|belongs?|own(?:er|ers|s|ed)?|apartments?|apt|unit|suite|floor|fl|zip)$/iu;
 const measure = /^(?:a(?:m|pm)?|p(?:m)?|o'clock|btu|rcny|nycrr|am|pm|f|c|celsius|fahrenheit|degrees?|dollars?|cents?|sq|square|feet|foot|inches?|yards?|miles?|meters?|minutes?|hours?|days?|weeks?|months?|years?|percent|kids?|children|apartments?|units?|people|occupants?|tenants?|dogs?|stories|floors?|records?|results?|permits?|licenses?|cases?)$/iu;
-const streetEndings = /^(?:st(?:reet)?|av(?:e(?:nue)?)?|rd|road|blvd|boulevard|pl(?:ace)?|dr(?:ive)?|ln|lane|ct|court|ter(?:race)?|broadway|way|sq(?:uare)?|pkwy|parkway|hwy|highway|cir(?:cle)?|concourse|plaza|walk|point)$/iu;
+const streetEndings = /^(?:st(?:reet)?|av(?:e(?:nue)?)?|rd|road|blvd|boulevard|pl(?:ace)?|dr(?:ive)?|ln|lane|ct|court|ter(?:race)?|broadway|way|sq(?:uare)?|pkwy|parkway|hwy|highway|cir(?:cle)?|conc(?:ourse)?|plaza|walk|point)$/iu;
 const suffixDirection = /^\.?[ \t]+(?:NE|NW|SE|SW|N|E|S|W)(?=$|[ \t,.?!])/iu;
 const firstStreetPrefix = /^(?:avenue|ave|av|street|st|boulevard|blvd)$/iu;
 const ordinal = /^\d{1,4}(?:st|nd|rd|th)?$/iu;

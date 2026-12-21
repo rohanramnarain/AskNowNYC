@@ -51,11 +51,12 @@ function spaceMarkers(points: MapPoint[], width: number, pin?: MapPoint) {
   });
 }
 
-export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, showCenterPin = true, overlays, viewPoints, minStageWidth, streetBackdrop = true }: {
+export function LocalResultsMap<Id extends string | number>({ boundaries, region, center, radius, markers, interaction, label, descriptionText, markerCountLabel, showRadius, showCenterPin = true, centerPinLabel = 'Searched address', overlays, viewPoints, minStageWidth, streetBackdrop = true }: {
   boundaries: BoundarySnapshot; region?: BoundaryRegion; center?: BoundaryPoint; radius: number;
   markers: Marker<Id>[]; interaction: ReturnType<typeof useMapPreview<Id>>; label: string; descriptionText: string; showRadius?: boolean;
   markerCountLabel?: string;
   showCenterPin?: boolean;
+  centerPinLabel?: string;
   viewPoints?: BoundaryPoint[];
   overlays?: readonly { className: string; polygons: BoundaryPoint[][][] }[];
   minStageWidth?: number;
@@ -192,7 +193,7 @@ export function LocalResultsMap<Id extends string | number>({ boundaries, region
     </section>
     <figcaption>
       {markers.length > 0 && <span>{markerCountLabel ?? `${markers.length} listed ${markers.length === 1 ? 'site' : 'sites'}`}</span>}
-      {pin && <span><MapPin size={15} aria-hidden="true" />Searched address</span>}
+      {pin && <span><MapPin size={15} aria-hidden="true" />{centerPinLabel}</span>}
       {streetBackdrop && streets?.length === 0 && <span>Street backdrop unavailable</span>}
     </figcaption>
   </figure>;

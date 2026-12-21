@@ -3,7 +3,7 @@ import { zipsForPostalLocality } from './postal-localities';
 
 const boroughs = ['', 'Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island'];
 const streetAbbreviations: Record<string, string> = {
-  alley: 'aly', avenue: 'ave', boulevard: 'blvd', circle: 'cir', court: 'ct', drive: 'dr', highway: 'hwy',
+  alley: 'aly', avenue: 'ave', boulevard: 'blvd', circle: 'cir', concourse: 'conc', court: 'ct', drive: 'dr', highway: 'hwy',
   lane: 'ln', parkway: 'pkwy', place: 'pl', plaza: 'plz', road: 'rd', square: 'sq', street: 'st', terrace: 'ter',
   east: 'e', west: 'w', north: 'n', south: 's', northeast: 'ne', northwest: 'nw', southeast: 'se', southwest: 'sw',
 };
@@ -65,7 +65,7 @@ function parseAddressText(text: string) {
   if (/^(?:nyc|new york(?: city)?|ny)$/.test(borough)) borough = '';
   const bareBorough = /\b(?:the )?(Manhattan|Bronx|Brooklyn|Queens|Staten Island)\s*$/i.exec(street);
   // Require a street type before an unpunctuated borough, since e.g. Queens Boulevard is a street.
-  if (!borough && bareBorough && /\b(?:street|st|avenue|ave|broadway|road|rd|boulevard|blvd|place|pl|drive|dr|lane|ln|court|ct|way|parkway|pkwy)\.?\s*$/i.test(street.slice(0, bareBorough.index))) {
+  if (!borough && bareBorough && /\b(?:street|st|avenue|ave|broadway|road|rd|boulevard|blvd|place|pl|drive|dr|lane|ln|court|ct|conc(?:ourse)?|way|parkway|pkwy)\.?\s*$/i.test(street.slice(0, bareBorough.index))) {
     borough = bareBorough[1].toLowerCase();
     street = street.slice(0, bareBorough.index).trimEnd();
   }

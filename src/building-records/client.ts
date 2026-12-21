@@ -1,5 +1,6 @@
 import type { MapLocation } from '../addresses/types';
-import type { BuildingRecordsRequest, BuildingRecordsResult } from './data';
+import { resolveAddresses } from '../addresses/client';
+import type { BuildingRecordsResult } from './data';
 import type { RentStabilizationResult } from './rent-stabilization';
 import { createSnapshotWorkerClient } from '../search/snapshot-worker-client';
 import type { BuildingLookupResult, BuildingRequest } from './building-records.worker';
@@ -14,7 +15,20 @@ export type BuildingView = BuildingLookupResult | {
   kind: 'housing'; location: MapLocation; hpd?: BuildingRecordsResult; rent?: RentStabilizationResult;
 };
 
-export async function searchBuildingRecords(request: BuildingRecordsRequest | OverviewRequest): Promise<BuildingView> {
+export async function searchBuildingRecords(request: BuildingRequest['request'] | OverviewRequest): Promise<BuildingView> {
+  if (request.lookup === 'shared-permit' || request.lookup === 'permits') {
+    const result = await lookup({ request });
+    if ((result.kind === 'shared-permit' || (result.kind === 'permits' && result.state === 'history')) && result.address) {
+      for (const label of [result.address, ...(result.aliases ?? [])]) {
+        const matches = await resolveAddresses(label).catch(() => []);
+        if (matches.length === 1) {
+          result.location = matches[0];
+          break;
+        }
+      }
+    }
+    return result;
+  }
   if (request.lookup !== 'housing') return lookup({ request });
   const { address, buildingId } = request;
   // Each snapshot has its own coverage and can be retried independently.
