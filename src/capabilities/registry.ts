@@ -7,6 +7,7 @@ import { reviewedRule } from '../ai/reviewed-rules';
 import { statutoryTopic } from '../ai/statutory-answers';
 import { bikeDistrictPrompt, bikePeriodPrompt, isBikeStatQuestion, parseBikeStatQuestion } from '../bikestat/query';
 import { buildingAddressPrompt, buildingQuestion, housingExample, isBuildingRecordsQuestion, permitExample, rentQuestion } from '../building-records/query';
+import { contractEvidenceUrl, contractTimelineQuestion } from '../building-records/contract-timeline';
 import { bisDataset, dobNowDataset, permitProvenance } from '../building-records/permit-history';
 import { rentListingsUrl } from '../building-records/rent-stabilization';
 import { isBoardStatQuestion } from '../boardstat/query';
@@ -259,16 +260,16 @@ export const capabilities = {
   },
   'building_records.hpd': {
     id: 'building_records.hpd', area: 'building-records', label: 'Building records', readiness: 'available',
-    coverage: 'Citywide snapshots of 2026 construction permits, open HPD records and rent-stabilized building registrations, with links to general NYC tenant rights.',
+    coverage: 'Citywide snapshots of construction, housing and rent-stabilization records, plus a contract timeline for the HRA office lease at 375 Pearl St in Manhattan.',
     currency: { label: 'HPD building snapshot', url: '/building-records/PROVENANCE.json' },
     sources: [{ label: 'HPD violations', url: 'https://data.cityofnewyork.us/d/wvxf-dwi5' },
       { label: 'HPD Online', url: 'https://hpdonline.nyc.gov/hpdonline/' },
       { label: 'Rent-stabilized building lists', url: rentListingsUrl },
       { label: 'DOB NOW permits', url: dobNowDataset }, { label: 'BIS issuance', url: bisDataset },
-      { label: 'Permit history coverage', url: permitProvenance }],
+      { label: 'Permit history coverage', url: permitProvenance }, { label: 'Checkbook HRA lease capture', url: contractEvidenceUrl }],
     requiredFacts: [{ fact: 'NYC street address', prompt: buildingAddressPrompt }],
-    resultKinds: ['building', 'ambiguous', 'unmatched', 'rent-listed', 'rent-unverified', 'housing', 'permits', 'clarify', 'unsupported', 'error'],
-    templates: [buildingQuestion, rentQuestion, housingExample, permitExample].map(question => ({ label: question, invocation: mapInvocation('building-records', question) })),
+    resultKinds: ['building', 'ambiguous', 'unmatched', 'rent-listed', 'rent-unverified', 'housing', 'permits', 'contract-timeline', 'clarify', 'unsupported', 'error'],
+    templates: [buildingQuestion, rentQuestion, housingExample, permitExample, contractTimelineQuestion].map(question => ({ label: question, invocation: mapInvocation('building-records', question) })),
     alternatePhrasings: ['Check open HPD violations at 101 Post Ave, Manhattan.'],
     execute: (question, executors, location) => executors.map('building-records', question, location),
   },

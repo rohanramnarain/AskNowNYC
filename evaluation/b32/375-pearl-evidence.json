@@ -1,0 +1,337 @@
+{
+  "schema": 1,
+  "capturedDateInNewYork": "2026-12-23",
+  "subject": {
+    "address": "375 Pearl St, Manhattan",
+    "occupant": "Human Resources Administration",
+    "fmsId": "CT185620185401561",
+    "displayFmsId": "CT1-856-20185401561",
+    "contractingAgency": "Department of Citywide Administrative Services"
+  },
+  "sources": {
+    "checkbookApi": "https://www.checkbooknyc.com/api",
+    "checkbookDocs": "https://www.checkbooknyc.com/data-feeds/api",
+    "apiSourceDocumentation": "https://github.com/NYCComptroller/Checkbook/blob/master/source/web/modules/custom/checkbook_api/src/HTMLDocumenation/contracts.html",
+    "fy2018Report": "https://comptroller.nyc.gov/wp-content/uploads/documents/FY18_Annual_Contract_Report.pdf#page=43",
+    "reportPdfSha256": "0df84a5de4ce42d8ad25880f4bf2f78df4a44cb3dc532a32465bc8a24f6709de",
+    "cityRecordHraNotice": "https://a856-cityrecord.nyc.gov/RequestDetail/20170425106",
+    "secOfferingFiling": "https://www.sec.gov/Archives/edgar/data/1863688/000153949721000813/n2577-x4_ts.htm",
+    "acrisLegals": "https://data.cityofnewyork.us/d/8h5j-fqxa",
+    "acrisMaster": "https://data.cityofnewyork.us/d/bnx9-e6tj",
+    "acrisParties": "https://data.cityofnewyork.us/d/636b-3b5g"
+  },
+  "registeredViews": [
+    {
+      "sourceQuery": {
+        "receivedHttpDate": "Thu, 24 Dec 2026 00:34:13 GMT",
+        "domain": "Contracts",
+        "criteria": {
+          "status": "registered",
+          "category": "expense",
+          "contract_id": "CT185620185401561",
+          "fiscal_year": "2018"
+        },
+        "recordsFrom": 1,
+        "maxRecords": 100,
+        "columns": [
+          "prime_contract_id",
+          "prime_vendor",
+          "prime_contract_purpose",
+          "prime_contracting_agency",
+          "prime_contract_current_amount",
+          "prime_contract_original_amount",
+          "prime_vendor_spent_to_date",
+          "prime_contract_start_date",
+          "prime_contract_end_date",
+          "prime_contract_award_method",
+          "prime_contract_type",
+          "prime_contract_pin",
+          "prime_contract_version"
+        ],
+        "apiRecordCount": 1,
+        "rowsReturned": 1,
+        "responseBytes": 2731,
+        "responseSha256": "99f8e1aade632a7bffbc442d9bfeb295d811d9a1188e20899c68c770fc69d667"
+      },
+      "record": {
+        "prime_contract_id": "CT185620185401561",
+        "prime_vendor": "Sabey Data Center Properties LLC",
+        "prime_contract_purpose": "TRANSFER OF CONTACT TO NEW LANDLORD",
+        "prime_contract_current_amount": "211126467.17",
+        "prime_contract_original_amount": "211126467.17",
+        "prime_vendor_spent_to_date": "24136703.26",
+        "prime_contract_start_date": "2017-05-17",
+        "prime_contract_end_date": "2039-01-31",
+        "prime_contracting_agency": "Department of Citywide Administrative Services",
+        "prime_contract_version": "1",
+        "prime_contract_type": "LESSEE",
+        "prime_contract_award_method": "LESSEE NEGOTIATION",
+        "prime_contract_pin": "85621I0115001"
+      }
+    },
+    {
+      "sourceQuery": {
+        "receivedHttpDate": "Thu, 24 Dec 2026 00:31:43 GMT",
+        "domain": "Contracts",
+        "criteria": {
+          "status": "registered",
+          "category": "expense",
+          "contract_id": "CT185620185401561"
+        },
+        "recordsFrom": 1,
+        "maxRecords": 100,
+        "columns": [
+          "prime_contract_id",
+          "prime_vendor",
+          "prime_contract_purpose",
+          "prime_contracting_agency",
+          "prime_contract_current_amount",
+          "prime_contract_original_amount",
+          "prime_vendor_spent_to_date",
+          "prime_contract_start_date",
+          "prime_contract_end_date",
+          "prime_contract_award_method",
+          "prime_contract_type",
+          "prime_contract_pin",
+          "prime_contract_version"
+        ],
+        "apiRecordCount": 1,
+        "rowsReturned": 1,
+        "responseBytes": 2598,
+        "responseSha256": "dbc4686c46f00f475a057c016e705df72ff7c4de3897ac398bb136b95527b9a8"
+      },
+      "record": {
+        "prime_contract_id": "CT185620185401561",
+        "prime_vendor": "Sabey Data Center Properties LLC",
+        "prime_contract_purpose": "TRANSFER OF CONTACT TO NEW LANDLORD",
+        "prime_contract_current_amount": "24139703.40",
+        "prime_contract_original_amount": "211126467.17",
+        "prime_vendor_spent_to_date": "24136703.26",
+        "prime_contract_start_date": "2017-05-17",
+        "prime_contract_end_date": "2020-01-01",
+        "prime_contracting_agency": "Department of Citywide Administrative Services",
+        "prime_contract_version": "12",
+        "prime_contract_type": "LESSEE",
+        "prime_contract_award_method": "LESSEE NEGOTIATION",
+        "prime_contract_pin": "85621I0115001"
+      }
+    }
+  ],
+  "payments": {
+    "sourceQuery": {
+      "receivedHttpDate": "Thu, 24 Dec 2026 00:32:09 GMT",
+      "domain": "Spending",
+      "criteria": {
+        "contract_id": "CT185620185401561"
+      },
+      "recordsFrom": 1,
+      "maxRecords": 500,
+      "columns": [
+        "agency",
+        "payee_name",
+        "contract_id",
+        "contract_purpose",
+        "check_amount",
+        "issue_date",
+        "expense_category",
+        "spending_category",
+        "document_id",
+        "fiscal_year"
+      ],
+      "apiRecordCount": 62,
+      "rowsReturned": 62,
+      "responseBytes": 40853,
+      "responseSha256": "b3b41f571392681ebf7e3a86a57fe9f9151463c9ba661c727eff701745a93757"
+    },
+    "contractId": "CT185620185401561",
+    "agency": "Department of Social Services",
+    "payee": "Sabey Data Center Properties LLC",
+    "postedAmount": "24136703.26",
+    "firstIssueDate": "2018-05-30",
+    "lastIssueDate": "2021-07-21",
+    "distinctDocumentIds": 39,
+    "distinctProjectedRows": 62,
+    "byFiscalYear": {
+      "2018": {
+        "rows": 3,
+        "amount": "1448175.25"
+      },
+      "2019": {
+        "rows": 15,
+        "amount": "8513678.96"
+      },
+      "2020": {
+        "rows": 24,
+        "amount": "8586075.92"
+      },
+      "2021": {
+        "rows": 19,
+        "amount": "5576962.89"
+      },
+      "2022": {
+        "rows": 1,
+        "amount": "11810.24"
+      }
+    },
+    "byExpenseCategory": {
+      "LEASEHOLD IMP CONSTRUCTION": {
+        "rows": 21,
+        "amount": "10929550.16"
+      },
+      "RENTALS - LAND BLDGS & STRUCTS": {
+        "rows": 41,
+        "amount": "13207153.10"
+      }
+    }
+  },
+  "citywideSizeProbe": {
+    "sourceQuery": {
+      "receivedHttpDate": "Thu, 24 Dec 2026 00:34:50 GMT",
+      "domain": "Contracts",
+      "criteria": {
+        "status": "registered",
+        "category": "expense",
+        "fiscal_year": "2025"
+      },
+      "recordsFrom": 1,
+      "maxRecords": 20000,
+      "columns": [
+        "prime_contract_id",
+        "prime_vendor",
+        "prime_contract_purpose",
+        "prime_contracting_agency",
+        "prime_contract_current_amount",
+        "prime_contract_original_amount",
+        "prime_vendor_spent_to_date",
+        "prime_contract_start_date",
+        "prime_contract_end_date",
+        "prime_contract_type",
+        "prime_contract_version"
+      ],
+      "apiRecordCount": 19860,
+      "rowsReturned": 19860,
+      "responseBytes": 17187818,
+      "responseSha256": "e4bea7cd874bf305541e75e8d187ba66451bc810d388728aee03a8c4a5fca079"
+    },
+    "uniqueIds": 12670,
+    "uniqueIdVersions": 13278,
+    "distinctProjectedRows": 13670,
+    "agencies": 63,
+    "compactJsonBytes": 9708470,
+    "gzipBytes": 635886,
+    "gzipSha256": "0269e8020b879be05f09c9cf37b8a92f80a342cedbbc2d67d3296e9d2166d0cf"
+  },
+  "otherChecks": {
+    "fiscalYear2020": {
+      "receivedHttpDate": "Thu, 24 Dec 2026 00:36:04 GMT",
+      "domain": "Contracts",
+      "criteria": {
+        "status": "registered",
+        "category": "expense",
+        "contract_id": "CT185620185401561",
+        "fiscal_year": "2020"
+      },
+      "recordsFrom": 1,
+      "maxRecords": 100,
+      "columns": [
+        "prime_contract_id",
+        "prime_vendor",
+        "prime_contract_purpose",
+        "prime_contracting_agency",
+        "prime_contract_current_amount",
+        "prime_contract_original_amount",
+        "prime_vendor_spent_to_date",
+        "prime_contract_start_date",
+        "prime_contract_end_date",
+        "prime_contract_award_method",
+        "prime_contract_type",
+        "prime_contract_pin",
+        "prime_contract_version"
+      ],
+      "apiRecordCount": 0,
+      "rowsReturned": 0,
+      "responseBytes": 1640,
+      "responseSha256": "9917d1b1a53b5874eb39d960ab5d1b25a17113cf9ed6d22adcb46d156247f1ef"
+    },
+    "fiscalYear2021": {
+      "receivedHttpDate": "Thu, 24 Dec 2026 00:34:37 GMT",
+      "domain": "Contracts",
+      "criteria": {
+        "status": "registered",
+        "category": "expense",
+        "contract_id": "CT185620185401561",
+        "fiscal_year": "2021"
+      },
+      "recordsFrom": 1,
+      "maxRecords": 100,
+      "columns": [
+        "prime_contract_id",
+        "prime_vendor",
+        "prime_contract_purpose",
+        "prime_contracting_agency",
+        "prime_contract_current_amount",
+        "prime_contract_original_amount",
+        "prime_vendor_spent_to_date",
+        "prime_contract_start_date",
+        "prime_contract_end_date",
+        "prime_contract_award_method",
+        "prime_contract_type",
+        "prime_contract_pin",
+        "prime_contract_version"
+      ],
+      "apiRecordCount": 0,
+      "rowsReturned": 0,
+      "responseBytes": 1640,
+      "responseSha256": "543d05614d235bf4080a070bef1bf90d5493272b04382129f5fd39580a9893f1"
+    },
+    "cityRecordMatchingNotices": 36,
+    "cityRecordQuery": "https://data.cityofnewyork.us/resource/dg92-zbpx.json?%24select=request_id%2Cstart_date%2Cshort_title%2Cagency_name%2Cadditional_description_1%2Cadditional_description_2%2Cadditional_description_3&%24where=upper%28additional_description_1%29+like+%27%25375+PEARL+STREET%25%27+OR+upper%28additional_description_2%29+like+%27%25375+PEARL+STREET%25%27+OR+upper%28additional_description_3%29+like+%27%25375+PEARL+STREET%25%27&%24limit=100",
+    "acrisDeed": {
+      "document_id": "2019123100431001",
+      "crfn": "2020000001128",
+      "doc_type": "DEED",
+      "document_date": "2019-12-31T00:00:00.000",
+      "recorded_datetime": "2020-01-02T00:00:00.000",
+      "document_amt": "0.00"
+    },
+    "acrisDeedParties": [
+      {
+        "document_id": "2019123100431001",
+        "party_type": "1",
+        "name": "INTERGATE.MANHATTAN LLC"
+      },
+      {
+        "document_id": "2019123100431001",
+        "party_type": "2",
+        "name": "INTERGATE.MANHATTAN OFFICE LLC"
+      }
+    ],
+    "successorPaymentProbes": [
+      {
+        "domain": "Spending",
+        "criteria": {
+          "payee_name": "INTERGATE.MANHATTAN OFFICE LLC",
+          "agency_code": "069",
+          "fiscal_year": "2023"
+        },
+        "apiRecordCount": 0,
+        "responseSha256": "a878f76b2d5a3491d6ce1aa86e7869be20f6409f97798f994af0b7f539db54d3"
+      },
+      {
+        "domain": "Spending",
+        "criteria": {
+          "payee_name": "INTERGATE",
+          "agency_code": "069",
+          "fiscal_year": "2023"
+        },
+        "apiRecordCount": 0,
+        "responseSha256": "ee269d03120676feeeae0fe47d798fe6c332ed2be21fd86e3a08cc46999401a2"
+      }
+    ]
+  },
+  "gaps": [
+    "Signed lease and transfer or assignment document",
+    "Successor contract ID and associated payment coverage",
+    "Complete FMS version history"
+  ]
+}

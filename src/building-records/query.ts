@@ -2,6 +2,7 @@ import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span
 import type { MapLocation } from '../addresses/types';
 import { canonicalizeCivicServices } from '../civic-dictionary/services';
 import { isAfterHoursConstructionQuestion } from '../after-hours/query';
+import { isContractTimelineQuestion, parseContractTimelineQuestion } from './contract-timeline';
 import type { PermitSourceRecord } from './permit-record';
 
 export const buildingAddressPrompt = 'Which NYC street address should I check for open HPD housing violations?';
@@ -72,7 +73,7 @@ export function isRentStabilizationQuestion(question: string) {
 
 export function isBuildingRecordsQuestion(question: string) {
   const wording = canonicalizeCivicServices(question.trim(), 'HPD', 'DOB');
-  return isPermitHistoryQuestion(question) || isHousingOverviewQuestion(question) || isRentStabilizationQuestion(question)
+  return isContractTimelineQuestion(question) || isPermitHistoryQuestion(question) || isHousingOverviewQuestion(question) || isRentStabilizationQuestion(question)
     || recordTopic.test(wording) && !reportingOrLaw.test(wording) && !otherRecords.test(wording);
 }
 
@@ -82,6 +83,7 @@ export function validHpdBuildingId(value: unknown): value is number {
 
 export function parseBuildingRecordsQuestion(question: string, context: BuildingRecordsContext) {
   if (context.permitRecord) return { kind: 'ready', parameters: { lookup: 'shared-permit', record: context.permitRecord } } as const;
+  if (isContractTimelineQuestion(question)) return parseContractTimelineQuestion(question, context.address?.label);
   if (isPermitHistoryQuestion(question)) {
     if (hasOutsideNYCAddress(question)) return { kind: 'unsupported', message: 'Permit history covers NYC street addresses.' } as const;
     const address = findAddressSpan(question, question.length, true);

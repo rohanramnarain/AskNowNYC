@@ -4,6 +4,7 @@ import type { BuildingRecordsResult } from './data';
 import type { RentStabilizationResult } from './rent-stabilization';
 import { createSnapshotWorkerClient } from '../search/snapshot-worker-client';
 import type { BuildingLookupResult, BuildingRequest } from './building-records.worker';
+import { searchContractTimeline, type ContractRequest, type ContractTimeline } from './contract-timeline';
 
 const lookup = createSnapshotWorkerClient<BuildingRequest, BuildingLookupResult>(
   () => new Worker(new URL('./building-records.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-building-records' }),
@@ -11,11 +12,12 @@ const lookup = createSnapshotWorkerClient<BuildingRequest, BuildingLookupResult>
 );
 
 type OverviewRequest = { lookup: 'housing'; address: MapLocation; buildingId?: number };
-export type BuildingView = BuildingLookupResult | {
+export type BuildingView = BuildingLookupResult | ContractTimeline | {
   kind: 'housing'; location: MapLocation; hpd?: BuildingRecordsResult; rent?: RentStabilizationResult;
 };
 
-export async function searchBuildingRecords(request: BuildingRequest['request'] | OverviewRequest): Promise<BuildingView> {
+export async function searchBuildingRecords(request: BuildingRequest['request'] | OverviewRequest | ContractRequest): Promise<BuildingView> {
+  if (request.lookup === 'contract-timeline') return searchContractTimeline(request);
   if (request.lookup === 'shared-permit' || request.lookup === 'permits') {
     const result = await lookup({ request });
     if ((result.kind === 'shared-permit' || (result.kind === 'permits' && result.state === 'history')) && result.address) {

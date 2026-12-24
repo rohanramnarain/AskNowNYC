@@ -19,6 +19,7 @@ import { useBikeStatLookup } from './bikestat/useBikeStatLookup';
 import { BoardStatReply } from './boardstat/BoardStatReply';
 import type { BoardStatQueryContext } from './boardstat/types';
 import { BuildingRecordsReply } from './building-records/BuildingRecordsReply';
+import { isContractTimelineQuestion } from './building-records/contract-timeline';
 import { searchBuildingRecords } from './building-records/client';
 import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic,
   isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
@@ -148,7 +149,8 @@ export function App() {
   const addressLookup = useRef<AbortController | undefined>(undefined);
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const internetPrivacy = isInternetPrivacyQuestion(question);
-  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy);
+  const contractTimeline = isContractTimelineQuestion(question);
+  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
 
@@ -430,6 +432,11 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
+    if (area === 'building-records' && isContractTimelineQuestion(input)) {
+      clearPlace();
+      searchLocalMap(input, area, address);
+      return;
+    }
     if (area === 'alternate-parking') {
       const request = parseParkingQuestion(input, address);
       if (request.kind === 'unsupported' || request.kind === 'clarify' && request.missing === 'date'
@@ -690,6 +697,7 @@ export function App() {
     : submitArea === 'neighborhood' ? (buttonBusy ? 'Looking up records…' : 'Search nearby')
     : submitArea === 'stormwater' ? (buttonBusy ? 'Checking stormwater…' : 'Check stormwater map')
     : submitArea === 'step-free' ? (buttonBusy ? 'Checking station access…' : 'Find stations')
+    : submitArea === 'building-records' && contractTimeline ? (buttonBusy ? 'Checking contract…' : 'Check contract timeline')
     : submitArea === 'building-records' && isPermitHistoryQuestion(question) ? (buttonBusy ? 'Checking permits…' : 'Check permit history')
     : submitArea === 'building-records' && isHousingOverviewQuestion(question) ? (buttonBusy ? 'Checking housing…' : 'Check housing')
     : submitArea === 'building-records' ? (isRentStabilizationQuestion(question)
@@ -726,7 +734,8 @@ export function App() {
       : submitArea === 'playgrounds' ? 'Enter a neighborhood or address. You can ask for wheelchair access, restrooms, or inclusive play.'
       : submitArea === 'stormwater' ? 'Enter an address to check modeled stormwater depth bands.'
       : submitArea === 'step-free' ? 'Enter an address. Add a subway line and direction to check step-free access.'
-      : submitArea === 'building-records' ? 'Enter an address for 2026 construction permits, HPD records, rent stabilization or tenant rights.'
+      : submitArea === 'building-records' && contractTimeline ? 'Search the verified HRA office lease by address, agency, vendor or FMS contract ID.'
+      : submitArea === 'building-records' ? 'Enter an address for construction permits, HPD records, rent stabilization or the 375 Pearl St contract timeline.'
       : submitArea === 'after-hours' ? 'Enter an address and date to look up after-hours construction permits.'
       : submitArea === 'urban-heat' ? 'Enter a neighborhood name or address to compare historical outdoor heat.'
       : submitArea === 'boundaries' ? 'Search by district name, address, or coordinates.'
@@ -886,6 +895,7 @@ export function App() {
                   if (afterHours.run) afterHours.search(afterHours.run.question, { ...afterHours.run.context, [fact]: detail });
                 }} />
               : buildingRecords.run ? <BuildingRecordsReply key={buildingRecords.run.id} outcome={buildingRecords.run.outcome}
+                contractLookup={isContractTimelineQuestion(buildingRecords.run.question)}
                 rentLookup={isRentStabilizationQuestion(buildingRecords.run.question)}
                 permitLookup={isPermitHistoryQuestion(buildingRecords.run.question)}
                 onChoosePermit={permitBin => {

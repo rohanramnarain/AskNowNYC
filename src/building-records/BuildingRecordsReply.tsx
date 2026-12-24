@@ -1,4 +1,4 @@
-import { ArrowUpRight, Building2 } from 'lucide-react';
+import { ArrowUpRight, Building2, FileText } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import type { MapLocation } from '../addresses/types';
@@ -9,6 +9,7 @@ import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { hpdBuildingUrl, hpdOnline, hpdProvenanceUrl, hpdViolationsDataset, type BuildingRecordsResult } from './data';
 import { HousingLinks } from './HousingLinks';
+import { ContractTimelineReply } from './ContractTimelineReply';
 import { PermitHistoryReply } from './PermitHistoryReply';
 import { PermitReplayReply } from './PermitReplayReply';
 import { buildingQuestionDraft, housingDraft, rentQuestionDraft, type ExploreHousing } from './query';
@@ -114,9 +115,9 @@ function HpdRecords({ result, onChoose, compact }: { result: BuildingRecordsResu
   </div>;
 }
 
-export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, onChoosePermit, onNewQuestion, onEdit, onRetry, onChoose, onExplore }: {
+export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, contractLookup, onChoosePermit, onNewQuestion, onEdit, onRetry, onChoose, onExplore }: {
   outcome: Outcome; rentLookup: boolean; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
-  permitLookup: boolean; onChoosePermit: (bin: string) => void;
+  permitLookup: boolean; contractLookup: boolean; onChoosePermit: (bin: string) => void;
   onChoose: (id: number) => void; onExplore: ExploreHousing;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -141,10 +142,11 @@ export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, onChoo
   const shareDraft = overview ? housingDraft : registration ? rentQuestionDraft : buildingQuestionDraft;
   return <section className="conversation-reply building-records-reply" aria-labelledby={headingId}>
     <div className="reply-head">
-      <span className="reply-avatar" aria-hidden="true"><Building2 size={19} /></span>
-      <h2 id={headingId} ref={heading} tabIndex={-1}>{permitLookup ? 'Permit history' : overview ? 'Housing overview' : 'Building records'}</h2>
+      <span className="reply-avatar" aria-hidden="true">{contractLookup ? <FileText size={19} /> : <Building2 size={19} />}</span>
+      <h2 id={headingId} ref={heading} tabIndex={-1}>{contractLookup ? 'Contract timeline' : permitLookup ? 'Permit history' : overview ? 'Housing overview' : 'Building records'}</h2>
     </div>
-    {outcome.kind === 'loading' && <PendingLine text={permitLookup ? 'Checking construction permits…' : rentLookup ? 'Checking rent-stabilized building lists…' : 'Checking HPD records…'} />}
+    {outcome.kind === 'loading' && <PendingLine text={contractLookup ? 'Checking the contract snapshot…' : permitLookup ? 'Checking construction permits…' : rentLookup ? 'Checking rent-stabilized building lists…' : 'Checking HPD records…'} />}
+    {outcome.kind === 'contract-timeline' && <ContractTimelineReply result={outcome} />}
     {outcome.kind === 'permits' && <PermitHistoryReply result={outcome}
       map={outcome.state === 'history' && outcome.location && <BuildingMap location={outcome.location} />}
       onChoose={onChoosePermit} onEdit={onEdit} onNewQuestion={onNewQuestion} />}

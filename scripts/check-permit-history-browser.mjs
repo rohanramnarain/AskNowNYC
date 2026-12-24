@@ -9,6 +9,7 @@ import { preview } from 'vite';
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const live = process.argv.includes('--live');
+const contractTimeline = process.argv.includes('--contract-timeline');
 const origin = live ? 'https://asknownyc.web.app' : 'http://127.0.0.1:4280';
 const screenshotDir = live ? '.cache/b33.3/live' : '.cache/b33.3/local';
 const fixedAssets = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[a-f\d]{16}\.json\.gz)$|permit-history\/(?:PROVENANCE\.json|permits-[a-f\d]{16}\.tsv\.gz)$)/;
@@ -319,6 +320,11 @@ try {
     args: ['--disable-background-networking'] });
   console.log('Headless Chromium ' + browser.version(), origin, manifest.version);
   for (const width of [1440, 390]) {
+    if (contractTimeline) {
+      const { checkContractTimeline } = await import('./check-contract-timeline-browser.mjs');
+      await checkContractTimeline(browser, width, { session, origin, live });
+      continue;
+    }
     if (process.argv.includes('--boroughs') || process.argv.includes('--pearl')) {
       const { checkBoroughs } = await import('./check-permit-boroughs.mjs');
       const pearlOnly = process.argv.includes('--pearl');

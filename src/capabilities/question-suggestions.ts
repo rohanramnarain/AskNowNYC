@@ -1,4 +1,5 @@
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
+import { contractTimelineQuestion, isContractTimelineQuestion } from '../building-records/contract-timeline';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
 import { readNycCalendarDate } from '../after-hours/query';
 import { broadbandDisclosureQuestion, broadbandPlanAnswerTopic, broadbandRestrictionQuestion, isBroadbandPlanLawQuestion } from '../ai/reviewed-broadband-plan';
@@ -58,6 +59,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: housingDraft, keywords: 'housing journey overview tenant rights renter building violations' },
     { question: permitDraft, keywords: 'DOB NOW permit history building records construction jobs filings issued sign off' },
     { question: permitWorkDraft, keywords: 'data centre datacenter DOB permits signed off interior modifications' },
+    { question: contractTimelineQuestion, keywords: 'Checkbook NYC contract history timeline fms revision transfer Sabey DCAS public spending HRA office lease' },
     { question: `Show sprinkler permits at ${addressSlot}.`, keywords: 'DOB construction sprinkler work filing' },
   ],
   stormwater: [
@@ -147,6 +149,7 @@ const normalize = (value: string) => value.normalize('NFKD').toLowerCase().repla
 const words = (value: string) => value.split(' ').filter(word => !commonWords.has(word) && word.length > 1);
 
 function editablePattern(question: string) {
+  if (isContractTimelineQuestion(question)) return question;
   if (/\b(?:the same|this|that|my) (?:address|block|place)\b/i.test(question)) return;
   const span = findAddressSpan(question, question.length, true);
   return span ? replaceAddressSpan(question, span, addressSlot).value.replace(`${addressSlot}, `, `${addressSlot} `) : question;

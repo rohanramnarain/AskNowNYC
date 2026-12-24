@@ -1,0 +1,28 @@
+.contract-timeline { margin-block: .85rem 1.25rem; color: var(--color-ink); }
+.contract-heading h3 { font-size: clamp(1.24rem, 4vw, 1.8rem); font-weight: 800; letter-spacing: -.025em; }
+.contract-heading p { margin-top: .28rem; font-size: .91rem; overflow-wrap: anywhere; color: #34574a; }
+.contract-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .85rem; list-style: none; }
+.contract-stage { min-width: 0; padding: clamp(.9rem, 3vw, 1.2rem); background: #f3f8ee; border: 1px solid #bed2b9; border-radius: .8rem; overflow-wrap: anywhere; }
+.contract-stage h3, .contract-request h3 { font-size: 1.1rem; font-weight: 800; }
+.contract-stage p:not(.contract-amount), .contract-request p { margin-block: .32rem; color: #34574a; }
+.contract-stage .contract-amount { color: var(--color-forest); font-size: clamp(1.45rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.contract-dates { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: .7rem; font-size: .89rem; }
+.contract-dates dt, .contract-years span { color: #34574a; }
+.contract-dates dd, .contract-years dd { font-weight: 740; }
+.contract-payments { grid-column: 1 / -1; }
+.contract-sources, .contract-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .55rem; }
+.contract-sources a, .contract-actions a { display: inline-flex; align-items: center; gap: .27rem; min-height: 2.75rem; font-size: .9rem; font-weight: 700; color: var(--color-accent); text-decoration: underline; text-underline-offset: .16rem; }
+.contract-sources a svg, .contract-actions a svg { flex-shrink: 0; }
+.contract-disclosure { margin-top: .55rem; }
+.contract-disclosure summary { padding-block: .6rem; color: var(--color-accent); font-weight: 740; }
+.contract-years { max-width: 30rem; font-variant-numeric: tabular-nums; }
+.contract-years > div { display: flex; justify-content: space-between; gap: .35rem .8rem; flex-wrap: wrap; padding-block: .42rem; border-top: 1px solid #bed2b9; }
+.contract-request { margin-top: .75rem; border: 1px solid #bed2b9; border-radius: .8rem; padding: clamp(.9rem, 3vw, 1.2rem); }
+.contract-request blockquote { margin: .25rem 0; padding-left: .75rem; border-left: 3px solid #94af83; }
+.contract-request [role=status] { display: block; font-size: .9rem; color: #34574a; }
+.contract-manual { display: grid; gap: .35rem; margin-top: .55rem; font-weight: 700; }
+.contract-manual textarea { padding: .6rem; width: 100%; border: 1px solid #779b6b; border-radius: .45rem; font-weight: 500; background: #f5f8f2; }
+.contract-timeline :focus-visible { outline-color: #287d57; }
+@media (max-width: 37rem) {
+  .contract-stages { grid-template-columns: minmax(0, 1fr); }
+}
