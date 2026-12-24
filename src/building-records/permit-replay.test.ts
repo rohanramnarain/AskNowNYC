@@ -58,6 +58,7 @@ describe('replaying a shared DOB permit from the fixed catalog', () => {
     const result = await replayPermit(bisRecord);
     expect(result).toMatchObject({ address: '375 PEARL STREET, Manhattan', comparison: { kind: 'same-snapshot' },
       item: { sequence: '07', filing: '140925088/01', record: bisRecord } });
+    expect(result.buildingPermits).toHaveLength(4);
     expect(requests).toEqual([catalog, root + original.meta.file]);
   });
 
@@ -67,6 +68,7 @@ describe('replaying a shared DOB permit from the fixed catalog', () => {
       const result = await replayPermit({ ...record, ...change });
       expect(result.comparison).toMatchObject({ kind: 'unavailable', side: 'archive', reason: 'revision' });
       expect(result.item).toBeUndefined();
+      expect(result.buildingPermits).toBeUndefined();
     }
     expect(requests).toEqual([catalog, catalog]);
   });

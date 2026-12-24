@@ -15,7 +15,7 @@ type PublishedBuilding = [house: string, zip: number, id: number, bin: number, a
 type Snapshot = { schema: 1; streets: Record<string, PublishedBuilding[]> };
 export type BuildingMatch = { id: number; bin: number; address: string; counts: Counts };
 export type BuildingRecordsRequest = { address: MapLocation; buildingId?: number; lookup?: 'rent-stabilization' };
-type Provenance = { buildingsUpdatedAt: string; violationsUpdatedAt: string };
+type Provenance = { buildingsUpdatedAt: string; violationsUpdatedAt: string; version: string };
 type Base = Provenance & { location: MapLocation };
 export type BuildingRecordsResult = Base & (
   | { kind: 'building'; building: BuildingMatch }
@@ -43,6 +43,11 @@ export function parseBuildingAddress(label: string) {
   return { house: house.toUpperCase().replace('–', '-'), street, borough: boroughs[boroughIndex], code: String(boroughIndex + 1), zip: Number(zip ?? 0) };
 }
 
+function hpdLabel(house: string, street: string, borough: string, zip: number) {
+  const name = street.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
+  return `${house} ${name}, ${borough}${zip ? ` ${zip}` : ''}`;
+}
+
 export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>, provenance: Provenance,
   { address, buildingId }: BuildingRecordsRequest): BuildingRecordsResult {
   const base = { ...provenance, location: address };
@@ -56,8 +61,7 @@ export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>,
     for (const [listedHouse, listedZip, id, bin, aliases, counts] of bucket.rows) {
       if (zip && listedZip && zip !== listedZip) continue;
       if (!verySameHouse(listedHouse) && !aliases.some(verySameHouse)) continue;
-      const name = bucket.name.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
-      matches.set(id, { id, bin, address: `${listedHouse} ${name}, ${borough}${listedZip ? ` ${listedZip}` : ''}`, counts });
+      matches.set(id, { id, bin, address: hpdLabel(listedHouse, bucket.name, borough, listedZip), counts });
     }
   }
   const choices = [...matches.values()].sort((a, b) => a.id - b.id);
@@ -66,19 +70,25 @@ export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>,
   return choices.length ? { ...base, kind: 'ambiguous', choices } : { ...base, kind: 'unmatched' };
 }
 
-async function download(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
+async function download(url: string, cache?: RequestCache) {
+  const response = await fetch(url, { redirect: 'error', cache, credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok || !response.body) throw new Error('HPD snapshot download failed');
   return response;
 }
 
-async function load() {
+type HpdIndex = { streets: ReturnType<typeof indexSnapshot>; provenance: Provenance };
+
+async function load(previous?: HpdIndex): Promise<HpdIndex> {
   const manifest: Provenance & { schema: number; version: string; file: string; counts: { streets: number } }
-    = await (await download(hpdProvenanceUrl)).json();
+    = await (await download(hpdProvenanceUrl, 'no-cache')).json();
   if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
     || manifest.file !== `buildings-${manifest.version}.json.gz`
     || ![manifest.buildingsUpdatedAt, manifest.violationsUpdatedAt].every(value => typeof value === 'string' && Number.isFinite(Date.parse(value)))) {
     throw new Error('Invalid HPD snapshot manifest');
+  }
+  if (previous?.provenance.version === manifest.version) {
+    return { ...previous, provenance: { version: manifest.version, buildingsUpdatedAt: manifest.buildingsUpdatedAt,
+      violationsUpdatedAt: manifest.violationsUpdatedAt } };
   }
   const response = await download(base + manifest.file);
   const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
@@ -96,15 +106,60 @@ async function load() {
       throw new Error('Invalid HPD building records');
     }
   }
-  const { buildingsUpdatedAt, violationsUpdatedAt } = manifest;
-  return { streets: indexSnapshot(data), provenance: { buildingsUpdatedAt, violationsUpdatedAt } };
+  const { buildingsUpdatedAt, violationsUpdatedAt, version } = manifest;
+  return { streets: indexSnapshot(data), provenance: { buildingsUpdatedAt, violationsUpdatedAt, version } };
 }
 
 let loading: ReturnType<typeof load> | undefined;
-export async function searchBuildingRecords(request: BuildingRecordsRequest) {
+let refreshing: ReturnType<typeof load> | undefined;
+function hpdIndex(refresh = false) {
+  if (globalThis.navigator?.onLine === false) {
+    return loading ?? Promise.reject(new Error('HPD records are unavailable offline'));
+  }
+  if (refresh && loading) {
+    refreshing ??= loading.then(previous => load(previous)).then(current => {
+      loading = Promise.resolve(current);
+      return current;
+    }).finally(() => { refreshing = undefined; });
+    return refreshing;
+  }
   loading ??= load().catch(error => { loading = undefined; throw error; });
-  const { streets, provenance } = await loading;
+  return loading;
+}
+
+export async function searchBuildingRecords(request: BuildingRecordsRequest) {
+  const { streets, provenance } = await hpdIndex();
   return lookupBuildingRecords(streets, provenance, request);
+}
+
+export async function hpdLabels(ids: Map<string, number>) {
+  const labels = new Map<string, string>();
+  if (!ids.size) return labels;
+  const { streets } = await hpdIndex();
+  for (const [key, buckets] of streets) {
+    for (const { name, rows } of buckets) {
+      for (const [house, zip, id, bin] of rows) {
+        if (ids.get(String(bin)) !== id) continue;
+        labels.set(String(bin), hpdLabel(house, name, boroughs[Number(key[0]) - 1], zip));
+      }
+    }
+  }
+  return labels;
+}
+
+export async function checkHpdBuilding(bin: string, id: number) {
+  const { streets, provenance } = await hpdIndex(true);
+  let counts: Counts | undefined;
+  for (const buckets of streets.values()) {
+    for (const { rows } of buckets) {
+      for (const [, , rowId, rowBin, , rowCounts] of rows) {
+        if (rowId !== id) continue;
+        if (String(rowBin) !== bin || counts?.some((count, i) => count !== rowCounts[i])) return { provenance };
+        counts = rowCounts;
+      }
+    }
+  }
+  return { provenance, counts };
 }
 
 export { indexSnapshot };

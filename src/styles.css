@@ -46,6 +46,7 @@ button:not(:disabled), summary { cursor: pointer; }
 .brand-icon i:nth-child(2) { height: .95rem; }
 .brand-icon i:nth-child(3) { height: .72rem; }
 nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
+.compact-nav-icon { display: none; }
 .nav-text, .site-nav-link { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-size: .91rem; font-weight: 650; white-space: nowrap; }
 .nav-text:hover, .site-nav-link:hover, .site-nav-link[aria-current="page"] { color: var(--color-accent); text-decoration: underline; text-underline-offset: .3em; }
 .site-nav-link.performance-link { display: inline-block; align-content: center; }
@@ -306,7 +307,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 @media (max-width: 35rem) {
   .brand { font-size: 1.35rem; gap: .4rem; }
   .brand-icon { width: 1.85rem; height: 1.8rem; padding-bottom: .4rem; }
-  .nav-text span, .performance-link span { display: none; }
+  .nav-text span, .performance-link span:not(.nav-label) { display: none; }
   .nav-text { min-width: 2.75rem; justify-content: center; }
   .hero-kicker { font-size: .75rem; letter-spacing: .045em; }
   .query-area button svg { width: 1.65rem; height: 1.65rem; padding: .34rem; }

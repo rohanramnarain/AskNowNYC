@@ -1,4 +1,4 @@
-import { Bike, BookOpen, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
+import { Bike, BookOpen, Bookmark, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import metadata from 'virtual:corpus-metadata';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
@@ -20,6 +20,7 @@ import { BoardStatReply } from './boardstat/BoardStatReply';
 import type { BoardStatQueryContext } from './boardstat/types';
 import { BuildingRecordsReply } from './building-records/BuildingRecordsReply';
 import { isContractTimelineQuestion } from './building-records/contract-timeline';
+import { WatchlistDialog } from './building-records/BuildingWatchlist';
 import { searchBuildingRecords } from './building-records/client';
 import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic,
   isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
@@ -145,6 +146,7 @@ export function App() {
   const outcome = useMemo(() => run && lawResult(run), [run]);
   const worker = useRef<Worker | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [watchlistOpen, setWatchlistOpen] = useState(false);
   const searchInput = useRef<HTMLTextAreaElement>(null);
   const addressLookup = useRef<AbortController | undefined>(undefined);
   const [resolvingAddress, setResolvingAddress] = useState(false);
@@ -745,8 +747,19 @@ export function App() {
     <>
       <a className="skip-link" href="#main">Skip to search</a>
       <SiteHeader>
+        <button type="button" className="nav-text watch-nav" aria-label="My watchlist" title="My watchlist" aria-haspopup="dialog"
+          onClick={() => setWatchlistOpen(true)}><Bookmark size={18} aria-hidden="true" /><span>Watchlist</span></button>
         <button type="button" className="nav-text" aria-label="About and coverage" onClick={() => dialog.current?.showModal()}><CircleHelp size={17} aria-hidden="true" /><span>About</span></button>
       </SiteHeader>
+      {watchlistOpen && <WatchlistDialog onClose={() => setWatchlistOpen(false)} onOpen={(entry, address) => {
+        forgetSharedQuestion();
+        clearPlace();
+        questionAutocomplete.reset();
+        const input = (entry.source === 'dob' ? permitDraft : buildingQuestionDraft).replace(addressSlot, address.label);
+        prepareSnapshotQuestion(input);
+        setSearchArea('building-records');
+        buildingRecords.search(input, entry.source === 'dob' ? { address, permitBin: entry.bin } : { address, buildingId: entry.hpdId });
+      }} />}
       <main id="main">
         <section className={hasReply ? 'hero home-hero chat-open' : 'hero home-hero'} aria-labelledby="hero-title">
           <div className="container home-hero-inner">
@@ -895,6 +908,7 @@ export function App() {
                   if (afterHours.run) afterHours.search(afterHours.run.question, { ...afterHours.run.context, [fact]: detail });
                 }} />
               : buildingRecords.run ? <BuildingRecordsReply key={buildingRecords.run.id} outcome={buildingRecords.run.outcome}
+                onManage={() => setWatchlistOpen(true)}
                 contractLookup={isContractTimelineQuestion(buildingRecords.run.question)}
                 rentLookup={isRentStabilizationQuestion(buildingRecords.run.question)}
                 permitLookup={isPermitHistoryQuestion(buildingRecords.run.question)}

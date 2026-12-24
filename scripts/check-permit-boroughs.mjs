@@ -37,6 +37,9 @@ const cases = [
     bin: '3378558', id: 'B00816065-S3-FO', seq: '1', tracking: '238042072', count: 4, choose: true, select: true, unmapped: true },
 ];
 
+export const watchlistCases = ['1001389', '2114490', '3000257', '4448759', '5000063']
+  .map(bin => cases.find(candidate => candidate.bin === bin));
+
 const date = iso => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 const normalize = text => text.replaceAll('–', '-').replace(/\s+/g, ' ').trim();
 const text = async locator => normalize(await locator.innerText());

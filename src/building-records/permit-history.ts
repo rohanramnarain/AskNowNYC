@@ -80,7 +80,7 @@ function buildingRows(bin: string, payload: string) {
   });
 }
 
-function readBuilding(index: Index, bin: string) {
+export function readBuilding(index: Index, bin: string) {
   const { start, end } = index.buildings.get(bin)!;
   const payload = decoder.decode(index.data.subarray(start, end));
   return buildingRows(bin, payload).map(({ key, sequence, rows }): Issuance => {
@@ -221,8 +221,11 @@ function validateRelease(manifest: Manifest) {
 }
 
 export async function permitCatalog(refresh = false) {
+  if (globalThis.navigator?.onLine === false) {
+    if (cached) return { ...cached, offline: true };
+    throw new Error('The permit catalog is unavailable offline');
+  }
   if (cached && !refresh && !cached.latest.stale) return { ...cached, offline: false };
-  if (cached && globalThis.navigator?.onLine === false) return { ...cached, offline: true };
   let meta: Response;
   try {
     meta = await fetch(permitProvenance, { ...options, cache: 'no-cache' });
@@ -263,6 +266,7 @@ export function loadPermitIndex(manifest: Manifest) {
     manifest.date, manifest.window.from, manifest.window.through].join('/');
   const existing = loaded.get(id);
   if (existing) return existing;
+  if (globalThis.navigator?.onLine === false) return Promise.reject(new Error('The permit index is unavailable offline'));
   const loading = load(manifest).catch(error => {
     if (loaded.get(id) === loading) loaded.delete(id);
     throw error;
@@ -279,4 +283,22 @@ export async function searchPermitHistory(request: PermitRequest): Promise<Permi
     return { kind: 'permits', state: 'stale', coverage: { version, date, window } };
   }
   return lookupPermitHistory(await loadPermitIndex(latest), request);
+}
+
+export function permitsByBin(index: Index, bin: string) {
+  return index.buildings.has(bin) ? readBuilding(index, bin) : undefined;
+}
+
+export async function permitLabels(bins: string[]) {
+  const labels = new Map<string, string>();
+  if (!bins.length) return labels;
+  const { latest } = await permitCatalog();
+  if (latest.stale) return labels;
+  const index = await loadPermitIndex(latest);
+  for (const bin of bins) {
+    const building = index.buildings.get(bin);
+    const label = building && buildingPlace(bin, building).address;
+    if (label) labels.set(bin, label.replace(/^[^,]+/, street => street.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())));
+  }
+  return labels;
 }

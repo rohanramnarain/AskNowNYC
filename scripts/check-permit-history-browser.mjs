@@ -9,7 +9,11 @@ import { preview } from 'vite';
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const live = process.argv.includes('--live');
+const watchlist = process.argv.includes('--watchlist');
+const watchChanges = process.argv.includes('--watch-changes');
+const watchBoroughs = process.argv.includes('--watch-boroughs');
 const contractTimeline = process.argv.includes('--contract-timeline');
+const hpdAssets = /^\/building-records\/(?:PROVENANCE\.json|buildings-[a-f\d]{16}\.json\.gz)$/;
 const origin = live ? 'https://asknownyc.web.app' : 'http://127.0.0.1:4280';
 const screenshotDir = live ? '.cache/b33.3/live' : '.cache/b33.3/local';
 const fixedAssets = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[a-f\d]{16}\.json\.gz)$|permit-history\/(?:PROVENANCE\.json|permits-[a-f\d]{16}\.tsv\.gz)$)/;
@@ -55,7 +59,7 @@ async function session(browser, width, simulation, sensitive = privateFields) {
     const request = route.request();
     const url = new URL(request.url());
     requests.push(url.pathname);
-    if (url.origin !== origin || !fixedAssets.test(url.pathname) || url.search || url.hash
+    if (url.origin !== origin || !(fixedAssets.test(url.pathname) || (watchlist || watchChanges) && hpdAssets.test(url.pathname)) || url.search || url.hash
       || request.method() !== 'GET' || request.postData() || sensitive.test(decodeURIComponent(url.href) + JSON.stringify(await request.allHeaders()))) {
       errors.push('Unexpected request ' + url.pathname);
       return route.abort();
@@ -64,6 +68,8 @@ async function session(browser, width, simulation, sensitive = privateFields) {
     if (simulation && url.pathname === '/permit-history/' + simulation.catalog.file) {
       return route.fulfill({ body: simulation.compressed, contentType: 'application/gzip' });
     }
+    const fixture = simulation?.assets?.get(url.pathname);
+    if (fixture) return route.fulfill(fixture);
     // Exercise the Firebase file response as well as Vite's Content-Encoding behavior.
     if (!live && mobile && url.pathname.startsWith('/permit-history/') && url.pathname.endsWith('.tsv.gz')) {
       return route.fulfill({ path: resolve('dist' + url.pathname), contentType: 'application/gzip' });
@@ -323,6 +329,21 @@ try {
     if (contractTimeline) {
       const { checkContractTimeline } = await import('./check-contract-timeline-browser.mjs');
       await checkContractTimeline(browser, width, { session, origin, live });
+      continue;
+    }
+    if (watchBoroughs) {
+      const { checkWatchBoroughs } = await import('./check-watch-boroughs-browser.mjs');
+      await checkWatchBoroughs(browser, width, { session, origin, manifest, live, privateFields });
+      continue;
+    }
+    if (watchChanges) {
+      const { checkWatchChanges } = await import('./check-watch-changes-browser.mjs');
+      await checkWatchChanges(browser, width, { session, origin, manifest, exactHash, privateFields });
+      continue;
+    }
+    if (watchlist) {
+      const { checkWatchlist } = await import('./check-building-watchlist.mjs');
+      await checkWatchlist(browser, width, { session, origin, manifest, exactHash, privateFields });
       continue;
     }
     if (process.argv.includes('--boroughs') || process.argv.includes('--pearl')) {

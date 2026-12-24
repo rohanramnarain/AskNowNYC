@@ -7,6 +7,7 @@ import { suggestQuestions } from '../capabilities/question-suggestions';
 import { isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, permitExample } from './query';
 import { decodePermitSnapshot, findIssuance, indexPermits, lookupPermitHistory, permitId, workLabel } from './permit-history';
 import { exactPermitHash, readPermitHash } from './permit-record';
+import { watchBaseline, validBin } from './watchlist';
 
 const location = (label: string) => ({ label, point: [-74, 40.7] as [number, number] });
 const address = location('375 Pearl St, Manhattan 10038');
@@ -29,6 +30,29 @@ function history(question: string, place = address) {
 }
 
 describe('local 2026 permit history', () => {
+  it('saves the entire building without retaining address, lot, query, map or work descriptions', async () => {
+    const { bin, jobs } = history(permitExample);
+    const permits = jobs.flatMap(job => job.issuances);
+    const saved = await watchBaseline({ bin, permits });
+    if (saved.source !== 'dob') throw new Error('Expected DOB baseline');
+    expect(saved).toMatchObject({ bin: '1001389', version: manifest.version, date: manifest.date });
+    expect(saved.permits).toHaveLength(6);
+    expect(saved.permits[0]).toMatchObject({ key: permits[0].record.key, status: 'Signed-off',
+      descriptionHash: createHash('sha256').update(permits[0].description!).digest('hex') });
+    expect(saved.permits.find(row => row.filing.startsWith('140925088'))?.sequence).toBe('07');
+    expect(JSON.stringify(saved)).not.toMatch(/pearl|manhattan|1001137501|data center|question|address|point/i);
+  });
+
+  it('refuses mixed, missing or duplicate evidence before writing a watchlist entry', async () => {
+    const { bin, jobs } = history(permitExample);
+    const [a, b] = jobs.flatMap(job => job.issuances);
+    expect(['1000000', '0000000', '6000001', '1001389 extra', 1001389].some(validBin)).toBe(false);
+    await expect(watchBaseline({ bin, permits: [] })).rejects.toThrow();
+    await expect(watchBaseline({ bin, permits: [a, a] })).rejects.toThrow();
+    await expect(watchBaseline({ bin, permits: [a, { ...b, bin: '1001390' }] })).rejects.toThrow();
+    await expect(watchBaseline({ bin, permits: [a, { ...b, record: { ...b.record, date: '2026-12-19' } }] })).rejects.toThrow();
+  });
+
   it('verifies the dated citywide download, including 5 boroughs and the decoded Vite response', async () => {
     expect(createHash('sha256').update(compressed).digest('hex')).toBe(manifest.sha256);
     expect(index.buildings.size).toBe(manifest.counts.buildings);

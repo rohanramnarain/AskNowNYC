@@ -1,4 +1,4 @@
-import { findIssuance, loadPermitIndex, permitAsset, permitCatalog, type Issuance, type Manifest, type PermitPlace } from './permit-history';
+import { findIssuance, loadPermitIndex, permitAsset, permitCatalog, readBuilding, type Issuance, type Manifest, type PermitPlace } from './permit-history';
 import { comparePermit, exactPermitHash, selectPermit, type PermitSourceRecord, type PermitSnapshot } from './permit-record';
 
 export type ReplayRequest = { lookup: 'shared-permit'; record: PermitSourceRecord };
@@ -9,6 +9,7 @@ export type PermitReplay = PermitPlace & {
   archive?: Citation;
   latest?: Citation;
   item?: Issuance;
+  buildingPermits?: Issuance[];
   offline?: boolean;
 };
 
@@ -17,13 +18,13 @@ function cite(release: Manifest): Citation {
   return { date, version, bytes, url: permitAsset(release) };
 }
 
-async function resolveRelease(release: Manifest, record: PermitSourceRecord): Promise<ReturnType<typeof findIssuance>> {
+async function resolveRelease(release: Manifest, record: PermitSourceRecord) {
   if (release.stale) {
     const snapshot: PermitSnapshot = { version: release.version, date: release.date, rows: [], unavailable: 'stale' };
     return { snapshot, sequence: undefined, place: undefined };
   }
   const index = await loadPermitIndex(release);
-  return findIssuance(index, record.key);
+  return { ...findIssuance(index, record.key), index };
 }
 
 export async function replayPermit(record: PermitSourceRecord): Promise<PermitReplay> {
@@ -55,5 +56,13 @@ export async function replayPermit(record: PermitSourceRecord): Promise<PermitRe
   const matched = comparison.kind === 'compared' ? comparison.after : before;
   const detail = comparison.kind === 'compared' ? current : original;
   result.item = { ...matched, sequence: detail?.sequence || 'unlisted' };
+  // Following a shared result covers the whole verified building, never just the linked row.
+  if ((comparison.kind === 'same-snapshot' || comparison.kind === 'compared') && current && 'index' in current) {
+    try {
+      result.buildingPermits = readBuilding(current.index, matched.bin);
+    } catch {
+      // An unrelated invalid issuance blocks a building baseline, not a verified shared record.
+    }
+  }
   return { ...result, ...detail?.place };
 }

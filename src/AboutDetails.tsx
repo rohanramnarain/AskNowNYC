@@ -29,6 +29,7 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Privacy and downloads</h3>
       <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads public files to search and display laws, maps, and other datasets. Opening a source link takes you to the publisher.</p>
+      <p>Follow a building to save its public building ID and dated permit or HPD details in this browser’s IndexedDB. The ID can identify the building. Anyone using this browser profile can see your watchlist. Open My watchlist to unfollow a building or clear the list. Clearing site data or ending a private session can erase it. Watchlists don’t sync, send alerts or travel with shared links.</p>
       <p>Share builds a result link in your browser. Recipients can read the included question and run it against the current snapshots. You choose whether a link includes an exact location.</p>
 
       <h3>Neighborhood activity</h3>

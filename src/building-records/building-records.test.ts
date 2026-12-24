@@ -5,9 +5,10 @@ import { housingDraft, isBuildingRecordsQuestion, isHousingOverviewQuestion, par
 import { resolveCapability } from '../capabilities/registry';
 import { suggestQuestions } from '../capabilities/question-suggestions';
 import { publicShareReplay, readSharedQuestion, sharedQuestionUrl, type SharedQuestion } from '../shared-question';
+import { watchBaseline } from './watchlist';
 
 const location = (label: string) => ({ label, point: [-73.99, 40.7] as [number, number] });
-const dates = { buildingsUpdatedAt: '2026-12-02T00:00:00Z', violationsUpdatedAt: '2026-12-13T00:00:00Z' };
+const dates = { version: '63e42c2e8779dedf', buildingsUpdatedAt: '2026-12-02T00:00:00Z', violationsUpdatedAt: '2026-12-13T00:00:00Z' };
 const index = indexSnapshot({ schema: 1, streets: {
   '1 WEST 50 STREET': [['15', 10020, 100, 1000000, ['17'], [2, 3, 1, 4, 0]]],
   '4 67 AVENUE': [['219-55', 11364, 200, 4000000, [], [0, 0, 0, 0, 0]]],
@@ -19,6 +20,14 @@ const index = indexSnapshot({ schema: 1, streets: {
 const lookup = (label: string, buildingId?: number) => lookupBuildingRecords(index, dates, { address: location(label), buildingId });
 
 describe('building records', () => {
+  it('keeps only the HPD identifier, BIN, dated version and comparison counts for a verified building', async () => {
+    const hpd = lookup('111 Troutman St, Brooklyn 11206', 301);
+    if (hpd.kind !== 'building') throw new Error('Expected a confirmed building');
+    expect(await watchBaseline({ bin: '3000001', hpd })).toEqual({ source: 'hpd', hpdId: 301, bin: '3000001',
+      counts: [0, 0, 2, 0, 0], version: dates.version, date: '2026-12-13' });
+    await expect(watchBaseline({ bin: '3000002', hpd })).rejects.toThrow();
+  });
+
   it('offers a housing overview and routes it to both address-based lookups', () => {
     const address = location('101 Post Ave, Manhattan 10034');
     for (const input of ['housing journey', 'tenant rights', 'housing overview']) {

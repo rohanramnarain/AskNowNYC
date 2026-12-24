@@ -12,6 +12,8 @@ import { HousingLinks } from './HousingLinks';
 import { ContractTimelineReply } from './ContractTimelineReply';
 import { PermitHistoryReply } from './PermitHistoryReply';
 import { PermitReplayReply } from './PermitReplayReply';
+import { FollowBuilding } from './BuildingWatchlist';
+import { validBin, type FollowTarget } from './watchlist';
 import { buildingQuestionDraft, housingDraft, rentQuestionDraft, type ExploreHousing } from './query';
 import { askHcrUrl, publishedRentAddress, rentListingsUrl, rentProvenanceUrl, type RentStabilizationResult } from './rent-stabilization';
 import type { BuildingView } from './client';
@@ -115,7 +117,8 @@ function HpdRecords({ result, onChoose, compact }: { result: BuildingRecordsResu
   </div>;
 }
 
-export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, contractLookup, onChoosePermit, onNewQuestion, onEdit, onRetry, onChoose, onExplore }: {
+export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, contractLookup, onChoosePermit, onNewQuestion, onEdit, onRetry, onChoose, onExplore, onManage }: {
+  onManage: () => void;
   outcome: Outcome; rentLookup: boolean; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void;
   permitLookup: boolean; contractLookup: boolean; onChoosePermit: (bin: string) => void;
   onChoose: (id: number) => void; onExplore: ExploreHousing;
@@ -139,12 +142,21 @@ export function BuildingRecordsReply({ outcome, rentLookup, permitLookup, contra
   const registration = outcome.kind === 'rent-listed' || outcome.kind === 'rent-unverified' ? outcome : overview?.rent;
   const location = result?.location ?? registration?.location ?? overview?.location;
   const building = result?.kind === 'building' ? result.building : undefined;
+  let target: FollowTarget | undefined;
+  if (outcome.kind === 'permits' && outcome.state === 'history') {
+    target = { bin: outcome.bin, permits: outcome.jobs.flatMap(job => job.issuances) };
+  } else if (outcome.kind === 'shared-permit' && outcome.item && outcome.buildingPermits) {
+    target = { bin: outcome.item.bin, permits: outcome.buildingPermits };
+  } else if (result?.kind === 'building') {
+    target = { bin: String(result.building.bin), hpd: result };
+  }
   const shareDraft = overview ? housingDraft : registration ? rentQuestionDraft : buildingQuestionDraft;
   return <section className="conversation-reply building-records-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true">{contractLookup ? <FileText size={19} /> : <Building2 size={19} />}</span>
       <h2 id={headingId} ref={heading} tabIndex={-1}>{contractLookup ? 'Contract timeline' : permitLookup ? 'Permit history' : overview ? 'Housing overview' : 'Building records'}</h2>
     </div>
+    {target && validBin(target.bin) && <FollowBuilding key={target.bin} target={target} onManage={onManage} />}
     {outcome.kind === 'loading' && <PendingLine text={contractLookup ? 'Checking the contract snapshot…' : permitLookup ? 'Checking construction permits…' : rentLookup ? 'Checking rent-stabilized building lists…' : 'Checking HPD records…'} />}
     {outcome.kind === 'contract-timeline' && <ContractTimelineReply result={outcome} />}
     {outcome.kind === 'permits' && <PermitHistoryReply result={outcome}

@@ -39,14 +39,17 @@ function validKey(key: PermitKey) {
     && matches(key.sequence, /^\d{1,2}$/) && matches(key.tracking, /^\d{9}$/);
 }
 
+export function permitKeyParts(key: PermitKey) {
+  return key.source === 'rbx6-tga4'
+    ? [key.source, key.workPermit, key.sequence, key.tracking]
+    : [key.source, key.permitSiNo];
+}
+
 // A fixed field order prevents arbitrary question, location or row fields from entering the URL.
 export function exactPermitHash(record: PermitSourceRecord) {
   if (!validRevision(record) || !validKey(record.key)) return;
   const { key, version, date } = record;
-  const fields = key.source === 'rbx6-tga4'
-    ? [key.source, key.workPermit, key.sequence, key.tracking]
-    : [key.source, key.permitSiNo];
-  return prefix + [...fields, version, date].join('/');
+  return prefix + [...permitKeyParts(key), version, date].join('/');
 }
 
 export function readPermitHash(hash: string): PermitSourceRecord | undefined {

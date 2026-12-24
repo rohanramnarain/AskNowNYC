@@ -27,7 +27,11 @@ export function createSnapshotWorkerClient<Request extends { id: number }, Resul
     return instance;
   }
 
-  return (payload: Omit<Request, 'id'>) => new Promise<Result>((resolve, reject) => {
+  return (payload: Omit<Request, 'id'>, { allowStart = true } = {}) => new Promise<Result>((resolve, reject) => {
+    if (!worker && !allowStart) {
+      reject(new Error(message));
+      return;
+    }
     const instance = worker ??= startWorker();
     const id = ++sequence;
     pending.set(id, { resolve, reject });
