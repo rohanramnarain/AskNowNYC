@@ -799,12 +799,12 @@ async function surface(width, labels) {
         await option[press]();
         await submit[press]();
       }
-      const title = await heading.innerText({ timeout: 8000 }).catch(() => '');
       let choices;
       // The button label scores the preview. Only the resulting UI can confirm
-      // dispatch, including when the visible button was the neutral action.
+      // dispatch. A loading reply can briefly show a generic heading.
       assert.ok(replyHeadings[row.task], row.task + ' has no outcome check');
-      let observed = replyHeadings[row.task].test(title);
+      let observed = await result.getByRole('heading', { level: 2, name: replyHeadings[row.task] })
+        .first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       if (row.task === 'choose') {
         choices = await page.getByRole('region', { name: 'One more detail' }).getByRole('button').allTextContents();
         const expected = row.detail.split(' + ').map(id => labels[id.split('/')[0]]).sort();

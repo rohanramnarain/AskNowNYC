@@ -5,8 +5,8 @@ import { preview } from 'vite';
 
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
-const origin = 'http://127.0.0.1:4291';
-const server = await preview({ preview: { host: '127.0.0.1', port: 4291, strictPort: true } });
+const origin = process.argv[2] ? new URL(process.argv[2]).origin : 'http://127.0.0.1:4291';
+const server = process.argv[2] ? undefined : await preview({ preview: { host: '127.0.0.1', port: 4291, strictPort: true } });
 const privateMarker = /(?:private-guide-416|375(?:%20|[ +])+pearl|super(?:%20|[ +])+bowl)/i;
 
 async function check(browser, width) {
@@ -92,6 +92,29 @@ async function check(browser, width) {
       await page.locator('form.query').screenshot({ path: `.cache/b34/guidance-${width}.png` });
     }
 
+    const mixedQuestion = 'Find food pantries or show public restrooms';
+    const choice = page.getByRole('region', { name: 'One more detail', exact: true });
+    const choicePrompt = choice.getByText('Which tool would you like to use first?', { exact: true });
+    for (const activate of [() => submit[isMobile ? 'tap' : 'click'](), () => input.press('Enter')]) {
+      await input.fill('');
+      await input.fill(mixedQuestion);
+      assert.equal((await submit.innerText()).trim(), 'Choose a tool');
+      assert.equal(await input.evaluate(el => el === document.activeElement), true);
+      const beforeChoice = requests.length;
+      await activate();
+      await choicePrompt.waitFor();
+      assert.equal(await choicePrompt.evaluate(el => el === document.activeElement), true, 'Focus lands on the choice prompt');
+      assert.equal(await choicePrompt.getAttribute('tabindex'), '-1');
+      assert.equal(await input.inputValue(), mixedQuestion);
+      await page.keyboard.press('Tab');
+      assert.equal(await choice.getByRole('button', { name: 'Find food near you', exact: true })
+        .evaluate(el => el === document.activeElement), true, 'The next Tab lands on the first choice');
+      await page.keyboard.press('Tab');
+      assert.equal(await choice.getByRole('button', { name: 'Find public restrooms', exact: true })
+        .evaluate(el => el === document.activeElement), true, 'The second choice follows in the tab order');
+      assert.equal(requests.length, beforeChoice, 'Showing choices does not start a lookup');
+    }
+
     const beforeOffline = requests.length;
     await context.setOffline(true);
     await input.fill('what hours is the Open Street near 360 Adams St');
@@ -103,7 +126,7 @@ async function check(browser, width) {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } })), privateMarker);
     assert.deepEqual(rejected, []);
     assert.deepEqual(errors, []);
-    console.log(width, 'passed address autocomplete, tool hints, clarification, unknown, IME, layout, privacy and offline');
+    console.log(width, 'passed address autocomplete, tool hints, choice focus and tab order, clarification, unknown, IME, layout, privacy and offline');
   } finally {
     await context.close();
   }
@@ -116,5 +139,5 @@ try {
   for (const width of [1440, 390, 320]) await check(browser, width);
 } finally {
   await browser?.close();
-  server.httpServer.close();
+  server?.httpServer.close();
 }

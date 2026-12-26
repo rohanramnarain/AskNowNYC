@@ -1,5 +1,5 @@
 import { Bike, BookOpen, Bookmark, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import metadata from 'virtual:corpus-metadata';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
 import { ComposerSuggestionList } from './ComposerSuggestionList';
@@ -114,6 +114,10 @@ export function App() {
   const [searchArea, setSearchArea] = useState<SearchArea>('neighborhood');
   const [selectedArea, setSelectedArea] = useState<SearchArea>();
   const [intent, setIntent] = useState<Extract<ComposerSelection, { kind: 'choose' | 'missing' | 'unmatched' }>>();
+  const choicePrompt = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (intent?.kind === 'choose') choicePrompt.current?.focus();
+  }, [intent]);
   const [sharedView, setSharedView] = useState<SharedQuestion>();
   const [sharedNotice, setSharedNotice] = useState<string>();
   const sharedFollowUp = useRef<{ id: number; detail: string }>(undefined);
@@ -913,7 +917,10 @@ export function App() {
               </form>
               {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }} onChange={changePlace} />}
               {intent ? <section className="conversation-reply" aria-label="One more detail">
-                <h2>One more detail</h2><p role="status">{intent.prompt}</p>
+                <h2>One more detail</h2>
+                {intent.kind === 'choose'
+                  ? <p ref={choicePrompt} tabIndex={-1}>{intent.prompt}</p>
+                  : <p role="status">{intent.prompt}</p>}
                 {intent.kind === 'unmatched' && intent.source && <p><a href={intent.source.url} target="_blank" rel="noreferrer">{intent.source.label}</a></p>}
                 {intent.kind === 'choose' ? <div className="neighborhood-examples">{intent.choices.map(choice =>
                   <button key={choice.id} type="button" onClick={() => runCapability(choice, requestFilters(choice))}>{capabilities[choice.id].label}</button>)}</div>
