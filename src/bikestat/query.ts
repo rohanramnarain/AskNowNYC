@@ -7,10 +7,11 @@ export const bikeVehicles = ['BIKE', 'EBIKE', 'ESCOOTER', 'DBIKE', 'MOPED'] as c
 export type BikeVehicle = typeof bikeVehicles[number];
 export type BikeFilter = BikeVehicle | 'all';
 
-const bikeCategory = /\b(?:e[ -]?bikes?|electric (?:bikes?|bicycles?|scooters?)|e[ -]?scooters?|dirt[ -]?bikes?|mopeds?|bikes?|bicycles?|cycling)\b/i;
+const bikeCategory = /\b(?:e[ -]?bikes?|electric (?:bikes?|bicycles?|scooters?)|e[ -]?scooters?|dirt[ -]?bikes?|mopeds?|bikes?|bicycles?|biking|cycling)\b/i;
 const enforcement = /\b(?:moving violations?|summons(?:es)?|tickets?|ticketing|enforcement)\b/i;
-const lookup = /\b(?:how many|where (?:did|were|are|have|do)|show|map|list|pull up|count|number of|total|how often|compare|data|statistics|recorded|reported|issued)\b/i;
-const legalQuestion = /\b(?:can (?:i|you|we) (?:get|be|ride|use)|do i (?:need|have to)|how (?:much|long)|is it (?:legal|illegal)|fine|fines|penalt(?:y|ies)|laws?|rules?|pay|fight|contest|appeal|(?:my|our) (?:own )?(?:(?:e[ -]?|dirt[ -]?)?bike |bicycle |e[ -]?scooter |moped )?(?:tickets?|summons(?:es)?)|points on (?:my|a) license)\b/i;
+const enforcementTotals = /\b(?:moving[- ]violation|summons(?:es)?|tickets?)\s+(?:counts?|numbers?|figures?|totals?|statistics|stats|data)\b/i;
+const lookup = /\b(?:how many|where (?:did|were|are|have|do)|show|find|look ?up|check|map|list|pull up|count|number of|total|how often|compare|data|statistics|recorded|reported|issued)\b/i;
+const legalQuestion = /\b(?:can (?:i|you|we) (?:get|be|ride|use)|do i (?:need|have to)|how (?:much|long)|is it (?:legal|illegal)|fine|fines|penalt(?:y|ies)|laws?|rules?|pay|fight|contest|appeal|(?:my|our) (?:own )?(?:(?:e[ -]?|dirt[ -]?)?bike |bicycle |biking |cycling |e[ -]?scooter |moped )?(?:tickets?|summons(?:es)?)|points on (?:my|a) license)\b/i;
 const unsupportedMetric = /\b(?:crashes?|collisions?|injur(?:y|ies)|saf(?:e|est|er|ety)|dangerous|risks?|route planning|best route|within (?:\d+|a mile|half|one|two|three|four|five)|radius|compare|between|trends?|versus|vs\.?|since|through|per (?:day|week|month|mile)|how often|average|percent(?:age)?|median|rate|citywide|boroughwide|all (?:boroughs|districts)|precincts?|(?:city )?council districts?|school districts?|by (?:street|precinct|borough|district)|mayor(?:al)?|offen[cs]es?|red lights?|speeding|wrong way|for (?:riding|running|blocking|ignoring|using|breaking|failing|going)|sidewalk riding|delivery (?:workers|riders)|paid|dismissed|convictions?|motorcycles?|quarter|q[1-4]|weekends?|weekdays?|summer|winter|spring|fall|autumn)\b/i;
 const monthNames = ['jan(?:uary)?', 'feb(?:ruary)?', 'mar(?:ch)?', 'apr(?:il)?', 'may', 'jun(?:e)?',
   'jul(?:y)?', 'aug(?:ust)?', 'sep(?:t(?:ember)?)?', 'oct(?:ober)?', 'nov(?:ember)?', 'dec(?:ember)?'];
@@ -21,7 +22,7 @@ const dayOfMonth = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${monthNames
 const dateRange = /\b(?:19|20)\d{2}\s*(?:to|[-–—]|and|or)\s*(?:19|20)\d{2}\b|\b(?:\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d\d?-\d\d?)\b/;
 const addressReference = /\b(?:(?:my|our|this|the same|same|that) (?:address|block|location|place)|nearby|where I live|(?:near|around) me)\b/i;
 const sameDistrictReference = /\b(?:same|my|this|that)\s+(?:community\s+)?(?:district|board)\b/i;
-const ticketDraft = /^(?:e[ -]?bikes?|e[ -]?scooters?|bikes?|bicycles?|mopeds?|dirt[ -]?bikes?) (?:tickets?|summons(?:es)?)\s*[?.!]*$/i;
+const ticketDraft = /^(?:e[ -]?bikes?|e[ -]?scooters?|bikes?|bicycles?|biking|cycling|mopeds?|dirt[ -]?bikes?) (?:tickets?|summons(?:es)?)\s*[?.!]*$/i;
 const nycMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' });
 
 export const bikeDistrictPrompt = 'Which NYC address, neighborhood, or community district should I check?';
@@ -41,8 +42,10 @@ export type BikeStatQuery = typeof unsupported
 
 export function isBikeStatQuestion(text: string, selected = false) {
   text = text.replace(/[‐‑‒–]/g, '-');
-  return !legalQuestion.test(text) && (selected || /\bbike\s*stat\b/i.test(text)
-    || ticketDraft.test(text.trim()) || [bikeCategory, enforcement, lookup].every(pattern => pattern.test(text)));
+  const asksForTotals = enforcementTotals.test(text);
+  const legalTerms = asksForTotals ? text.replace(/^\s*(?:can|could|would) (?:i|you|we) get\b/i, '') : text;
+  return !legalQuestion.test(legalTerms) && (selected || /\bbike\s*stat\b/i.test(text) || ticketDraft.test(text.trim())
+    || bikeCategory.test(text) && enforcement.test(text) && (asksForTotals || lookup.test(text)));
 }
 
 export function wantsBikeSavedPlace(text: string) {
@@ -56,7 +59,7 @@ function requestedVehicle(text: string): BikeFilter | undefined {
     categories.add(lower.includes('scooter') ? 'ESCOOTER' : lower.startsWith('dirt') ? 'DBIKE' : lower.startsWith('moped') ? 'MOPED' : 'EBIKE');
     return ' ';
   });
-  if (/\b(?:(?:pedal|regular|traditional) (?:bike|bicycle)s?|bicycles?|cycling)\b/i.test(rest)
+  if (/\b(?:(?:pedal|regular|traditional) (?:bike|bicycle)s?|bicycles?|biking|cycling)\b/i.test(rest)
     || (!categories.size && !/\ball\b/i.test(rest) && /\bbikes?\s+(?:moving[- ]violation\s+)?(?:tickets?|summons(?:es)?)\b/i.test(rest))) {
     categories.add('BIKE');
   }

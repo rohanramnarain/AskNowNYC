@@ -216,7 +216,7 @@ describe('source-backed rule summaries', () => {
 
   it('uses the legal time window over colloquial nighttime in a temperature question', () => {
     const result = statutoryAnswer('My apartment was 60°F last night at 9 p.m. in January. It was 50°F outside. Was that warm enough?', heat);
-    expect(result?.status === 'answered' && result.claims[0].text).toMatch(/this daytime rule calls for at least 68°F indoors/);
+    expect(result?.status === 'answered' && result.claims[0].text).toMatch(/At 50°F outside, 60°F indoors is below the 68°F daytime minimum/);
   });
 
   it.each([
@@ -238,6 +238,36 @@ describe('source-backed rule summaries', () => {
     expect(claim.text).toContain(expected);
     expect(claim.text).toMatch(/6 a\.m\. to 10 p\.m\..*October 1 through May 31.*central heat is required.*below 55°F outside/);
     expect(heat.find(({ id }) => id === claim.sourceId)?.text).toContain(claim.quote);
+  });
+
+  it.each([
+    ["It's 52 outside. What temperature does the landlord have to maintain inside my apartment at noon?", /At 52°F outside.*at least 68°F indoors/],
+    ['At noon, it’s 55 outside. What is the apartment heating minimum?', /At 55°F outside.*does not trigger/],
+    ['At noon in February my apartment number is 52. What heat is required?', /The daytime minimum is 68°F indoors when/],
+    ['In August at noon, it was 52 outside. How warm does my apartment have to be?', /August falls outside heat season/],
+    ['It is 18°C outside. At noon, what is the apartment heating rule?', /The daytime minimum is 68°F indoors when/],
+    ["Is my landlord required to keep the apartment at 68°F this afternoon if it's 47°F outside in February?",
+      /^At 47°F outside, this daytime rule calls for at least 68°F indoors/],
+    ['At 2 p.m. in January my apartment is 65°F indoors and it is 45°F outside. Is that warm enough?',
+      /^At 45°F outside, 65°F indoors is below the 68°F daytime minimum if central heat is required/],
+    ['This afternoon in February it is 47°F outside and 68°F inside my apartment. Does this meet the heating rule?',
+      /^At 47°F outside, 68°F indoors meets the 68°F daytime minimum if central heat is required/],
+    ['At 2 p.m. in January my apartment is 65°F indoors and it is 55°F outside. Is that warm enough?',
+      /^At 55°F outside, this daytime rule does not trigger the 68°F indoor minimum/],
+  ])('preserves the threshold and conditions in "%s"', (question, expected) => {
+    const result = statutoryAnswer(question, heat);
+    expect(result?.status === 'answered' && result.claims[0].text).toMatch(expected);
+  });
+
+  it('compares both November measurements and cites the actual heating clause', () => {
+    const question = 'At 1 p.m. in November, my apartment is 66°F and it is 50°F outside. Does that meet the heating rule?';
+    const result = statutoryAnswer(question, heat);
+    if (result?.status !== 'answered') throw new Error('Expected a supported heating rule');
+    const [claim] = result.claims;
+    expect(claim.text).toMatch(/^At 50°F outside, 66°F indoors is below the 68°F daytime minimum if central heat is required/);
+    const passage = heat.find(({ id }) => id === claim.sourceId)!;
+    expect(passage.text).toContain(claim.quote);
+    expect(passageCitationSubdivision(passage, claim.quote)).toBe('(a)');
   });
 
   it('withholds these summaries when the correct authority or qualifying conditions are missing', () => {

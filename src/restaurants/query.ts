@@ -14,10 +14,16 @@ export type RestaurantQuery = { location?: MapLocation; name?: string; borough?:
 
 const place = /\b(?:near(?:by|est)?|around|close to|within|on my block)\b/i;
 const venue = /\b(?:restaurants?|food establishments?|cafes?|cafés?)\b/i;
-const grades = /\b(?:(?:posted\s+)?(?:an?\s+)?([abc])(?:[- ]letter)?[- ]grades?|(?:letter\s+)?grades?[- :]+([abc]))\b/i;
+const gradeDescriptor = String.raw`(?:inspection(?:[-\s]+letter)?|letter(?:[-\s]+inspection)?)`;
+const inspectionGrade = String.raw`${gradeDescriptor}[-\s]+grades?`;
+const gradeLabel = String.raw`(?:${gradeDescriptor}[-\s]+)?grades?`;
+const grades = new RegExp(String.raw`\b(?:([abc])[-\s]+${gradeLabel}|${gradeLabel}(?:\s+of)?[- :]+([abc]))\b`, 'i');
 const pending = /\b(?:grades? pending|pending (?:inspection |letter )?grades?)\b/i;
 const closures = /\b(?:closed|closures?|shut down)\b/i;
 const intent = /\b(?:restaurant\s+(?:health\s+)?(?:inspection(?:s| grades?)?|grades?)|health\s+(?:inspection(?:s| grades?)?|grades?)|abceats)\b/i;
+const gradesForVenues = new RegExp(String.raw`\b(?:health |food safety )?(?:${inspectionGrade}|health grades?)\s+(?:for|of|at)\s+(?:the\s+)?${venue.source}`, 'i');
+const venuesWithGrades = new RegExp(String.raw`${venue.source}\s+(?:with|that (?:has|have))\s+(?:(?:an?|the|posted|health)\s+)*${inspectionGrade}\b`, 'i');
+const restaurantNameLead = new RegExp(String.raw`^\s*(?:please\s+)?(?:(?:what(?:'s|\s+(?:is|was))|show(?: me)?|find|check|look up)\s+)?(?:the\s+)?(?:(?:restaurant|health|food safety)\s+)*(?:${gradeDescriptor}\s*)?(?:grades?|inspections?|results?)?\s*(?:(?:for|of|at)\s+)?(?:(?:the\s+)?restaurant(?:\s+named)?\s+)?`, 'i');
 const legal = /\b(?:laws?|legally|legal|regulations?|required|rules?|how (?:does|do|are)|how often|what does .{1,26} mean|complain|report (?:a|an|this)|file a complaint)\b/i;
 const otherData = /\b(?:licen[cs]es?|liquor perm|outdoor dining permits?)\b/i;
 
@@ -25,6 +31,7 @@ export const restaurantRecordUrl = (id: string) => `${abcEats}#!/Search/${id}`;
 
 export function isRestaurantQuestion(question: string) {
   return !legal.test(question) && !otherData.test(question) && (intent.test(question)
+    || gradesForVenues.test(question) || venuesWithGrades.test(question)
     || venue.test(question) && (grades.test(question) || pending.test(question) || closures.test(question) && place.test(question)));
 }
 
@@ -42,11 +49,12 @@ export function parseRestaurantQuestion(question: string, location?: MapLocation
   const borough = boroughMatch?.[1].replace(/^the\s+/i, '');
   const text = boroughMatch ? terms.slice(0, boroughMatch.index) : terms;
   const name = text
-    .replace(/^\s*(?:please\s+)?(?:(?:what(?:'s|\s+(?:is|was))|show(?: me)?|find|check|look up)\s+)?(?:the\s+)?(?:(?:restaurant|health|food safety)\s+)*(?:inspection\s*)?(?:grades?|inspections?|results?)?\s*(?:(?:for|of|at)\s+)?(?:(?:the\s+)?restaurant(?:\s+named)?\s+)?/i, '')
+    .replace(restaurantNameLead, '')
     .replace(/^\s*(?:is|was)\s+(.+?)\s+closed\s*[?!.]*$/i, '$1')
     .replace(/\bnear\s*[,?.!]*\s*$/i, '')
     .replace(/^[\s"“]+|[\s"”?,!.]+$/g, '').trim();
-  const generic = /^\s*(?:which|where|how many|list)\b/i.test(text) || venue.test(text) && (place.test(text) || Boolean(match))
+  const generic = /^\s*(?:which|where|how many|list)\b/i.test(text) || gradesForVenues.test(text) || venuesWithGrades.test(text)
+    || venue.test(text) && (place.test(text) || Boolean(match))
     || intent.test(text) && !/\b(?:for|of|at)\s+\p{L}/iu.test(text) && !/^\s*what.*\b(?:for|of|at)\b/i.test(text);
   const unresolved = !location && (address || place.test(text) || /\[NYC address\]/i.test(text));
   const restaurantName = !generic && name.length >= 2 ? name : undefined;

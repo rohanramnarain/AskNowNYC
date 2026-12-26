@@ -44,6 +44,7 @@ describe('Workforce Data Portal job placements', () => {
     if (result.kind !== 'placements') throw new Error('Expected a workforce placement result');
     expect(await ask(result.replay)).toEqual(result);
     expect(await ask('What share of NAICS 44–45 placements for clients age 25 and older from Q1 2017 to Q2 2025 were part-time?')).toEqual(result);
+    expect(await ask('Show retail workforce placements divided into full-time and part-time for people 25 and up.')).toEqual(result);
     expect(fetch).not.toHaveBeenCalled();
   });
 

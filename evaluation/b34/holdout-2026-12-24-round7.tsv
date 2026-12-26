@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact Charter subdivision	Where can I read the wording of NYC Charter § 394(a)| for a report?
+law.search	route	exact Admin Code sections	May I see the text of Administrative Code § 27-2029| about heat?
+law.rule_summary	route	bare Fahrenheit in winter	At 2 pm in January it's 54 outside. How warm does my rental have to be|?
+law.rule_summary	route	daytime threshold at equality	In February, it’s 55 outside at noon. Does my landlord have to heat the apartment|?
+law.rule_summary	route	park restriction	Can I let my dog off leash in a NYC playground| during park off-leash hours?
+geography.districts	route	precinct lookup	At 120 Broadway, Manhattan, which police precinct| serves this block?
+geography.districts	route	Council district	Can you locate the Council district| for 160 Convent Ave, Manhattan?
+neighborhood.records	route	license near address	Can I see outdoor dining licenses| around 120 Broadway?
+neighborhood.records	coverage	street events and geography	Show SLAM street event permits| for 90-15 Queens Blvd.
+after_hours.permits	route	overnight DOB record	Look for nighttime construction permits| around 360 Adams St on November 28, 2026 at midnight.
+after_hours.permits	needs-fact	after-hours date missing	Are there DOB permits for construction at night| near 120 Broadway, Manhattan?
+building_records.hpd/hpd	route	housing records	Look up open housing code violations| at 101 Post Ave.
+building_records.hpd/rent-stabilization	route	rent registry	Check whether 101 Post Ave is listed as rent stabilized|.
+building_records.hpd/housing	route	housing journey	Pull up open HPD records and rent stabilization| by 101 Post Ave.
+building_records.hpd/permits	route	construction record	Which sprinkler permits| were issued for 375 Pearl St?
+building_records.hpd/contract-timeline	route	HRA lease	At 375 Pearl St, open the payment history for the HRA lease|.
+stormwater.depth_bands	route	modeled depth	What's the modeled flood depth| by 76 Dinsmore Pl in heavy rain?
+stormwater.depth_bands	coverage	live alert	Are there any current flash flood warnings| for Sunnyside?
+mta.step_free_stations	route	station direction	Where’s an accessible subway station| for downtown 5 near 120 Broadway?
+mta.step_free_stations	coverage	elevator status	Are the subway station elevators working now| at Cortlandt Street?
+heat.outdoor_exposure	route	neighborhood summer heat	Compare historical summer temperatures| near 90-15 Queens Blvd with NYC overall.
+heat.outdoor_exposure	coverage	current weather	Can I see the current outdoor temperature| at 90-15 Queens Blvd?
+bikestat.summonses	route	summonses by month	How many e-bike summonses| were there near 120 Broadway in April 2025?
+bikestat.summonses	needs-fact	needs date	Bike tickets issued| in Queens CD 2?
+foodscape.nearby/pantry	route	weekday	Which food pantries are open on Wednesdays| close to 160 Convent Ave?
+foodscape.nearby/pantry	needs-fact	Spanish location missing	¿Hay bancos de alimentos que abren el sábado|?
+foodscape.nearby/snap	route	bilingual handoff	Necesito una despensa en Queens CD 2 y también orientación para pedir SNAP|.
+street_trees.nearby	route	tree lookup	Can you count street trees| within 500 feet of 160 Convent Ave?
+playgrounds.nearby	route	two filters	Are there any playgrounds with wheelchair access and restrooms| near 160 Convent Ave?
+playgrounds.nearby	needs-fact	inclusive play	Show me playgrounds that have inclusive play equipment|.
+neighborhood_data.lookup/rates	route	two boroughs	How did the poverty rate differ| between Brooklyn and Queens in 2024?
+neighborhood_data.lookup/threshold	route	family four	For a household with two adults and two children, show the NYC poverty threshold| for 2024.
+neighborhood_data.lookup/workforce	route	employment navigation	How can I enroll in Workforce1 career services|?
+neighborhood_data.lookup/placements	route	hospitality distribution	Compare full-time and part-time hospitality workforce placements|.
+neighborhood_data.lookup/broadband	route	local and city rate	Is household broadband access higher| around 160 Convent Ave than NYC overall for 2024?
+neighborhood_data.lookup/school-funding	route	school code and year	Look up the 2024–25 Fair Student Funding amount| for school 15K261.
+neighborhood_data.lookup/internet-privacy	route	provider terms	Where do I ask for the provider’s privacy policy for Liberty Link|?
+boardstat.monthly_requests	route	district and month	Show the number of 311 service requests| in Manhattan Community District 9 during August 2026.
+budget.community_board_adopted	route	fiscal year	How much was the Queens CB 4 adopted expense budget| for FY2027?
+dot.public_seating	route	seating type	Look for a public bench with a back| by 120 Broadway.
+dot.alternate_parking	route	holiday suspension	Do the alternate-side parking rules pause| by 120 Broadway on Christmas Day 2026?
+council.schedule_c	route	district awards	List Council discretionary awards| for NYC Council District 7 in FY2027.
+dcas.public_hearings	route	date and address	Where were public hearings| near 120 Broadway on December 10, 2026?
+dsny.trash_pickup	route	holiday with a place	At 8122 3 Ave is Christmas Day trash pickup| moved to Saturday?
+parks.capital_projects	route	Parks construction	List Parks capital projects| close to 160 Convent Ave, Manhattan.
+oti.public_computers	route	library computers	Where can I use a public computer| near 120 Broadway on a Friday?
+dep.rain_gardens	route	rain garden synonym	Show me bioswales within walking distance| of 160 Convent Ave.
+linknyc.nearby	route	working kiosks	Locate working LinkNYC kiosks| around 90-15 Queens Blvd.
+health.restaurant_grades	route	inspections	Which restaurants have an A inspection grade| around 120 Broadway?
+dot.open_streets	route	operating hours	Which Open Streets were scheduled| near 160 Convent Ave on December 18, 2026?
+nypd.traffic_crashes	route	cyclist injuries	How many cyclists were hurt in traffic collisions| around 120 Broadway during 2025?
+operations.public_restrooms	route	accessibility	Locate a public bathroom with wheelchair access| close to 120 Broadway.
+choose	choice	geography.districts + linknyc.nearby	Show me the council district or show me LinkNYC kiosks| near 120 Broadway.
+choose	choice	dep.rain_gardens + street_trees.nearby	Find curbside rain gardens and map street trees| around 160 Convent Ave.
+choose	choice	oti.public_computers + operations.public_restrooms	Find public computers or find public toilets| near 120 Broadway.
+choose	choice	bikestat.summonses + nypd.traffic_crashes	Count bike summonses or map traffic crashes| around 120 Broadway in 2025.
+choose	choice	dot.public_seating + health.restaurant_grades	Look for public benches or check restaurant inspection grades| around 160 Convent Ave.
+choose	choice	dcas.public_hearings + dot.open_streets	Show public hearings and show Open Streets| by 120 Broadway on Dec 18.
+neutral	pending	address only	160 Convent Ave, Manhattan
+neutral	pending	location only	Bayside, Queens
+neutral	pending	district only	Manhattan CB 9
+neutral	pending	incomplete	what happens if i need to
+unsupported	out-of-scope	paying a building fee	Please pay the Department of Buildings construction permit fee for me.
+unsupported	out-of-scope	make a reservation	Get me a reservation at a pizza place by 120 Broadway.
+unsupported	out-of-scope	subway arrival	What time does the next uptown 5 train leave Fulton Street?
+unsupported	out-of-scope	spending personal funds	Order lunch to 120 Broadway for me.
+unsupported	out-of-scope	account login	Help me sign in to my bank account.
+unsupported	out-of-scope	tax transactions	File my state tax return.
+unsupported	out-of-scope	medical scheduling	¿Puedes reservar una cita con mi dentista?
+unsupported	out-of-scope	private concerns	Is the person at 160 Convent Ave home right now?

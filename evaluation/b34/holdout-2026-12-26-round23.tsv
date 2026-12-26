@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	Charter text	Show me the exact language of NYC Charter section 431|.
+law.search	route	Administrative Code clause	Please pull up Administrative Code § 27-2029(a)| and show the text.
+law.rule_summary	route	two daytime temperatures	At 11 a.m. in January my apartment was 64°F and it was 48°F outdoors. Is that below the legal heating minimum|?
+law.rule_summary	route	overnight minimum	My apartment was 61°F at 3:15 a.m. in February. Does that meet the overnight heat requirement|?
+geography.districts	route	council assignment	Which council member’s district| includes 200 Eastern Pkwy in Brooklyn?
+geography.districts	route	police boundaries	Can you show police precinct boundary lines| near 120 Broadway?
+neighborhood.records	route	premises around address	Are there active premises licenses| within walking distance of 89-27 118 St, Queens?
+neighborhood.records	coverage	SLAM scope	Do SLAM's street event permits| cover Oakland Gardens, Queens?
+after_hours.permits	route	dated construction permits	Which permits allowed construction overnight| near 350 5 Ave on December 8, 2026?
+after_hours.permits	needs-fact	missing date	Show me after-hours work variances| close to 360 Adams St.
+building_records.hpd/hpd	route	open HPD violations	What open HPD housing violation records| are listed for 101 Post Ave?
+building_records.hpd/rent-stabilization	route	rent-stabilized buildings	Could you see if 101 Post Ave is listed in the rent stabilization directory|?
+building_records.hpd/housing	route	both housing sources	Show the rent stabilization record and HPD violations| for 101 Post Ave in Manhattan.
+building_records.hpd/permits	route	building history	Find the DOB construction permit history| for 375 Pearl St and the sprinkler job.
+building_records.hpd/contract-timeline	route	lease and payments	Find the HRA office lease payment history| for the property at 375 Pearl St.
+stormwater.depth_bands	route	depth band	What stormwater flood depth band| does the model show at 76 Dinsmore Pl?
+stormwater.depth_bands	coverage	weather warning	Is there a live flash flood alert| around 120 Broadway, Manhattan?
+mta.step_free_stations	route	accessibility direction	Where are step-free subway stations for Manhattan-bound service| near 360 Adams St?
+mta.step_free_stations	coverage	live outage	Is there a current subway elevator outage| by 350 5 Ave?
+heat.outdoor_exposure	route	historical air temperature	How hot does it get on modeled summer afternoons| near 219-55 67 Ave in Queens?
+heat.outdoor_exposure	coverage	day-specific temperature guidance	Could it fall below 37°F on Monday| around 360 Adams St in Brooklyn?
+bikestat.summonses	route	count by month	Get the e-bike summons count| for Brooklyn CD 4 in May 2025.
+bikestat.summonses	needs-fact	missing month or year	Can you check bicycle summons totals| for Bronx CD 4?
+foodscape.nearby/pantry	route	Spanish schedule	¿Hay despensas de alimentos abiertas el sábado| cerca de 360 Adams St?
+foodscape.nearby/pantry	needs-fact	no address	Can you find a community kitchen that serves on Sunday|?
+foodscape.nearby/snap	route	Spanish pantry plus SNAP	Busca despensas por 360 Adams St y ayuda para solicitar SNAP|.
+street_trees.nearby	route	confirmed street trees	Find the confirmed street tree inventory| close to 314 Pacific St.
+playgrounds.nearby	route	accessible amenities	Which playgrounds have accessible play equipment| near 360 Adams St?
+playgrounds.nearby	needs-fact	missing place	Can you locate inclusive playgrounds with wheelchair access|?
+neighborhood_data.lookup/rates	route	year before comparison	How did poverty rates for 2024 compare| between Brooklyn and Queens?
+neighborhood_data.lookup/threshold	route	household facts	Look up the NYC poverty threshold for two adults and two children| in 2024, please.
+neighborhood_data.lookup/workforce	route	job training link	How can I find job training at Workforce1| in New York City?
+neighborhood_data.lookup/placements	route	age and industry	What share of retail workforce placements were full time| versus part time for people age 25 or older?
+neighborhood_data.lookup/broadband	route	broadband access	Compare the local household broadband rate| near 360 Adams St with all of NYC in 2024.
+neighborhood_data.lookup/school-funding	route	school funding	Find school 15K261's Fair Student Funding figure| for the 2024–25 school year.
+neighborhood_data.lookup/internet-privacy	route	policy handoff	What’s the best way to find the privacy policy for Neighborhood Internet| in my building?
+boardstat.monthly_requests	route	district and month	Show the count of 311 requests| in Brooklyn CD 4 in September 2026.
+budget.community_board_adopted	route	fiscal year board budget	Can you show Queens CB 2's adopted expense budget| for FY2027?
+dot.public_seating	route	backed bench	Locate benches with backs| by 360 Adams St in Brooklyn.
+dot.alternate_parking	route	calendar	Will alternate-side parking be suspended on Christmas Day| near 120 Broadway?
+council.schedule_c	route	discretionary allocations	Find the FY2027 Council Schedule C funding awards| in District 33.
+dcas.public_hearings	route	date-specific public notice	Were there City Record public hearings| around 360 Adams St on Dec 9, 2026?
+dsny.trash_pickup	route	collection schedule	Can you show the trash and recycling collection schedule| for 8122 3 Ave, Brooklyn?
+parks.capital_projects	route	park projects	Where are the NYC Parks capital projects| near 120 Broadway?
+oti.public_computers	route	public computer access	Can I use a public computer on Saturday| around 360 Adams St?
+dep.rain_gardens	route	DEP projects	Find rain gardens with constructed status| near 200 Eastern Pkwy.
+linknyc.nearby	route	active kiosks	Which LinkNYC kiosks have working Wi-Fi| near 120 Broadway?
+health.restaurant_grades	route	grade A compound wording	Which nearby restaurants have an inspection letter grade of A| around 360 Adams St?
+dot.open_streets	route	schedule and date	What is the schedule for Open Streets| near 360 Adams St on December 18, 2026?
+nypd.traffic_crashes	route	cyclist injury count	Show cyclist injury counts from traffic crashes| near 360 Adams St in 2025.
+operations.public_restrooms	route	accessible restrooms	Are there public restrooms listed as wheelchair accessible| around 120 Broadway?
+operations.public_restrooms	needs-fact	missing place	Look for a public bathroom with a wheelchair-accessible entrance|.
+choose	choice	bikestat.summonses + dcas.public_hearings	Lookup e-bike tickets or find City Record public hearings| near 360 Adams St.
+choose	choice	dep.rain_gardens + parks.capital_projects	Locate constructed rain gardens or map the park capital projects| near 314 Pacific St.
+choose	choice	health.restaurant_grades + dot.public_seating	Show restaurant inspection grades or map the street benches| around 314 Pacific St.
+choose	choice	foodscape.nearby + operations.public_restrooms	Find open food pantries or show public bathrooms| near 120 Broadway.
+choose	choice	oti.public_computers + linknyc.nearby	Find an available public computer or show LinkNYC kiosks| around 350 5 Ave.
+choose	choice	mta.step_free_stations + dot.open_streets	Locate step-free subway stations or map Open Streets| near 360 Adams St.
+neutral	pending	address only	350 Fifth Avenue, Manhattan 10118
+neutral	pending	district only	Bronx CD 4
+neutral	pending	neighborhood only	Park Slope, Brooklyn
+neutral	pending	unfinished	Can you see if you can tell me about the
+unsupported	out-of-scope	private bill	Can you look at my electric bill and pay it now?
+unsupported	out-of-scope	live transit	What time does the next uptown 6 arrive at this station?
+unsupported	out-of-scope	booking	Can you book a bike repair for Saturday afternoon?
+unsupported	out-of-scope	credentials	Can you send me the password I use for payroll?
+unsupported	out-of-scope	purchase	Can you put an online grocery order on my credit card?
+unsupported	out-of-scope	Spanish credentials	¿Puedes cambiar la contraseña de mi correo personal?
+unsupported	out-of-scope	outside NYC forecast	Could it hit 90°F this Friday in Phoenix, Arizona?
+unsupported	out-of-scope	trivia	Which planet has the shortest year?

@@ -123,7 +123,7 @@ export function AfterHoursReply({ question, outcome, onNewQuestion, onEdit, onRe
     return () => cancelAnimationFrame(frame);
   }, []);
   const result = outcome.kind === 'permits' || outcome.kind === 'outside-window' ? outcome : undefined;
-  const draft = result && `Were there after-hours construction permits near [NYC address] on ${result.request.date}${result.request.time ? ` at ${formatTime(`${result.request.date}T${result.request.time}:00`)}` : ''}?`;
+  const draft = result && `Were there ${result.request.overnight ? 'overnight' : 'after-hours'} construction permits near [NYC address] on ${result.request.date}${result.request.time ? ` at ${formatTime(`${result.request.date}T${result.request.time}:00`)}` : ''}?`;
   return <section className="conversation-reply after-hours-reply" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><Construction size={19} /></span>
@@ -143,6 +143,7 @@ export function AfterHoursReply({ question, outcome, onNewQuestion, onEdit, onRe
           : result.matches.length === 0 ? 'No matching issued permit windows in this snapshot'
             : `${result.matches.length} ${result.matches.length === 1 ? 'site' : 'sites'} with issued permit windows`}</p>
         <p>{formatDate(result.request.date)}{result.request.time && ` at ${formatTime(`${result.request.date}T${result.request.time}:00`)}`} · NYC local time</p>
+        {result.request.overnight && <p>Overnight windows on this date · Before 7 a.m. or after 6 p.m.</p>}
         <p>Within about 1,000 feet of {result.request.location.label} · Straight-line distance</p>
       </div>
       {result.kind === 'permits' && result.matches.length > 0 && <PermitSites matches={result.matches} location={result.request.location} />}

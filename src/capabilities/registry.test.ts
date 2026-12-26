@@ -39,9 +39,21 @@ describe('registered civic capabilities', () => {
     ['What does the NYC Charter say about community board budgets?', 'law.search'],
     ['Where is the NYC law about 311?', 'law.search'],
     ['What did I have for breakfast?', 'law.search'],
-  ])('matches %s to %s', (question, id) => expect(resolve(question)).toEqual({
+  ])('matches %s to %s', (question, id) => expect(resolve(question)).toMatchObject({
     kind: 'ready', invocation: { id, parameters: { question } },
   }));
+
+  it('identifies fallback decisions without changing which capability runs', () => {
+    expect(resolve('Who won the Super Bowl?', 'neighborhood')).toMatchObject({
+      basis: 'law-fallback', invocation: { id: 'law.search' },
+    });
+    expect(resolve('Who won the Super Bowl?', 'public-hearings')).toMatchObject({
+      basis: 'selected-area', invocation: { id: 'dcas.public_hearings' },
+    });
+    const citation = resolve('NYC Administrative Code § 27-2029', 'neighborhood');
+    expect(citation).toMatchObject({ kind: 'ready', invocation: { id: 'law.search' } });
+    expect(citation).not.toHaveProperty('basis');
+  });
 
   it('resolves ambiguity only for genuine district and public-record requests', () => {
     const question = 'Which Council district covers 375 Greenwich St, and what liquor licenses are nearby?';

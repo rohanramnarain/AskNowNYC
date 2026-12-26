@@ -27,20 +27,27 @@ export const boroughs = ['Bronx', 'Brooklyn', 'Manhattan', 'Queens', 'Staten Isl
 export type Borough = typeof boroughs[number];
 
 const boroughTerm = /\b(?:bronx|brooklyn|manhattan|queens|staten island)\b/gi;
+const boroughChoice = new RegExp(`(${boroughTerm.source})\\s+or\\s+((?:the\\s+)?${boroughTerm.source})`, 'i');
 const povertyTopic = /\b(?:poverty|below (?:the )?poverty line)\b/i;
 const workforceTopic = /\b(?:workforce\s*1|job training|career training|employment training)\b/i;
-const measures = /\b(?:poverty thresholds?|poverty line|income (?:thresholds?|cutoff))\b/i;
+const measures = /\b(?:poverty (?:thresholds?|line|cutoffs?)|income (?:thresholds?|cutoff)|(?:thresholds?|cutoffs?)\b[^.?!]{0,35}\b(?:count|measure|define) poverty)\b/i;
 const rateIntent = /\b(?:rates?|how many|percent(?:age)?|share|living|lived|live|people (?:under|below))\b/i;
+const workforceRequest = /\b(?:training|free help|find(?:ing)? (?:work|jobs?)|job search|program|contact|services?|where|locate|apply|enroll)\b/i;
 const statute = /\b(?:minimum wage|labor laws?|city law|state law|federal law|legally|regulation)\b/i;
 const unsupportedGeography = /\b(?:neighbou?rhoods?|community (?:district|board)s?|census tracts?|ntas?|zip(?: code)?s?|school districts?|city council districts?|precincts?|block groups?|new york state|nys|nationwide|united states|u\.?s\.?a|outside nyc)\b/i;
 const eligibility = /\b(?:eligib\w*|qualify|benefit(?:s)?|medicaid|snap|food stamps|head start|section 8|eligibility|federal|fpl|what if|after tax|before tax)\b/i;
-const familyShape = /\b(?:two|2)\s+adults?\s+(?:with|and|plus|&)\s+(?:two|2)\s+(?:children|kids)\b/i;
-const familyFacts = /\b(?:one|two|three|four|five|six|seven|eight|nine|\d+)\s+(?:adults?|children|child|kids?|people|persons?|members?|parents?|dependents?)\b/i;
+const adultPair = '(?:two|2)\\s+(?:(?:adult\\s+)?parents|adults?)';
+const childPair = '(?:two|2)\\s+(?:children|kids)';
+const familyJoin = '(?:,\\s*|\\s+(?:(?:with|and|plus|&)\\s+)?)';
+const familyShape = new RegExp(`\\b(?:${adultPair}${familyJoin}${childPair}|${childPair}${familyJoin}${adultPair})\\b`, 'i');
+const familyFacts = /\b(?:one|two|three|four|five|six|seven|eight|nine|\d+)\s+(?:adults?|children|child|kids?|people|persons?|members?|parents?|grandparents?|guardians?|dependents?)\b/i;
 const otherShape = /\b(?:without children|no (?:children|kids)|single (?:adult|parent|person))\b/i;
 const rateContext = /\b(?:show(?:ing)?|map|tell|find|check|look|up|can|could|would|please|let|me|you|what|which|how|much|many|was|were|did|do|does|is|are|had|has|a|an|the|that|there|it|poverty|atlas|measure|line|rates?|rate's|of|in|for|at|to|between|versus|vs|against|compared?|comparison|difference|higher|lower|than|and|with|overall|all|across|five|5|each|boroughs?|citywide|city|new york(?: city)?|nyc|people|residents?|households?|all ages|overall population|percent|percentage|share|living|lived|live|below|under|above|this|latest|last|previous|calendar|current|most recent|annual|reporting|available|year|newest|estimate|data|around|by|near)\b/gi;
 
 export function isNeighborhoodDataQuestion(question: string) {
-  return isInternetPrivacyQuestion(question) || !statute.test(question) && (povertyTopic.test(question) || workforceTopic.test(question)
+  const poverty = povertyTopic.test(question) && (measures.test(question) || rateIntent.test(question));
+  const workforce = workforceTopic.test(question) && (workforceRequest.test(question) || /^\s*workforce\s*1[?.!]*\s*$/i.test(question));
+  return isInternetPrivacyQuestion(question) || !statute.test(question) && (poverty || workforce
     || isBroadbandQuestion(question) || isSchoolFundingQuestion(question) || isWorkforcePlacementQuestion(question));
 }
 
@@ -113,8 +120,11 @@ export function parseNeighborhoodDataQuestion(question: string, location?: MapLo
   const names = [...new Set([...normalized.matchAll(boroughTerm)]
     .map(match => boroughs.find(borough => borough.toLowerCase() === match[0].toLowerCase())!))];
   const all = /\b(?:all|across|five|5|each|by)\s+(?:all\s+)?(?:five\s+)?(?:nyc\s+)?boroughs?\b/i.test(normalized);
-  const extra = normalized.replace(boroughTerm, ' ').replace(/\b(?:19|20)\d{2}\b/g, ' ')
+  const boroughAlternatives = names.length === 2 && /\b(?:higher|lower|compare[ds]?|comparison|difference|differ(?:s|ed)?)\b/i.test(normalized);
+  const rateTerms = boroughAlternatives ? normalized.replace(boroughChoice, '$1 and $2') : normalized;
+  const extra = rateTerms.replace(boroughTerm, ' ').replace(/\b(?:19|20)\d{2}\b/g, ' ')
     .replace(/\b(?:poverty\s+rates?|what's|how's|what was|as of|all ages|compared? (?:to|with))\b/gi, ' ')
+    .replace(/\b(?:above or below|below or above|higher or lower|lower or higher|differ(?:s|ed)?)\b/gi, ' ')
     .replace(rateContext, ' ').replace(/[\s.,?!:'’–—%-]+/g, '');
   if (extra || (location && (names.length || all))) return unsupported(scopeMessage);
   return { kind: 'ready', parameters: { kind: 'rates', year, boroughs: all ? boroughs : names, location } };

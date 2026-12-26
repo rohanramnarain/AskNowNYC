@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	Charter source in prose	Could you quote the exact text of Charter section 431|? I'm looking into the appointment of the police commissioner.
+law.search	route	exact administrative code	Show me the wording of NYC Administrative Code § 27-2029| for my housing notes.
+law.rule_summary	route	grounded animal rule	What are the off-leash hours for dogs in city parks| that allow dogs off leash?
+geography.districts	route	school district point	Which school district| serves 350 5 Ave in Manhattan?
+geography.districts	route	community boundary	Can you show the community district boundaries| near 120-55 Queens Blvd?
+neighborhood.records	route	nearby liquor licenses	Show liquor licenses| near 1340 Jerome Ave, Bronx.
+neighborhood.records	coverage	outside NYC	Can you check cannabis licenses| near 130 W Main St, Bay Shore NY 11706?
+after_hours.permits	route	dated work permit	Were there any after-hours construction permits| at 360 Adams St, Brooklyn, on Nov 28, 2026?
+after_hours.permits	needs-fact	permit lookup missing date	Find DOB construction variances| around 350 5 Ave, Manhattan. I'm not sure of the date.
+building_records.hpd/hpd	route	open HPD	Are there any open HPD violations| at 99 Post Ave, Manhattan?
+building_records.hpd/rent-stabilization	route	state apartment building list	Is 600 W 218 St on the rent-stabilized building list|?
+building_records.hpd/housing	route	housing overview	Can you show HPD records and rent stabilization| for 101 Post Ave?
+building_records.hpd/permits	route	DOB history	Find permit history| for construction at 425 6 Ave, Manhattan.
+building_records.hpd/contract-timeline	route	exact procurement record	Show the contract history for CT1-856-20185401561|, including payments in FY2020.
+stormwater.depth_bands	route	modeled street flooding	Find the stormwater flood map| for 1450 Webster Ave in the Bronx.
+stormwater.depth_bands	coverage	current flooding	Are there flood warnings today| around 10 Richmond Ter, Staten Island?
+mta.step_free_stations	route	step free for transit	Find an accessible subway station| near 215 E 161 St for a southbound train.
+mta.step_free_stations	coverage	current-status handoff	Are the subway elevators currently working| at the Lexington Avenue and 59 Street station?
+heat.outdoor_exposure	route	historical exposure	Compare historical outdoor heat exposure| at 101 Post Ave, Manhattan with the citywide average.
+heat.outdoor_exposure	coverage	live forecast	Will it be hot tomorrow| in Windsor Terrace?
+bikestat.summonses	route	vehicle and month	Show the count of e-bike summonses| in Bronx CD 1 for April 2025.
+bikestat.summonses	needs-fact	reporting year or month	Can you count bicycle tickets| in Manhattan CD 3?
+foodscape.nearby/pantry	route	district schedule	List food pantries| in Queens CB 9 that open Saturdays.
+foodscape.nearby/pantry	needs-fact	Spanish ask for location	¿Hay despensas de alimentos| abiertas el miércoles cerca de mí?
+foodscape.nearby/snap	route	Spanish handoff	Encuentra una despensa en Bronx CD 2 y dime cómo tramitar SNAP|, por favor.
+street_trees.nearby	route	public planting inventory	Find street trees| planted close to 350 5 Ave, Manhattan.
+playgrounds.nearby	route	inclusive park equipment	Find a playground with inclusive play equipment| in Jackson Heights.
+playgrounds.nearby	needs-fact	no area	Where are playgrounds| with wheelchair access near me?
+neighborhood_data.lookup/rates	route	single-year poverty comparison	Show the 2023 poverty rates| for Queens and Manhattan.
+neighborhood_data.lookup/threshold	route	household statistical measure	What was the 2024 poverty threshold for a household with two adults and two kids|?
+neighborhood_data.lookup/workforce	route	job training help	Where can I get free career training| through Workforce1?
+neighborhood_data.lookup/placements	route	industry placements	Show the full-time and part-time split for transportation workforce placements|.
+neighborhood_data.lookup/broadband	route	percentage and place	Compare broadband access| by 1450 Webster Ave to NYC overall for 2024.
+neighborhood_data.lookup/school-funding	route	DBN and one school year	What Fair Student Funding| went to school 31R001 during 2024–25?
+neighborhood_data.lookup/internet-privacy	route	program-specific contact	Where can I see the privacy policy for Liberty Link| at my building?
+boardstat.monthly_requests	route	311 district count	Count 311 service requests| in Bronx Community District 2 in September 2026.
+budget.community_board_adopted	route	adopted borough board budget	Show the adopted budget| for Brooklyn Community Board 6 in FY2027.
+dot.public_seating	route	DOT seats	Find a public bench with a back| near 200 Eastern Pkwy, Brooklyn.
+dot.alternate_parking	route	on-street cleaning schedule	Tell me what the alternate-side parking signs| say near 101 Post Ave, Manhattan.
+council.schedule_c	route	Council discretionary awards	Can you show City Council discretionary funding| for district 9, fiscal year 2027?
+dcas.public_hearings	route	public notice location	Look for public hearings| around 100 Gold St, Manhattan, on December 8, 2026.
+dsny.trash_pickup	route	waste pickup day	When is trash and recycling pickup| at 1275 Bedford Ave, Brooklyn?
+parks.capital_projects	route	parks inventory	Show Parks capital projects| by 1275 Bedford Ave.
+oti.public_computers	route	library computer usage	Where can I use a library computer| near 100 Gold St on Monday?
+dep.rain_gardens	route	proximity expression	Are there rain gardens close to| 89-11 Merrick Blvd, Queens?
+dep.rain_gardens	route	bioswale proximity	Find bioswales close by| 314 Pacific St, Brooklyn.
+linknyc.nearby	route	LinkNYC based on location	Find LinkNYC kiosks| within walking distance of 350 5 Ave.
+health.restaurant_grades	route	registry search by name	Look up the restaurant inspection grade| for Junior's restaurant in Downtown Brooklyn.
+dot.open_streets	route	program schedule	Which Open Streets| operated near 314 Pacific St on December 18, 2026?
+nypd.traffic_crashes	route	historical injury map	Show pedestrians injured in reported traffic collisions| near 314 Pacific St in 2025.
+operations.public_restrooms	route	accessible public bathrooms	Can you find a wheelchair-accessible public restroom| by 101 Post Ave?
+choose	choice	oti.public_computers + dot.public_seating	Find a library computer or show public seating| around 314 Pacific St.
+choose	choice	playgrounds.nearby + dep.rain_gardens	Can you show playgrounds and find rain gardens| near 350 5 Ave?
+choose	choice	geography.districts + linknyc.nearby	Which police precinct covers 100 Gold St, and where are the closest LinkNYC kiosks|?
+choose	choice	dcas.public_hearings + neighborhood.records	Find public hearings and look up liquor licenses| near 350 5 Ave.
+choose	choice	street_trees.nearby + operations.public_restrooms	Find street trees or find public bathrooms| around 101 Post Ave.
+choose	choice	nypd.traffic_crashes + bikestat.summonses	Show traffic crashes or check e-bike summonses| in the Bronx for 2025.
+neutral	pending	address only	1450 Webster Ave, Bronx
+neutral	pending	place only	Windsor Terrace, Brooklyn
+neutral	pending	district only	Brooklyn CB 6
+neutral	pending	incomplete	who can help me with the
+unsupported	out-of-scope	personal utility details	What is my current Con Edison balance?
+unsupported	out-of-scope	send a report	Can you report a parked vehicle blocking my driveway?
+unsupported	out-of-scope	land registry	Who owns the condo unit at 475 Kent Ave?
+unsupported	out-of-scope	eligibility in Spanish	¿Me aprueban Medicaid con mi ingreso?
+unsupported	out-of-scope	make a reservation	Book a table for six in Chinatown tonight.
+unsupported	out-of-scope	travel directions	Which bus should I take from Brighton Beach to Prospect Park?
+unsupported	out-of-scope	school attendance	Is my child marked absent from school today?
+unsupported	out-of-scope	payment status	Has my employer sent me my paycheck?
+unsupported	out-of-scope	personal medical appointment	Schedule a flu shot for tomorrow morning in Astoria.

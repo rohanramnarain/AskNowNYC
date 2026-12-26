@@ -48,7 +48,7 @@ function selectSection(section) {
   const number = citation.slice(2);
   if (corpus === 'charter') {
     // Elected offices, land use, agency oversight, hearings and community boards.
-    return /^(?:[1-9]|[23]\d|4[589]|8[1-6]|9[3-6]|19[567][-\w]*|25[89]|43[01]|440|64[35]|104[138]|1138|280[01])$/i.test(number);
+    return /^(?:[1-9]|[23]\d|4[589]|8[1-6]|9[3-6]|19[567][-\w]*|25[89]|394|43[01]|440|64[35]|104[138]|1138|280[01])$/i.test(number);
   }
   if (corpus === 'admin_code') {
     // Housing maintenance and enforcement, open data, public health, public ways and commerce.

@@ -21,6 +21,7 @@ const otherMeasure = /\b(?:how many|counts?|number of|wages?|salary|earnings?|me
 const otherDenominator = /\b(?:share|fraction|percent(?:age)?|proportion) of (?:the )?(?:(?:all )?(?:full[ -]?time|part[ -]?time)|all)(?:\s+(?:nyc|job|program|workforce))*\s+placements?\b/i;
 const otherCohort = /\b(?:under|over|above|below|younger than|older than)\s*\d+\b|\b(?:age(?:d|s)?\s+\d+|\d+\s*(?:and up\b|and over\b|and older\b|or older\b|years? old\b|\+)|\d+\s*(?:-|to)\s*\d+\s*(?:years? old|year olds?))|\b(?:all ages|youth|teens?|young adults?|seniors?|women|men|by age|by sex|by gender|by race|by ethnicity)\b/i;
 const studyCohort = /\b(?:age(?:d|s)?\s+)?25\s*(?:\+|(?:and|or)\s+(?:older|over)\b|and up\b)/gi;
+const studyCohortAtEnd = new RegExp(`${studyCohort.source}\\s*[.!?]*$`, 'i');
 const studyPeriod = /\b(?:q1\s+2017|2017\s+q1)\s*(?:through|to|until|-|and)\s*(?:q2\s+2025|2025\s+q2)\b/i;
 const otherPeriod = /\b(?:19|20)\d{2}\b|\b(?:q[1-4]|recent|currently|today|latest|last year|this year|this quarter|last quarter|since the pandemic|each year|by year|annual|quarterly)\b/i;
 const otherScope = /\b(?:manhattan|brooklyn|bronx|queens|staten island|boroughs?|zip codes?|neighbou?rhoods?|states?|nationwide|nationally|new york state|workforce\s*1|nycha|hra|sbs|wioa|specific programs?|individual programs?|by program|by agenc(?:y|ies)|labor market|all (?:nyc|new york city) workers)\b/i;
@@ -32,6 +33,10 @@ function matchIndustries(text: string) {
 
 export function isWorkforcePlacementQuestion(text: string) {
   return !jobHelp.test(text) && placements.test(text) && (workforceContext.test(text) || matchIndustries(text).length > 0);
+}
+
+export function endsWithWorkforcePlacementCohort(text: string) {
+  return studyCohortAtEnd.test(text) && isWorkforcePlacementQuestion(text);
 }
 
 type PlacementRequest = { scope: 'industries'; codes: string[] } | { scope: 'unavailable'; message: string };

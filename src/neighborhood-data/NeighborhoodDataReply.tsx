@@ -55,11 +55,17 @@ function RatesAnswer({ result }: { result: Rates }) {
   const [city, ...selected] = result.rows;
   const first = selected[0];
   const area = first?.area === 'Bronx' ? 'the Bronx' : first?.area;
+  const pair = selected.length === 2 ? selected : undefined;
+  const higher = pair && (pair[0].rate > pair[1].rate ? pair[0] : pair[1]);
+  const gap = pair && Math.abs(pair[0].rate - pair[1].rate);
   return <>
     <div className="answer-card neighborhood-data-answer">
       <p role="status">{first && selected.length === 1
         ? <><strong>{rateLabel(first.rate)} in {area}</strong> and <strong>{rateLabel(city.rate)} citywide</strong> in {result.year}. {citywideDifference(first.difference!)}.</>
+        : pair ? <><strong>{rateLabel(pair[0].rate)} in {area}</strong> and <strong>{rateLabel(pair[1].rate)} in {pair[1].area === 'Bronx' ? 'the Bronx' : pair[1].area}</strong> in {result.year}. NYC overall was {rateLabel(city.rate)}.</>
         : <>The <strong>NYC poverty rate was {rateLabel(city.rate)}</strong> in {result.year}.</>}</p>
+      {higher && <p>{gap ? `${higher.area === 'Bronx' ? 'The Bronx' : higher.area} was higher by ${gap.toFixed(1)} percentage points.`
+        : 'Both boroughs had the same published rate.'}</p>}
       <p>NYC Government Poverty Measure for people of all ages living in NYC households.</p>
     </div>
     <SourceLinks sources={selected.length > 0 ? [

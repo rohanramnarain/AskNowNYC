@@ -229,7 +229,7 @@ async function check(browser, width) {
     assert.match(accessibleOptions[0], /playgrounds.*accessible restrooms/i);
     assert.match(accessibleOptions[1], /accessible public restrooms/i);
     await prompt.fill(playgroundQuery);
-    await page.getByRole('button', { name: 'Continue', exact: true })[action]();
+    await page.getByRole('button', { name: 'Choose a tool', exact: true })[action]();
     const intent = page.getByRole('region', { name: 'One more detail' });
     await intent.getByText('Do you want playgrounds with accessible restrooms or any accessible public restroom?').waitFor();
     await intent.getByRole('button', { name: 'Playgrounds near you' }).waitFor();

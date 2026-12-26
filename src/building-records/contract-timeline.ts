@@ -30,6 +30,9 @@ const idsIn = (question: string) => [...question.matchAll(fmsIds)]
 export function isContractTimelineQuestion(question: string) {
   if (idsIn(question).length || /\b(?:checkbook(?: nyc)?|contract (?:timeline|history)|public contracts)\b/i.test(question)) return true;
   if (!financeTopic.test(question)) return false;
+  // Payment wording alone can introduce any City expense. Wait for the object.
+  if (/\b(?:how much did|who)\b/i.test(question) && !/\b(?:contracts?|leases?|payments?|registrations?|vendors?)\b/i.test(question)
+    && !knownParty.test(question) && !separateWork.test(question) && !differentContract.test(question)) return false;
   return reviewedStreet.test(question) || knownParty.test(question) || differentContract.test(question)
     || officeTopic.test(question) && /\b(?:contracts?|office lease|who (?:paid|funded)|how much did)\b/i.test(question);
 }

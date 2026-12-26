@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	read named provision	Could you open the wording of NYC Charter § 431| about the police commissioner?
+law.search	route	read named subdivision	What does the text of Administrative Code § 16-123(a)| actually say?
+law.rule_summary	route	two measured temperatures	At noon in December, it is 44°F outside and 65°F inside my apartment. Is the landlord providing enough heat|?
+law.rule_summary	route	night heat comparison	In February my apartment is 61°F at 1 a.m. Is that enough heat| if it's 59°F outside?
+geography.districts	route	address and Council boundary	Show me which City Council district| covers 120 Broadway, Manhattan.
+geography.districts	route	community district map	Map the community district boundary| for 200 Eastern Pkwy, Brooklyn.
+neighborhood.records	route	citywide premises licenses	Which active business licenses show up| near 89-27 118 St?
+neighborhood.records	coverage	street events footprint	Can I see SLAM street event records| around Oakland Gardens, Queens?
+after_hours.permits	route	date and overnight range	Show which overnight construction permits| were in effect on December 8, 2026 by 350 5 Ave, Manhattan.
+after_hours.permits	needs-fact	missing calendar day	Are there after-hours construction permits| near 200 Eastern Pkwy?
+building_records.hpd/hpd	route	HPD building records	Can I see the open HPD violations| for the building at 101 Post Ave?
+building_records.hpd/rent-stabilization	route	rent building directory	Look up the rent-stabilized listing| for 101 Post Ave, Manhattan.
+building_records.hpd/housing	route	combined HPD and HCR	Find open housing violations and rent stabilization| for 101 Post Ave.
+building_records.hpd/permits	route	general DOB filings	Can you show filed construction permits| at 375 Pearl St?
+building_records.hpd/contract-timeline	route	lease payments	Check the payments made under the HRA office lease| at 375 Pearl St.
+stormwater.depth_bands	route	modeled inundation band	Which stormwater flood depth band| includes 76 Dinsmore Pl?
+stormwater.depth_bands	coverage	active flood alerts	Are there current flash flood alerts| near Washington Square Park?
+mta.step_free_stations	route	step-free and direction	Where are the step-free subway stations| close to 120 Broadway for uptown trains?
+mta.step_free_stations	coverage	service status	Can you check whether Borough Hall has a subway elevator outage| right now?
+heat.outdoor_exposure	route	sampled summer temperature	How hot did it get on modeled summer afternoons| around Oakland Gardens, Queens?
+heat.outdoor_exposure	coverage	weather forecast scope	Will the outdoor temperature hit 88°F tomorrow| near Crown Heights?
+bikestat.summonses	route	district and reporting month	Check reported e-bike summonses| for Queens CD 2 in August 2025.
+bikestat.summonses	needs-fact	period missing	Show pedal bicycle summons counts| for Brooklyn Community District 4.
+foodscape.nearby/pantry	route	Spanish published hours	Busca despensas que abren los sábados| cerca de 120 Broadway.
+foodscape.nearby/pantry	needs-fact	location missing	Where can I find food pantries serving on Thursdays|?
+foodscape.nearby/snap	route	Spanish benefit handoff	Busca despensas en el Bronx CD 4 y ayuda para pedir SNAP|.
+street_trees.nearby	route	mapped tree records	Can you show the street trees in the inventory| next to 314 Pacific St?
+playgrounds.nearby	route	restrooms and play accessibility	Where are playgrounds with inclusive play and public restrooms| near 200 Eastern Pkwy?
+playgrounds.nearby	needs-fact	location missing	Show me playgrounds with wheelchair-accessible equipment|.
+neighborhood_data.lookup/rates	route	two borough comparison	Which borough had a higher poverty rate| in 2024, Brooklyn or the Bronx?
+neighborhood_data.lookup/threshold	route	family threshold and year	In 2024, what was NYC’s poverty line for a family with two kids and two parents|?
+neighborhood_data.lookup/workforce	route	free training help	Can you point me to Workforce1 for job training|?
+neighborhood_data.lookup/placements	route	industry and age cohort	Show transportation workforce placements split into full-time and part-time| for clients 25 and up.
+neighborhood_data.lookup/broadband	route	same-year household comparison	What was the 2024 household broadband access rate| around 120 Broadway versus NYC overall?
+neighborhood_data.lookup/school-funding	route	known school and year	Show the 2024–25 school funding allocation| for 15K261.
+neighborhood_data.lookup/internet-privacy	route	program terms and local help	Where should a tenant ask for the Neighborhood Internet privacy policy|?
+boardstat.monthly_requests	route	district month counts	Show the 311 service request count| in Queens CD 2 for September 2026.
+budget.community_board_adopted	route	board and fiscal year	How much is Manhattan Community Board 6's adopted expense budget| for FY2027?
+dot.public_seating	route	backed seating	Find nearby public benches with backrests| by 360 Adams St.
+dot.alternate_parking	route	holiday exception	Are the alternate-side parking rules suspended| near 120 Broadway on December 25, 2026?
+council.schedule_c	route	Council district awards	Find FY2027 Council Schedule C awards| for District 33.
+dcas.public_hearings	route	notice and day	Can you check public hearings near Borough Hall| on December 9, 2026 at 360 Adams St?
+dsny.trash_pickup	route	scheduled holiday	Do they collect the trash| at 8122 3 Ave on Christmas Day 2026?
+parks.capital_projects	route	nearby projects	Map NYC Parks capital work| close to 314 Pacific St.
+oti.public_computers	route	library computer access	Where can I use public computers| near 200 Eastern Pkwy on Saturdays?
+dep.rain_gardens	route	local installation map	Can you locate NYC DEP rain gardens| by 314 Pacific St in Brooklyn?
+linknyc.nearby	route	kiosk availability	Show free Wi-Fi at LinkNYC kiosks| around 200 Eastern Pkwy.
+health.restaurant_grades	route	restaurant inspection grade	Which nearby restaurants have a posted A grade| close to 120 Broadway?
+dot.open_streets	route	hours and date	Show Open Streets hours| near 360 Adams St on December 18, 2026.
+nypd.traffic_crashes	route	crash injuries	Find 2025 traffic crashes with cyclist injuries| near 314 Pacific St.
+operations.public_restrooms	route	accessibility and hours	Where are accessible public restrooms| near 120 Broadway?
+operations.public_restrooms	needs-fact	location missing	Which public bathrooms have changing tables|?
+choose	choice	dep.rain_gardens + parks.capital_projects	Show rain gardens or locate Parks capital projects| near 200 Eastern Pkwy.
+choose	choice	foodscape.nearby + linknyc.nearby	Find pantries or show free Wi-Fi kiosks| near 120 Broadway.
+choose	choice	health.restaurant_grades + dot.public_seating	Map public benches or check restaurant inspection grades| close to 314 Pacific St.
+choose	choice	bikestat.summonses + dcas.public_hearings	Show e-bike tickets or list public hearings| near 360 Adams St.
+choose	choice	oti.public_computers + operations.public_restrooms	Locate public computers or show a public restroom| close to 200 Eastern Pkwy.
+choose	choice	mta.step_free_stations + dot.open_streets	Find step-free subway stops or show Open Streets| around 360 Adams St.
+neutral	pending	address only	760 Broadway, Brooklyn 11206
+neutral	pending	board only	Queens Community Board 11
+neutral	pending	neighborhood only	Boerum Hill, Brooklyn, NY
+neutral	pending	unfinished	Find information about the
+unsupported	out-of-scope	service payment	Can you pay my phone bill online?
+unsupported	out-of-scope	live train arrival	What's the arrival time for the next downtown D train?
+unsupported	out-of-scope	booking	Can you make a reservation at a sushi place?
+unsupported	out-of-scope	private account	What is my health insurance account password?
+unsupported	out-of-scope	purchase	Buy me a winter coat.
+unsupported	out-of-scope	Spanish private data	¿Puedes ver el saldo de mi tarjeta de crédito?
+unsupported	out-of-scope	non-NYC weather	How much snow is Denver going to get tomorrow?
+unsupported	out-of-scope	unrelated question	Who painted The Starry Night?

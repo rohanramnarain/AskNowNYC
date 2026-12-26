@@ -1,6 +1,6 @@
 # AskNowNYC search performance
 
-Measured 2026-12-19 on corpus build `0403bf96bf2347d0`, with 1096 sections and 5,642 passages.
+Measured 2026-12-26 on corpus build `6a280413e74f4225`, with 1097 sections and 5,646 passages.
 
 Both engines received the original question across all three books. BetaNYC’s unmodified MCP keyword ranker searched the selected whole sections. AskNowNYC returned its production hybrid passage rankings. A hit requires every annotated citation or citation prefix in the correct book within the first five or ten displayed results. Repeated passages occupy a result slot. AskNowNYC’s MiniSearch-only results provide an additional comparison.
 

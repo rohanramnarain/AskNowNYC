@@ -3,6 +3,8 @@ import { outsideLocationMention } from '../addresses/jurisdiction';
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundarySnapshot } from '../boundaries/types';
+import { communityDistrictLabel } from '../locations/community-districts';
+import { communityNeighborhoodMention } from '../locations/neighborhoods';
 import { activityCategories, type ActivityCategory, type ActivityDistrict, type ActivityRecord, type FoundActivity, type LocationChoice, type NeighborhoodFilters, type NeighborhoodRequestFilters, type NeighborhoodResult, type NeighborhoodSnapshot } from './types';
 
 export const neighborhoodRadiusMeters = 305;
@@ -34,22 +36,32 @@ const categories: Record<ActivityCategory, RegExp> = {
   events: /\b(?:events?|parades?|block part(?:y|ies)|street fairs?)\b/i,
 };
 
+export function hasNeighborhoodActivityTopic(question: string) {
+  return Object.values(categories).some(pattern => pattern.test(question));
+}
+
 const districtPattern = /\b(manhattan|brooklyn|bronx|queens|staten island)\s+(?:(?:community\s+(?:district|board)|district|cd|cb)\s*)#?\s*(\d{1,2})(?!\d)/i;
 const streetPattern = /\b\d+[a-z]?(?:-\d+[a-z]?)?\s+(?:[^\n,.?!]+?\s)?(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|pl(?:ace)?|dr(?:ive)?|ln|lane|ct|court|ter(?:race)?|broadway|way|sq(?:uare)?|parkway|pkwy|world trade center)(?:\b|$)/i;
+const slamName = /\b(?:slam|street license and activity map)\b/i;
+const streetEvents = /\b(?:street[- ]events?|block part(?:y|ies)|street fairs?)\b/i;
+const coverageRequest = /\b(?:covers?|coverage|included|available)\b/i;
+export const walkingDistanceCue = /\b(?:within (?:easy )?(?:walking distance|(?:a short|an easy) walk)(?: of| from)?|a short walk from)\b/i;
 
-export function isNeighborhoodQuestion(question: string, hasAddressFragment = false) {
+export function isNeighborhoodQuestion(question: string, hasAddressFragment = false, assumePlaceLookup = true) {
   const value = question.trim();
-  if (/§|\b(?:what(?:['’]s| is) the law|what law|(?:il)?legal to|is it allowed|am i allowed|do i need (?:an? )?(?:license|permit)|rules? for|law says|code says|regulations?|requirements?|restrictions?|who can (?:get|apply|qualify)|how (?:do|can) (?:i|we|you) (?:apply|qualify|obtain))\b/i.test(value)) return false;
+  if (/§|\b(?:what(?:['’]s| is) the law|what law|(?:il)?legal to|legally|is it allowed|am i allowed|do i need (?:an? )?(?:license|permit)|rules? for|law says|code says|regulations?|requirements?|restrictions?|who can (?:get|apply|qualify)|how (?:do|can) (?:i|we|you) (?:apply|qualify|obtain))\b/i.test(value)) return false;
   const directAddress = /^\d+[a-z]?(?:-\d+[a-z]?)?\s/i.test(value) && streetPattern.test(value);
   const district = districtPattern.test(value);
-  if (directAddress || (district && /^(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)\b/i.test(value))) return true;
-  const records = Object.values(categories).some(pattern => pattern.test(value))
+  if (assumePlaceLookup && (directAddress || (district && /^(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island)\b/i.test(value)))) return true;
+  const records = hasNeighborhoodActivityTopic(value)
     || /\b(?:licenses?|applications?|permits?|licensed|permitted|pending)\b/i.test(value);
-  const localSearch = /\b(?:near(?:by)?|around|at|by)\b/i.test(value);
+  if (slamName.test(value) && (records || coverageRequest.test(value))) return true;
+  if (streetEvents.test(value) && communityNeighborhoodMention(value)) return true;
+  const localSearch = /\b(?:near(?:by)?|around|close to|at|by)\b/i.test(value) || walkingDistanceCue.test(value);
   if (records && (district || localSearch && (hasAddressFragment || streetPattern.test(value)))) return true;
   // Recognize requests for covered records even when the place needs clarification.
   return /\b(?:licensed|(?:liquor|cannabis|business|premises) licen[cs]es?|outdoor dining|street[- ]event permits?)\b/i.test(value)
-    && (localSearch || /\b(?:community (?:district|board)|where (?:are|can)|find|show|list)\b/i.test(value));
+    && (localSearch || /\b(?:community (?:district|board)|where (?:are|can)|find|show|list|check(?: for)?)\b/i.test(value));
 }
 
 export const neighborhoodExamples = [
@@ -245,6 +257,19 @@ export function lookupNeighborhood(question: string, snapshot: NeighborhoodSnaps
   }
   const address = addresses[0];
   const home = address?.district ?? district;
+  if (!home && (slamName.test(question) || streetEvents.test(question))) {
+    const neighborhood = communityNeighborhoodMention(question);
+    if (neighborhood) {
+      const labels = neighborhood.districts.map(communityDistrictLabel);
+      const covered = snapshot.districts.filter(item => labels.includes(item.name));
+      if (neighborhood.districts.length === 1 && covered.length === 1) return resultFor(snapshot, covered[0]);
+      if (covered.length === 0) return { ...noMatch([]), detail:
+        `${neighborhood.name} is listed in ${labels.join(' and ')}. SLAM’s six-district snapshot does not cover this neighborhood.` };
+      return { ...base, kind: 'ambiguous', title: 'Which district did you mean?', total: 0, records: [],
+        detail: 'This neighborhood is listed in multiple community districts. Choose a covered district or enter a street address to check its SLAM coverage.',
+        choices: covered.map(districtChoice) };
+    }
+  }
   if (!home || (!address && streetPattern.test(question))) return noMatch(home ? [home] : snapshot.districts);
   return resultFor(snapshot, home, address && { label: `${address.label}, ${home.borough}`, point: [address.record.point[1], address.record.point[0]] });
 }

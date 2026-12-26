@@ -32,6 +32,21 @@ describe('Rain gardens in the local chat', () => {
         .toEqual({ kind: 'ready', parameters: { location: boroughHall, stage } });
     });
 
+  it('routes “locate” and “by” to the constructed installations at Eastern Parkway', () => {
+    const question = 'Locate city rain gardens by 200 Eastern Pkwy.';
+    expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'dep.rain_gardens' } });
+    expect(resolveCapability('Are there city rain gardens by 200 Eastern Pkwy?', { area: 'neighborhood' }))
+      .toMatchObject({ invocation: { id: 'dep.rain_gardens' } });
+    const location: MapLocation = { label: '200 Eastern Pkwy, Brooklyn 11238', point: [-73.96368, 40.67135] };
+    const request = parseRainGardenQuestion(question, location);
+    if (request.kind !== 'ready') throw new Error('Expected an address lookup');
+    const result = searchRainGardenSnapshot(snapshot, request.parameters);
+    const constructed = matchingRainGardens(result.nearby, 'constructed');
+    expect(constructed).toHaveLength(22);
+    expect(matchingRainGardens(result.nearby, 'upcoming')).toHaveLength(0);
+    expect(rainGardenSource(constructed[0].site).url).toBe('https://data.cityofnewyork.us/resource/df32-vzax.json?asset_id=104769');
+  });
+
   it.each([
     ['1695 Seward Ave, Bronx', [-73.86844, 40.81867], 5, 185989],
     ['360 Adams St, Brooklyn', [-73.98921, 40.69390], 1, 142227],

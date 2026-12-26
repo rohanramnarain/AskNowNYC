@@ -15,12 +15,23 @@ const annual = 'How many e-bike summonses were reported in Brooklyn Community Di
 const address = { label: '350 5 Ave, Manhattan', point: [-73.9857, 40.7484] as [number, number] };
 
 describe('BikeStat queries', () => {
+  it('asks for a period on a request for summons numbers and keeps the vehicle and district', () => {
+    const question = 'Can I get the e-bike summons numbers for Brooklyn CB 4?';
+    expect(isBikeStatQuestion(question)).toBe(true);
+    expect(parseBikeStatQuestion(question)).toEqual({ kind: 'ready', place: { districtId: '304' }, period: undefined, vehicle: 'EBIKE' });
+    expect(parseBikeStatQuestion(question, { detail: { period: 'July 2025' } })).toMatchObject({
+      kind: 'ready', place: { districtId: '304' }, period: { month: 7, year: 2025 }, vehicle: 'EBIKE',
+    });
+    expect(isBikeStatQuestion('Can I get an e-bike summons for riding on the sidewalk?')).toBe(false);
+    expect(isBikeStatQuestion('Can I get my e-bike summons number?')).toBe(false);
+  });
   it.each([
     [annual, '304', 2025, undefined, 'EBIKE'],
     ['Map e-scooter tickets in Queens CD 9 in March 2026', '409', 2026, 3, 'ESCOOTER'],
     ['BikeStat for Manhattan Community Board 6 in 2019-07', '106', 2019, 7, 'all'],
     ['Show bicycle summonses in Community District 3 in Staten Island in 2026', '503', 2026, undefined, 'BIKE'],
     ['Map moped summonses in Bronx CD 2 last year', '202', 2025, undefined, 'MOPED'],
+    ['Count biking summonses for Queens Community District 2 in July 2025.', '402', 2025, 7, 'BIKE'],
   ])('routes and parses %s', (question, districtId, year, month, vehicle) => {
     expect(isBikeStatQuestion(question)).toBe(true);
     expect(parseBikeStatQuestion(question, {}, new Date('2026-12-12T12:00:00Z'))).toMatchObject({
@@ -72,6 +83,7 @@ describe('BikeStat queries', () => {
     'Can I get a ticket for riding an e-bike on the sidewalk?',
     'What are the fines for e-bike tickets in NYC?',
     'Where are my bicycle tickets?',
+    'Find my biking summonses',
   ])('leaves legal and personal requests to their ordinary search path: %s', question => {
     expect(isBikeStatQuestion(question)).toBe(false);
   });

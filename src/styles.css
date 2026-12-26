@@ -122,6 +122,11 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
 .search-help-panel { position: absolute; z-index: 2; bottom: calc(100% + .45rem); left: 0; width: min(20rem, calc(100vw - 4.5rem)); padding: .8rem .95rem; background: var(--color-card); border: 1px solid #a6bea0; border-radius: .82rem; box-shadow: 0 5px 24px #13382933; font-size: .9rem; }
 .search-help-panel p + p { color: var(--color-muted); margin-top: .4rem; }
 .address-slot-help { grid-area: note; color: var(--color-muted); font-size: .88rem; }
+.composer-guidance { grid-area: note; display: flex; align-items: baseline; gap: .46rem; min-width: 0; color: #2b5745; font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.composer-guidance:not([data-guidance]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.composer-guidance svg { position: relative; top: .19rem; flex: 0 0 auto; box-sizing: content-box; padding: .23rem; border-radius: .48rem; background: #e4f1ce; color: var(--color-forest); }
+.composer-guidance[data-guidance="open"] svg { background: #edf2e9; }
+.composer-guidance strong { color: var(--color-forest); }
 .query-tools .search-button { grid-area: submit; }
 .search-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .54rem 1.15rem; color: #112e20; background: var(--color-lime); border: 1px solid #96b148; border-radius: .82rem; font-weight: 780; line-height: 1.2; }
 .search-button svg { flex-shrink: 0; }
@@ -316,6 +321,7 @@ nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.75rem); }
   .query-neighborhood-tools button { border-radius: .65rem; text-align: start; line-height: 1.2; }
   .query-tools { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'info submit'; }
   .query-tools:has(.address-slot-help) { grid-template-areas: 'note note' 'info submit'; }
+  .query-tools:has(.composer-guidance[data-guidance]) { grid-template-areas: 'info submit' 'note note'; }
   .query textarea { min-height: 4.6rem; padding: .65rem .7rem; }
   .topic { padding: .75rem; gap: .65rem; }
   .topic-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }

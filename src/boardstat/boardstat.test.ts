@@ -18,9 +18,22 @@ describe('BoardStat supported questions', () => {
     '311 requests count for Brooklyn 4 in 2026-10',
     'How many total 311 requests were there in Brooklyn Board 4 in October, 2026?',
     'What’s the number of 311 requests in Brooklyn CD 4 in October 2026?',
+    'Show monthly 311 complaints for Brooklyn Community District 4 in October 2026.',
+    'Monthly 311 service requests in Brooklyn CB 4 during October 2026?',
+    'Pull up the 311 complaint count for Brooklyn Community District 4 in October 2026.',
+    'Show the 311 service request count in Brooklyn CD 4 for October 2026.',
+    'Show the 311 service request totals filed in Brooklyn CD 4 in October 2026.',
+    'Pull up 311 complaint totals logged in Brooklyn CB 4 for October 2026.',
   ])('resolves the same district and period for %s', phrasing => {
     expect(isBoardStatQuestion(phrasing)).toBe(true);
     expect(parseBoardStatQuestion(phrasing)).toEqual({ kind: 'ready', parameters });
+  });
+
+  it('keeps the district and month in a 311 service request count', () => {
+    const lookup = 'Show the 311 service request count in Queens CD 2 for September 2026.';
+    expect(isBoardStatQuestion(lookup)).toBe(true);
+    expect(parseBoardStatQuestion(lookup)).toEqual({ kind: 'ready', parameters: { districtId: '402', month: '2026-09' } });
+    expect(isBoardStatQuestion('Show my 311 service request number')).toBe(false);
   });
 
   it('matches all 59 authoritative IDs in the existing district snapshot', () => {
@@ -74,6 +87,7 @@ describe('BoardStat supported questions', () => {
 
   it.each([
     'How many 311 noise complaints in Brooklyn CD 4 in October 2026?',
+    'Show the 311 service request totals closed in Brooklyn CD 4 in October 2026.',
     'How many 311 calls in Brooklyn CD 4 in October 2026?',
     'How many 311 requests were closed in Brooklyn CD 4 in October 2026?',
     'How many 311 complaints in Brooklyn Council District 4 in October 2026?',

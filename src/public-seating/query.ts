@@ -17,15 +17,17 @@ export function seatingQuestion(address: string, backed = false) {
 export const seatingDraft = seatingQuestion('[NYC address]');
 export const seatingExample = seatingQuestion('360 Adams St, Brooklyn', true);
 
-const legal = /§|\b(?:laws?|regulations?|rules?|legal|illegal|ordinances?|tickets?|fines?|mandates?)\b/i;
+const legal = /§|\b(?:laws?|regulations?|rules?|legal|illegal|ordinances?|tickets?|fined|fines|mandates?|(?:a|the) fine)\b/i;
 const otherSeating = /\b(?:reservations?|restaurants?|stadiums?|basketball|bench press|court bench|outdoor dining|seating (?:chart|capacity))\b/i;
 const locationCue = /\b(?:where|find|near(?:by|est)?|closest|around|looking for|show|locate)\b/i;
-const sittingRequest = /\b(?:where(?:\s+can|\s+could|\s+to)|somewhere to|a spot to)\b[^?.!]*\bsit(?:\s+down)?\b/i;
+const sittingRequest = /\b(?:where(?:\s+can|\s+could|\s+to)|somewhere (?:public )?to|a spot to)\b[^?.!]*\bsit(?:\s+down)?\b/i;
 const seatingNoun = /\b(?:bench(?:es)?|seating)\b/i;
 
 export function isPublicSeatingQuestion(question: string) {
   if (legal.test(question) || otherSeating.test(question)) return false;
   return civicPlaceTerms.publicSeating.test(question) || sittingRequest.test(question)
+    && /\b(?:outside|outdoors?|near(?:by)?|benches?|public|around|closest)\b/i.test(question)
+    || /\bseats?\b/i.test(question) && civicPlaceTerms.seatingWithBack.test(question) && locationCue.test(question)
     || (seatingNoun.test(question) && (locationCue.test(question) || civicPlaceTerms.seatingWithBack.test(question)
       || /^bench(?:es)?$/i.test(question.trim())));
 }

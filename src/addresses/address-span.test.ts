@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findAddressSpan, replaceAddressSpan } from './address-span';
+import { findAddressSpan, hasAddressText, replaceAddressSpan } from './address-span';
 
 describe('address fragments in questions', () => {
   it('stops at the abbreviated Grand Concourse suffix in a submitted question', () => {
@@ -117,5 +117,19 @@ describe('address fragments in questions', () => {
     }
     const address = 'Which district covers 311 West Broadway, Manhattan?';
     expect(findAddressSpan(address, address.length, true)?.text).toBe('311 West Broadway, Manhattan');
+  });
+
+  it('keeps a reporting year before a comparison out of address autocomplete', () => {
+    for (const [text, borough] of [
+      ['How did poverty rates compare in 2024 between Queens and the Bronx?', 'Queens'],
+      ['Compare 2024 across Queens and the Bronx.', 'Queens'],
+      ['How did the poverty rates in 2024 compare between Manhattan and Brooklyn?', 'Manhattan'],
+    ]) {
+      expect(findAddressSpan(text, text.indexOf(borough) + borough.length)).toBeUndefined();
+      expect(findAddressSpan(text, text.length, true)).toBeUndefined();
+      expect(hasAddressText(text)).toBe(false);
+    }
+    const address = 'Which district covers 2024 Amsterdam Ave, Manhattan?';
+    expect(findAddressSpan(address, address.length, true)?.text).toBe('2024 Amsterdam Ave, Manhattan');
   });
 });

@@ -21,10 +21,10 @@ import { atlasDataTool, atlasMethodology, isNeighborhoodDataQuestion, neighborho
 import { schoolFundingExample, schoolFundingNearbyExample, schoolFundingReport } from '../neighborhood-data/school-funding';
 import { placementComparison, placementExample, placementSource } from '../neighborhood-data/workforce-placements';
 import { isNeighborhoodQuestion, neighborhoodExamples } from '../neighborhood/lookup';
-import { isPlaygroundQuestion, playgroundPrompt } from '../playgrounds/query';
+import { isPlaygroundQuestion, playgroundPrompt, playgroundRestroomFilter } from '../playgrounds/query';
 import { isRainGardenLegalQuestion } from '../rain-gardens/query';
 import { specifiesPublicRestroomSearch } from '../restrooms/query';
-import { parseCitationLookup } from '../search/citations';
+import { parseCitationLookup, requestedCitationQuery } from '../search/citations';
 import { elevatorStatus, isStepFreeQuestion, railwayExample, stationAddressPrompt, stationDataset, stationDirectory, stationQuestion, stationsExample } from '../step-free/query';
 import { cityStormwaterMap, isStormwaterQuestion, stormwaterAddressPrompt, stormwaterDataset, stormwaterQuestion } from '../stormwater/query';
 import { isStreetTreeQuestion, streetTreePrompt } from '../street-trees/query';
@@ -44,8 +44,8 @@ type MapInvocation = { id: MapCapabilityId; parameters: { question: string; loca
 type BoardStatInvocation = { id: BoardStatCapabilityId; parameters: { question: string } };
 type CommunityBudgetInvocation = { id: CommunityBudgetCapabilityId; parameters: { question: string } };
 export type CapabilityInvocation = LawInvocation | MapInvocation | BoardStatInvocation | CommunityBudgetInvocation;
-export type CapabilitySelection = { kind: 'ready'; invocation: CapabilityInvocation }
-  | { kind: 'choose'; prompt: string; choices: MapInvocation[] }
+export type CapabilitySelection = { kind: 'ready'; invocation: CapabilityInvocation; basis?: 'selected-area' | 'law-fallback' }
+  | { kind: 'choose'; prompt: string; choices: CapabilityInvocation[] }
   | { kind: 'missing'; invocation: MapInvocation; prompt: string }
   | { kind: 'invalid' };
 
@@ -433,6 +433,7 @@ export function restroomSearchArea(question: string, area: Capability['area']) {
   const restroom = snapshotMapTools.restrooms.matches(question,
     area === 'restrooms' || area === 'playgrounds' || term[0] === question.trim());
   if (!restroom) return playground ? 'playgrounds' : undefined;
+  if (playgroundRestroomFilter(question)) return 'playgrounds';
   if (specifiesPublicRestroomSearch(question)) return 'restrooms';
   if (playground || area === 'playgrounds') return 'playgrounds';
   if ((area === 'neighborhood' || area === 'laws') && civicPlaceTerms.wheelchairAccess.test(question)) return 'choose';
@@ -443,10 +444,11 @@ export function resolveCapability(input: string, options: {
   area: SearchArea;
   hasAddressFragment?: boolean;
   location?: MapLocation;
+  assumePlaceLookup?: boolean;
 }): CapabilitySelection {
   const question = input.trim();
   if (!question || question.length > 500) return { kind: 'invalid' };
-  if (parseCitationLookup(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
+  if (parseCitationLookup(question) || requestedCitationQuery(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
   if (isBroadbandPlanLawQuestion(question)) {
@@ -492,10 +494,10 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'alternate-parking') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
-  if (area === 'public-hearings' || area === 'council-funding') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
-  if (area === 'neighborhood-data') return { kind: 'ready', invocation: mapInvocation(area, question, location) };
-  if (area === 'restaurants') return { kind: 'ready', invocation: mapInvocation('restaurants', question, location) };
+  if (area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
+    || area === 'neighborhood-data' || area === 'restaurants') {
+    return { kind: 'ready', invocation: mapInvocation(area, question, location), basis: 'selected-area' };
+  }
   const bikeMode = area === 'bikestat' && isBikeStatQuestion(question, true);
   if (bikeMode && parseBikeStatQuestion(question, { address: location }).kind !== 'unsupported') {
     return { kind: 'ready', invocation: mapInvocation('bikestat', question, location) };
@@ -542,9 +544,9 @@ export function resolveCapability(input: string, options: {
   const referencesPlace = !location && !address && !namedCommunityDistrict.test(question) && locationReference.test(question);
   const phrases = question.split(questionJoin);
   const placeCue = address || referencesPlace || Boolean(location);
-  const district = phrases.some(phrase => isBoundaryQuestion(phrase, placeCue))
+  const district = phrases.some(phrase => isBoundaryQuestion(phrase, placeCue, options.assumePlaceLookup))
     || bareCoordinate.test(question) || (area === 'boundaries' && bareBorough.test(question));
-  const records = phrases.some(phrase => isNeighborhoodQuestion(phrase.replace(/\bnearby\b/gi, 'near'), placeCue)
+  const records = phrases.some(phrase => isNeighborhoodQuestion(phrase.replace(/\bnearby\b/gi, 'near'), placeCue, options.assumePlaceLookup)
     || recordRequestWithoutPlace.test(phrase.trim()));
   if (district && records && area === 'laws') {
     return { kind: 'choose', prompt: 'Do you want the district map or nearby public records?',
@@ -552,7 +554,7 @@ export function resolveCapability(input: string, options: {
   }
   const prefersDistrictMap = area === 'boundaries' && (district || suppliedAddress);
   const mapArea = (district && !records) || prefersDistrictMap ? 'boundaries'
-    : records || (suppliedAddress && area === 'neighborhood') ? 'neighborhood' : undefined;
+    : records || (suppliedAddress && area === 'neighborhood' && options.assumePlaceLookup !== false) ? 'neighborhood' : undefined;
   if (mapArea) {
     const invocation = mapInvocation(mapArea, question, location);
     if (referencesPlace || (mapArea === 'neighborhood' && !location && !address && recordRequestWithoutPlace.test(question))) {
@@ -576,7 +578,7 @@ export function resolveCapability(input: string, options: {
   if (area === 'street-trees' && isStreetTreeQuestion(question, true)) {
     return { kind: 'ready', invocation: mapInvocation('street-trees', question, location) };
   }
-  return { kind: 'ready', invocation: lawInvocation('law.search', question) };
+  return { kind: 'ready', invocation: lawInvocation('law.search', question), basis: 'law-fallback' };
 }
 
 export function executeCapability({ id, parameters }: CapabilityInvocation, executors: Executors) {

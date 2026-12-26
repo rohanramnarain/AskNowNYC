@@ -73,4 +73,22 @@ describe('park projects', () => {
     expect(resolveCapability('What are the laws on construction permits in NYC parks?', { area: 'laws' }))
       .not.toMatchObject({ invocation: { id: 'parks.capital_projects' } });
   });
+
+  it('looks up capital work near Pacific Street across phases unless the question limits the phase', () => {
+    const question = 'Look up NYC Parks capital work near 314 Pacific St.';
+    const location = { label: '314 Pacific St, Brooklyn 11201', point: [-73.98814, 40.68732] as [number, number] };
+    expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'parks.capital_projects' } });
+    const request = parseParkProjectQuestion(question, location);
+    expect(request).toMatchObject({ kind: 'ready', parameters: { filter: 'all' } });
+    if (request.kind !== 'ready') throw new Error('Expected a capital project lookup');
+    const { nearby } = searchParkProjectSnapshot(snapshot, request.parameters);
+    expect(new Set(nearby.map(match => match.project.id)).size).toBe(8);
+    expect(nearby[0]).toMatchObject({ project: { id: 10254, phase: 'design' }, site: { name: 'Boerum Park' } });
+    expect(parseParkProjectQuestion('Show ongoing Parks capital work near 314 Pacific St.', location))
+      .toMatchObject({ parameters: { filter: 'construction' } });
+    expect(parseParkProjectQuestion('Show Parks capital construction near 314 Pacific St.', location))
+      .toMatchObject({ parameters: { filter: 'construction' } });
+    expect(resolveCapability('What permits are required for Parks capital work?', { area: 'laws' }))
+      .not.toMatchObject({ invocation: { id: 'parks.capital_projects' } });
+  });
 });

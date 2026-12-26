@@ -40,9 +40,26 @@ export type BuildingRecordsContext = { address?: MapLocation; buildingId?: numbe
 
 const permitTopic = /\b(?:(?:dob(?: now)?|building|construction|renovation|demolition|plumbing|sprinkler|scaffold(?:ing)?) permits?|(?:construction|building|permit) history|dob (?:now )?(?:work|filings?|jobs?|records?)|construction (?:work|jobs?|filings?)|permits? (?:issued |filed )?(?:at|for) (?:\d|this building|my building)|(?:being|getting) built|[BMQSX]\d{8}-[A-Z]\d-[A-Z]{2})\b/i;
 const specificWork = /\b(?:data[-\s]?cent(?:er|re)s?|sprinklers?|scaffold(?:s|ing)?|sidewalk sheds?|solar panels?|plumbing|demolition|boilers?|elevators?|electrical)\b/i;
+const buildingFeeSubject = /\b(?:dob|(?:building|construction|demolition|plumbing|sprinkler|scaffold(?:ing)?) permits?)\b/i;
+const filingPaymentSubject = /\b(?:permits?|filings?|applications?|fees?)\b/i;
+const paymentIntent = /^(?:(?:please|could you|can you|would you)\s+)*pay\b|\b(?:paying|submit(?:ting)? (?:a |the |my )?payments?|mak(?:e|ing) (?:a |the |my )?payments?|payment (?:portal|instructions)|(?:can|could|should|may) (?:i|we|you) pay|(?:how|where)\b[^?!.;]{0,50}\bpay|(?:my|our)\b[^?!.;]{0,45}\b(?:fees? (?:due|i owe)|outstanding balance))\b/i;
+
+export const dobPaymentHelp = {
+  prompt: 'Use DOB’s payment instructions for filing or permit fees. AskNowNYC can’t make a payment or check your balance.',
+  source: {
+    label: 'DOB NOW payment instructions',
+    url: 'https://www.nyc.gov/site/buildings/industry/payment-buildfaqs.page',
+  },
+};
+
+export function isDobPermitPayment(question: string) {
+  const text = canonicalizeCivicServices(question.trim(), 'DOB');
+  return buildingFeeSubject.test(text) && filingPaymentSubject.test(text) && paymentIntent.test(text);
+}
+
 export function isPermitHistoryQuestion(question: string) {
   const text = canonicalizeCivicServices(question, 'DOB');
-  if (isAfterHoursConstructionQuestion(text) || reportingOrLaw.test(text) || otherRecords.test(text)
+  if (isDobPermitPayment(question) || isAfterHoursConstructionQuestion(text) || reportingOrLaw.test(text) || otherRecords.test(text)
     || /\b(?:after[- ]hours?|variances?|ahvs?|laws?|rules?|allowed|required|legal|need|apply|park projects?|parking|street events?|outdoor dining|liquor|licensed)\b/i.test(text)) return false;
   return permitTopic.test(text) || /\b(?:what (?:is|was) built|bis permit|construction at|permits? (?:has|does) (?:this|my) building)\b/i.test(text)
     || specificWork.test(text) && /\b(?:permits?|construction|work|project|signed[- ]off|job|filing|status|what happened)\b/i.test(text);
@@ -50,7 +67,7 @@ export function isPermitHistoryQuestion(question: string) {
 
 const rentTopic = /\brent[\s-]+stabili[sz](?:ed|ation)\b/i;
 const rentLegalQuestion = /\b(?:rights?|legal|laws?|window guards?|window fall prevention devices?|evict\w*|increase\w*|renew\w*|qualif\w*|overcharg\w*|deregulat\w*|eligib\w*|(?:what|how) (?:is|does) rent[\s-]+stabili[sz]ation)\b/i;
-const rentStatusQuestion = /\b(?:is|are|check|find|look\s*up|listed|registered|registration|list|status|whether|do i live)\b/i;
+const rentStatusQuestion = /\b(?:is|are|check|find|look\s*up|listed|registered|registration|list(?:ings?)?|status|whether|do i live)\b/i;
 
 export function isHousingOverviewQuestion(question: string) {
   if (reportingOrLaw.test(question) || otherRecords.test(question)
@@ -83,6 +100,7 @@ export function validHpdBuildingId(value: unknown): value is number {
 
 export function parseBuildingRecordsQuestion(question: string, context: BuildingRecordsContext) {
   if (context.permitRecord) return { kind: 'ready', parameters: { lookup: 'shared-permit', record: context.permitRecord } } as const;
+  if (isDobPermitPayment(question)) return { kind: 'unsupported', message: dobPaymentHelp.prompt } as const;
   if (isContractTimelineQuestion(question)) return parseContractTimelineQuestion(question, context.address?.label);
   if (isPermitHistoryQuestion(question)) {
     if (hasOutsideNYCAddress(question)) return { kind: 'unsupported', message: 'Permit history covers NYC street addresses.' } as const;

@@ -2,22 +2,28 @@ import { findAddressSpan, hasOutsideNYCAddress } from '../addresses/address-span
 import type { MapLocation } from '../addresses/types';
 import { canonicalizeCivicServices } from '../civic-dictionary/services';
 
-const topic = /\b(?:ahvs?|after[-\s\p{Pd}]+hours?\s+(?:construction|variances?|permits?|work)|(?:construction|work|permits?|variances?)\s+after[-\s\p{Pd}]+hours?|dob\s+(?:construction\s+)?variance(?:s|\s+permits?)?)\b/iu;
+const topic = /\b(?:ahvs?|after[-\s\p{Pd}]+hours?\s+(?:construction|variances?|permits?|work)|(?:construction|work|permits?|variances?)\s+after[-\s\p{Pd}]+hours?|(?:dob\s+(?:construction\s+)?|construction\s+)variances?)\b/iu;
+const nightWorkSubject = String.raw`(?:(?:building|site)\s+work|construction|work)`;
+const nightWork = new RegExp(String.raw`\b(?:(?:overnight|night(?:[-\s\p{Pd}]*time)?|late[-\s\p{Pd}]+night)\s+${nightWorkSubject}|${nightWorkSubject}\s+(?:overnight|at night|after midnight))\b`, 'iu');
+const constructionSubject = /\b(?:construction|dob|permits?|variances?)\b/i;
 const ruleQuestion = /\b(?:allowed|legal|illegal|do (?:i|we|they) need|are (?:permits|variances) required|rules?|regulations?|requirements?|how (?:do|can) (?:i|we|they|you) (?:get|apply|report)|complaints?|zoning)\b|§/i;
+const recordedAuthorization = /^(?:(?:which|what)\s+(?:of the\s+)?|(?:show|find|list)\s+(?:me\s+)?(?:the\s+)?)(?:(?:dob|after[- ]hours|construction|building|overnight|nighttime)\s+)*(?:permits|variances)\s+(?:that\s+)?allowed\b/i;
 const months = 'january february march april may june july august september october november december'.split(' ');
 const monthSyntax = months.map(name => name.length > 3 ? `(?:${name}|${name.slice(0, 3)}${name === 'september' ? 't?' : ''})` : name).join('|');
 const namedDate = new RegExp(`\\b(${monthSyntax})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+((?:19|20)\\d{2}))?\\b`, 'gi');
 const nycDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
 
 export type AfterHoursContext = { address?: MapLocation; date?: string; time?: string };
-export type AfterHoursRequest = { location: MapLocation; date: string; time?: string };
+export type AfterHoursRequest = { location: MapLocation; date: string; time?: string; overnight?: true };
 export type AfterHoursFact = 'address' | 'date' | 'time';
 export const afterHoursAddressPrompt = 'Which NYC street address should I check for permits?';
 export const afterHoursDatePrompt = 'Which date should I check? Enter one calendar date.';
 const afterHoursTimePrompt = 'What time should I check? Use a specific time, such as 7 AM or midnight.';
 
 export function isAfterHoursConstructionQuestion(question: string) {
-  return topic.test(canonicalizeCivicServices(question, 'DOB')) && !ruleQuestion.test(question);
+  const text = canonicalizeCivicServices(question, 'DOB');
+  const ruleTerms = text.replace(recordedAuthorization, 'permits');
+  return !ruleQuestion.test(ruleTerms) && (topic.test(text) || nightWork.test(text) && constructionSubject.test(text));
 }
 
 export function isPermitDate(value: string) {
@@ -69,5 +75,7 @@ export function parseAfterHoursQuestion(question: string, context: AfterHoursCon
   if (!date) return { kind: 'clarify', missing: 'date', prompt: afterHoursDatePrompt } as const;
   const time = context.time && isPermitTime(context.time) ? { time: context.time } : timeIn(text);
   if (time.invalid) return { kind: 'clarify', missing: 'time', prompt: afterHoursTimePrompt } as const;
-  return { kind: 'ready', parameters: { location: context.address, date, time: time.time } } as const;
+  const parameters: AfterHoursRequest = { location: context.address, date, time: time.time };
+  if (!time.time && nightWork.test(text)) parameters.overnight = true;
+  return { kind: 'ready', parameters } as const;
 }

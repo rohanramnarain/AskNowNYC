@@ -33,6 +33,7 @@ const transit = /\b(?:subway|stations?|trains?)\b/i;
 const accessibility = /\b(?:step[\s\p{Pd}]*free|stair[\s\p{Pd}]*free|(?:without|no) (?:stairs|steps)|wheelchair|ada|accessible|accessibility|elevators?)\b/iu;
 const otherTopic = /\b(?:law|legal|landlord|building code|repair my|hpd|playgrounds?|lirr|long island rail\s?road|metro[\s-]?north|airtrain|path train)\b/i;
 const currentStatus = /\b(?:right now|today|tonight|tomorrow|this weekend|currently|live status|out of service|outages?|broken|running|working|first train|last train|arrival times?|schedules?)\b/i;
+const routePair = /\b[1-7A-GJLMNQRSWZ]\s*\/\s*[1-7A-GJLMNQRSWZ]\b/i;
 const directionPlace = '(?:manhattan|brooklyn|(?:the )?bronx|queens|staten island|st[.]? george|ferry|south shore|tottenville|canarsie|coney island|bay ridge|astoria|jamaica|far rockaway|rockaways|flatbush|woodlawn|pelham bay|eastchester|van cortlandt)';
 const destination = new RegExp(`\\b(${directionPlace})[ -]*bound\\b|\\b(?:towards?)\\s+(${directionPlace})\\b`, 'i');
 const line = '[1-7A-GJLMNQRSWZ]';
@@ -47,7 +48,8 @@ function asksForAmenities(text: string) {
 export function isStepFreeQuestion(question: string) {
   return accessibility.test(question) && !otherTopic.test(question)
     && (!/\bpublic restrooms?\b/i.test(question) || asksForAmenities(question))
-    && (transit.test(canonicalizeAccessibilityTerms(question)) || statenIslandRailwayTerms.test(question));
+    && (transit.test(canonicalizeAccessibilityTerms(question)) || statenIslandRailwayTerms.test(question)
+      || currentStatus.test(question) && /\belevators?\b/i.test(question) && routePair.test(question));
 }
 
 function addressFreeText(question: string) {

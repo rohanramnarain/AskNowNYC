@@ -20,6 +20,29 @@ describe('DOB after-hours permits', () => {
     expect(resolveCapability('What hours is after-hours construction allowed in NYC?', { area: 'laws' })).toMatchObject({ kind: 'ready', invocation: { id: expect.stringMatching(/^law\./) } });
   });
 
+  it('finds permits that allowed specific work and leaves questions about the rules in law search', () => {
+    const request = 'Which after-hours permits allowed overnight construction near 350 5 Ave, Manhattan, on Dec 8, 2026?';
+    expect(resolveCapability(request, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'after_hours.permits' } });
+    expect(parseAfterHoursQuestion(request, { address: location }, now))
+      .toMatchObject({ kind: 'ready', parameters: { overnight: true, date: '2026-12-08' } });
+    expect(resolveCapability('What work is allowed by an after-hours permit?', { area: 'laws' }))
+      .toMatchObject({ invocation: { id: expect.stringMatching(/^law\./) } });
+  });
+
+  it.each([
+    'Find the permits for overnight building work around 350 5 Ave on December 8, 2026.',
+    'Find permits for site work overnight near 350 5 Ave on December 8, 2026.',
+  ])('uses the overnight filter for %s', request => {
+    expect(resolveCapability(request, { area: 'neighborhood', assumePlaceLookup: false })).toMatchObject({ invocation: { id: 'after_hours.permits' } });
+    const address = { label: '350 5 Ave, Manhattan 10118', point: [-73.98485, 40.74838] as [number, number] };
+    const parsed = parseAfterHoursQuestion(request, { address }, now);
+    expect(parsed).toMatchObject({ kind: 'ready', parameters: { overnight: true, date: '2026-12-08', location: address } });
+    if (parsed.kind !== 'ready') throw new Error('Expected an overnight permit request');
+    const result = lookupAfterHours(snapshot, manifest.sourceUpdatedAt, parsed.parameters);
+    if (result.kind !== 'permits') throw new Error('Expected permit results');
+    expect(result.matches.flatMap(site => site.windows.map(([id]) => id))).toContain('M2088210');
+  });
+
   it('asks for a missing address, date or time and accepts a date clarification', () => {
     expect(parseAfterHoursQuestion(question, {}, now)).toMatchObject({ kind: 'clarify', missing: 'address' });
     expect(parseAfterHoursQuestion('Show AHVs near 360 Adams St', { address: location }, now)).toMatchObject({ kind: 'clarify', missing: 'date' });
@@ -55,6 +78,31 @@ describe('DOB after-hours permits', () => {
     expect(permits('00:00')).toContain('M2088210');
     expect(permits('01:59')).toContain('M2088210');
     expect(permits('02:00')).not.toContain('M2088210');
+  });
+
+  it('routes nighttime permits to after-hours lookup and filters for the selected date', () => {
+    const draft = 'Show permits for overnight construction at 360 Adams St, Brooklyn.';
+    expect(resolveCapability(draft, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'after_hours.permits' } });
+    expect(resolveCapability('Where can I find overnight work?', { area: 'laws' })).not.toMatchObject({ invocation: { id: 'after_hours.permits' } });
+    expect(parseAfterHoursQuestion(draft, { address: location }, now)).toMatchObject({ kind: 'clarify', missing: 'date' });
+    const overnight = parseAfterHoursQuestion(draft, { address: location, date: '2026-11-28' }, now);
+    expect(overnight).toMatchObject({ kind: 'ready', parameters: { overnight: true } });
+    if (overnight.kind !== 'ready') throw new Error('Expected an overnight range');
+    const result = lookupAfterHours(snapshot, manifest.sourceUpdatedAt, overnight.parameters);
+    expect(result.kind === 'permits' && result.matches.flatMap(site => site.windows.map(([permit]) => permit))).not.toContain('B5770017');
+    const midtown = { label: '350 5 Ave, Manhattan 10118', point: [-73.98485, 40.74838] as [number, number] };
+    const nighttime = lookupAfterHours(snapshot, manifest.sourceUpdatedAt, { location: midtown, date: '2026-12-08', overnight: true });
+    expect(nighttime.kind === 'permits' && nighttime.matches.flatMap(site => site.windows.map(([permit]) => permit))).toContain('M2088210');
+  });
+
+  it('uses the nighttime filter for a plain-language night construction request', () => {
+    const question = 'At 350 5 Ave, look up permits for night construction on Dec 8, 2026.';
+    const midtown = { label: '350 5 Ave, Manhattan', point: [-73.98485, 40.74838] as [number, number] };
+    expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({ invocation: { id: 'after_hours.permits' } });
+    expect(parseAfterHoursQuestion(question, { address: midtown }, now))
+      .toMatchObject({ kind: 'ready', parameters: { overnight: true, date: '2026-12-08' } });
+    expect(resolveCapability('Find a night work job in Brooklyn', { area: 'neighborhood' }))
+      .not.toMatchObject({ invocation: { id: 'after_hours.permits' } });
   });
 
   it('distinguishes a valid empty result from unavailable coverage', () => {

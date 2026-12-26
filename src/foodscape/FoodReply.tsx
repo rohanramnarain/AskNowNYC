@@ -73,15 +73,14 @@ function SnapHandoff({ language }: { language: FoodLanguage }) {
   </section>;
 }
 
-function Results({ result, question, asOf, snapLanguage, onNewQuestion }: {
-  result: FoodResult<FoodDirectory>; question: string; asOf: number; snapLanguage?: FoodLanguage; onNewQuestion: () => void;
+function Results({ result, question, asOf, language, snapLanguage, onNewQuestion }: {
+  result: FoodResult<FoodDirectory>; question: string; asOf: number; language: FoodLanguage; snapLanguage?: FoodLanguage; onNewQuestion: () => void;
 }) {
   const map = useMapPreview<number>();
   const [transitSite, setTransitSite] = useState<number>();
   const transitId = useId();
   const highlighted = map.preview ?? map.selected;
   const { request, directory, region, matches, unknown, shown } = result;
-  const language = snapLanguage ?? 'en';
   const copy = foodCopy(language);
   const formats = foodFormats[language];
   const dayFormat = formats.date;
@@ -197,7 +196,7 @@ export function FoodReply({ run, question, onEdit, onNewQuestion, onRetry }: {
     });
     return () => cancelAnimationFrame(frame);
   }, [run.id]);
-  const language = run.snapLanguage ?? 'en';
+  const language = run.language ?? run.snapLanguage ?? 'en';
   const copy = foodCopy(language);
   return <section className="conversation-reply food-reply" aria-labelledby={headingId} lang={language}>
     <div className="reply-head">
@@ -215,7 +214,7 @@ export function FoodReply({ run, question, onEdit, onNewQuestion, onRetry }: {
       <button type="button" className="text-button" onClick={onRetry}>{copy.retry}</button>
       <p><a href={foodHelpUrl} target="_blank" rel="noreferrer">{copy.openDirectory}</a></p>
     </div>}
-    {run.state === 'ready' && <Results result={run.result} question={run.question} asOf={run.asOf} snapLanguage={run.snapLanguage} onNewQuestion={onNewQuestion} />}
+    {run.state === 'ready' && <Results result={run.result} question={run.question} asOf={run.asOf} language={language} snapLanguage={run.snapLanguage} onNewQuestion={onNewQuestion} />}
     {(run.state === 'detail' || run.state === 'error') && <>
       {run.snapLanguage && <SnapHandoff language={run.snapLanguage} />}
       <ReplyActions onNewQuestion={onNewQuestion} language={language} />

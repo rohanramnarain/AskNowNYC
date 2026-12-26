@@ -9,7 +9,7 @@ export type FoodService = 'pantry' | 'kitchen';
 export type FoodQuery = { kind: 'address'; location: MapLocation } | { kind: 'district'; id: string };
 
 const kitchen = /\b(?:(?:soup|community) kitchens?|free (?:hot )?meals?|comedor(?:es)? comunitarios?)\b/i;
-const foodHelp = /\b(?:foodscape|food help|food assistance|free food|find food|help (?:getting|with) food)\b/i;
+const foodHelp = /\b(?:foodscape|food help|food assistance|free food|help (?:getting|with) food)\b/i;
 const legalOrServiceEligibility = /\b(?:laws?|illegal|regulations?|rules?|permits?|licenses?|snap|wic|apply|eligib\w*|qualif\w*)\b/i;
 const savedPlace = /\b(?:near me|where I live|(?:same|this|that|my) (?:address|block|place))\b/i;
 const weekday = /\b(mon(?:days?)?|tue(?:sdays?|s)?|wed(?:nesdays?)?|thu(?:rsdays?|rs?|r)?|fri(?:days?)?|sat(?:urdays?)?|sun(?:days?)?)\b/gi;
@@ -24,6 +24,7 @@ const spanishTerms: Record<string, string> = {
 const spanishSchedule = /\b(?:por la mañana|de la (?:mañana|tarde|noche)|fines? de semana|a las|antes de|después de|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|hoy|mañana|ahora|este|pr[oó]ximo|pasado|tarde|noche|mediodía|medianoche)\b/giu;
 const timeOfDay = /\b(1[0-2]|[1-9])(?::([0-5]\d))?\s*([ap])\.?\s*m\b\.?|\b(\d|[01]\d|2[0-3]):([0-5]\d)\b|\b(noon|midnight)\b/gi;
 const relativeDay = /\b(today|tomorrow|(?:right )?now)\b/gi;
+const weekdayGroup = /\b(?:weekdays?|weekends?)\b/i;
 const nycTime = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York', weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
 });
@@ -37,12 +38,21 @@ export type FoodRequest = {
   dateSensitive: boolean;
 };
 type FoodLookupQuestion = { kind: 'ready'; request: FoodRequest } | { kind: 'detail'; message: string };
-export type FoodQuestion = FoodLookupQuestion & { snapLanguage?: FoodLanguage };
+export type FoodQuestion = FoodLookupQuestion & { language?: FoodLanguage; snapLanguage?: FoodLanguage };
 
 export const isFoodQuestion = (text: string, selected = false) =>
   Boolean(foodSnapHandoff(text)) || !legalOrServiceEligibility.test(text) && !snapProgramTerms.test(text)
-    && (selected || englishPantry.test(text) || kitchen.test(text) || foodHelp.test(text));
+    && (selected || englishPantry.test(text) || spanishPantry.test(text) || kitchen.test(text) || foodHelp.test(text));
 export const wantsFoodSavedPlace = (text: string, selected = false) => isFoodQuestion(text, selected) && savedPlace.test(text);
+
+function translateFoodSchedule(text: string) {
+  return text.replace(spanishSchedule, term => spanishTerms[term.toLowerCase()]).replace(/([ap])\.\s*m\./gi, '$1m');
+}
+
+export function hasFoodSchedule(text: string) {
+  const translated = translateFoodSchedule(text);
+  return Boolean(translated.match(weekday) || translated.match(relativeDay) || weekdayGroup.test(translated));
+}
 
 export function isFoodDistrictShorthand(text: string) {
   const { values, incomplete, rest } = parseCommunityDistricts(text, undefined, true);
@@ -51,8 +61,10 @@ export function isFoodDistrictShorthand(text: string) {
 
 export function parseFoodQuestion(question: string, address?: MapLocation, districtId?: string, now = new Date()): FoodQuestion {
   const snap = foodSnapHandoff(question);
-  const lookup = parseFoodLookup(snap?.pantry ?? question, address, districtId, now, snap?.language === 'es');
-  return snap ? { ...lookup, snapLanguage: snap.language } : lookup;
+  const pantry = snap?.pantry ?? question;
+  const spanish = snap ? snap.language === 'es' : spanishPantry.test(pantry) || /\bcomedores? comunitarios?\b/i.test(pantry);
+  const lookup = parseFoodLookup(pantry, address, districtId, now, spanish);
+  return { ...lookup, ...(spanish ? { language: 'es' } as const : {}), ...(snap ? { snapLanguage: snap.language } : {}) };
 }
 
 function parseFoodLookup(question: string, address: MapLocation | undefined, districtId: string | undefined, now: Date, spanish: boolean): FoodLookupQuestion {
@@ -77,9 +89,7 @@ function parseFoodLookup(question: string, address: MapLocation | undefined, dis
       : 'I couldn’t confirm that address. Pick a suggestion or enter a community district.'
     : spanish ? '¿Qué dirección o distrito comunitario de Nueva York quieres consultar?' : foodPlacePrompt };
 
-  const remainder = spanish
-    ? district.rest.replace(spanishSchedule, term => spanishTerms[term.toLowerCase()]).replace(/([ap])\.\s*m\./gi, '$1m')
-    : district.rest;
+  const remainder = spanish ? translateFoodSchedule(district.rest) : district.rest;
   if (/\b(?:next|last|previous|this)\s+(?:mon|tue|wed|thu|fri|sat|sun|week)|\b(?:radius|miles?|kilometers?|blocks|millas?|kil[oó]metros?|cuadras?)\b|\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\b/i.test(remainder)) {
     return { kind: 'detail', message: spanish ? 'Prueba con un día de la semana y, si quieres, una hora. La búsqueda por dirección cubre aproximadamente una milla.'
       : 'Try a weekday and optional time. Address searches cover about one mile, and district searches cover the named district.' };

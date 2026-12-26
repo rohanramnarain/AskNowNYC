@@ -5,7 +5,7 @@ import { loadFoodDirectory, lookupFood, type FoodDirectory, type FoodResult } fr
 import { parseFoodQuestion } from './query';
 import type { FoodLanguage } from './snap';
 
-type Request = { id: number; question: string; address?: MapLocation; districtId?: string; asOf: number; snapLanguage?: FoodLanguage };
+type Request = { id: number; question: string; address?: MapLocation; districtId?: string; asOf: number; language?: FoodLanguage; snapLanguage?: FoodLanguage };
 export type FoodRun = Request & (
   | { state: 'loading' | 'error' }
   | { state: 'detail'; message: string }
@@ -19,7 +19,7 @@ export function useFoodLookup() {
 
   function search(question: string, address?: MapLocation, districtId?: string, asOf = Date.now()) {
     const query = parseFoodQuestion(question, address, districtId, new Date(asOf));
-    const run = { id: ++sequence.current, question, address, districtId, asOf, snapLanguage: query.snapLanguage };
+    const run = { id: ++sequence.current, question, address, districtId, asOf, language: query.language, snapLanguage: query.snapLanguage };
     if (query.kind === 'detail') {
       setRun({ ...run, state: 'detail', message: query.message });
       return;

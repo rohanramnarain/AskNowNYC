@@ -17,7 +17,7 @@ const summerAirUrl = new URL('air_temp_nta.csv', heatScoresUrl).href;
 const heatSourceUrl = 'https://urbanheat.nyc/#/download';
 const assets = new Map([['/', resolve(root, 'index.html')]]);
 const cache = process.env.ASKNOWNYC_MODEL_CACHE;
-for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat', 'community-budget', 'urban-heat']) {
+for (const directory of ['assets', 'data', 'addresses', 'boundaries', 'neighborhood', 'boardstat', 'community-budget', 'urban-heat', 'bikestat']) {
   for (const name of await readdir(resolve(root, directory))) assets.set(`/${directory}/${name}`, resolve(root, directory, name));
 }
 assets.set('/favicon.ico', resolve(root, 'favicon.ico'));
@@ -288,7 +288,11 @@ try {
     await page.goto(origin);
     const prompt = page.getByRole('textbox', { name: 'Your question' });
     const press = label => page.getByRole('button', { name: label, exact: true })[touch ? 'tap' : 'click']();
-    const ask = async (question, button = 'Search laws') => { await prompt.fill(question); await press(button); };
+    const ask = async (question, button = 'Search laws') => {
+      if (button === 'Search laws') await press('NYC laws');
+      await prompt.fill(question);
+      await press(button);
+    };
     if (lawSuite) {
       const results = await checkLawSuite(page, context, ask, press, touch, lawSuite);
       await page.getByText(semantic ? 'Keyword + semantic search' : saveData ? /Data Saver is on/ : /Semantic search is unavailable/).waitFor();
@@ -414,8 +418,8 @@ try {
     await ask('Liquor licenses near me', 'Search nearby');
     await page.getByText('What NYC street address or covered community district should I look around?', { exact: true }).waitFor();
     await press('NYC laws');
-    await ask('Which Council district covers 375 Greenwich St, and what liquor licenses are nearby?', 'Continue');
-    await page.getByText('Do you want the district map or nearby public records?', { exact: true }).waitFor();
+    await ask('Which Council district covers 375 Greenwich St, and what liquor licenses are nearby?', 'Choose a tool');
+    await page.getByText('Which tool would you like to use first?', { exact: true }).waitFor();
     assert.ok(await page.getByRole('button', { name: 'Nearby public records', exact: true }).isVisible());
     await ask('Which City Council district covers 209 Centre Street?', 'Show districts');
     const choices = page.getByRole('listbox', { name: 'Matching NYC addresses' });
@@ -432,6 +436,7 @@ try {
     await cityReply.getByText('Queens Community District 12', { exact: true }).waitFor();
     await cityReply.getByText(/outside SLAM’s six-district coverage/).waitFor();
     await cityCitation.waitFor();
+    await cityReply.locator('.local-map-streets').waitFor({ state: 'attached' });
     assert.match(await cityCitation.getAttribute('href'), /^https:\/\/data\.cityofnewyork\.us\/resource\/w7w3-xahh\.json\?license_nbr=/);
     assert.equal(cityDownloads(), downloadsBefore + 1);
     await press('See district map');
@@ -440,7 +445,7 @@ try {
     const offlineStart = observedRequests.length;
     await press('See nearby records');
     await cityCitation.waitFor();
-    assert.equal(observedRequests.length, offlineStart, 'A warmed City license lookup works offline');
+    assert.deepEqual(observedRequests.slice(offlineStart), [], 'A warmed City license lookup works offline');
     await context.setOffline(false);
     await press('Clear saved place');
 

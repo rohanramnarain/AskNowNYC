@@ -6,7 +6,7 @@ import type { MapLocation } from '../addresses/types';
 import { resolveCapability } from '../capabilities/registry';
 import { publicShareReplay, readSharedQuestion, sharedQuestionUrl } from '../shared-question';
 import { hearingSource, lookupHearings, type HearingsSnapshot } from './data';
-import { hearingsExample, nearbyHearingQuestion, parseHearingsQuestion } from './query';
+import { hearingsExample, isPublicHearingsQuestion, nearbyHearingQuestion, parseHearingsQuestion } from './query';
 
 const snapshot: HearingsSnapshot = JSON.parse(gunzipSync(readFileSync('src/public-hearings/city-record-snapshot.json.gz')).toString());
 const adams: MapLocation = { label: '360 Adams St, Brooklyn 11201', point: [-73.98921, 40.6939] };
@@ -36,6 +36,25 @@ describe('City Record public hearings', () => {
     expect(parseHearingsQuestion('What are the public hearings in Brooklyn on 2026-12-09?')).toMatchObject({
       kind: 'ready', parameters: { scope: { borough: 'Brooklyn' }, date },
     });
+  });
+
+  it.each([
+    'Which hearings were published in the City Record near 360 Adams St for December 9, 2026?',
+    'Which hearings appeared in City Record Online on December 9, 2026 near 360 Adams St?',
+    'Show the hearings listed by CROL near 360 Adams St on December 9, 2026.',
+  ])('recognizes City Record attribution after “hearings” in %s', question => {
+    expect(resolveCapability(question, { area: 'neighborhood', assumePlaceLookup: false })).toMatchObject({
+      kind: 'ready', invocation: { id: 'dcas.public_hearings' },
+    });
+    const parsed = parseHearingsQuestion(question, adams);
+    expect(parsed).toMatchObject({ kind: 'ready', parameters: { date, scope: { location: adams } } });
+    if (parsed.kind !== 'ready') throw new Error('Missing hearing query');
+    expect(lookupHearings(snapshot, parsed.parameters).matches.map(({ notice }) => notice.id)).toEqual(['20261124038']);
+  });
+
+  it('keeps unrelated hearings and legal questions outside the City Record lookup', () => {
+    expect(isPublicHearingsQuestion('Which hearings were published in the Federal Register?')).toBe(false);
+    expect(isPublicHearingsQuestion('What rules govern hearings listed in the City Record?')).toBe(false);
   });
 
   it('keeps remote hearings in the borough list without a venue and excludes the conflicting date', () => {

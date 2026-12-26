@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact charter text	Can I read the full text of Charter § 394| on city property?
+law.search	route	exact code text	Pull up the wording of NYC Administrative Code § 16-123|.
+law.rule_summary	route	daytime indoor heat	It's 52 outside. What temperature does the landlord have to maintain inside my apartment| at noon?
+law.rule_summary	route	snow clearing overnight	Does a NYC property owner have to shovel the sidewalk| if the snow stops after midnight?
+geography.districts	route	council district	Which City Council district| covers 100 Church St, Manhattan?
+geography.districts	route	school district	For 151 4th Ave, Brooklyn, which school district| is this in?
+neighborhood.records	route	licenses	What liquor licenses| are near 42-09 28 St, Long Island City?
+neighborhood.records	coverage	event coverage	Show street event permits in the SLAM data| close to 42-09 28 St.
+after_hours.permits	route	nearby variances	Any after-hours variances| near 100 Church St on November 20, 2026?
+after_hours.permits	needs-fact	missing date	Show permits for overnight construction| at 151 4th Ave, Brooklyn.
+building_records.hpd/hpd	route	open records	Does 101 Post Ave have open HPD violations|?
+building_records.hpd/rent-stabilization	route	rent registry	Look up the rent-stabilized building list| for 101 Post Ave.
+building_records.hpd/housing	route	housing overview	Can I see HPD and rent stabilization records| at 101 Post Ave?
+building_records.hpd/permits	route	data center permit	Which data center work was signed off| at 375 Pearl St?
+building_records.hpd/contract-timeline	route	contract versions	Show me changes to the HRA office lease| for 375 Pearl St, Manhattan.
+stormwater.depth_bands	route	modeled stormwater depth	How deep can stormwater flooding be| at 76 Dinsmore Pl?
+stormwater.depth_bands	coverage	active warning	Are there live flash flood warnings| near downtown Brooklyn?
+mta.step_free_stations	route	Staten Island Railway	Which Staten Island Railway stations are wheelchair accessible| near 1 Bay St?
+mta.step_free_stations	coverage	live elevator status	Is the subway elevator working right now| at Borough Hall?
+heat.outdoor_exposure	route	historical air temperature	What are historical summer highs| around 42-09 28 St, Queens?
+heat.outdoor_exposure	coverage	forecast	Will it be hot outside tomorrow| in Long Island City?
+bikestat.summonses	route	bike summonses	Show bicycle summonses| in Manhattan CD 2 for September 2025.
+bikestat.summonses	needs-fact	missing date	How many e-bike tickets| were there around 42-09 28 St?
+foodscape.nearby/pantry	route	hours plus closest	Find a food pantry open on Fridays| close to 151 4th Ave.
+foodscape.nearby/pantry	needs-fact	Spanish and no place	Busco una despensa de alimentos que abra el domingo|.
+foodscape.nearby/snap	route	Spanish pantry plus application	Busca una despensa en Queens CD 2 y dime dónde puedo solicitar SNAP|.
+street_trees.nearby	route	city tree records	Map street trees| within 500 feet of 151 4th Ave.
+playgrounds.nearby	route	inclusive play	Is there a playground with inclusive play equipment| by 151 4th Ave?
+playgrounds.nearby	needs-fact	location missing	Where can I find a wheelchair-accessible playground with restrooms|?
+neighborhood_data.lookup/rates	route	borough vs city	Compare the poverty rates| in Queens and NYC in 2024.
+neighborhood_data.lookup/threshold	route	two adults and two children	What was the 2024 NYC poverty threshold for a family of two adults and two kids|?
+neighborhood_data.lookup/workforce	route	Workforce1 handoff	Where is Workforce1| if I need free help finding a job?
+neighborhood_data.lookup/placements	route	specific industry	What share of healthcare workforce placements were part time|?
+neighborhood_data.lookup/broadband	route	comparison by address	How does home broadband access compare| with the city near 42-09 28 St for 2024?
+neighborhood_data.lookup/school-funding	route	funding year	What's the Fair Student Funding allocation| for P.S. 261 Brooklyn in 2024–25?
+neighborhood_data.lookup/internet-privacy	route	program privacy	Who should I ask for the Neighborhood Internet privacy policy| that covers my apartment?
+boardstat.monthly_requests	route	district and month	Count 311 requests| for Manhattan CB 2 in June 2026.
+budget.community_board_adopted	route	district budget	How much is the adopted budget| of Queens Community Board 2 for FY2027?
+dot.public_seating	route	backed bench	Find somewhere public to sit with a backed bench| close to 100 Church St.
+dot.alternate_parking	route	count schedules	Block near 151 4th Ave: what do both alternate-side parking schedules| say?
+council.schedule_c	route	awards year	Which nonprofits received Council discretionary funding| in District 26 in FY2027?
+dcas.public_hearings	route	location plus date	Are any public hearings| listed near 100 Church St for December 10, 2026?
+dsny.trash_pickup	route	holiday adjustment	At 8122 3 Ave when will DSNY pick up the trash| after Christmas?
+parks.capital_projects	route	capital project and schedule	Are there any NYC Parks capital projects| around 151 4th Ave?
+oti.public_computers	route	use computer	Where can I reserve a public library computer| by 100 Church St?
+dep.rain_gardens	route	rain garden plus proximity	Which rain gardens are close by| 151 4th Ave?
+dep.rain_gardens	route	location first	At 42-09 28 St, can you show nearby bioswales|?
+linknyc.nearby	route	hardware nearby	Which LinkNYC Wi-Fi kiosks| are within walking distance of 100 Church St?
+health.restaurant_grades	route	letter grade	Show me restaurants with an A grade| around 151 4th Ave.
+dot.open_streets	route	program date	Is there an NYC DOT Open Street| near 151 4th Ave on December 18?
+nypd.traffic_crashes	route	injury counts	Count traffic crashes involving an injured pedestrian| near 151 4th Ave in 2025.
+operations.public_restrooms	route	accessibility	Where are the wheelchair-accessible public toilets| near 100 Church St?
+choose	choice	oti.public_computers + linknyc.nearby	Find a public computer or show free Wi-Fi kiosks| near 100 Church St.
+choose	choice	street_trees.nearby + dep.rain_gardens	Show street trees or find rain gardens| near 151 4th Ave.
+choose	choice	geography.districts + operations.public_restrooms	Which council district covers 100 Church St and where are public restrooms| nearby?
+choose	choice	dcas.public_hearings + dot.open_streets	Find public hearings or check Open Streets| near 151 4th Ave on December 18.
+choose	choice	dot.public_seating + health.restaurant_grades	Find a public bench and look up restaurant inspection grades| near 100 Church St.
+choose	choice	after_hours.permits + nypd.traffic_crashes	Show after-hours construction permits or map traffic crashes| near 151 4th Ave.
+neutral	pending	address only	42-09 28 St, Queens
+neutral	pending	place only	Long Island City
+neutral	pending	district only	Manhattan CB 2
+neutral	pending	unfinished query	what if i wanted to check my
+unsupported	out-of-scope	make payment	Can you take care of paying the DOB NOW permit renewal fee at 100 Church St?
+unsupported	out-of-scope	payment destination	Where do I submit payment for my Department of Buildings filing fee?
+unsupported	out-of-scope	book service	Make a tire appointment for me in the Bronx.
+unsupported	out-of-scope	contact a third party	Text my landlord my new phone number.
+unsupported	out-of-scope	sports	Are the Mets playing away this week?
+unsupported	out-of-scope	private account	¿Puedes ver mi saldo de la tarjeta del banco?
+unsupported	out-of-scope	reservation	Reserve tickets to the zoo for Sunday.
+unsupported	out-of-scope	private phone number	What is the personal cellphone number of the person who lives near 151 4th Ave?

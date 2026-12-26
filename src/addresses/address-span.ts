@@ -18,6 +18,10 @@ const streetEndings = /^(?:st(?:reet)?|av(?:e(?:nue)?)?|rd|road|blvd|boulevard|p
 const suffixDirection = /^\.?[ \t]+(?:NE|NW|SE|SW|N|E|S|W)(?=$|[ \t,.?!])/iu;
 const firstStreetPrefix = /^(?:avenue|ave|av|street|st|boulevard|blvd)$/iu;
 const ordinal = /^\d{1,4}(?:st|nd|rd|th)?$/iu;
+const reportingYear = /^(?:19|20)\d{2}$/;
+const statisticalSubject = '(?:poverty|unemployment|census|rates?|percentages?|estimates?|statistics)';
+const reportingYearLead = new RegExp(String.raw`\b${statisticalSubject}\b[^.!?;]{0,50}\s+(?:in|for|during|as of)\s*$`, 'i');
+const reportingYearContinuation = new RegExp(String.raw`^(?:(?:nyc|citywide|borough)\s+)?(?:${statisticalSubject}|compar(?:e[ds]?|ing|ison)|differ(?:s|ed|ence)?|between|across|versus|vs)\b`, 'i');
 const boroughHint = /^(?:[ \t]*,[ \t]*|[ \t]+(?:in[ \t]+)?)(Manhattan|(?:the )?Bronx|Brooklyn|Queens|Staten Island|New York(?: City)?)(?![\p{L}])/iu;
 const postalNames = nycPostalLocalities.map(name =>
   name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '[ \\t]+'),
@@ -72,6 +76,10 @@ function inspect(value: string, match: RegExpMatchArray): Candidate | undefined 
 
   if (!words.some(word => /\p{L}{2}/u.test(word)) || /^\d+(?:st|nd|rd|th)$/iu.test(words.join(' '))) return;
   const namedAvenue = words.length > 1 && /^(?:ave|avenue|av)$/iu.test(words[0]);
+  // A borough after a reporting year can qualify a statistic or a comparison.
+  // Keep year-like house numbers with a street suffix.
+  if (!terminal && !namedAvenue && reportingYear.test(match[2])
+    && (reportingYearLead.test(before) || reportingYearContinuation.test(words.join(' ')))) return;
   if (terminal) streetEnd += suffixDirection.exec(value.slice(streetEnd))?.[0].length ?? 0;
   const rest = value.slice(streetEnd);
   const streetPeriod = terminal && rest[0] === '.' && (locationHint(rest.slice(1)) || unrecognizedPostalAddress.test(rest.slice(1))) ? 1 : 0;

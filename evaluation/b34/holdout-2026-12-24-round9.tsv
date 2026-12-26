@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	read exact Charter subdivision	Can I see the original text in NYC Charter § 394(c)| about litigation?
+law.search	route	read exact code section	Show the full wording of NYC Admin Code § 27-2043.1| on window guards.
+law.rule_summary	route	overnight indoor temperature	My apartment is 59°F inside at 2 a.m. in January. Does that meet the heating minimum|?
+law.rule_summary	route	daytime temperature	It's 54 outside in February at noon. How warm is my landlord required to keep the apartment|?
+geography.districts	route	precinct assignment	Which police precinct covers| 1 Centre St, Manhattan?
+geography.districts	route	identify council district	Help me identify the City Council district| at 45-10 Court Sq, Queens.
+neighborhood.records	route	business records	Look up liquor licenses| around 1 Centre St.
+neighborhood.records	coverage	SLAM and expansion	Any SLAM street event permits| near Richmond Hill, Queens?
+after_hours.permits	route	night construction date	At 350 5 Ave, look up permits for night construction| on Dec 8, 2026.
+after_hours.permits	needs-fact	date absent	Check overnight construction permits| around 1 Centre St.
+building_records.hpd/hpd	route	current housing violations	Can you pull up open HPD housing violations| for 101 Post Ave?
+building_records.hpd/rent-stabilization	route	listed premises	Check the list of rent stabilization buildings| for 101 Post Ave.
+building_records.hpd/housing	route	overview	For 101 Post Ave, can you check HPD violations and rent-stabilized status|?
+building_records.hpd/permits	route	related permit IDs	Find the filed sprinkler permits| for 375 Pearl St, Manhattan.
+building_records.hpd/contract-timeline	route	municipal lease	Show the HRA office lease contract timeline| for 375 Pearl St.
+stormwater.depth_bands	route	modeled risk	At 76 Dinsmore Pl how deep is the modeled stormwater flooding|?
+stormwater.depth_bands	coverage	real-time alerts	Are any flash flood warnings in effect right now| near Long Island City?
+mta.step_free_stations	route	station access	Where is a step-free station for the subway| near 1 Centre St?
+mta.step_free_stations	coverage	live status	Are elevators at the subway stations working right now| near 1 Centre St?
+heat.outdoor_exposure	route	published temperatures	What were historical summer outdoor temperatures| around 45-10 Court Sq?
+heat.outdoor_exposure	coverage	current weather	What's today's weather forecast| for 45-10 Court Sq?
+bikestat.summonses	route	biking wording	Find biking summonses| issued in Brooklyn CD 4 for May 2025.
+bikestat.summonses	needs-fact	month or year missing	Show bicycle moving-violation tickets| for Manhattan Community District 1.
+foodscape.nearby/pantry	route	schedule	Find food pantries open on Sunday| by 1 Centre St.
+foodscape.nearby/pantry	needs-fact	Spanish no address	¿Hay una despensa de alimentos que abra los viernes|?
+foodscape.nearby/snap	route	two related Spanish requests	Necesito una despensa en Brooklyn CD 4 y quiero orientación para pedir SNAP|.
+street_trees.nearby	route	trees nearby	Count the street trees| close to 45-10 Court Sq.
+playgrounds.nearby	route	paired filters	Locate playgrounds that have wheelchair access and restrooms| near 1 Centre St.
+playgrounds.nearby	needs-fact	playground location missing	Are there playgrounds with inclusive play features|?
+neighborhood_data.lookup/rates	route	borough comparison	Show how the 2024 poverty rates differ| in Queens and Manhattan.
+neighborhood_data.lookup/threshold	route	family makeup	How high was the poverty threshold for two adults and two kids| in NYC in 2024?
+neighborhood_data.lookup/workforce	route	training link	Who can I talk to at Workforce1| about getting job training?
+neighborhood_data.lookup/placements	route	one industry	Compare full-time and part-time retail workforce placements|.
+neighborhood_data.lookup/broadband	route	published percentage	What share of households had home broadband access| near 45-10 Court Sq versus NYC in 2024?
+neighborhood_data.lookup/school-funding	route	equitable funding	Can you find the Fair Student Funding allocation| for Brooklyn P.S. 261 for 2024–25?
+neighborhood_data.lookup/internet-privacy	route	find program policy	Whom can I contact for the Neighborhood Internet privacy policy| at my address?
+boardstat.monthly_requests	route	monthly language	Please show monthly 311 service requests| for Brooklyn Community District 4 during October 2026.
+budget.community_board_adopted	route	fiscal year	What is the FY2027 adopted board budget| for Manhattan Community Board 1?
+dot.public_seating	route	backed seat	Where’s the nearest public bench with a back| to 1 Centre St?
+dot.alternate_parking	route	holiday status	Does alternate-side parking get suspended| on December 25, 2026, near 1 Centre St?
+council.schedule_c	route	awards source	Find FY2027 Council discretionary funding| for Council District 26.
+dcas.public_hearings	route	hearing location and date	Show City Record public hearings| around 1 Centre St on December 9, 2026.
+dsny.trash_pickup	route	service date	Is garbage and recycling pickup| at 8122 3 Ave rescheduled for Christmas 2026?
+parks.capital_projects	route	project status	Which NYC Parks capital projects| are close to 1 Centre St?
+oti.public_computers	route	public technology	Where can I use a computer at a public library| near 45-10 Court Sq on a Saturday?
+dep.rain_gardens	route	rain garden map	Where are curbside rain gardens| near 45-10 Court Sq?
+linknyc.nearby	route	nearby working kiosks	Find the closest LinkNYC Wi-Fi kiosks| by 1 Centre St.
+health.restaurant_grades	route	letter filter	Where are restaurants with an A inspection grade| near 1 Centre St?
+dot.open_streets	route	operating hours	Map the Open Streets| operating by 45-10 Court Sq on December 18, 2026.
+nypd.traffic_crashes	route	cyclist injuries	How many cyclists were injured in reported traffic crashes| in 2025 near 1 Centre St?
+operations.public_restrooms	route	wheelchair filter	Find wheelchair-accessible public bathrooms| close to 1 Centre St.
+operations.public_restrooms	needs-fact	place unconfirmed	Which public restrooms have wheelchair access|?
+choose	choice	bikestat.summonses + dcas.public_hearings	Find e-bike summonses or find public hearings| near 1 Centre St.
+choose	choice	boardstat.monthly_requests + geography.districts	Show monthly 311 complaints or show me the council district| for Downtown Brooklyn.
+choose	choice	health.restaurant_grades + dot.public_seating	List restaurants with an A grade or plot public benches| near 1 Centre St.
+choose	choice	dep.rain_gardens + linknyc.nearby	Show rain gardens or find LinkNYC kiosks| near 45-10 Court Sq.
+choose	choice	playgrounds.nearby + street_trees.nearby	Show playgrounds or map street trees| near 45-10 Court Sq.
+choose	choice	after_hours.permits + dot.open_streets	Map after-hours construction permits and show Open Streets| near 1 Centre St.
+neutral	pending	address only	1 Centre St, Manhattan
+neutral	pending	name only	Lower East Side
+neutral	pending	district only	Manhattan Community District 1
+neutral	pending	incomplete	I was trying to find out
+unsupported	out-of-scope	ticket payment	Pay the bike summons I got yesterday.
+unsupported	out-of-scope	do not file 311	Can you file my 311 heat complaint for me?
+unsupported	out-of-scope	train route planning	Get me directions from Court Square to Canarsie.
+unsupported	out-of-scope	order transit ticket	Buy two tickets to Boston for tomorrow.
+unsupported	out-of-scope	insurance number	What's my health insurance member ID?
+unsupported	out-of-scope	personal prescription	¿Puedes renovar mi receta en la farmacia?
+unsupported	out-of-scope	schedule appointment	Book an inspection appointment for my private elevator.
+unsupported	out-of-scope	job search transaction	Send my résumé to employers in Brooklyn.

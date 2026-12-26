@@ -28,6 +28,17 @@ export function isPlaygroundQuestion(question: string, selected = false) {
   return !legal.test(question) && (selected || playground.test(question));
 }
 
+// Feature lists belong to the playground request. A new search verb starts
+// a separate request even when it mentions the same type of facility.
+export function playgroundRestroomFilter(question: string) {
+  if (legal.test(question)) return false;
+  const subject = playground.exec(question);
+  if (!subject) return false;
+  const details = question.slice(subject.index + subject[0].length)
+    .split(/\s+(?:or\s+|(?:and|also|then)\s+(?:please\s+)?(?:find|show|check|look up|map|where|which|what)\s+)|[;?.!]/i, 1)[0];
+  return /\b(?:with|have|has|offer|include)\s+/i.test(details) && restroom.test(details);
+}
+
 export function wantsPlaygroundSavedPlace(question: string, selected = false) {
   return isPlaygroundQuestion(question, selected) && placeReference.test(question);
 }
@@ -52,6 +63,7 @@ export function parsePlaygroundQuestion(question: string, address?: MapLocation)
   // Bind the access modifier to the feature it describes, including “restrooms that are accessible.”
   const featurePattern = new RegExp(`(${access.source})|(${restroom.source})|(${play.source})`, 'gi');
   const features = [...question.matchAll(featurePattern)];
+  const attachedRestroom = playgroundRestroomFilter(question);
   for (const [index, match] of features.entries()) {
     if (!match[1]) continue;
     const before = features[index - 1];
@@ -62,7 +74,7 @@ export function parsePlaygroundQuestion(question: string, address?: MapLocation)
     const describesPrevious = before && (before[2] || before[3]) && /^\s+(?:that (?:are|is)|with)\s+$/i.test(gap);
     const target = describesNext ? after : describesPrevious ? before : undefined;
     if (target?.[2]) filters.push('restroom');
-    else if (target?.[3] || !restroom.test(question)) filters.push('play');
+    else if (target?.[3] || !restroom.test(question) || !target && attachedRestroom) filters.push('play');
   }
   if (restroom.test(question) && !filters.includes('restroom')) filters.push('publicRestroom');
   if (inclusive.test(question)) filters.push('inclusive');

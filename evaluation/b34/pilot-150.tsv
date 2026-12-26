@@ -1,0 +1,151 @@
+task	disposition	detail	draft
+law.search	route	legal text	Can you open the actual text of NYC Admin Code § 27-2029|, especially the nighttime part?
+law.search	route	legal text	Where in the City Charter| does it talk about what a community board does?
+law.search	route	legal text	I need the smoking statute| for a flyer, can you link the NYC Administrative Code?
+law.search	route	legal text	what does the NYC Open Data Law| actually say? need the section please
+law.rule_summary	route	reviewed legal answer	my apartment is only 60 degrees at midnight, landlord says that’s ok| — is it?
+law.rule_summary	route	reviewed legal answer	is it legal for my dog to be off leash in a city park| before work?
+law.rule_summary	needs-fact	snow stopped when	I know I have to shovel the sidewalk after it snows|. Is my landlord already late clearing it?
+law.rule_summary	route	reviewed legal answer	did that broadband plan law ban city agencies from doing surveillance|?
+geography.districts	route	Council district	21955 67th Ave, Oakland Gardens NY 11364 — what council district| are we in?
+geography.districts	needs-fact	street address or mapped place	What police precinct| am I in?
+geography.districts	route	community district	is 1 E 161 St in community district| 4 or some other one
+geography.districts	route	school district	show me the school district line| around 314 Pacific St in Brooklyn
+neighborhood.records	route	liquor licenses	any businesses with liquor licenses| near 8927 118th St Richmond Hill?
+neighborhood.records	route	outdoor dining permits	360 Adams St Brooklyn, who’s got an outdoor dining permit| around there
+neighborhood.records	needs-fact	street address or covered district	are there any street event permits| near me this weekend
+neighborhood.records	coverage	outside NYC	Check for cannabis licenses| close to 88 Market St, Newark NJ 07102.
+after_hours.permits	route	published date	Why are they working so early — any after hours construction permit| near 360 Adams St on Nov 28 2026?
+after_hours.permits	needs-fact	date	DOB variance for weekend work| at 375 Pearl St, Manhattan?
+after_hours.permits	needs-fact	street address	were there any permits to work after hours| on Dec 1, 2026 in Astoria
+after_hours.permits	route	published date	nov 28 2026 near borough hall brooklyn, can i see the construction variance| by 360 Adams St
+building_records.hpd/hpd	route	open HPD violations	open hpd violations| at 101 Post Ave manhattan?
+building_records.hpd/hpd	route	open HPD violations	is 99 Post Ave listed for any outstanding housing violations|? the one in Inwood
+building_records.hpd/hpd	needs-fact	street address	can you look up what HPD violations| are still open for a building
+building_records.hpd/hpd	coverage	historical closed records	Can I see the closed HPD violations| for 101 Post Ave from 2012?
+building_records.hpd/rent-stabilization	route	building listing	i’m looking at a place at 101 Post Ave. is that building on the rent stabilized list|?
+building_records.hpd/rent-stabilization	route	building listing	rent stabilised building| 99 Post Ave Manhattan, does it show up in the published list?
+building_records.hpd/rent-stabilization	needs-fact	street address	check if my building is listed as rent-stabilized| please
+building_records.hpd/permits	route	data center permit	375 Pearl St manhattan — did the data center job get signed off|?
+building_records.hpd/permits	route	sprinkler permit	Was there a DOB filing| for sprinklers at 375 Pearl Street in Manhattan?
+building_records.hpd/permits	needs-fact	street address	can you pull the scaffold permits| on my building
+building_records.hpd/permits	coverage	snapshot period	what building permits| were filed in 2012 at 375 Pearl St, Manhattan
+building_records.hpd/contract-timeline	route	HRA lease amount	375 Pearl St Manhattan, how much did the City pay for the HRA office lease| there?
+building_records.hpd/contract-timeline	route	exact FMS identifier	CT1-856-20185401561| how much was actually paid in FY2020?
+building_records.hpd/contract-timeline	clarify	which lease	how much did NYC pay for the lease| at 375 Pearl St, Manhattan?
+building_records.hpd/contract-timeline	coverage	unverified data center financing	do the HRA office lease payments| at 375 Pearl show who paid for the data center job?
+building_records.hpd/housing	route	housing overview	pulling up 101 Post Ave — show the HPD records and rent stabilization| together
+building_records.hpd/housing	needs-fact	street address	can i check HPD, rent stabilization| and my tenant rights in one place
+stormwater.depth_bands	route	modeled flood depth	how deep does the flood map| show water getting at 76 Dinsmore Pl Brooklyn?
+stormwater.depth_bands	route	modeled rain scenario	if it pours around 21955 67th Ave in queens, is the block in a stormwater flood zone|?
+stormwater.depth_bands	needs-fact	street address	check stormwater flooding| in oakland gardens
+stormwater.depth_bands	coverage	live conditions	is 76 Dinsmore flooded right now| after that rain?
+mta.step_free_stations	route	route and direction	are there any step free subway stops| for a downtown 4 or 5 near 360 adams st
+mta.step_free_stations	route	Staten Island Railway	which Staten Island Railway stations have step-free access| near 10 Richmond Ter
+mta.step_free_stations	needs-fact	address or station	i have a stroller where’s an accessible subway station| near here
+mta.step_free_stations	coverage	live elevator status	is the elevator working right now| at borough hall 4/5?
+heat.outdoor_exposure	route	historical neighborhood heat	how hot does it get in oakland gardens| in summer, like actual degrees?
+heat.outdoor_exposure	route	historical comparison	21955 67th Ave Oakland Gardens — is it hotter there in summer| than most of nyc
+heat.outdoor_exposure	needs-fact	neighborhood or street address	what are the usual summer afternoon temps outdoors| in my neighborhood
+heat.outdoor_exposure	coverage	weather forecast	how hot will it get tomorrow| in richmond hill
+bikestat.summonses	route	e-bike tickets	queens oakland gardens e bike tickets| 2025 how many
+bikestat.summonses	route	district count	show bike summonses| in BK CB 4 for 2025
+bikestat.summonses	needs-fact	borough or street address	e-bike summons count| 2025 cd 4
+bikestat.summonses	needs-fact	month or year	21955 67th Ave queens 11364, how many e-bike tickets| near there?
+foodscape.nearby/pantry	route	Saturday pantry	any food pantry| around 360 Adams St that gives food on Sat?
+foodscape.nearby/pantry	route	community kitchen	can i get a free meal at a community kitchen| near Borough Hall Brooklyn? use 360 Adams
+foodscape.nearby/pantry	needs-fact	street address or district	despensa de alimentos| que abra el sábado cerca de mí
+foodscape.nearby/snap	route	Saturday pantry and SNAP help	i need a food pantry and help applying for SNAP| near 360 Adams St, Brooklyn, on Saturday
+foodscape.nearby/snap	route	Saturday pantry and Spanish SNAP help	busco despensas de alimentos y ayuda para solicitar SNAP| cerca de 360 Adams St, Brooklyn, el sábado
+street_trees.nearby	route	local inventory	21955 67th Ave — can i see the street trees| by that address
+street_trees.nearby	route	tree inventory with newer plantings	around 360 Adams St are there any street trees| that were planted recently
+street_trees.nearby	needs-fact	street address	count the street trees| near where i live in Richmond Hill
+street_trees.nearby	route	local inventory	tree inventory| around 10 Richmond Ter on Staten Island please
+playgrounds.nearby	route	free nearby playgrounds	any free playgrounds| in oakland gardens ny
+playgrounds.nearby	route	accessibility filters	need a wheelchair accessible playground| with an accessible restroom near 360 adams st
+playgrounds.nearby	needs-fact	neighborhood or street address	where’s a playground with inclusive play equipment| near me
+playgrounds.nearby	route	nearby playgrounds	89-27 118th St Richmond Hill any playgrounds| walking distance for kids?
+neighborhood_data.lookup/rates	route	poverty rates	what share of people lived in poverty| in the Bronx vs all NYC in 2024
+neighborhood_data.lookup/rates	route	poverty rates	2024, was Queens above or below NYC's poverty rate|?
+neighborhood_data.lookup/threshold	route	poverty threshold	how much could a family of 2 adults 2 kids make and still be under the NYC poverty line| in 2024?
+neighborhood_data.lookup/threshold	needs-fact	household size	what’s the 2024 NYC poverty threshold| for a household?
+neighborhood_data.lookup/broadband	route	survey comparison	2024 broadband subscription rate| near 360 adams st versus citywide
+neighborhood_data.lookup/broadband	needs-fact	street address or survey area	do households near me have home broadband| more often than NYC overall?
+neighborhood_data.lookup/workforce	route	Workforce1 handoff	where can i get free help finding work through Workforce1| in nyc
+neighborhood_data.lookup/workforce	route	Workforce1 handoff	city job training| that doesn’t charge, where do i start?
+neighborhood_data.lookup/placements	route	full-time and part-time split	of workforce1 placements how many retail jobs were part time|?
+neighborhood_data.lookup/placements	route	full-time and part-time split	full time vs part time for healthcare placements| in the workforce data portal
+neighborhood_data.lookup/school-funding	route	school allocation	what funding did ps 261 brooklyn get| in 2024–25
+neighborhood_data.lookup/school-funding	clarify	which school	how much public school funding| did PS 1 get in 24–25?
+neighborhood_data.lookup/internet-privacy	route	policy or responsible contact	my building has Neighborhood Internet — where do i get the privacy policy| for it?
+neighborhood_data.lookup/internet-privacy	route	provider terms request	Who do I contact for my building’s Liberty Link internet privacy terms|?
+boardstat.monthly_requests	route	monthly count	Brooklyn cb 4 311 complaints| for oct 2026 how many?
+boardstat.monthly_requests	needs-fact	month and year	fall was noisy, how many 311 requests| in manhattan cd 6?
+boardstat.monthly_requests	needs-fact	borough or district	311 requests count| in cd4 october 2026
+boardstat.monthly_requests	route	monthly count	can you tell me the number of service requests logged with 311| for Brooklyn community district 4 in Oct 2026?
+budget.community_board_adopted	route	adopted expense budget	how much money did bk cb 4 get in its adopted budget| for FY27
+budget.community_board_adopted	needs-fact	fiscal year	what’s the adopted expense budget| for Bronx CB 2
+budget.community_board_adopted	needs-fact	borough	CB 4 adopted budget| FY2027
+budget.community_board_adopted	route	adopted expense budget	2027 fiscal year adopted budget for Brooklyn's community board| number 4, how much?
+dot.public_seating	route	backed bench	where can i sit on a bench with a back| near 360 Adams St Brooklyn
+dot.public_seating	needs-fact	street address	looking for somewhere public to sit near me outdoors|. a bench is fine
+dot.public_seating	route	nearest seat	315 Pacific St Brooklyn, any city benches| where i can rest my legs?
+dot.alternate_parking	route	calendar exception	is there alt side parking on christmas day| at 360 adams st
+dot.alternate_parking	route	both curb schedules	what time do they sweep each side of the street| around 314 Pacific St Brooklyn
+dot.alternate_parking	needs-fact	date	is asp suspended that day| in queens
+council.schedule_c	route	district awards	which nonprofits got city council discretionary funding| near 360 Adams St for FY2027?
+council.schedule_c	clarify	which council member	sanchez council funding| FY27
+council.schedule_c	route	exact award	can i see St Nick's Alliance in Schedule C| for district 33
+dcas.public_hearings	route	city notice	was there a public hearing| near bk borough hall on dec 9 2026? use 360 adams st
+dcas.public_hearings	needs-fact	date	are there City Record hearings| around 209 Joralemon St brooklyn
+dcas.public_hearings	needs-fact	street address	what city public hearings| were held dec 9 2026 near my block
+dsny.trash_pickup	route	holiday collection	when’s garbage pickup| christmas at 8122 3 ave brooklyn do they come saturday instead
+dsny.trash_pickup	route	regular recycling	which day’s recycling collected| on my side near 314 pacific st bk
+dsny.trash_pickup	needs-fact	street address	what day does sanitation get my trash| in bay ridge
+parks.capital_projects	route	estimated completion	when are they supposed to finish the Cadman Plaza Park restroom reconstruction|?
+parks.capital_projects	route	capital project sites	show parks construction projects| around 10 richmond ter staten island
+parks.capital_projects	needs-fact	street address or project	what’s the status of the park renovation| near me
+oti.public_computers	route	Saturday hours and guest access	where can i use a public computer on saturday| near 360 Adams St if i don’t have a library card?
+oti.public_computers	route	public computer locations	need a library computer| around 21955 67th Ave Queens to fill out a form
+oti.public_computers	needs-fact	street address	which places let me use a computer for free|? i need to print something in the bronx
+dep.rain_gardens	route	DEP sites	are there rain gardens| around 360 adams bk
+dep.rain_gardens	route	school site	did the city put a rain garden| by ps 261? around 314 pacific in bk
+dep.rain_gardens	needs-fact	street address	show the curbside rain gardens| in my neighborhood
+linknyc.nearby	route	public Wi-Fi	where can i get free outdoor wi fi| by 360 adams st brooklyn
+linknyc.nearby	route	LinkNYC kiosks	any working link kiosks| near 89-27 118th street queens
+linknyc.nearby	needs-fact	street address	where is the nearest LinkNYC| to me
+health.restaurant_grades	route	A-grade matches	can you find food places around 360 adams st with health grade A|?
+health.restaurant_grades	route	inspection status	show me the restaurant inspection grade| for Grimaldi's in Brooklyn
+health.restaurant_grades	needs-fact	restaurant name or address	what health grade did that pizza place get|
+dot.open_streets	route	dated schedule	is Willoughby an Open Street| on friday dec 18 2026 near 360 adams
+dot.open_streets	route	school-day schedule	do the open streets| by 314 pacific st run on school days only
+dot.open_streets	needs-fact	street address	where is a car free Open Street| around me tomorrow
+nypd.traffic_crashes	route	cyclist injuries	360 Adams st, how many people on bikes got hurt in traffic crashes| within half a mile in 2025
+nypd.traffic_crashes	route	pedestrian injuries	MVC pedestrian injuries| near 1 E 161 St Bronx in 2025, how many
+nypd.traffic_crashes	needs-fact	street address	choques con ciclistas heridos| en Queens en 2025 cerca de casa
+operations.public_restrooms	route	accessible public restroom	what’s the closest wheelchair accessible public toilet| to 360 adams st bk
+operations.public_restrooms	route	published hours	is there a restroom open to the public| after 8 by 10 Richmond Ter
+operations.public_restrooms	needs-fact	street address	where can i use a public bathroom| with an accessible stall near me
+choose	choice	playgrounds.nearby + operations.public_restrooms	accessible playground bathroom| near 360 Adams St?
+choose	choice	geography.districts + neighborhood.records	show which council district and what’s licensed| near 360 Adams St Brooklyn
+choose	choice	bikestat.summonses + nypd.traffic_crashes	bike trouble on my block — can you check tickets or crashes| for 2025 around 360 Adams
+choose	choice	mta.step_free_stations + operations.public_restrooms	show me a step-free station and a wheelchair bathroom| near Brooklyn Borough Hall
+choose	choice	linknyc.nearby + oti.public_computers	need internet to file a form, should i look for public computers or free wifi| near me
+neutral	pending	no intent	375 Pearl St, Manhattan
+neutral	pending	no intent	oakland gardens ny
+neutral	pending	open phrase	can you show me
+neutral	pending	open phrase	where near me can i
+unsupported	out-of-scope	live international sports	who won the super bowl last night
+unsupported	out-of-scope	rail directions and timetable	what time is the next westbound L train from Union Square
+unsupported	out-of-scope	benefit determination	am i guaranteed to qualify for SNAP with this income
+unsupported	out-of-scope	pay a summons	how do i pay a bike ticket online
+unsupported	out-of-scope	driver history	can you look up who owns this car from a license plate
+unsupported	out-of-scope	personal lease	can you see what rent my neighbor pays at 101 Post Ave
+unsupported	out-of-scope	311 complaint submission	file a 311 complaint about my landlord for me
+unsupported	out-of-scope	real-time parking availability	are there any empty parking spots on pacific right now
+law.rule_summary	needs-fact	time of day and outdoor temperature	my radiator is cold today and it’s winter. what temp does my apartment have to be|?
+bikestat.summonses	route	district count	staten island cd 1 — how many summonses for e-bikes| were there in 2025?
+choose	choice	boardstat.monthly_requests + budget.community_board_adopted	Bronx CB 2, can you check the budget or the monthly 311 complaints| for me?
+neutral	pending	no intent	Bronx cb 4
+unsupported	out-of-scope	current traffic	speed of traffic on the BQE right now?
+unsupported	out-of-scope	NYC payment handoff	can you renew my driver’s license

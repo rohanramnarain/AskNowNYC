@@ -159,7 +159,8 @@ it('opens and closes the coverage text inside the collection section', async () 
   expect(details.hidden).toBe(false);
   expect(details.closest('aside')).toBe(toggle.closest('aside'));
   expect(details.querySelector('a')?.textContent).toBe('BetaNYC');
-  expect(details.textContent).toContain('62 of 768 sections with full text');
+  const charter = manifest.corpora.find(book => book.id === 'charter')!;
+  expect(details.textContent).toContain(`${charter.selectedSections} of ${charter.eligibleSections} sections with full text`);
   expect(details.textContent).toContain('sections and headings at the publisher');
   expect(workerNames).toEqual([]);
   expect(host.querySelector('dialog[open]')).toBeNull();
@@ -184,6 +185,21 @@ async function ask(value: string, enter = false) {
 function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });
 }
+
+async function selectLaws() {
+  const laws = [...host.querySelectorAll<HTMLButtonElement>('.query-area > button')].find(button => button.textContent === 'NYC laws');
+  await act(() => laws?.click());
+}
+
+it('keeps an address or an unmatched question unclassified without starting a search worker', async () => {
+  await mount();
+  await ask('375 Pearl St, Manhattan');
+  expect(host.querySelector('button[type="submit"]')?.textContent).toBe('Check question');
+  expect(host.querySelector('.conversation-reply')?.textContent).toContain('What would you like to know about this address?');
+  await ask('Who won the Super Bowl?');
+  expect(host.querySelector('.conversation-reply')?.textContent).toContain('No specific NYC tool matched');
+  expect(workerNames).toEqual([]);
+});
 
 it('asks for a place and renders a heat comparison before its map with a direct source', async () => {
   const location = { label: '350 5 Ave, Manhattan 10118', point: [-73.98, 40.748] as [number, number] };
@@ -292,6 +308,7 @@ it('asks for BoardStat details and can use its verified district for a cited ado
 it('asks for a missing detail supported by the retrieved idling law', async () => {
   const question = 'Can the city issue a ticket for idling my car for two minutes?';
   await mount();
+  await selectLaws();
   await ask(question);
   await act(() => publish(1, passages.filter(source => source.citation === '§ 24-163')));
   expect(host.querySelector('#reply-title')?.textContent).toBe('One more detail');
@@ -305,6 +322,7 @@ it('asks for a missing detail supported by the retrieved idling law', async () =
 
 it('distinguishes related sources, an unsupported question, and a search load failure', async () => {
   await mount();
+  await selectLaws();
   await ask('What does the city budget office do?');
   await act(() => worker.onmessage?.({ data: {
     type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
@@ -356,6 +374,7 @@ describe('deterministic law results', () => {
     const law = passages.find(source => source.corpusId === 'admin_code' && source.citation === '§ 16-423' && source.subdivision === '(c)')!;
     const question = 'Can the manufacturer charge our business a fee to collect and recycle covered electronic equipment?';
     await mount();
+    await selectLaws();
     await ask(question);
     await act(() => publish(1, [law]));
     expect(host.querySelector('#clarification-prompt')?.textContent).toBe('Does a contract with the manufacturer cover this charge?');
@@ -390,6 +409,7 @@ describe('deterministic law results', () => {
     };
     const question = 'During municipal garage hours, can a delivery driver enter the garage with a vehicle? The department gave the driver no permission.';
     await mount();
+    await selectLaws();
     await ask(question);
     await act(() => publish(1, [definitions, restriction]));
     expect(host.querySelector('#clarification-prompt')?.textContent).toContain('Managed Access or Restricted Access');
@@ -410,6 +430,7 @@ describe('deterministic law results', () => {
 
   it('does not present a worker suggestion for a missing fact when the sources cannot verify it', async () => {
     await mount();
+    await selectLaws();
     await ask('What does the city budget office do?');
     await act(() => worker.onmessage?.({ data: {
       type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'hybrid', evidence: true, canAnswer: false,
@@ -422,6 +443,7 @@ describe('deterministic law results', () => {
 
   it('shows search progress and ignores stale worker results', async () => {
     await mount();
+    await selectLaws();
     await ask('Who adopts the budget?');
     const reply = host.querySelector('.query')?.nextElementSibling;
     expect(reply?.classList.contains('conversation-reply')).toBe(true);
@@ -492,6 +514,7 @@ describe('deterministic law results', () => {
 
   it('keeps useful keyword sources when semantic retrieval fails', async () => {
     await mount();
+    await selectLaws();
     await ask('Does the city have an independent budget office?');
     await act(() => worker.onmessage?.({ data: {
       type: 'results', id: 1, hits: [{ passage, score: 1 }], done: true, mode: 'keyword', evidence: true,
@@ -592,6 +615,7 @@ describe('deterministic law results', () => {
     expect(host.querySelector('.conversation-reply')).toBeNull();
     expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
 
+    await selectLaws();
     await ask('Who adopts the budget?', true);
     await act(() => { publish(1, snowPassages); publish(2); });
     expect(host.querySelector('.source-card')?.textContent).toContain('Budget office');

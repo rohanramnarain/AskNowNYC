@@ -15,13 +15,28 @@ export type CrashQuery = { location: MapLocation; filter: CrashFilter };
 
 const crash = /\b(?:crash(?:es)?|collisions?|accidents?)\b/i;
 const traffic = /\b(?:nypd|traffic|vehicle|car|bike|bicycle|pedestrian|motorcycle|street|road)\b/i;
-const injury = /\b(?:injur\w*|hurt|struck|hit)\b/i;
+const injury = /\b(?:injur\w*|hurt|struck|hit|herid[oa]s?|lesionad[oa]s?)\b/i;
 const legal = /\b(?:legal|laws?|fault|liable|liability|insurance|how to report|report (?:a|an|my|the) (?:crash|collision|accident)|lawsuit|sue|filing a claim|mv[ -]?104)\b|§/i;
+const filing = /\breport\s+(?:(?:a|an|my|our|the|this|that)\s+)?(?:(?:motor vehicle|car|bike|bicycle|vehicle|traffic|truck|motorcycle)\s+)*(?:crash|collision|accident)\b|\b(?:file|filing|submit|submitting|fill out|complete|make)\b[^.!?;]{0,48}\b(?:(?:crash|collision|accident) (?:report|form)\b|(?:report|form)\b[^.!?;]{0,40}\b(?:crash|collision|accident)\b)/i;
+const requestingReport = /\b(?:get|find|request|obtain|download|look up|see)\b[^.!?;]{0,48}\b(?:crash|collision|accident) report\b/i;
+
+export function crashReportingGuide(question: string) {
+  if (filing.test(question)) {
+    return { label: 'NYC311 guide to reporting a vehicle crash', url: 'https://portal.311.nyc.gov/article/?kanumber=KA-01220' };
+  }
+  if (requestingReport.test(question)) {
+    return { label: 'NYC311 guide to requesting a crash report', url: 'https://portal.311.nyc.gov/article/?kanumber=KA-03073' };
+  }
+}
 const trafficLookup = /\b(?:near|around|within|reported|injur\w*)\b/i;
 const unsupportedType = /\b(?:fatal\w*|killed|deaths?|died|motorist\w*|drivers? injured|e[- ]?bike\w*|scooter\w*|property damage|unreported)\b/i;
 const extraPeriod = /\b(?:today|tonight|yesterday|tomorrow|this (?:year|month|week)|(?:last|past|next) (?:\d+\s+)?(?:years?|months?|weeks?|days?)|january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b|\bin may\b|\b(?:before|after|since)\s+(?:19|20)\d{2}\b|\b\d{4}-\d{2}-\d{2}\b/i;
 const explicitRadius = /\b(?:within|radius of)\s+((?:[\w./]+\s+){0,6}?)(miles?|mi|feet|foot|ft|kilometers?|km|meters?|m|blocks?)\b/ig;
 const halfMileAmount = /^(?:a )?(?:(?:one )?half(?: (?:a|of a))?|1\/2|0?\.50*)$/i;
+
+export function hasTrafficCrashContext(question: string) {
+  return crash.test(question) || motorVehicleCollision.test(question) || /\b(?:traffic|nypd|(?:in|during) (?:19|20)\d{2})\b/i.test(question);
+}
 
 export function crashQuestion(address: string, filter: CrashFilter) {
   const people = filter === 'cyclist' ? 'cyclists' : filter === 'pedestrian' ? 'pedestrians' : 'cyclists or pedestrians';
@@ -33,7 +48,7 @@ export const crashDraft = crashQuestion('[NYC address]', 'either');
 export function isTrafficCrashQuestion(question: string) {
   const vulnerableUser = cyclistTerms.test(question) || pedestrianTerms.test(question);
   const collision = crash.test(question) || motorVehicleCollision.test(question);
-  return !legal.test(question) && (vulnerableUser && injury.test(question)
+  return !legal.test(question) && !crashReportingGuide(question) && (vulnerableUser && injury.test(question)
     || collision && (traffic.test(question) || vulnerableUser || pedestrianShorthand.test(question) || trafficLookup.test(question)));
 }
 

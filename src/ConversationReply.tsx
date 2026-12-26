@@ -19,14 +19,16 @@ function legalReference(passage: Passage, quote?: string) {
   return [book, passage.citation, passageCitationSubdivision(passage, quote)].filter(Boolean).join(' ');
 }
 
-function SourceCard({ hit, index, evidence, onBack }: { hit: RankedPassage; index: number; evidence?: CitationEvidence; onBack: () => void }) {
+function SourceCard({ hit, index, evidence, initiallyOpen, onBack }: {
+  hit: RankedPassage; index: number; evidence?: CitationEvidence; initiallyOpen?: boolean; onBack: () => void;
+}) {
   const { passage } = hit;
   const highlight = evidence?.quote;
   const subdivision = passageCitationSubdivision(passage, highlight);
   const offset = highlight ? passage.text.indexOf(highlight) : -1;
   const reference = legalReference(passage);
   return (
-    <details className="source-card" id={`source-${passage.id}`}>
+    <details className="source-card" id={`source-${passage.id}`} open={initiallyOpen || undefined}>
       <summary>
         <span className="source-index" aria-label={`Source ${index + 1}`}>{index + 1}</span>
         <span className="source-heading"><span className="source-citation">{reference}</span><strong>{passage.title}</strong></span>
@@ -75,6 +77,8 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
   const citedRelated = (run.related ?? []).filter(passage => !hitIds.has(passage.id)
     && (condition?.sourceId === passage.id || claims.some(claim => claim.sourceId === passage.id)));
   const sources = [...run.hits, ...citedRelated.map(passage => ({ passage, score: 0 }))];
+  const singleCitedSection = outcome.kind === 'citation' && run.lookup && !run.references?.length
+    && sources.every(({ passage }) => passage.corpusId === sources[0].passage.corpusId && passage.sourceId === sources[0].passage.sourceId);
   const relatedSources = outcome.kind === 'sources' ? (run.related ?? []).filter(passage => !hitIds.has(passage.id)) : [];
   const conditionSource = condition && sources.find(({ passage }) => passage.id === condition.sourceId
     && passage.text.includes(condition.quote))?.passage;
@@ -180,7 +184,9 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
         </button>
         <span className="result-state">{sources.length} legal {sources.length === 1 ? 'passage' : 'passages'} · {sourceMode}{citedRelated.length > 0 ? ' · Includes cited subdivisions' : ''}</span>
         <div className="sources" id={sourceListId} hidden={!expanded}>
-          {sources.map((hit, i) => <SourceCard key={hit.passage.id} hit={hit} index={i} onBack={returnToAnswer} evidence={selectedEvidence?.sourceId === hit.passage.id ? selectedEvidence : undefined} />)}
+          {sources.map((hit, i) => <SourceCard key={hit.passage.id} hit={hit} index={i} onBack={returnToAnswer}
+            initiallyOpen={singleCitedSection && i === 0}
+            evidence={selectedEvidence?.sourceId === hit.passage.id ? selectedEvidence : undefined} />)}
           {relatedSources.length > 0 && <details className="related-sources">
             <summary>Related subdivisions and references ({relatedSources.length})</summary>
             <div className="sources">{relatedSources.map((passage, index) => <SourceCard key={passage.id} hit={{ passage, score: 0 }}

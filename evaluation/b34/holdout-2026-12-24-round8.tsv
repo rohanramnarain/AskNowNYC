@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	Charter wording	Would you show the original wording of Charter § 394(b)| for my notes?
+law.search	route	legal source	Open 56 RCNY § 1-04(i)(3)| about dogs.
+law.rule_summary	route	daytime heat	At noon it's 49 outside. How warm must my apartment be| in January?
+law.rule_summary	route	after midnight heat	It's 60°F inside my apartment at 12:30 a.m. in December. Is that enough heat|?
+geography.districts	route	find district not awards	Could you identify the Council district| for 27 Union Sq W, Manhattan?
+geography.districts	route	map one layer	Draw the school district boundaries| for NYC.
+neighborhood.records	route	restaurant licenses not grades	Any liquor license applications| near 42-09 28 St?
+neighborhood.records	coverage	SLAM districts	Show SLAM street events| close to 350 5 Ave in Midtown.
+after_hours.permits	route	night windows	Find nighttime construction permits| near 350 5 Ave on Dec 8, 2026.
+after_hours.permits	needs-fact	date missing	Were there overnight construction permits| near 360 Adams St?
+building_records.hpd/hpd	route	open HPD	Show current open HPD building records| for 101 Post Ave.
+building_records.hpd/rent-stabilization	route	building listing	Could 101 Post Ave be on the list of rent-stabilized buildings|?
+building_records.hpd/housing	route	two related tools	For 101 Post Ave, show housing violations and rent stabilization| together.
+building_records.hpd/permits	route	general history	Check DOB construction permit history| for 375 Pearl St.
+building_records.hpd/contract-timeline	route	lease finance	Find payments under the City’s HRA lease| for 375 Pearl St.
+stormwater.depth_bands	route	modeled flood risk	What modeled stormwater flooding| shows up at 76 Dinsmore Pl during extreme rain?
+stormwater.depth_bands	coverage	weather handoff	Are flood alerts active today| in Downtown Brooklyn?
+mta.step_free_stations	route	access at both directions	Which subway stations have step-free access| for both directions near 27 Union Sq W?
+mta.step_free_stations	coverage	live elevator handoff	Is the subway elevator out of service right now| at Union Square?
+heat.outdoor_exposure	route	historical temperatures	How high have historical summer temperatures| been around 27 Union Sq W?
+heat.outdoor_exposure	coverage	current outdoor weather	What’s the weather outside this afternoon| near Union Square?
+bikestat.summonses	route	bike summons district	Count biking summonses| for Queens Community District 2 in July 2025.
+bikestat.summonses	needs-fact	missing year	Check e-bike summonses| around 27 Union Sq W.
+foodscape.nearby/pantry	route	weekend hours	Find food pantries open on Saturday| around 27 Union Sq W.
+foodscape.nearby/pantry	needs-fact	no location	¿Dónde encuentro una despensa de alimentos abierta el domingo|?
+foodscape.nearby/snap	route	Spanish two related requests	Busca una despensa de alimentos en Queens CB 2 y también quiero orientación para pedir SNAP|.
+street_trees.nearby	route	tree counts	How many street trees| are within 500 feet of 27 Union Sq W?
+playgrounds.nearby	route	two facility filters	Find playgrounds with wheelchair access and a public bathroom| near Union Square.
+playgrounds.nearby	needs-fact	playground filters	Do any playgrounds have inclusive play equipment and restrooms|?
+neighborhood_data.lookup/rates	route	two-borough comparison	How do the poverty rates differ| between Manhattan and the Bronx in 2024?
+neighborhood_data.lookup/threshold	route	household threshold	What's the NYC poverty threshold for two adults and two kids| in 2024 dollars?
+neighborhood_data.lookup/workforce	route	job program	Where can I get career counseling from Workforce1|?
+neighborhood_data.lookup/placements	route	job types by industry	What fraction of retail workforce placements were full time|?
+neighborhood_data.lookup/broadband	route	address vs city	How does broadband subscription compare| with the NYC average around 27 Union Sq W in 2024?
+neighborhood_data.lookup/school-funding	route	school or DBN	Fair Student Funding for school 15K261| in school year 2024–25
+neighborhood_data.lookup/internet-privacy	route	official privacy path	Where do I get the privacy terms for Neighborhood Internet| at my building?
+boardstat.monthly_requests	route	count by month	Show monthly 311 complaints| for Manhattan Community District 5 in September 2026.
+budget.community_board_adopted	route	adopted expense budget	Show the FY2027 adopted expense budget| for Manhattan Community Board 5.
+dot.public_seating	route	type backed bench	Where are public benches with backrests| near 27 Union Sq W?
+dot.alternate_parking	route	holiday suspension	Are the alternate-side parking rules in effect| near Union Square on Christmas Day 2026?
+council.schedule_c	route	discretionary grants	Show FY2027 City Council discretionary grants| for Council District 2.
+dcas.public_hearings	route	location and date	Any official public hearings| near 27 Union Sq W on December 9, 2026?
+dsny.trash_pickup	route	holiday change	Will DSNY pick up garbage| at 8122 3 Ave on December 25, 2026?
+parks.capital_projects	route	map open projects	Can you find NYC Parks capital projects| near 27 Union Sq W?
+oti.public_computers	route	borrow library computer	Where can I use a public library computer| around Union Square on Saturday?
+dep.rain_gardens	route	nearby stormwater infrastructure	Can you map curbside rain gardens| around 27 Union Sq W?
+linknyc.nearby	route	active kiosks	Where are the working LinkNYC kiosks| closest to 27 Union Sq W?
+health.restaurant_grades	route	graded restaurant filter	Find restaurants with a B inspection grade| near 27 Union Sq W.
+dot.open_streets	route	program schedule	Was there an Open Street| near 27 Union Sq W on December 18?
+nypd.traffic_crashes	route	collision injuries	Find pedestrians injured in traffic crashes| near 27 Union Sq W in 2025.
+operations.public_restrooms	route	toilets and ADA	Which public toilets are wheelchair-accessible| near 27 Union Sq W?
+operations.public_restrooms	needs-fact	accessibility needs location	Find a public restroom with a changing table|.
+choose	choice	geography.districts + health.restaurant_grades	Which Council district covers 27 Union Sq W and show restaurant inspection grades| nearby?
+choose	choice	playgrounds.nearby + operations.public_restrooms	Find playgrounds or show public restrooms| near 27 Union Sq W.
+choose	choice	dot.public_seating + linknyc.nearby	Show public benches or find free LinkNYC Wi-Fi| near 27 Union Sq W.
+choose	choice	dep.rain_gardens + street_trees.nearby	Find rain gardens and map street trees| around Union Square.
+choose	choice	after_hours.permits + nypd.traffic_crashes	Show overnight construction permits or check traffic crashes| near 350 5 Ave.
+choose	choice	bikestat.summonses + dcas.public_hearings	Find bike summonses or show public hearings| near 27 Union Sq W.
+neutral	pending	address only	27 Union Sq W, Manhattan
+neutral	pending	place only	Union Square, New York
+neutral	pending	district only	Manhattan CD 5
+neutral	pending	incomplete	what would i have to
+unsupported	out-of-scope	payment	Can I pay my Department of Buildings filing fee?
+unsupported	out-of-scope	immediate train schedule	When does the next northbound train arrive at Union Square?
+unsupported	out-of-scope	make complaint	Can you file a 311 complaint for me about a broken traffic light?
+unsupported	out-of-scope	city parking payment	Pay my alternate-side parking ticket for me.
+unsupported	out-of-scope	buy food	Order takeout from the bagel place near 27 Union Sq W.
+unsupported	out-of-scope	private appointment	¿Puedes ver mi próxima visita al doctor?
+unsupported	out-of-scope	historical non-NYC	Who was the mayor of Chicago in 2010?
+unsupported	out-of-scope	commercial booking	Book me a haircut in Queens.

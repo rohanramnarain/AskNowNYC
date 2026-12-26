@@ -17,7 +17,8 @@ const comparison = /\s+(?:compar(?:e|es|ed) (?:with|to)|versus|vs\.?|against|rel
 const areaWords = /\b(?:in|at|near|around|for|across)\s+(.+)$/i;
 
 export function isBroadbandQuestion(text: string) {
-  return broadbandTopic.test(text) && (/\bbroadband\b/i.test(text) || statisticalInternet.test(text))
+  const context = /\bbroadband (?:access|adoption|coverage|in|near|around|data|availability)\b/i;
+  return broadbandTopic.test(text) && (context.test(text) || statisticalInternet.test(text))
     && !isBroadbandPlanLawQuestion(text) && !/\b(?:broadband|internet) rules?\b/i.test(text);
 }
 

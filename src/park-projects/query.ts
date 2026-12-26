@@ -21,15 +21,16 @@ export type ParkProjectQuery = { location: MapLocation; filter: ParkProjectFilte
 
 const park = /\b(?:parks?|playgrounds?)\b/i;
 const work = /\b(?:projects?|renovat\w*|reconstruct\w*|construction|upgrad\w*|repair\w*)\b/i;
+const capitalWork = /\bcapital\s+(?:projects?|work|construction)\b/i;
 const legal = /\b(?:laws?|rules?|legal|illegal|regulations?|mandates?|ordinances?|permits?)\b|§/i;
 const all = /\b(?:all (?:park |playground )?(?:phases|projects|statuses)|every (?:park |playground )?project)\b/i;
 const completed = /\b(?:completed|finished|already built)\b/i;
-const construction = /\b(?:in construction|under construction|underway|being (?:built|fixed))\b/i;
+const construction = /\b(?:in construction|under construction|underway|ongoing|being (?:built|fixed))\b/i;
 const upcoming = /\b(?:upcoming|planned|proposed|design|procurement|future)\b/i;
 
 export function isParkProjectQuestion(question: string) {
   return !legal.test(question) && (park.test(question) && work.test(question)
-    || parksAgencyTerms.test(question) && /\bcapital (?:projects?|work|construction)\b/i.test(question));
+    || capitalWork.test(question) && (park.test(question) || parksAgencyTerms.test(question)));
 }
 
 export function parkProjectQuestion(address: string, filter: ParkProjectFilter = 'construction') {
@@ -53,8 +54,10 @@ export function parseParkProjectQuestion(question: string, location?: MapLocatio
   const wantsCompleted = completed.test(wording);
   const wantsUpcoming = upcoming.test(wording);
   const wantsConstruction = construction.test(wording);
-  const filter = all.test(wording) || [wantsCompleted, wantsUpcoming, wantsConstruction].filter(Boolean).length > 1 ? 'all'
-    : wantsCompleted ? 'completed' : wantsUpcoming ? 'upcoming' : 'construction';
+  const phaseCount = [wantsCompleted, wantsUpcoming, wantsConstruction].filter(Boolean).length;
+  const broadCapitalWork = /\bcapital\s+work\b/i.test(wording);
+  const filter = all.test(wording) || phaseCount > 1 ? 'all' : wantsCompleted ? 'completed'
+    : wantsUpcoming ? 'upcoming' : wantsConstruction || !broadCapitalWork ? 'construction' : 'all';
   const parameters: ParkProjectQuery = { location, filter };
   return { kind: 'ready', parameters } as const;
 }

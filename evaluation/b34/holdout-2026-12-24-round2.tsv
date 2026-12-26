@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact legal text	Could you pull the full text of Administrative Code § 17-503| for me?
+law.rule_summary	route	dog off-leash rule	When can a dog be off leash in an NYC park| if the park allows off-leash hours?
+geography.districts	route	police district	Which police precinct| serves the Queens Central Library address, 89-11 Merrick Blvd?
+geography.districts	route	council district	Map the Council district boundary| around 25 Hyatt St, Staten Island.
+neighborhood.records	route	local business records	What business licenses| are active near 215 E 161 St, Bronx?
+neighborhood.records	coverage	outside city	Find cannabis licenses| close to 100 Hamilton Plaza, Paterson NJ 07505.
+after_hours.permits	route	dated variance records	Show construction variances| on November 30, 2026 near 350 Fifth Ave, Manhattan.
+after_hours.permits	needs-fact	date unknown	Any after-hours permits| for work by 3125 Park Ave in the Bronx?
+building_records.hpd/hpd	route	housing enforcement	Are there open housing violations| for 473 W 159 St, Manhattan?
+building_records.hpd/rent-stabilization	route	HCR building list	Is 569 W 207 St on the rent-stabilized building list|?
+building_records.hpd/housing	route	Housing overview	Can you pull HPD records and rent stabilization| together for 149 Audubon Ave, Manhattan?
+building_records.hpd/permits	route	filings history	Show the DOB permit history| for 224 W 57 St, Manhattan.
+building_records.hpd/contract-timeline	route	contract identifier	Show the original registration for CT1-856-20185401561| and its amendments.
+building_records.hpd/contract-timeline	coverage	unconfirmed link to data center	Show the contract timeline| for the data center scaffolding at 375 Pearl St.
+stormwater.depth_bands	route	modeled flooding	Can you show the modeled stormwater depths| near 165-20 Hillside Ave, Queens?
+stormwater.depth_bands	coverage	live outside dataset	Is there flooding right now| at 201 Bay St on Staten Island?
+mta.step_free_stations	route	route and direction	Where can I board a Brooklyn-bound 5 train without stairs| near 149 St and Grand Concourse?
+mta.step_free_stations	coverage	live station status	Is the subway elevator working| today at Atlantic Av–Barclays Center?
+heat.outdoor_exposure	route	summer afternoons	What were the modeled summer air temperatures| near 25 Hyatt St, Staten Island?
+heat.outdoor_exposure	coverage	weather forecast	What's the weekend weather forecast| for Far Rockaway?
+bikestat.summonses	route	summonses district and month	In March 2025, how many bicycle summonses| were recorded in Manhattan CB 6?
+bikestat.summonses	needs-fact	time period	Can you count e-bike tickets| in Queens Community District 11?
+foodscape.nearby/pantry	route	published schedule	Find a food bank| in Queens Community District 12 that serves on Thursday.
+foodscape.nearby/pantry	needs-fact	Spanish address prompt	¿Dónde hay una despensa de alimentos| que abra los lunes?
+foodscape.nearby/snap	route	Spanish dual request	Encontrar un banco de alimentos en Brooklyn CB 4 y, además, ¿me puedes explicar cómo tramitar SNAP|?
+street_trees.nearby	route	tree inventory	How many street trees| are by 91-14 Sutphin Blvd in Jamaica?
+playgrounds.nearby	route	filtered nearby list	Show playgrounds| with inclusive equipment around 215 E 161 St.
+playgrounds.nearby	needs-fact	street address or neighborhood	Can you find an accessible playground| nearby?
+neighborhood_data.lookup/rates	route	same-year borough comparison	What's the 2023 poverty rate| in Queens versus the Bronx?
+neighborhood_data.lookup/rates	route	year before subject and two boroughs	Show me 2022 poverty rates| in Manhattan and Staten Island.
+neighborhood_data.lookup/threshold	route	reported family threshold	What was the poverty cutoff for two adults and two children| in NYC in 2024?
+neighborhood_data.lookup/workforce	route	career services	How do I find free job training| at Workforce1?
+neighborhood_data.lookup/placements	route	industry breakdown	Show full-time and part-time shares of workforce placements| for manufacturing.
+neighborhood_data.lookup/broadband	route	single period city benchmark	Compare broadband adoption| near 31-19 Newtown Ave with NYC overall in 2024.
+neighborhood_data.lookup/school-funding	route	school year and DBN	How much Fair Student Funding| did school 03M199 receive in 2024–25?
+neighborhood_data.lookup/internet-privacy	route	published terms or contact	Where can I find the terms of service for Neighborhood Internet| in my building?
+boardstat.monthly_requests	route	count and period	How many 311 service requests| were made in Manhattan Community District 9 in April 2026?
+budget.community_board_adopted	route	fiscal year and board	What was the FY2027 adopted expense budget| for Bronx Community Board 5?
+dot.public_seating	route	backed bench	Find a public bench with a backrest| around 31-19 Newtown Ave, Queens.
+dot.alternate_parking	route	street-cleaning schedules	What do the alternate-side parking signs| say by 134 7th Ave, Brooklyn?
+council.schedule_c	route	award lookup	Find the City Council discretionary funding| for district 27 in FY2027.
+dcas.public_hearings	route	public notice	Can you look for City Record public hearings| near 215 E 161 St on December 8, 2026?
+dsny.trash_pickup	route	published route days	When is recycling pickup| for 89-11 Merrick Blvd in Queens?
+parks.capital_projects	route	Parks capital work	What Parks capital projects| are around 91-14 Sutphin Blvd?
+oti.public_computers	route	free computer access	Find a library computer| near 25 Hyatt St, Staten Island, where visitors can log in.
+dep.rain_gardens	route	DEP locations	How many curbside rain gardens| are close to 134 7th Ave, Brooklyn?
+linknyc.nearby	route	free wifi kiosk	Show nearby LinkNYC kiosks| around 91-14 Sutphin Blvd.
+health.restaurant_grades	route	restaurant and borough	What is the restaurant inspection grade| for Denino's on Staten Island?
+dot.open_streets	route	date and city map	Find Open Streets| by 134 7th Ave on December 20, 2026.
+nypd.traffic_crashes	route	historical pedestrian injuries	Map pedestrian injuries from traffic collisions| near 215 E 161 St in 2025.
+operations.public_restrooms	route	restroom and accessibility	Where is a wheelchair-accessible public bathroom| around 134 7th Ave, Brooklyn?
+choose	choice	bikestat.summonses + dcas.public_hearings	Show e-bike summonses or find public hearings| near 91-14 Sutphin Blvd.
+choose	choice	health.restaurant_grades + linknyc.nearby	Check restaurant inspection grades and show LinkNYC kiosks| near 31-19 Newtown Ave.
+choose	choice	dep.rain_gardens + parks.capital_projects	Map rain gardens and show park projects| near 215 E 161 St.
+choose	choice	oti.public_computers + dot.public_seating	Find a public computer or show public seating| near 134 7th Ave.
+choose	choice	street_trees.nearby + operations.public_restrooms	Show street trees, or find public restrooms| around 25 Hyatt St.
+choose	choice	stormwater.depth_bands + neighborhood.records	Show the stormwater map and find liquor licenses| near 89-11 Merrick Blvd.
+neutral	pending	location alone	134 7th Ave Brooklyn
+neutral	pending	neighborhood alone	Mott Haven, Bronx
+neutral	pending	district alone	queens community board 12
+neutral	pending	draft	can you check the
+unsupported	out-of-scope	file personal crash report	Where do I submit a motor vehicle collision report for the car accident I had in Queens?
+unsupported	out-of-scope	get a report copy	Can you find the police accident report for my crash yesterday?
+unsupported	out-of-scope	real-time commute	Which train should I take from Jamaica to Bryant Park?
+unsupported	out-of-scope	private utility account	Check whether my Con Edison bill is paid.
+unsupported	out-of-scope	ask for an eligibility decision	¿Califico para WIC con mi sueldo actual?
+unsupported	out-of-scope	resolve ticket balance	How much do I owe for this parking ticket?
+unsupported	out-of-scope	personal legal record	Is someone in my building on probation?
+unsupported	out-of-scope	directions to day care	Directions from my apartment to the nearest daycare.
+unsupported	out-of-scope	general travel	Are any flights leaving LaGuardia early today?

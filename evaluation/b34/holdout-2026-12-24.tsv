@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	legal text	Please open the full text of 24 RCNY § 135-03| so I can read the rule itself.
+law.rule_summary	route	winter overnight minimum	At 11 pm in January, how warm is a heated apartment required to be|?
+geography.districts	route	council district	1299 Grand Concourse, Bronx. Which City Council district| covers that building?
+geography.districts	route	school districts	Can you map the school district boundaries| for the Bronx?
+neighborhood.records	route	liquor license records	Any liquor licenses| near 10 Richmond Ter, Staten Island?
+neighborhood.records	coverage	outside NYC	Look for outdoor dining permits| near 1 Main St, Yonkers NY 10701.
+after_hours.permits	route	date and address	Check after-hours construction permits| around 209 Joralemon St, Brooklyn on Nov 28, 2026.
+after_hours.permits	needs-fact	missing date	Any DOB after-hours variances| close to 350 5 Ave, Manhattan?
+building_records.hpd/hpd	route	address and open HPD records	250 Broadway, Manhattan. List the open HPD violations| for this building.
+building_records.hpd/rent-stabilization	route	building list	Can you check the rent stabilization list| for 730 Riverside Dr, Manhattan?
+building_records.hpd/housing	route	housing overview	Show the housing overview| for 99 Post Ave, Manhattan.
+building_records.hpd/permits	route	DOB permits	Look up DOB construction permits| filed for 350 Fifth Ave, Manhattan.
+building_records.hpd/contract-timeline	route	FMS identifier	How much was actually paid on NYC contract CT1-856-20185401561| in FY2019?
+building_records.hpd/contract-timeline	coverage	separate unverified contract	Is there a Checkbook NYC contract| for the new sprinkler work at 375 Pearl St?
+stormwater.depth_bands	route	stormwater modeled layer	Show the stormwater flood map| at 76 Dinsmore Pl, Brooklyn.
+stormwater.depth_bands	coverage	current flooding	Can you check for live flooding| near 3125 Park Ave, Bronx?
+mta.step_free_stations	route	SIR station access	Find a step-free station on Staten Island Railway| close to 25 Hyatt St.
+mta.step_free_stations	coverage	live elevator status	Are the subway elevators| out of service right now at Union Square?
+heat.outdoor_exposure	route	hot-weather neighborhood baseline	Compare historical outdoor heat exposure| around 1 E 161 St, Bronx with NYC as a whole.
+heat.outdoor_exposure	coverage	forecast	What is the weather forecast| for Queens this weekend?
+bikestat.summonses	route	period and street address	Show e-scooter summonses| near 31-19 Newtown Ave, Queens, in 2025.
+bikestat.summonses	needs-fact	community district	How many bike summonses| were issued in 2025?
+foodscape.nearby/pantry	route	Sunday in a district	Which food pantries| in Bronx Community District 2 are open Sundays?
+foodscape.nearby/pantry	needs-fact	Spanish location prompt	¿Hay un banco de alimentos| abierto los viernes?
+foodscape.nearby/snap	route	Spanish pantry and official SNAP handoff	Busca una despensa de alimentos en Bronx CD 2 y dime cómo solicitar SNAP|.
+street_trees.nearby	route	address and inventory	Show street trees| around 31-19 Newtown Ave, Queens.
+playgrounds.nearby	route	accessibility and neighborhood	Find a playground| with wheelchair access in Astoria.
+playgrounds.nearby	needs-fact	street address or neighborhood	show me playgrounds| with inclusive play equipment near me
+neighborhood_data.lookup/rates	route	borough and one shared year	Compare the 2024 poverty rates| in Brooklyn and Staten Island.
+neighborhood_data.lookup/threshold	route	four-person statistical threshold	NYC poverty threshold| for two adults plus two children, 2024 please.
+neighborhood_data.lookup/workforce	route	Workforce1 handoff	Where do I sign up for Workforce1| career services?
+neighborhood_data.lookup/placements	route	placement split by industry	Compare the full-time and part-time shares for healthcare workforce placements|.
+neighborhood_data.lookup/broadband	route	citywide adoption	What percentage of NYC households had broadband| access in 2024?
+neighborhood_data.lookup/school-funding	route	school identifier and year	Find the Fair Student Funding| allocation for 17K189 in 2024–25.
+neighborhood_data.lookup/internet-privacy	route	policy contacts	How can I request the Liberty Link terms of service| for my building’s connection?
+boardstat.monthly_requests	route	district period count	Count 311 complaints| in Queens Community District 9 in May 2026.
+budget.community_board_adopted	route	fiscal year and district	Find the adopted expense budget| for Staten Island Community Board 1 in FY2027.
+dot.public_seating	route	closer backed seats	Where are the nearest benches with backrests| to 89-11 Merrick Blvd, Queens?
+dot.alternate_parking	route	calendar and location	Is alternate-side parking suspended| on New Year's Day 2027 in Queens?
+council.schedule_c	route	fiscal year and council district	City Council Schedule C| for district 15, fiscal year 2027. Can I see the grants?
+dcas.public_hearings	route	date and street address	Find public hearings| near 350 Fifth Ave, Manhattan on December 9, 2026.
+dsny.trash_pickup	route	street and regular schedule	On which days is household trash collected| at 314 Pacific St, Brooklyn?
+parks.capital_projects	route	project results	Which NYC Parks capital projects| are near 10 Richmond Ter, Staten Island?
+oti.public_computers	route	guest access	Where can I use a public computer| around 89-11 Merrick Blvd, Queens, on a Tuesday?
+dep.rain_gardens	route	street address	Map curbside rain gardens| around 1211 Sixth Ave, Manhattan.
+linknyc.nearby	route	citywide kiosk	Where’s a LinkNYC kiosk| with free Wi-Fi near 1299 Grand Concourse?
+health.restaurant_grades	route	restaurant name and borough	Find the restaurant inspection grade| for Sylvia's in Harlem.
+dot.open_streets	route	date and schedule	Show NYC Open Streets| near 31-19 Newtown Ave, Queens, on Dec 19, 2026.
+nypd.traffic_crashes	route	cyclist radius and year	How many cyclists were injured in collisions| near 1299 Grand Concourse in 2025?
+operations.public_restrooms	route	accessibility and street	Find a public restroom| with wheelchair access near 10 Richmond Ter, Staten Island.
+choose	choice	foodscape.nearby/pantry + oti.public_computers	Show food pantries or find a public computer| near 89-11 Merrick Blvd in Queens.
+choose	choice	stormwater.depth_bands + dot.alternate_parking	Show me the stormwater map or check alternate side parking| for 314 Pacific St.
+choose	choice	playgrounds.nearby + linknyc.nearby	Find playgrounds and show LinkNYC kiosks| near 1 E 161 St in the Bronx.
+choose	choice	dot.public_seating + street_trees.nearby	Can I find public seating or look up street trees| near 25 Hyatt St, Staten Island?
+choose	choice	geography.districts + dcas.public_hearings	Show which Council district covers 1299 Grand Concourse and find public hearings| there.
+choose	choice	mta.step_free_stations + operations.public_restrooms	Can you find a step-free station and an accessible public restroom| near 89-11 Merrick Blvd?
+neutral	pending	address only	1299 Grand Concourse, Bronx
+neutral	pending	postal place only	Bellerose, Queens
+neutral	pending	civic place only	Manhattan CB 11, please
+neutral	pending	incomplete action	could you look near
+unsupported	out-of-scope	parcel ownership	who owns the apartment at 82 Court Street
+unsupported	out-of-scope	car tow lookup	where did they tow my car in queens
+unsupported	out-of-scope	subway fares	how much money is left on my metrocard
+unsupported	out-of-scope	election results	Who won the city council primary in Queens last night?
+unsupported	out-of-scope	open appointments	can you schedule my passport appointment for a friday
+unsupported	out-of-scope	provider market prices	who will give me the cheapest internet plan at 1299 Grand Concourse
+unsupported	out-of-scope	welfare determination	is my immigration status going to get me approved for cash assistance
+unsupported	out-of-scope	crash reporting	How do I report a car crash online?
+unsupported	out-of-scope	rail directions	cómo llego a Flushing desde Union Square en el metro
+unsupported	out-of-scope	parking payment	Can you pay a parking ticket on my behalf?

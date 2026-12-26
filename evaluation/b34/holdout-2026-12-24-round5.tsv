@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	open the exact charter text	Could you pull up NYC Charter § 431| about borough presidents?
+law.search	route	open the exact RCNY text	Show me the text of 34 RCNY § 4-08|.
+law.rule_summary	route	overnight apartment heat	Is 60 degrees legal in my NYC apartment at 1 a.m.|?
+law.rule_summary	route	landlord snow and deadline	How long after the snow stops does my landlord have to clear the sidewalk| in NYC?
+geography.districts	route	address before precinct	For 101 Post Ave, Manhattan, what police precinct| is that?
+geography.districts	route	administrative layer	Map the NYC community district boundaries|.
+neighborhood.records	route	active premises licenses	Any licensed businesses| near 20 Jay St, Brooklyn?
+neighborhood.records	coverage	citywide vs SLAM specific records	Look up SLAM street event permits| near 89-27 118th St in Queens.
+after_hours.permits	route	overnight window	At 360 Adams St, were there permits for construction after hours| on Nov 28, 2026?
+after_hours.permits	needs-fact	missing date	Show DOB after-hours construction permits| around 200 Eastern Pkwy.
+building_records.hpd/hpd	route	HPD count	How many open HPD violations| at 101 Post Ave, Manhattan?
+building_records.hpd/rent-stabilization	route	HCR list	Does 101 Post Ave appear on the rent stabilization list|?
+building_records.hpd/housing	route	whole journey	Check HPD violations and rent stabilization| for 101 Post Ave.
+building_records.hpd/permits	route	permit with specific site	What did the DOB permit history| say about data center work at 375 Pearl St?
+building_records.hpd/contract-timeline	route	lease vs unrelated construction	At 375 Pearl St, how much did NYC pay on the HRA office lease|?
+stormwater.depth_bands	route	historical modeled flooding	Show modeled rainfall flooding| at 76 Dinsmore Pl, Staten Island.
+stormwater.depth_bands	coverage	model vs active alert	Are there flash flood alerts right now| in Flushing?
+mta.step_free_stations	route	directions and train	Is there a step-free subway station| for uptown 4 trains near 360 Adams St?
+mta.step_free_stations	coverage	live elevator handoff	Are there subway elevators out of service right now| at Borough Hall?
+heat.outdoor_exposure	route	historical neighborhood heat	What's the typical summer outdoor heat| around 20 Jay St?
+heat.outdoor_exposure	coverage	live forecast	What's the temperature outdoors right now| in Queens?
+bikestat.summonses	route	tickets not crashes	How many summonses for e-bikes| near 360 Adams St in 2025?
+bikestat.summonses	needs-fact	missing date	Show bike summonses| for Queens CB 9.
+foodscape.nearby/pantry	route	open on weekday	Food pantries that serve on Sundays| near 20 Jay St, Brooklyn
+foodscape.nearby/pantry	needs-fact	Spanish missing place	¿Dónde hay despensas de alimentos abiertas el sábado|?
+foodscape.nearby/snap	route	Spanish benefits handoff	Necesito una despensa cerca de Brooklyn CB 4 y ayuda para solicitar SNAP|.
+street_trees.nearby	route	not general parks	How many street trees| are there close to 20 Jay St?
+playgrounds.nearby	route	accessibility and neighborhood	Do any playgrounds have accessible restrooms| around Astoria?
+playgrounds.nearby	needs-fact	no address or neighborhood	Find a wheelchair-accessible playground|.
+neighborhood_data.lookup/rates	route	two-area rates	How did the poverty rate compare| in the Bronx versus NYC overall in 2023?
+neighborhood_data.lookup/threshold	route	household makeup	What's the NYC poverty threshold for two adults and two children| in 2023?
+neighborhood_data.lookup/workforce	route	career services handoff	I need help getting job training through Workforce1|.
+neighborhood_data.lookup/placements	route	industry workforce split	Are retail workforce placements mostly full time| or part time?
+neighborhood_data.lookup/broadband	route	same-year neighborhood and city	What's the broadband access rate| around 20 Jay St compared with the city in 2024?
+neighborhood_data.lookup/school-funding	route	campus and year	How much Fair Student Funding| did PS 261 Brooklyn receive for 2024-25?
+neighborhood_data.lookup/internet-privacy	route	building provider privacy handoff	Who can give me the privacy policy that applies to Neighborhood Internet| in my building?
+boardstat.monthly_requests	route	complaint count	How many 311 complaints| did Queens CB 9 get in November 2026?
+budget.community_board_adopted	route	expense budget	What was the adopted expense budget for Manhattan CB 2| in FY2027?
+dot.public_seating	route	back support only	Near 20 Jay St, find a city bench with a back|.
+dot.alternate_parking	route	suspension plus date	Is street cleaning suspended| near 360 Adams St on Christmas Day 2026?
+council.schedule_c	route	member and fiscal year	Can I see Council member discretionary awards| for Council District 33 in FY2027?
+dcas.public_hearings	route	dates and location	Show official public hearings| within walking distance of 360 Adams St on Dec 9, 2026.
+dsny.trash_pickup	route	holiday window	Is there trash pickup| at 8122 3 Ave on Christmas Day?
+parks.capital_projects	route	nearby reconstruction	Show park construction projects| near 360 Adams St, Brooklyn.
+oti.public_computers	route	saturday public computer	Near 360 Adams St where can I use a public computer| on Saturday?
+dep.rain_gardens	route	nearby word order	Show rain gardens within walking distance| of 20 Jay St, Brooklyn.
+dep.rain_gardens	route	nearby synonym	360 Adams St: are there bioswales close to| that address?
+linknyc.nearby	route	exclude repair	Where are the nearest working LinkNYC Wi-Fi kiosks| to 20 Jay St?
+health.restaurant_grades	route	restaurant result	Can you map A-grade restaurants| close to 20 Jay St?
+dot.open_streets	route	daily closure schedule	Which Open Streets| are scheduled near 20 Jay St on December 18, 2026?
+nypd.traffic_crashes	route	victims not tickets	How many cyclists were injured in traffic crashes| in 2025 near 20 Jay St?
+operations.public_restrooms	route	wheelchair filter	Show public restrooms that are wheelchair accessible| around 20 Jay St.
+choose	choice	dot.public_seating + linknyc.nearby	Where can I sit on a public bench or find LinkNYC Wi-Fi| near 20 Jay St?
+choose	choice	health.restaurant_grades + operations.public_restrooms	Find A-grade restaurants and find public restrooms| near 360 Adams St.
+choose	choice	geography.districts + dep.rain_gardens	What council district is 20 Jay St in and show me rain gardens| there?
+choose	choice	after_hours.permits + dot.open_streets	Find after-hours construction permits or show Open Streets| near 360 Adams St on Dec 18.
+choose	choice	street_trees.nearby + dot.public_seating	Map street trees or find public benches| near 360 Adams St.
+choose	choice	bikestat.summonses + nypd.traffic_crashes	Show e-bike summonses or show cyclists injured in traffic crashes| near 360 Adams St in 2025.
+neutral	pending	address only	20 Jay St, Brooklyn
+neutral	pending	district only	Queens CB 9
+neutral	pending	place only	Jackson Heights, NY
+neutral	pending	unfinished request	can you show me a
+unsupported	out-of-scope	buy ticket	Can you get me tickets to a Knicks game?
+unsupported	out-of-scope	real time arrival	How many minutes until the next F train?
+unsupported	out-of-scope	permit transaction	Pay my DOB permit fee for me.
+unsupported	out-of-scope	privacy of account	Can you tell me my Spectrum account password?
+unsupported	out-of-scope	book appointment	¿Puedes pedir cita con un médico en Queens?
+unsupported	out-of-scope	recycling report	Can you file a complaint about my missed recycling for me?
+unsupported	out-of-scope	commercial inventory	Is there a pair of size-nine shoes in stock at Macy's?
+unsupported	out-of-scope	ask about nearby private data	Show names of residents at 20 Jay St.

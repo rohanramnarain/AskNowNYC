@@ -17,16 +17,25 @@ const isoMonth = /\b(\d{4})-(\d{1,2})\b(?!-\d)/g;
 const previousMonth = /\b(?:last|previous)\s+(?:calendar\s+)?month\b/gi;
 const currentNYCMonth = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone: 'America/New_York' });
 
-const metric = '(?:311 (?:service )?(?:requests|complaints)|(?:service )?requests (?:did )?311(?: receive)?|complaints (?:did )?311(?: receive)?)';
-const countLead = "(?:how many(?: total)?|(?:show(?: me)?|give me|what (?:is|was)|what['’]s|find|count) (?:the )?(?:total(?: number)?|count|number)(?: of)?|(?:the )?(?:number|count|total(?: number)?) of)";
-const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|could|would) you )?(?:${countLead}\\s+${metric}|count\\s+${metric}|(?:${metric}|311)\\s+(?:total|count))\\b`, 'i');
+const metric = '(?:311 (?:service )?(?:requests?|complaints?)|(?:service )?requests (?:(?:logged|filed) (?:with|via) |(?:did )?)311(?: receive)?|complaints (?:did )?311(?: receive)?)';
+const countAction = "(?:show(?: me)?|pull up|give me|tell me|what (?:is|was)|what['’]s|find|check)";
+const countLead = `(?:how many(?: total)?|(?:${countAction}|count) (?:the )?(?:totals?|total number|count|number)(?: of)?|(?:the )?(?:number|count|totals?|total number) of)`;
+const monthlyLead = '(?:(?:show(?: me)?|give me|find|list|check|count)\\s+(?:the\\s+)?)?monthly';
+const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|could|would) you )?(?:(?:${countLead}|count|${monthlyLead})\\s+${metric}|(?:${countAction}\\s+(?:the\\s+)?)?(?:${metric}|311)\\s+(?:totals?|count))\\b`, 'i');
+const countAfterDistrict = /^(.+?)\s+(311 (?:service )?(?:requests|complaints))\s+(.+?)\s+how many[?.!]*$/i;
 const otherCalculation = /\b(?:compared|comparisons?|compare|versus|vs\.?|more|fewer|change|growth|rate|average|median|percent(?:age)?|trend|breakdown|between|quarter|weekly|annual|yearly|daily|per (?:day|week|month)|since|through|by (?:agency|category|type)|top|most common)\b/i;
 const otherGeography = /\b(?:(?:city )?council districts?|(?:police )?precincts?|school districts?|citywide|all boroughs|across nyc)\b/i;
 const harmless = /\b(?:were|was|are|is|there|been|had|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|at|near|around|by|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This BoardStat preview counts all 311 service requests created in one NYC community district during one calendar month.' };
 
 function normalize(text: string) {
-  return canonicalizeCivicServices(text.trim().replace(/[‐‑‒–]/g, '-'), '311').replace(/\s+/g, ' ');
+  const wording = canonicalizeCivicServices(text.trim().replace(/[‐‑‒–]/g, '-'), '311').replace(/\s+/g, ' ');
+  const reordered = countAfterDistrict.exec(wording);
+  if (!reordered) return wording;
+  const [, place, topic, period] = reordered;
+  const district = parseCommunityDistricts(place);
+  return district.values.size === 1 && !district.rest.trim()
+    ? `How many ${topic} in ${place} ${period}?` : wording;
 }
 
 export function isBoardStatQuestion(question: string) {
@@ -76,10 +85,13 @@ function detailMonth(value: string, now: Date) {
 
 export function parseBoardStatQuestion(question: string, { detail, districtId: contextId, now = new Date() }: BoardStatQueryContext = {}): BoardStatQuery {
   const text = normalize(question);
-  if (hasOutsideNYCAddress(text)) return { kind: 'unsupported', message: 'BoardStat covers 311 requests in NYC community districts.' };
-  const address = findAddressSpan(text, text.length, true);
-  if (address && /\bat\s*$/i.test(text.slice(0, address.start))) return unsupported;
-  const withoutAddress = address ? text.slice(0, address.start) + ' ' + text.slice(address.end) : text;
+  // The metric contains a number of its own. Only the rest can name a location.
+  const metricEnd = countSyntax.exec(text)?.[0].length ?? 0;
+  const locationText = text.slice(metricEnd);
+  if (hasOutsideNYCAddress(locationText)) return { kind: 'unsupported', message: 'BoardStat covers 311 requests in NYC community districts.' };
+  const address = findAddressSpan(locationText, locationText.length, true);
+  if (address && /\bat\s*$/i.test(locationText.slice(0, address.start))) return unsupported;
+  const withoutAddress = address ? text.slice(0, metricEnd + address.start) + ' ' + locationText.slice(address.end) : text;
   const month = monthsIn(withoutAddress, now);
   const count = normalize(month.rest);
   const match = countSyntax.exec(count);

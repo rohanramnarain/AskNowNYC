@@ -6,10 +6,12 @@ import type { NeighborhoodSnapshot } from '../neighborhood/types';
 import { containsPoint, nearBoundary } from './geometry';
 import { boundaryLayerIds, type BoundaryLayerId, type BoundaryPoint, type BoundaryResult, type BoundarySnapshot } from './types';
 
+const councilDistrict = String.raw`council(?:\s*members?['’]s?)?\s+districts?`;
+
 const layerTerms: Record<BoundaryLayerId, RegExp> = {
   borough: /\bboroughs?\b/i,
   community: /\b(?:community\s+(?:boards?|districts?)|c\.?b\.?(?=\s*#?\d))\b/i,
-  council: /\b(?:city\s+council(?:\s+districts?)?|council\s+districts?)\b/i,
+  council: new RegExp(`\\b(?:(?:city\\s+)?${councilDistrict}|city\\s+council)\\b`, 'i'),
   police: /\b(?:police\s+districts?|(?:police\s+)?precincts?|nypd(?=\s+(?:#?\d|district)))\b/i,
   school: /\b(?:community\s+school\s+districts?|school\s+districts?)\b/i,
 };
@@ -22,6 +24,12 @@ const legalIntent = /§|\b(?:law|laws|regulations?|powers?\s+of|legally|eligible
 const recordIntent = /\b(?:licenses?|liquor|cannabis|permits?|outdoor dining|street events?|block part(?:y|ies))\b/i;
 const civicIntent = /\b(?:districts?|precincts?|community\s+boards?|boroughs?|border|boundar(?:y|ies)|on the map)\b/i;
 const pointAssignment = /\b(?:which|what)\b.*\b(?:cover(?:s|ed)?|contain(?:s|ed)?|include(?:s|d)?|serve(?:s|d)?|represents?|(?:am i|is .+) in)\b/i;
+const mapIntent = /\b(?:map(?:s|ping)?|draw|border(?:s|line)?|boundar(?:y|ies)|district lines?)\b/i;
+const districtSubject = String.raw`(?:${councilDistrict}|school\s+districts?|police\s+(?:precincts?|districts?)|precincts?|community\s+(?:boards?|districts?)|boroughs?)`;
+const geographicSubject = new RegExp(`\\b${districtSubject}\\b`, 'i');
+const assignmentQuestion = new RegExp(`\\b(?:which|what)\\s+(?:city\\s+)?${districtSubject}\\b`, 'i');
+const districtLookup = new RegExp(`\\b(?:find|locate|identify|look up)\\s+(?:(?:me|the|my)\\s+)*(?:city\\s+)?${districtSubject}\\b`, 'i');
+const locatedInDistrict = new RegExp(String.raw`\bis\s+.+?\s+in\s+(?:a\s+|the\s+)?(?:community (?:board|district)|(?:city\s+)?${councilDistrict}|(?:school|police) district|(?:police )?precinct)\b`, 'i');
 
 export const boundaryExamples = [
   { label: 'Which Council district covers 375 Greenwich St?', query: 'Which City Council district covers 375 Greenwich St, Manhattan?' },
@@ -37,10 +45,16 @@ function layerFor(question: string): BoundaryLayerId | undefined {
   return hits.sort((a, b) => a.at - b.at)[0]?.id;
 }
 
-export function isBoundaryQuestion(question: string, hasAddressFragment = false) {
+export function isBoundaryQuestion(question: string, hasAddressFragment = false, assumePlaceLookup = true) {
   const text = question.trim();
   if (legalIntent.test(text) || recordIntent.test(text)) return false;
   if (councilMemberDistrictQuestion.test(text) && matchCivicTerms(text).members.length) return true;
+  if (!assumePlaceLookup) {
+    return assignmentQuestion.test(text) || districtLookup.test(text) || pointAssignment.test(text) && geographicSubject.test(text)
+      || mapIntent.test(text) && (Boolean(layerFor(text)) || civicIntent.test(text) || boroughTerm.test(text))
+      || geographicSubject.test(text) && /\b(?:show|list)\s+(?:me\s+)?(?:the\s+)?(?:all\s+)?(?:(?:nyc|city)\s+)?(?:school|council|community|police)\b/i.test(text)
+      || locatedInDistrict.test(text);
+  }
   if (layerFor(text)) return civicIntent.test(text) || /\b(?:map|where|which|show|draw|cover)\b/i.test(text) || /\d/.test(text);
   return /\b(?:district|borough)\s+(?:maps?|bounds|boundaries)\b/i.test(text)
     || /\b(?:map|show|draw)\b/i.test(text) && (/\bboundar(?:y|ies)\b/i.test(text) || boroughTerm.test(text))

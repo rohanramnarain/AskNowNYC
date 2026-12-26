@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact legal text	Please pull up the text of Charter § 431|; I'm reading about who appoints the police commissioner.
+law.rule_summary	route	apartment night limit	What temperature is my apartment required to be overnight| in February?
+geography.districts	route	school district	Which school district| covers 25 Hyatt St on Staten Island?
+geography.districts	route	community boundary	Draw the community district boundaries| for Northern Manhattan.
+neighborhood.records	route	dining permits	Are there outdoor dining permits| by 1700 Broadway in Manhattan?
+neighborhood.records	coverage	outside NYC	Look for active liquor licenses| near 80 Main St, White Plains NY 10601.
+after_hours.permits	route	calendar date and address	Find construction variances| close to 350 5 Ave for December 1, 2026.
+after_hours.permits	needs-fact	date	Which after-hours construction permits| can you find by 100 Gold St?
+building_records.hpd/hpd	route	open violations	Can I see the open HPD violations| at 50 West 93rd St, Manhattan?
+building_records.hpd/rent-stabilization	route	address on HCR list	Look up the rent stabilization list| for 131 W 106 St, Manhattan.
+building_records.hpd/housing	route	combined housing records	Show HPD violations and rent stabilization| for the buildings at 99 Post Ave.
+building_records.hpd/permits	route	permitting history	What DOB filings| were there at 100 Gold St, Manhattan?
+building_records.hpd/contract-timeline	route	FMS contract	Can you show registration and payments under CT1-856-20185401561|?
+building_records.hpd/contract-timeline	coverage	separate work	Is the sprinkler installation covered by a Checkbook NYC contract| at 375 Pearl St?
+stormwater.depth_bands	route	modeled DEP layer	Can you show me the stormwater flood map| by 300 Borough Hall, Brooklyn?
+stormwater.depth_bands	coverage	live conditions	Is the road flooded right now| by 1350 Jerome Ave in the Bronx?
+mta.step_free_stations	route	step-free subway service	Which step-free subway stations| are near 134 7 Ave, Brooklyn?
+mta.step_free_stations	coverage	current status	Is there a subway elevator outage| at 96 Street right now?
+heat.outdoor_exposure	route	modeled summer temperatures	Where can I see historical outdoor summer temperatures| near 89-11 Merrick Blvd?
+heat.outdoor_exposure	coverage	forecast	Can you find the weather forecast| for Greenpoint tomorrow afternoon?
+bikestat.summonses	route	vehicle type and period	Count pedal bicycle summonses| in Brooklyn Community District 9 for 2025.
+bikestat.summonses	needs-fact	date	How many moped summonses| in Manhattan CB 11?
+foodscape.nearby/pantry	route	weekday district pantry	Are any food banks| in Brooklyn CD 9 open on Monday?
+foodscape.nearby/pantry	needs-fact	missing place Spanish	¿Puedes buscar despensas de alimentos| que abren los jueves?
+foodscape.nearby/snap	route	pantry and benefit application Spanish	Busca una despensa en Manhattan CD 11 y explícame cómo solicitar SNAP| por favor.
+street_trees.nearby	route	street tree inventory	Can you map the street trees| along 100 Gold St, Manhattan?
+playgrounds.nearby	route	accessible neighborhood playground	Show a playground| with accessible play equipment in Bay Ridge.
+playgrounds.nearby	needs-fact	missing place	Find nearby playgrounds| with inclusive play equipment.
+neighborhood_data.lookup/rates	route	borough comparison and year	Compare the poverty rates| in Manhattan and Brooklyn for 2023.
+neighborhood_data.lookup/rates	route	comparison with reporting year first	Show 2024 poverty rates| for Queens and Staten Island.
+neighborhood_data.lookup/threshold	route	family threshold	What was the poverty threshold for two adults and two kids| in 2024?
+neighborhood_data.lookup/workforce	route	workforce program information	Where can I enroll in Workforce1| for job training?
+neighborhood_data.lookup/placements	route	snapshot industry shares	Show part-time and full-time workforce placements| for construction jobs.
+neighborhood_data.lookup/broadband	route	broadband adoption data	Show the broadband access rate| around 1211 6 Ave for 2024.
+neighborhood_data.lookup/school-funding	route	school code	SY 2024–25 Fair Student Funding| for 10X141, can you find it?
+neighborhood_data.lookup/internet-privacy	route	program privacy contacts	How do I get the privacy notice for Neighborhood Internet| in my building?
+boardstat.monthly_requests	route	311 counts	How many 311 requests| were there in Brooklyn Community District 9 for June 2026?
+budget.community_board_adopted	route	expense budget	Show the adopted expense budget| for Queens Community Board 12 in FY2027.
+dot.public_seating	route	public bench nearby	Where can I find a public bench| around 100 Gold St?
+dot.alternate_parking	route	street sweeping schedule	When is alternate-side parking| by 215 E 161 St in the Bronx?
+council.schedule_c	route	Council funding	Which nonprofits got City Council discretionary funding| in District 15 for FY2027?
+dcas.public_hearings	route	date and nearby public hearings	Show the City Record public hearings| near 125 Worth St, Manhattan, on Dec 8, 2026.
+dsny.trash_pickup	route	trash schedule	Which day is trash pickup| on 8122 3 Ave in Brooklyn?
+parks.capital_projects	route	projects and address	Find nearby NYC Parks capital projects| close to 1211 6 Ave, Manhattan.
+oti.public_computers	route	computers around address	Where can I use a library computer| near 25 Hyatt St on Saturday?
+dep.rain_gardens	route	nearby using close to	What rain gardens are close to| 215 E 161 St, Bronx?
+dep.rain_gardens	route	nearby using close by	Is there a bioswale close by| 10 Richmond Ter, Staten Island?
+linknyc.nearby	route	public wifi kiosk	Find LinkNYC kiosks| around 125 Worth St.
+health.restaurant_grades	route	current published grade	Check the restaurant inspection grade| for Golden Diner in Manhattan.
+dot.open_streets	route	date and nearby Open Streets	Find nearby Open Streets| around 10 Richmond Ter on December 18, 2026.
+nypd.traffic_crashes	route	cyclist injury period	Were bicyclists injured in reported crashes| around 1350 Jerome Ave in 2025?
+operations.public_restrooms	route	restrooms and filter	Find a public restroom| with wheelchair access close to 125 Worth St.
+choose	choice	dep.rain_gardens + street_trees.nearby	Find rain gardens or show street trees| beside 1350 Jerome Ave.
+choose	choice	health.restaurant_grades + operations.public_restrooms	Find restaurant inspection grades and show public restrooms| around 100 Gold St.
+choose	choice	geography.districts + parks.capital_projects	Which council district is 25 Hyatt St in, and can you show Parks capital projects| nearby?
+choose	choice	oti.public_computers + linknyc.nearby	Can you find a library computer or show LinkNYC kiosks| near 1350 Jerome Ave?
+choose	choice	bikestat.summonses + nypd.traffic_crashes	Check bicycle summonses or show traffic collisions| by 125 Worth St for 2025.
+choose	choice	playgrounds.nearby + dot.public_seating	Show playgrounds or a public bench| by 25 Hyatt St.
+neutral	pending	address only	100 Gold St, Manhattan
+neutral	pending	neighborhood only	Jackson Heights, Queens
+neutral	pending	district only	Staten Island Community District 3
+neutral	pending	incomplete	pull up the stuff about
+unsupported	out-of-scope	file a collision form	Can you tell me where to file a vehicle collision form?
+unsupported	out-of-scope	copy of police crash report	How can I request a copy of the police crash report for my collision?
+unsupported	out-of-scope	pay utility bill	Can you pay my National Grid bill?
+unsupported	out-of-scope	report tree damage	Submit a 311 complaint about a fallen tree for me.
+unsupported	out-of-scope	bus arrival time	Is the next B63 due in the next ten minutes?
+unsupported	out-of-scope	disability program eligibility	¿Califico para SSI si trabajo a tiempo parcial?
+unsupported	out-of-scope	private purchase	Find the cheapest airfare to Chicago next week.
+unsupported	out-of-scope	medical appointment	Book me a dentist appointment in Long Island City.

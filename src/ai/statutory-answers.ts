@@ -27,7 +27,7 @@ function heatPeriod(question: string) {
     periods.add(hour24 < 6 || hour24 >= 22 ? 'overnight' : 'daytime');
   }
   if (/\bmidnight\b/i.test(question)) periods.add('overnight');
-  if (/\bnoon\b/i.test(question)) periods.add('daytime');
+  if (/\b(?:noon|afternoon)\b/i.test(question)) periods.add('daytime');
   if (periods.size === 1) return [...periods][0];
   if (periods.size > 1) return;
   if (/\b(?:overnight|night(?:[ -]time)?)\b/i.test(question)) return 'overnight';
@@ -56,8 +56,8 @@ export function statutoryTopic(question: string) {
   if (residence.test(question) && temperature.test(question) && !unrelatedHeatRule.test(question)) {
     const period = heatPeriod(question);
     if (period === 'overnight') return 'overnight-heat';
-    if (period === 'daytime' && outdoorReading(question) !== undefined) return 'daytime-heat';
-    if (!period && /^\s*(?:how (?:warm|cold)|what (?:is the )?(?:minimum )?temperatures?)\b/i.test(question)
+    if (period === 'daytime') return 'daytime-heat';
+    if (!period && /(?:^|[.!?]\s*)\s*(?:how (?:warm|cold)|what (?:is the )?(?:minimum )?temp(?:s|eratures?)?)\b/i.test(question)
       && /\b(?:must|have to|has to|required|needs? to|minimum)\b/i.test(question) && !/\b(?:cool|hot|summer)\b/i.test(question)) return 'heat-minimum';
   }
   if (/\bwindow (?:guards?|fall prevention devices?)\b/i.test(question)) return 'window-guards';
@@ -143,19 +143,27 @@ function temperatureReadings(question: string) {
     const placeBefore = /\b(apartments?|apts?|homes?|bedrooms?|rentals?|inside|indoors?|outside|outdoors?)(?:['’]s)?(?:\s+(?:temperature|temp|is|was|be|at|of|hit|hits|read|reads|fell|drops?|stays?|down|to))*\s*$/i.exec(before)?.[1];
     const placeAfter = /^\s*(inside|indoors?|outside|outdoors?|out|in (?:my|the|our) (?:apartment|home|rental))\b/i.exec(after)?.[1];
     const places = [placeBefore, placeAfter].filter((place): place is string => Boolean(place));
-    return { value: Number(match[1]), outside: places.some(place => outdoors.test(place)),
+    const setting = /\b(?:keep|maintain|set)\b[^.!?;,]{0,42}\b(?:at|to)\s*$/i.test(before);
+    return { value: Number(match[1]), setting, outside: places.some(place => outdoors.test(place)),
       indoor: (places.length > 0 || (readings.length === 1 && !outdoors.test(text))) && !places.some(place => outdoors.test(place)) };
   });
 }
 
-function indoorReading(question: string) {
-  const indoor = temperatureReadings(question).filter(reading => reading.indoor);
+function indoorReading(question: string, includeSetting = true) {
+  const indoor = temperatureReadings(question).filter(reading => reading.indoor && (includeSetting || !reading.setting));
   return indoor.length === 1 ? indoor[0].value : undefined;
 }
 
 function outdoorReading(question: string) {
-  const outside = temperatureReadings(question).filter(reading => reading.outside);
-  return outside.length === 1 ? outside[0].value : undefined;
+  const outside = temperatureReadings(question).filter(reading => reading.outside).map(reading => reading.value);
+  // Accept unitless shorthand only in a weather statement with an outdoor
+  // marker. A bare number elsewhere could be a time, date or address.
+  if (!/°\s*c\b|\bcelsius\b|(?<![\w.])\d+\s*c\b/i.test(question)) {
+    for (const [, number] of question.matchAll(/(?:\bit(?:['’]s| is| was)\s+|(?:^|[.!?,;]\s*))(-?\d{1,3}(?:\.\d+)?)\s+(?:outside|outdoors?)\b/gi)) {
+      outside.push(Number(number));
+    }
+  }
+  return outside.length === 1 ? outside[0] : undefined;
 }
 
 const daytimeMinimum = /\(1\) between the hours of (\d+ a\.m\.) and (\d+ p\.m\.), a temperature of at least (\d+) degrees Fahrenheit whenever the outside temperature falls below (\d+) degrees/i;
@@ -177,14 +185,26 @@ function heatingMinimums(question: string, passages: readonly EvidencePassage[])
 
 function daytimeHeat(question: string, passages: readonly EvidencePassage[]): GroundedClaim[] {
   const rule = provision(passages, '§ 27-2029', nightHeatRule);
-  const outside = outdoorReading(question);
-  if (!rule || outside === undefined) return [];
+  if (!rule) return [];
   const daytime = daytimeMinimum.exec(readingCopy(rule.quote));
   if (!daytime) return [];
   const [, start, end, minimum, trigger] = daytime;
   const season = 'October 1 through May 31';
   const date = heatSeasonIn(question);
+  const outside = outdoorReading(question);
   const condition = `From ${start} to ${end}, it applies during heat season (${season}) in homes where central heat is required, when it’s below ${trigger}°F outside.`;
+  if (outside === undefined) {
+    const limit = `The daytime minimum is ${minimum}°F indoors when the outdoor temperature is below ${trigger}°F, from ${start} to ${end} during heat season (${season}) in homes where central heat is required.`;
+    const text = date?.within === false ? `${date.month} falls outside heat season. ${limit}` : limit;
+    return [{ ...rule, kind: 'rule', text }];
+  }
+  const inside = indoorReading(question, false);
+  if (date?.within !== false && outside < Number(trigger) && inside !== undefined) {
+    const comparison = `${inside}°F indoors ${inside < Number(minimum) ? 'is below' : 'meets'} the ${minimum}°F daytime minimum`;
+    const lead = date?.within ? `At ${outside}°F outside, ${comparison} if central heat is required.`
+      : `At ${outside}°F outside, ${comparison} if it’s during heat season and central heat is required.`;
+    return [{ ...rule, kind: 'rule', text: `${lead} ${condition}` }];
+  }
   const answer = date?.within === false ? `${date.month} falls outside heat season (${season}).`
     : outside < Number(trigger) ? `At ${outside}°F outside, this daytime rule calls for at least ${minimum}°F indoors when the heat-season and central-heat conditions apply.`
       : `At ${outside}°F outside, this daytime rule does not trigger the ${minimum}°F indoor minimum.`;

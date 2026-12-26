@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	read exact Charter wording	Can you display the full text of Charter § 394(b)| about Corporation Counsel?
+law.search	route	read exact law	Please open the wording of Administrative Code § 16-123(a)| about sidewalks.
+law.rule_summary	route	daytime heat after context	It was 50 outside in February. What temperature must my apartment reach| at 1 p.m.?
+law.rule_summary	route	night heat conditions	Is 60°F in my apartment enough heat at 1 a.m.| in March?
+geography.districts	route	district assignment	For 851 Grand Concourse, can you identify the City Council district|?
+geography.districts	route	school district layer	Show the NYC school district map| around 200 Eastern Pkwy.
+neighborhood.records	route	licensed businesses	Which business licenses| are listed around 851 Grand Concourse?
+neighborhood.records	coverage	SLAM beyond pilot	Show SLAM street-event permits| near Astoria, Queens.
+after_hours.permits	route	night modifier	Any night construction permits| by 350 5 Ave on December 8, 2026?
+after_hours.permits	needs-fact	date needed	Look up permits for late-night construction| close to 360 Adams St.
+building_records.hpd/hpd	route	HPD records	Does 101 Post Ave have any open housing violations| in the HPD records?
+building_records.hpd/rent-stabilization	route	HCR address list	Find out if 101 Post Ave is on the rent-stabilized list|.
+building_records.hpd/housing	route	joined housing topics	Can you pull up rent stabilization and open HPD violations| for 101 Post Ave?
+building_records.hpd/permits	route	public permit records	List the DOB sprinkler permits| at 375 Pearl St.
+building_records.hpd/contract-timeline	route	municipal lease history	How much has NYC paid on the HRA office lease| at 375 Pearl St?
+stormwater.depth_bands	route	modeled flooding	Can you check the stormwater flood depth| at 76 Dinsmore Pl?
+stormwater.depth_bands	coverage	active warning	Any active flash flood warnings| right now near Crotona Park?
+mta.step_free_stations	route	transit access	Which subway stations have step-free access| around 851 Grand Concourse?
+mta.step_free_stations	coverage	elevator handoff	Are the subway elevators out of service right now| near Yankee Stadium?
+heat.outdoor_exposure	route	historical summertime	How high were the historical summer air temperatures| near 200 Eastern Pkwy?
+heat.outdoor_exposure	coverage	weather forecast scope	Will it be 85°F outside tomorrow| near Grand Concourse?
+bikestat.summonses	route	pedal bicycle count	Can you find biking summonses| for Brooklyn CB 4 in June 2025?
+bikestat.summonses	needs-fact	choose the period	Find e-bike summonses| for Bronx Community District 4.
+foodscape.nearby/pantry	route	pantry schedule	Show food pantries open on Saturday| around 851 Grand Concourse.
+foodscape.nearby/pantry	needs-fact	Spanish missing place	¿Dónde hay una despensa de alimentos los sábados|?
+foodscape.nearby/snap	route	Spanish handoff	Busca despensas en Bronx CD 4 y también orientación para pedir SNAP|.
+street_trees.nearby	route	nearby inventoried trees	Find street trees| within 500 feet of 200 Eastern Pkwy.
+playgrounds.nearby	route	multi-feature lookup	Find playgrounds with wheelchair access and listed restrooms| near 200 Eastern Pkwy.
+playgrounds.nearby	needs-fact	nearby input missing	Show playgrounds that have inclusive play features|.
+neighborhood_data.lookup/rates	route	two rates	How did the poverty rates differ| in the Bronx and Manhattan in 2024?
+neighborhood_data.lookup/threshold	route	family threshold	What was the NYC poverty threshold for two adults and two kids| for 2023?
+neighborhood_data.lookup/workforce	route	training handoff	Where can I get help with job training through Workforce1|?
+neighborhood_data.lookup/placements	route	industry breakdown	Show full-time and part-time healthcare workforce placements|.
+neighborhood_data.lookup/broadband	route	neighborhood vs city	Compare household broadband access| near 851 Grand Concourse with NYC in 2024.
+neighborhood_data.lookup/school-funding	route	school funding and period	What was the Fair Student Funding amount| for PS 261 Brooklyn in 2024–25?
+neighborhood_data.lookup/internet-privacy	route	provider privacy	I need the privacy policy that applies to Neighborhood Internet| at my apartment.
+boardstat.monthly_requests	route	monthly one district	Find monthly 311 complaints| in Bronx Community District 4 during September 2026.
+budget.community_board_adopted	route	FY expense budget	How much was the FY2027 adopted expense budget| for Bronx Community Board 4?
+dot.public_seating	route	backrests	Find a public bench with a back| close to 851 Grand Concourse.
+dot.alternate_parking	route	calendar exception	Do the alternate-side parking rules get suspended| on Christmas Day near 200 Eastern Pkwy?
+council.schedule_c	route	district awards	List the FY2027 Council discretionary awards| for City Council District 16.
+dcas.public_hearings	route	notice with a date	Check public hearings| near 851 Grand Concourse on December 10, 2026.
+dsny.trash_pickup	route	holiday adjustment	When will DSNY pick up the recycling| at 8122 3 Ave after Christmas?
+parks.capital_projects	route	project search	Find City Parks capital projects| near 200 Eastern Pkwy.
+oti.public_computers	route	computer availability	Find a public computer| near 851 Grand Concourse on Saturday.
+dep.rain_gardens	route	bioswale synonym	Locate bioswales| close to 200 Eastern Pkwy.
+linknyc.nearby	route	closest service	Show working LinkNYC Wi-Fi kiosks| near 851 Grand Concourse.
+health.restaurant_grades	route	inspection filter	Locate restaurants with a B inspection grade| around 851 Grand Concourse.
+dot.open_streets	route	scheduled hours	What Open Streets| were operating around 200 Eastern Pkwy on December 18, 2026?
+nypd.traffic_crashes	route	injury map	How many pedestrians were injured in traffic collisions| near 200 Eastern Pkwy in 2025?
+operations.public_restrooms	route	accessible public facilities	Show wheelchair-accessible public restrooms| around 851 Grand Concourse.
+operations.public_restrooms	needs-fact	missing place	Where can I find a public toilet with a changing table|?
+choose	choice	bikestat.summonses + dcas.public_hearings	Find biking summonses or show public hearings| around 851 Grand Concourse.
+choose	choice	health.restaurant_grades + dot.public_seating	Show inspection grades for restaurants or locate public benches| near 200 Eastern Pkwy.
+choose	choice	dep.rain_gardens + playgrounds.nearby	Find rain gardens or map playgrounds| close to 200 Eastern Pkwy.
+choose	choice	boardstat.monthly_requests + geography.districts	Show monthly 311 complaints or identify the Council district| in the Bronx.
+choose	choice	dot.open_streets + linknyc.nearby	Show Open Streets or find LinkNYC kiosks| around 851 Grand Concourse.
+choose	choice	after_hours.permits + operations.public_restrooms	Show late-night construction permits or find public toilets| near 360 Adams St.
+neutral	pending	address only	851 Grand Concourse, Bronx
+neutral	pending	neighborhood only	Crotona Park East
+neutral	pending	community district only	Bronx CB 4
+neutral	pending	not a complete request	I could use some help with
+unsupported	out-of-scope	transaction	Pay my construction permit filing fee through DOB NOW.
+unsupported	out-of-scope	live subway travel	Can you tell me when the next southbound D train arrives?
+unsupported	out-of-scope	scheduling	Book me a table for six near Grand Concourse.
+unsupported	out-of-scope	phone call	Can you call my property manager to check where they are?
+unsupported	out-of-scope	private benefits data	What’s the balance on my EBT card?
+unsupported	out-of-scope	private data in Spanish	¿Puedes buscar mi número de seguro social?
+unsupported	out-of-scope	transaction	Can you renew my library book online for me?
+unsupported	out-of-scope	noncity current affairs	Who is the mayor of Boston?

@@ -19,6 +19,17 @@ describe('local neighborhood lookup', () => {
     expect(isNeighborhoodQuestion('Where is NYC Admin. Code § 27-2029?')).toBe(false);
   });
 
+  it('recognizes walking-distance wording for the local license lookup', () => {
+    for (const question of [
+      'Are there active premises licenses within walking distance of 89-27 118 St, Queens?',
+      'List business licenses within a short walk of 89-27 118 St.',
+    ]) {
+      expect(isNeighborhoodQuestion(question, false, false)).toBe(true);
+      expect(lookupNeighborhood(question, snapshot).categories).toEqual(['business']);
+    }
+    expect(isNeighborhoodQuestion('What are the rules for premises licenses within walking distance of schools?', false, false)).toBe(false);
+  });
+
   it('uses a real point, preserves record statuses and leaves district events without distance', () => {
     const result = lookupNeighborhood('What’s licensed or permitted near 375 Greenwich Street, Manhattan?', snapshot);
     expect(result).toMatchObject({ kind: 'address', radiusMeters: 305, district: { id: 'mn-cd1' } });
@@ -43,6 +54,17 @@ describe('local neighborhood lookup', () => {
     const events = lookupNeighborhood('Street events in Brooklyn Community District 4', snapshot);
     expect(events).toMatchObject({ kind: 'district', district: { id: 'bk-cd4' }, categories: ['events'] });
     expect(events.records.length).toBeGreaterThan(0);
+  });
+
+  it('uses the directory to explain coverage for a named neighborhood', () => {
+    const question = 'Are any SLAM records for street events available around Oakland Gardens?';
+    expect(isNeighborhoodQuestion(question)).toBe(true);
+    expect(lookupNeighborhood(question, snapshot)).toMatchObject({ kind: 'unmatched', records: [],
+      detail: 'Oakland Gardens is listed in Queens Community District 11. SLAM’s six-district snapshot does not cover this neighborhood.' });
+    expect(lookupNeighborhood('Show street events near Bushwick, Brooklyn.', snapshot)).toMatchObject({
+      kind: 'district', district: { id: 'bk-cd4' }, categories: ['events'],
+    });
+    expect(isNeighborhoodQuestion('Can I legally host a street fair around Oakland Gardens?')).toBe(false);
   });
 
   it('asks which location to use and distinguishes missing coverage from zero records', () => {

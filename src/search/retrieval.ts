@@ -27,7 +27,9 @@ export function terms(text: string) {
 export function searchLanguage(question: string) {
   const topic = statutoryTopic(question);
   if (topic === 'park-dogs') return question + ' Designated park hours for unleashed dogs from park opening until closing. License and rabies vaccination.';
-  if (topic === 'overnight-heat') return question + ' Minimum temperature to be maintained overnight in a dwelling where centrally-supplied heat is required.';
+  if (topic === 'overnight-heat' || topic === 'daytime-heat') {
+    return `${question} Minimum temperature to be maintained ${topic === 'daytime-heat' ? 'during the day' : 'overnight'} in a dwelling where centrally-supplied heat is required.`;
+  }
   const heating = /\b(?:heat|heating|warm|cold|freezing|radiators?)\b/i.test(question);
   const residential = /\b(?:landlords?|tenants?|apartments?|homes?|flats?|dwellings?|bedrooms?|heat(?:ing)? season)\b/i.test(question);
   const limit = /\b(?:when|how (?:warm|cold)|turn on|kick in|minimum|temperature|season|winter|night|hours?)\b/i.test(question);

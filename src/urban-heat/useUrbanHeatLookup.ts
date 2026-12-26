@@ -23,7 +23,7 @@ export function useUrbanHeatLookup() {
     if (weather || outside || !location) {
       setRun({ id, question, state: 'ready', result: { kind: 'unavailable',
         message: outside ? 'The outdoor heat snapshot covers NYC’s five boroughs. Enter a NYC neighborhood or street address.'
-          : weather ? 'Outdoor heat compares historical neighborhood exposure. Live temperatures, dated weather, and forecasts aren’t available here.'
+          : weather ? 'Outdoor heat compares historical neighborhood exposure. Live temperatures, dated weather, and forecasts aren’t available here. For a historical comparison, ask how hot it gets in a NYC neighborhood.'
           : 'I couldn’t match that location. Enter a house number and street for address suggestions, or try a NYC neighborhood name.' } });
       return;
     }

@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact cite	Please quote what NYC Charter § 394| says about the corporation counsel.
+law.search	route	section and subdivision	Can I read the wording of Administrative Code § 27-2029(b)| on night heat?
+law.rule_summary	route	daytime threshold	It's 49°F outdoors at 9 a.m. in November. How warm must my apartment be|?
+law.rule_summary	route	overnight threshold	My bedroom was 61°F at midnight in January. Does that meet the landlord's heating requirement|?
+geography.districts	route	council area	Find the City Council district| that includes 100 Gold St, Manhattan.
+geography.districts	route	police area	What police precinct| covers 760 Broadway, Brooklyn?
+neighborhood.records	route	active premises license	What business licenses are listed| near 219-55 67 Ave, Queens?
+neighborhood.records	coverage	pilot boundary	Can I see records for street events from SLAM| near 89-27 118 St, Queens?
+after_hours.permits	route	nighttime on a date	Which after-hours permits| allowed overnight construction near 350 5 Ave, Manhattan, on Dec 8, 2026?
+after_hours.permits	needs-fact	no date chosen	Check nighttime construction permits| close to 100 Gold St.
+building_records.hpd/hpd	route	housing violation records	Pull up the HPD housing violations| at 101 Post Ave.
+building_records.hpd/rent-stabilization	route	building list	Can you see whether 101 Post Ave appears on the rent stabilization list|?
+building_records.hpd/housing	route	two parts of housing lookup	Can you show rent stabilization and HPD complaints| at 101 Post Ave?
+building_records.hpd/permits	route	work and filing history	Can I see DOB construction permits| for the data center at 375 Pearl St?
+building_records.hpd/contract-timeline	route	payments and lease	Show NYC's payments on the HRA office lease| at 375 Pearl St.
+stormwater.depth_bands	route	local cell depth	Does the modeled flood depth| around 76 Dinsmore Pl reach a foot?
+stormwater.depth_bands	coverage	timely alert	Is a flash flood alert| in effect in Bushwick right now?
+mta.step_free_stations	route	accessible subway around address	Which subway stops offer step-free access| close to 760 Broadway, Brooklyn?
+mta.step_free_stations	coverage	live elevator status	Is MTA reporting any subway elevator outages| near Borough Hall right now?
+heat.outdoor_exposure	route	historic air temperature in Queens	What's the historical summer air temperature| around 89-27 118 St?
+heat.outdoor_exposure	coverage	heat forecast unavailable	Will it reach 92°F outdoors on Monday near Jackson Heights|? I'm asking for the forecast.
+bikestat.summonses	route	summons count by district	Show bicycle summonses| for Manhattan Community District 5 in September 2025.
+bikestat.summonses	needs-fact	missing reporting month	Can I get the e-bike summons numbers| for Brooklyn CB 4?
+foodscape.nearby/pantry	route	pantry weekday filter	¿Dónde hay despensas de alimentos abiertas el sábado| cerca de 120 Broadway?
+foodscape.nearby/pantry	needs-fact	missing place	Can you find food pantries serving on Tuesdays|?
+foodscape.nearby/snap	route	Spanish SNAP handoff	Busca despensas en Bronx CB 4 y ayuda para solicitar SNAP|.
+street_trees.nearby	route	mapped local trees	Please map street trees| near 89-27 118 St, Queens.
+playgrounds.nearby	route	access preferences	Which playgrounds offer inclusive play and wheelchair access| close to 200 Eastern Pkwy?
+playgrounds.nearby	needs-fact	missing location	Find a playground with accessible play equipment|.
+neighborhood_data.lookup/rates	route	same-year borough comparison	Was the 2024 poverty rate higher| in Manhattan or Queens?
+neighborhood_data.lookup/threshold	route	family size and year	In 2024, what was the NYC poverty threshold for two adult parents and two children|?
+neighborhood_data.lookup/workforce	route	Workforce1 guide	How can I get job-training help at Workforce1|?
+neighborhood_data.lookup/placements	route	placement work hours	For clients 25 and older, how do hospitality workforce placements| split by full-time and part-time?
+neighborhood_data.lookup/broadband	route	survey area versus city	How does the 2024 household broadband access rate| around 314 Pacific St compare with NYC?
+neighborhood_data.lookup/school-funding	route	school code funding	What was the school funding allocation| for 15K261 in 2024–25?
+neighborhood_data.lookup/internet-privacy	route	resident provider terms	Can I read the privacy policy for Neighborhood Internet| in our building?
+boardstat.monthly_requests	route	district and month	How many 311 service requests were opened| for Queens CB 2 in September 2026?
+budget.community_board_adopted	route	adopted fiscal budget	What was the adopted expense budget for FY2027| for Queens Community Board 2?
+dot.public_seating	route	backed benches	Can you map public benches with backs| near 120 Broadway?
+dot.alternate_parking	route	holiday suspension	Are alternate-side parking rules suspended| near 314 Pacific St on Christmas Day 2026?
+council.schedule_c	route	council funding	Map FY2027 Council discretionary funding| for District 33.
+dcas.public_hearings	route	hearing day	Please find public hearings| near 120 Broadway on December 9, 2026.
+dsny.trash_pickup	route	holidays and collection	When will DSNY collect trash| at 8122 3 Ave over Christmas 2026?
+parks.capital_projects	route	NYC Parks construction	Are there Parks capital projects underway| near 200 Eastern Pkwy?
+oti.public_computers	route	hours access	Where can I use a public computer| near 120 Broadway on a weekend?
+dep.rain_gardens	route	map assets	Find locations of the rain gardens| around 760 Broadway, Brooklyn.
+linknyc.nearby	route	hotspot locations	Can you find a working LinkNYC kiosk| near 100 Gold St, Manhattan?
+health.restaurant_grades	route	posted A grade	Show me the A-grade restaurants| close to 219-55 67 Ave, Queens.
+dot.open_streets	route	public schedule	Tell me which Open Streets| are around 120 Broadway on Dec 18, 2026.
+nypd.traffic_crashes	route	person injuries	Which reported traffic crashes injured people biking| near 200 Eastern Pkwy in 2025?
+operations.public_restrooms	route	public, accessible bathrooms	Check public restrooms with wheelchair access| around 200 Eastern Pkwy.
+operations.public_restrooms	needs-fact	missing address	Can you find a public bathroom with a changing table| for me?
+choose	choice	foodscape.nearby + operations.public_restrooms	Find food pantries or show a public restroom| near 120 Broadway.
+choose	choice	health.restaurant_grades + dot.public_seating	Find restaurant inspection grades or map public benches| by 200 Eastern Pkwy.
+choose	choice	linknyc.nearby + oti.public_computers	Where can I find free Wi-Fi or use a public computer| near 360 Adams St?
+choose	choice	parks.capital_projects + dot.open_streets	Show Parks capital projects or list Open Streets| around 314 Pacific St.
+choose	choice	stormwater.depth_bands + dep.rain_gardens	Show the stormwater flood map or locate rain gardens| around 76 Dinsmore Pl.
+choose	choice	bikestat.summonses + dcas.public_hearings	Find e-bike summonses or show public hearings| around 760 Broadway, Brooklyn.
+neutral	pending	address only	760 Broadway, Brooklyn
+neutral	pending	district only	Bronx Community Board 2
+neutral	pending	neighborhood only	Jackson Heights, Queens, NY
+neutral	pending	unfinished intent	I'd like some help finding
+unsupported	out-of-scope	account transaction	Can you pay my water bill from my bank account?
+unsupported	out-of-scope	live transport	Can you check when the next M train comes?
+unsupported	out-of-scope	doing a transaction	Register me for summer camp.
+unsupported	out-of-scope	personal identifier	Can you recover my library password?
+unsupported	out-of-scope	shopping	Find flights to Miami under $200.
+unsupported	out-of-scope	Spanish private data	¿Sabes cuánto dinero queda en mi tarjeta?
+unsupported	out-of-scope	non-NYC weather	Will it snow in Chicago tomorrow, according to the forecast?
+unsupported	out-of-scope	unrelated civic area	Who is the mayor of Seattle?

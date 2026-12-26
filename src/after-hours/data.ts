@@ -43,7 +43,7 @@ async function loadAfterHours() {
 
 export function lookupAfterHours(data: AfterHoursSnapshot, sourceUpdatedAt: string, request: AfterHoursRequest): AfterHoursResult {
   const base = { request, coverage: data.coverage, sourceUpdatedAt };
-  const { date, time } = request;
+  const { date, time, overnight } = request;
   if (date < data.coverage.from || date > data.coverage.through) return { ...base, kind: 'outside-window' };
   const start = `${date}T${time ?? '00:00'}:00.000`;
   const end = `${nextPermitDate(date)}T00:00:00.000`;
@@ -51,7 +51,10 @@ export function lookupAfterHours(data: AfterHoursSnapshot, sourceUpdatedAt: stri
     const point: [number, number] = [lon, lat];
     const distance = distanceMiles(request.location.point, point);
     if (distance > afterHoursRadiusMiles) return [];
-    const matching = windows.filter(([, from, through]) => through > start && (time ? from <= start : from < end));
+    const matching = windows.filter(([, from, through]) => {
+      if (through <= start || (time ? from > start : from >= end)) return false;
+      return !overnight || from < `${date}T07:00:00.000` || through > `${date}T18:00:00.000`;
+    });
     return matching.length ? [{ id, name, borough, point, distance, windows: matching }] : [];
   }).sort((a, b) => a.distance - b.distance || a.id - b.id);
   return { ...base, kind: 'permits', matches };

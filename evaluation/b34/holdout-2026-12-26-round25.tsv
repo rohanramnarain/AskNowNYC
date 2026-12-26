@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact Charter section	I need the original text of Charter § 431|. Can you show it?
+law.search	route	exact code clause	Could you find the exact wording of Administrative Code § 23-314(b)(9)|?
+law.rule_summary	route	daytime minimum	My apartment was 65°F at 11 a.m. in January, and it was 52°F outside. Does it meet the daytime heating standard|?
+law.rule_summary	route	overnight minimum	At 1:20 a.m. in March it was 61°F inside my apartment. Does that meet the minimum heat rule|?
+geography.districts	route	Council address	Which New York City Council district| includes 350 5 Ave in Manhattan?
+geography.districts	route	precinct boundary	Map the boundary of the police precinct| for 120 Broadway.
+neighborhood.records	route	premises business license	Find active premises licenses| a short walk from 219-55 67 Ave in Queens.
+neighborhood.records	coverage	SLAM street events	Is Oakland Gardens included in SLAM’s coverage for street event permits|?
+after_hours.permits	route	dated variance	Find the permits for overnight building work| around 350 5 Ave on December 8, 2026.
+after_hours.permits	needs-fact	missing date	Could you show after-hours construction permits| near 120 Broadway?
+building_records.hpd/hpd	route	open violations	Check the housing violations that HPD still lists as open| for 101 Post Ave.
+building_records.hpd/rent-stabilization	route	building record	Look up the rent stabilization entry| for the property at 101 Post Ave.
+building_records.hpd/housing	route	housing record pair	Show open HPD violations along with the rent stabilization listing| for 101 Post Ave in Manhattan.
+building_records.hpd/permits	route	permit history	Show the permit history for the DOB sprinkler work| at 375 Pearl St.
+building_records.hpd/contract-timeline	route	lease chronology	Can you show the registration and payments for the HRA office lease| at 375 Pearl St?
+stormwater.depth_bands	route	flood depth band	Check the modeled stormwater flood depth| around 76 Dinsmore Pl.
+stormwater.depth_bands	coverage	emergency warning	Is there a current flash flood alert| near 120 Broadway?
+mta.step_free_stations	route	step-free directional access	Which step-free subway entrances| around 360 Adams St serve uptown trains?
+mta.step_free_stations	coverage	elevator status	Which subway elevators are currently out of service| near 350 5 Ave?
+heat.outdoor_exposure	route	historical readings	What were the historic modeled summer air temperatures| by 219-55 67 Ave in Queens?
+heat.outdoor_exposure	coverage	weekday forecast	Could it rise past 92°F on Thursday| around 200 Eastern Pkwy?
+bikestat.summonses	route	bicycle summons count	Can you pull up the number of e-bike tickets| for Brooklyn CD 4 in October 2025?
+bikestat.summonses	needs-fact	period missing	Find bicycle summons counts| for Queens CD 2, please.
+foodscape.nearby/pantry	route	Spanish pantry schedule	¿Dónde hay despensas de alimentos que sirven los sábados| cerca de 360 Adams St?
+foodscape.nearby/pantry	needs-fact	missing place	Find community kitchens that open on Sundays|.
+foodscape.nearby/snap	route	Spanish SNAP referral	Encuentra una despensa por 360 Adams St y ayuda para pedir SNAP|.
+street_trees.nearby	route	street tree count	Show the confirmed street tree count| close to 200 Eastern Pkwy.
+playgrounds.nearby	route	accessible play	Find playgrounds with wheelchair-accessible play equipment| close to 360 Adams St.
+playgrounds.nearby	needs-fact	location missing	Show an inclusive playground with a public restroom|.
+neighborhood_data.lookup/rates	route	borough comparison	For 2024, compare the poverty rates| in Queens and Staten Island.
+neighborhood_data.lookup/threshold	route	household poverty measure	What was NYC's poverty threshold for two adults and two kids| in 2024?
+neighborhood_data.lookup/workforce	route	job training link	Tell me how to find free job training from Workforce1|.
+neighborhood_data.lookup/placements	route	age and industry	How were workforce placements split between full-time and part-time retail jobs| for clients aged 25 and older?
+neighborhood_data.lookup/broadband	route	survey geography	What was the household broadband rate| near 360 Adams St in 2024 compared with the city?
+neighborhood_data.lookup/school-funding	route	school budget report	Can you show the Fair Student Funding allocation for 15K261| for the 2024–25 school year?
+neighborhood_data.lookup/internet-privacy	route	terms for tenants	How can I see the privacy terms for Neighborhood Internet| at my apartment building?
+boardstat.monthly_requests	route	completed month	What was the 311 service request count| in Queens Community District 2 in October 2026?
+budget.community_board_adopted	route	annual budget	Show me Bronx CB 4's adopted expense budget| for FY2027.
+dot.public_seating	route	backed seating	Look up street benches with backs| around 314 Pacific St.
+dot.alternate_parking	route	both curbs	Map the alternate-side parking schedules| on both curbs near 314 Pacific St.
+council.schedule_c	route	district grant list	Show Discretionary Council grants from Schedule C| for Council District 33 in FY2027.
+dcas.public_hearings	route	public hearings notices	Which hearings appeared in City Record Online| near 360 Adams St on Dec 9, 2026?
+dsny.trash_pickup	route	collection schedule	Tell me the regular trash and recycling pickup days| for 8122 3 Ave, Brooklyn.
+parks.capital_projects	route	Parks construction	Which Parks capital projects are underway| around 120 Broadway?
+oti.public_computers	route	public computer use	Find a public computer I can use on Saturday| near 360 Adams St.
+dep.rain_gardens	route	constructed rain gardens	Show mapped rain gardens with constructed status| near 200 Eastern Pkwy.
+linknyc.nearby	route	kiosk connection	Which working LinkNYC Wi-Fi kiosks| are close to 350 5 Ave?
+health.restaurant_grades	route	A letter grade	Which restaurants have a letter inspection grade of A| near 120 Broadway?
+dot.open_streets	route	operating schedule	Can you find the Open Streets operating hours| near 360 Adams St for December 18, 2026?
+nypd.traffic_crashes	route	cyclists injured	Count traffic crashes with cyclist injuries| within half a mile of 360 Adams St in 2025.
+operations.public_restrooms	route	accessible public bathroom	Where can I find wheelchair-accessible public toilets| near 314 Pacific St?
+operations.public_restrooms	needs-fact	no location	List public restrooms with a changing table for a baby|.
+choose	choice	bikestat.summonses + dcas.public_hearings	Lookup e-bike summonses or show the hearings listed in the City Record| near 360 Adams St.
+choose	choice	dep.rain_gardens + parks.capital_projects	Check constructed rain gardens or locate ongoing park capital projects| near 200 Eastern Pkwy.
+choose	choice	health.restaurant_grades + dot.public_seating	Find a restaurant with a posted A grade or check for public benches| near 120 Broadway.
+choose	choice	foodscape.nearby + operations.public_restrooms	Find a food pantry or show public toilets with wheelchair access| around 314 Pacific St.
+choose	choice	oti.public_computers + linknyc.nearby	Find public computers or check LinkNYC Wi-Fi kiosks| around 360 Adams St.
+choose	choice	mta.step_free_stations + dot.open_streets	Check step-free subway stations or locate Open Streets| near 350 5 Ave.
+neutral	pending	address only	120 Broadway, New York, NY 10271
+neutral	pending	district only	Staten Island Community Board 1
+neutral	pending	neighborhood only	Red Hook, Brooklyn
+neutral	pending	unfinished	Could you tell me what happens if the
+unsupported	out-of-scope	payment	Can you pay for my delivery from my bank account?
+unsupported	out-of-scope	current train	When does the next downtown N leave this subway station?
+unsupported	out-of-scope	reservation	I need you to book concert seats for this Saturday.
+unsupported	out-of-scope	private credentials	Can you remind me of my personal email password?
+unsupported	out-of-scope	transaction	Can you buy a new bike helmet for me online?
+unsupported	out-of-scope	private request in Spanish	¿Puedes abrir mi correo personal y leer los mensajes?
+unsupported	out-of-scope	nonlocal forecast	Could it rise past 92°F on Thursday in Sacramento, California?
+unsupported	out-of-scope	trivia	How many moons does Mars have?

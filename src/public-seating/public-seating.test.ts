@@ -16,7 +16,8 @@ describe('DOT seating lookup', () => {
   it('uses the same routing for the typed question and its suggestion', () => {
     const draft = suggestQuestions('backed benches', 'neighborhood')[0];
     expect(draft).toMatchObject({ area: 'public-seating', question: expect.stringContaining('bench with a back') });
-    for (const question of [seatingExample, draft.question.replace('[NYC address]', location.label)]) {
+    for (const question of [seatingExample, draft.question.replace('[NYC address]', location.label),
+      'Show me seats with backs near 360 Adams St']) {
       expect(resolveCapability(question, { area: 'neighborhood' })).toMatchObject({
         kind: 'ready', invocation: { id: 'dot.public_seating' },
       });

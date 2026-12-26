@@ -36,6 +36,23 @@ describe('NYC district lookup', () => {
     ] });
   });
 
+  it('matches a Council member’s district by address and uses the Council layer', () => {
+    const address = { streetAddress: '314 Pacific St', borough: 'Brooklyn', label: '314 Pacific St, Brooklyn 11201',
+      point: [-73.98814, 40.68732] as [number, number] };
+    for (const question of [
+      "Which council member's district contains 314 Pacific St in Brooklyn?",
+      'What City Councilmember’s district includes 314 Pacific St?',
+      'Look up the Council member’s district for 314 Pacific St.',
+      'Show me the City Council district for 314 Pacific St',
+    ]) {
+      expect(isBoundaryQuestion(question, false, false)).toBe(true);
+      expect(lookupBoundaries(question, snapshot, undefined, address)).toMatchObject({
+        kind: 'address', layerId: 'council', regionId: '33', point: address.point,
+      });
+    }
+    expect(isBoundaryQuestion('What rules control a council member’s district?', false, false)).toBe(false);
+  });
+
   it('shows intersecting districts using the mapped public address and an equivalent point', () => {
     const result = lookupBoundaries('Which City Council district covers 375 Greenwich St, Manhattan?', snapshot, addresses);
     expect(result).toMatchObject({ kind: 'address', layerId: 'council', regionId: '1', title: '375 Greenwich St, Manhattan' });

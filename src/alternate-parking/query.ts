@@ -23,9 +23,10 @@ export type ParkingQuery = { kind: 'calendar'; date: string }
   | { kind: 'address'; location: MapLocation; side?: CurbSide }
   | { kind: 'block'; block: NamedBlock; side?: CurbSide };
 
-const law = /§|\b(?:regulations?|rules?|what law|penalty|fines?|tickets?|report\b|appeal\b|contest\b)\b/i;
+const law = /§|\b(?:regulations?|(?:what|which|the) law|legal requirements?|penalty|fines?|tickets?|report|appeal|contest)\b/i;
 const liveOps = /\b(?:where(?:'s| is) (?:the |my )?(?:street )?sweeper|sweeper (?:passed|coming|location)|track (?:the )?(?:sweeper|broom)|can i park|is it legal)\b/i;
-const calendarIntent = /\b(?:suspend\w*|in effect|holiday\w*|christmas|today|tomorrow|yesterday|cancel\w*|resum\w*)\b/i;
+const calendarStatus = /\b(?:suspend\w*|paus(?:e[ds]?|ing)|in effect|cancel\w*|resum\w*|waiv\w*|lift(?:ed)?)\b/i;
+const dateReference = /\b(?:holiday\w*|christmas|today|tomorrow|yesterday)\b/i;
 const christmas = /\bchristmas(?:\s+day)?(?!\s+eve\b)(?:\s*,?\s*((?:19|20)\d{2}))?\b/i;
 const namedBlock = /^(.*?)\s+between\s+([^,?]+?)\s+and\s+([^,?]+),?\s+(Manhattan|(?:the\s+)?Bronx|Brooklyn|Queens|Staten Island)[.?!\s]*$/i;
 const sideName = /\b(north|south|east|west)\s*(?:-\s*)?(?:side|curb)\b/gi;
@@ -52,7 +53,8 @@ export function parkingAddressKey(label: string) {
 }
 
 export function isAlternateParkingQuestion(question: string) {
-  return alternateParkingTerms.test(question) && !law.test(question);
+  return alternateParkingTerms.test(question) && !law.test(question)
+    && (!/\brules?\b/i.test(question) || calendarStatus.test(question));
 }
 
 export function parseParkingQuestion(question: string, location?: MapLocation, suppliedDate?: string, now = new Date()) {
@@ -67,7 +69,7 @@ export function parseParkingQuestion(question: string, location?: MapLocation, s
   const dates = new Set([namedDate, holidayDate, /\btomorrow\b/i.test(wording) ? nextPermitDate(today) : undefined].filter(Boolean));
   const [date] = dates;
   const hasNamedDate = /\b(?:19|20)\d\d-\d\d-\d\d\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b/i.test(wording);
-  if (suppliedDate || dates.size || calendarIntent.test(wording) || hasNamedDate) {
+  if (suppliedDate || dates.size || calendarStatus.test(wording) || dateReference.test(wording) || hasNamedDate) {
     const chosen = suppliedDate ?? (dates.size === 1 && (!hasNamedDate || namedDate) ? date : undefined);
     return chosen && isPermitDate(chosen)
       ? { kind: 'ready', parameters: { kind: 'calendar', date: chosen } satisfies ParkingQuery } as const

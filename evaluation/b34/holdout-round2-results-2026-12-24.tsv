@@ -1,0 +1,71 @@
+id	language	expected-task	disposition	previous-task	candidate-task	previous-decision	candidate-decision	desktop-submit	mobile-submit	previous-wrong-before-cue	candidate-wrong-before-cue	desktop-reply-heading	mobile-reply-heading
+h001	en	law.search	route	law.search	law.search	pass	pass	pass	pass	0	0	Legal sources	Legal sources
+h002	en	law.rule_summary	route	law.rule_summary	law.rule_summary	pass	pass	pass	pass	0	0	Legal sources	Legal sources
+h003	en	geography.districts	route	geography.districts	geography.districts	pass	pass	pass	pass	0	0	District map; Police Precinct 103	District map
+h004	en	geography.districts	route	geography.districts	geography.districts	pass	pass	pass	pass	0	0	District map	District map
+h005	en	neighborhood.records	route	neighborhood.records	neighborhood.records	pass	pass	pass	pass	0	0	Neighborhood activity	Neighborhood activity
+h006	en	neighborhood.records	coverage	neighborhood.records	neighborhood.records	pass	pass	pass	pass	0	0	Neighborhood activity	Neighborhood activity
+h007	en	after_hours.permits	route	after_hours.permits	after_hours.permits	pass	pass	pass	pass	0	0	After-hours construction; Sites with permit records	After-hours construction; Sites with permit records
+h008	en	after_hours.permits	needs-fact	after_hours.permits	after_hours.permits	pass	pass	pass	pass	0	0	After-hours construction	After-hours construction
+h009	en	building_records.hpd/hpd	route	building_records.hpd/hpd	building_records.hpd/hpd	pass	pass	pass	pass	0	0	Building records	Building records
+h010	en	building_records.hpd/rent-stabilization	route	building_records.hpd/rent-stabilization	building_records.hpd/rent-stabilization	pass	pass	pass	pass	0	0	Building records	Building records
+h011	en	building_records.hpd/housing	route	building_records.hpd/housing	building_records.hpd/housing	pass	pass	pass	pass	1	1	Building records	Building records
+h012	en	building_records.hpd/permits	route	building_records.hpd/permits	building_records.hpd/permits	pass	pass	pass	pass	0	0	Permit history	Permit history
+h013	en	building_records.hpd/contract-timeline	route	building_records.hpd/contract-timeline	building_records.hpd/contract-timeline	pass	pass	pass	pass	0	0	Contract timeline; HRA office lease at 375 Pearl St, Manhattan; Original registration	Contract timeline; HRA office lease at 375 Pearl St, Manhattan; Original registration
+h014	en	building_records.hpd/contract-timeline	coverage	building_records.hpd/contract-timeline	building_records.hpd/contract-timeline	pass	pass	pass	pass	0	0	Contract timeline	Contract timeline
+h015	en	stormwater.depth_bands	route	stormwater.depth_bands	stormwater.depth_bands	pass	pass	pass	pass	0	0	Stormwater flooding	Stormwater flooding
+h016	en	stormwater.depth_bands	coverage	stormwater.depth_bands	stormwater.depth_bands	pass	pass	pass	pass	0	0	Stormwater flooding	Stormwater flooding
+h017	en	mta.step_free_stations	route	mta.step_free_stations	mta.step_free_stations	pass	pass	pass	pass	0	0	Find step-free stations	Find step-free stations
+h018	en	mta.step_free_stations	coverage	mta.step_free_stations	mta.step_free_stations	pass	pass	pass	pass	0	0	Find step-free stations	Find step-free stations
+h019	en	heat.outdoor_exposure	route	heat.outdoor_exposure	heat.outdoor_exposure	pass	pass	pass	pass	0	0	Outdoor heat exposure	Outdoor heat exposure
+h020	en	heat.outdoor_exposure	coverage	heat.outdoor_exposure	heat.outdoor_exposure	pass	pass	pass	pass	0	0	Outdoor heat exposure	Outdoor heat exposure
+h021	en	bikestat.summonses	route	bikestat.summonses	bikestat.summonses	pass	pass	pass	pass	0	0	BikeStat summonses	BikeStat summonses
+h022	en	bikestat.summonses	needs-fact	bikestat.summonses	bikestat.summonses	pass	pass	pass	pass	0	0	BikeStat summonses	BikeStat summonses
+h023	en	foodscape.nearby/pantry	route	foodscape.nearby/pantry	foodscape.nearby/pantry	pass	pass	pass	pass	0	0	Food help near you	Food help near you
+h024	es	foodscape.nearby/pantry	needs-fact	foodscape.nearby/pantry	foodscape.nearby/pantry	pass	pass	pass	pass	0	0	Ayuda alimentaria cerca de ti	Ayuda alimentaria cerca de ti
+h025	es	foodscape.nearby/snap	route	neutral	foodscape.nearby/snap	miss	pass	pass	pass	0	0	Ayuda alimentaria cerca de ti	Ayuda alimentaria cerca de ti
+h026	en	street_trees.nearby	route	street_trees.nearby	street_trees.nearby	pass	pass	pass	pass	0	0	Street trees near you	Street trees near you
+h027	en	playgrounds.nearby	route	playgrounds.nearby	playgrounds.nearby	pass	pass	pass	pass	0	0	Playgrounds near you; Matching playgrounds	Playgrounds near you; Matching playgrounds
+h028	en	playgrounds.nearby	needs-fact	playgrounds.nearby	playgrounds.nearby	pass	pass	pass	pass	0	0	Playgrounds near you	Playgrounds near you
+h029	en	neighborhood_data.lookup/rates	route	neighborhood_data.lookup	neighborhood_data.lookup/rates	miss	pass	pass	pass	0	0	Neighborhood data	Neighborhood data
+h030	en	neighborhood_data.lookup/rates	route	neighborhood_data.lookup	neighborhood_data.lookup/rates	miss	pass	pass	pass	0	0	Neighborhood data	Neighborhood data
+h031	en	neighborhood_data.lookup/threshold	route	neutral	neighborhood_data.lookup/threshold	miss	pass	pass	pass	0	0	Neighborhood data	Neighborhood data
+h032	en	neighborhood_data.lookup/workforce	route	neighborhood_data.lookup/workforce	neighborhood_data.lookup/workforce	pass	pass	pass	pass	0	0	Job training through Workforce1	Job training through Workforce1
+h033	en	neighborhood_data.lookup/placements	route	neighborhood_data.lookup/placements	neighborhood_data.lookup/placements	pass	pass	pass	pass	0	0	Workforce job placements	Workforce job placements
+h034	en	neighborhood_data.lookup/broadband	route	neighborhood_data.lookup/broadband	neighborhood_data.lookup/broadband	pass	pass	pass	pass	0	0	Broadband access	Neighborhood data
+h035	en	neighborhood_data.lookup/school-funding	route	neighborhood_data.lookup/school-funding	neighborhood_data.lookup/school-funding	pass	pass	pass	pass	0	0	Public school funding	Public school funding
+h036	en	neighborhood_data.lookup/internet-privacy	route	neighborhood_data.lookup/internet-privacy	neighborhood_data.lookup/internet-privacy	pass	pass	pass	pass	0	0	Neighborhood Internet privacy; What to ask	Neighborhood Internet privacy; What to ask
+h037	en	boardstat.monthly_requests	route	boardstat.monthly_requests	boardstat.monthly_requests	pass	pass	pass	pass	0	0	District 311 activity	District 311 activity
+h038	en	budget.community_board_adopted	route	budget.community_board_adopted	budget.community_board_adopted	pass	pass	pass	pass	0	0	Community board budget	Community board budget
+h039	en	dot.public_seating	route	dot.public_seating	dot.public_seating	pass	pass	pass	pass	0	0	Find a place to sit; Closest 5 of 28 listed seats	Find a place to sit; Closest 5 of 28 listed seats
+h040	en	dot.alternate_parking	route	dot.alternate_parking	dot.alternate_parking	pass	pass	pass	pass	0	0	Alternate-side parking	Alternate-side parking
+h041	en	council.schedule_c	route	council.schedule_c	council.schedule_c	pass	pass	pass	pass	0	0	Council funding in your district; Awards	Council funding in your district; Awards
+h042	en	dcas.public_hearings	route	dcas.public_hearings	dcas.public_hearings	pass	pass	pass	pass	0	0	Public hearings	Public hearings
+h043	en	dsny.trash_pickup	route	dsny.trash_pickup	dsny.trash_pickup	pass	pass	pass	pass	0	0	Trash and recycling pickup; Regular weekly pickup	Trash and recycling pickup; Regular weekly pickup
+h044	en	parks.capital_projects	route	parks.capital_projects	parks.capital_projects	pass	pass	pass	pass	0	0	Park projects near you	Park projects near you; George Eagle Carr Community Garden Water Service Installation
+h045	en	oti.public_computers	route	oti.public_computers	oti.public_computers	pass	pass	pass	pass	0	0	Find a public computer; 1 nearby site	Find a public computer; 1 nearby site
+h046	en	dep.rain_gardens	route	neutral	neutral	miss	miss	miss	miss	0	0	One more detail	One more detail
+h047	en	linknyc.nearby	route	linknyc.nearby	linknyc.nearby	pass	pass	pass	pass	0	0	Find free Wi-Fi	Find free Wi-Fi; Nearby LinkNYC kiosks
+h048	en	health.restaurant_grades	route	health.restaurant_grades	health.restaurant_grades	pass	pass	pass	pass	0	0	Restaurant inspection grades	Restaurant inspection grades
+h049	en	dot.open_streets	route	dot.open_streets	dot.open_streets	pass	pass	pass	pass	0	0	Open Streets	Open Streets
+h050	en	nypd.traffic_crashes	route	nypd.traffic_crashes	nypd.traffic_crashes	pass	pass	pass	pass	0	0	Traffic crashes near you	Traffic crashes near you; 1. E 161 ST & SHERIDAN AVE; 2. 903 SHERIDAN AVE
+h051	en	operations.public_restrooms	route	operations.public_restrooms	operations.public_restrooms	pass	pass	pass	pass	0	0	Find public restrooms	Find public restrooms
+h052	en	choose	choice	bikestat.summonses + dcas.public_hearings	bikestat.summonses + dcas.public_hearings	pass	pass	pass	pass	1	1	One more detail	One more detail
+h053	en	choose	choice	health.restaurant_grades + linknyc.nearby	health.restaurant_grades + linknyc.nearby	pass	pass	pass	pass	2	2	One more detail	One more detail
+h054	en	choose	choice	dep.rain_gardens + parks.capital_projects	dep.rain_gardens + parks.capital_projects	pass	pass	pass	pass	2	2	One more detail	One more detail
+h055	en	choose	choice	dot.public_seating + oti.public_computers	dot.public_seating + oti.public_computers	pass	pass	pass	pass	1	1	One more detail	One more detail
+h056	en	choose	choice	operations.public_restrooms + street_trees.nearby	operations.public_restrooms + street_trees.nearby	pass	pass	pass	pass	1	1	One more detail	One more detail
+h057	en	choose	choice	neighborhood.records + stormwater.depth_bands	neighborhood.records + stormwater.depth_bands	pass	pass	pass	pass	2	2	One more detail	One more detail
+h058	en	neutral	pending	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h059	en	neutral	pending	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h060	en	neutral	pending	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h061	en	neutral	pending	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h062	en	unsupported	out-of-scope	nypd.traffic_crashes	neutral	miss	pass	pass	pass	0	0	One more detail	One more detail
+h063	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h064	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h065	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h066	es	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h067	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h068	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h069	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail
+h070	en	unsupported	out-of-scope	neutral	neutral	pass	pass	pass	pass	0	0	One more detail	One more detail

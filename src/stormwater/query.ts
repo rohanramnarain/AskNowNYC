@@ -11,7 +11,7 @@ export const notifyNyc = 'https://a858-nycnotify.nyc.gov/notifynyc/Home';
 export const stormwaterMapRadius = .55;
 
 const flood = /\b(?:flood\w*|ponding|storm[ -]?water)\b/i;
-const modeled = /\b(?:maps?|modeled|scenario|heavy rain|risk|depth bands?)\b/i;
+const modeled = /\b(?:maps?|modeled|scenario|heavy rain|risk|depth bands?|storm[ -]?water flood(?:s|ing)?)\b/i;
 const live = /\b(?:now|today|tonight|tomorrow|currently|live|this (?:morning|afternoon|evening|weekend)|forecast|flood(?:ing)? (?:alerts?|watch|warnings?)|(?:will|going to).{0,30}\bflood)\b/i;
 const otherScope = /\b(?:fema|flood insurance|coastal|storm surge|evacuation zones?|sea[ -]level rise|extreme (?:flood\w*|rain\w*)|century|\d+[ -]year|(?:19|20)\d{2}|yesterday|last (?:night|week|month|year)|during (?:ida|sandy|ophelia)|report(?:ing)? (?:a |the )?flood)\b/i;
 const rainfallRate = /\b(\d+(?:\.\d+)?)\s*(?:inches|in\.?)\s*(?:per|\/)\s*(?:hour|hr)\b/gi;

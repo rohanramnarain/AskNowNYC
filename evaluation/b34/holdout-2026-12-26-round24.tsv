@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	Charter text	Can you open NYC Charter § 431| and show me the exact text?
+law.search	route	Administrative Code	Please pull up the text of Administrative Code § 23-314(e)|.
+law.rule_summary	route	daytime indoor and outdoor readings	At 10 a.m. in January it was 52°F outside and 66°F inside my apartment. Is that below the daytime heating minimum|?
+law.rule_summary	route	overnight heat	My apartment was 60°F at 4 a.m. in February. Does that meet the overnight heating minimum|?
+geography.districts	route	Council district by address	Can you tell me which City Council member’s district| contains 101 Post Ave?
+geography.districts	route	precinct boundary	Find the police precinct boundary| near 314 Pacific St, Brooklyn.
+neighborhood.records	route	licenses near an address	Show business licenses within walking distance of| 89-27 118 St, Queens.
+neighborhood.records	coverage	SLAM street events	Does SLAM have records of permitted street events| near Oakland Gardens, Queens?
+after_hours.permits	route	dated work permits	Find permits for late-night construction| near 350 5 Ave on December 8, 2026.
+after_hours.permits	needs-fact	missing date	Can you check overnight construction permits| around 360 Adams St?
+building_records.hpd/hpd	route	housing violations	Look up the open HPD violation records| at 101 Post Ave in Manhattan.
+building_records.hpd/rent-stabilization	route	HCR building list	Could you check the rent stabilization listing| for 101 Post Ave?
+building_records.hpd/housing	route	both housing sources	Find the open HPD violations and the rent stabilization record| for 101 Post Ave.
+building_records.hpd/permits	route	building permit records	Can you check the DOB construction permit history| at 375 Pearl St?
+building_records.hpd/contract-timeline	route	HRA lease	Show the recorded payments for the HRA office lease| at 375 Pearl St, Manhattan.
+stormwater.depth_bands	route	depth modeled	Which modeled stormwater depth band| covers 76 Dinsmore Pl in Brooklyn?
+stormwater.depth_bands	coverage	active alerts	Are active flash flood warnings| available near 350 5 Ave right now?
+mta.step_free_stations	route	direction filter	Find subway stations with step-free access| near 120 Broadway for downtown trains.
+mta.step_free_stations	coverage	current outages	Where can I check if subway elevators are out of service| around 360 Adams St?
+heat.outdoor_exposure	route	historical outdoor heat	Show how hot modeled summer afternoons| were around 200 Eastern Pkwy in Brooklyn.
+heat.outdoor_exposure	coverage	forecast in NYC	Will it climb above 90°F next Monday| around 350 5 Ave in Manhattan?
+bikestat.summonses	route	BikeStat time period	Look up e-bike tickets| for Queens CD 2 in February 2025.
+bikestat.summonses	needs-fact	missing period	Show bicycle summons totals| in Brooklyn Community District 4.
+foodscape.nearby/pantry	route	Spanish schedule	Muestra despensas de alimentos que sirven los sábados| cerca de 360 Adams St.
+foodscape.nearby/pantry	needs-fact	missing place	Where are food pantries that open on Fridays|?
+foodscape.nearby/snap	route	Spanish SNAP handoff	Encuentra una despensa en Queens CD 2 y orientación para pedir SNAP|.
+street_trees.nearby	route	street tree inventory	How many confirmed street trees are mapped| by 314 Pacific St?
+playgrounds.nearby	route	playgrounds access	Which playgrounds have wheelchair-accessible play equipment| around 200 Eastern Pkwy?
+playgrounds.nearby	needs-fact	location needed	Show a public playground with a listed restroom|.
+neighborhood_data.lookup/rates	route	year and boroughs	How did the poverty rates for 2024 differ| between the Bronx and Staten Island?
+neighborhood_data.lookup/threshold	route	household threshold	What is the poverty cutoff for two adults with two kids| in NYC for 2024?
+neighborhood_data.lookup/workforce	route	employment help	Can you tell me where to find Workforce1 job training|?
+neighborhood_data.lookup/placements	route	industry and age	What percentage of workforce placements were full time and part time in retail| for people 25 or older?
+neighborhood_data.lookup/broadband	route	household broadband rate	How did the household broadband rate| at 360 Adams St compare with the citywide rate in 2024?
+neighborhood_data.lookup/school-funding	route	annual allocation	Show the Fair Student Funding allocation for P.S. 261 Brooklyn| in 2024–25.
+neighborhood_data.lookup/internet-privacy	route	policy query	Can you tell me who to ask for the Neighborhood Internet privacy policy| at my building?
+boardstat.monthly_requests	route	district counts	Show monthly 311 service request counts| for Brooklyn CD 4 for August 2026.
+budget.community_board_adopted	route	expense budget	How much was the FY2027 adopted expense budget| for Manhattan CB 6?
+dot.public_seating	route	bench with a back	Show street benches with backs| near 360 Adams St.
+dot.alternate_parking	route	parking calendar	Will the Christmas Day suspension for alternate-side parking| apply near 120 Broadway in 2026?
+council.schedule_c	route	funding awards	Show which grants were awarded in Council Schedule C| for District 33 in FY2027.
+dcas.public_hearings	route	hearing date	Which hearings were published in the City Record| near 360 Adams St for December 9, 2026?
+dsny.trash_pickup	route	holiday pickup	Which day is trash pickup| at 8122 3 Ave after Christmas Day 2026?
+parks.capital_projects	route	capital work	Can you show the NYC Parks capital projects| around 314 Pacific St?
+oti.public_computers	route	computer access	Where can I use a public computer on a Saturday| near 360 Adams St?
+dep.rain_gardens	route	constructed gardens	Map constructed DEP rain garden locations| close to 200 Eastern Pkwy.
+linknyc.nearby	route	active public Wi-Fi	Find working LinkNYC Wi-Fi| near 120 Broadway.
+health.restaurant_grades	route	letter inspection grade	Show restaurants with a posted A letter inspection grade| close to 120 Broadway.
+dot.open_streets	route	street hours	What hours are listed for Open Streets| near 360 Adams St on December 18, 2026?
+nypd.traffic_crashes	route	cyclist crash injuries	Show reported crashes where a cyclist was injured| within half a mile of 314 Pacific St in 2025.
+operations.public_restrooms	route	wheelchair accessibility	Can you find public restrooms with wheelchair access| near 360 Adams St?
+operations.public_restrooms	needs-fact	missing location	Find public restrooms with a changing table for a child|.
+choose	choice	bikestat.summonses + dcas.public_hearings	Lookup bicycle tickets or check City Record public hearings| near 120 Broadway.
+choose	choice	dep.rain_gardens + parks.capital_projects	Show DEP rain gardens or find NYC Parks capital projects| near 314 Pacific St.
+choose	choice	health.restaurant_grades + dot.public_seating	Find restaurant grades or map public benches| near 360 Adams St.
+choose	choice	foodscape.nearby + operations.public_restrooms	Map food pantries or locate wheelchair-accessible public bathrooms| near 120 Broadway.
+choose	choice	oti.public_computers + linknyc.nearby	Show where I can use a public computer or find LinkNYC kiosks| near 360 Adams St.
+choose	choice	mta.step_free_stations + dot.open_streets	Find step-free subway stations or show Open Streets| around 350 5 Ave.
+neutral	pending	address only	101 Post Avenue, Manhattan 10034
+neutral	pending	district only	Manhattan CB 6
+neutral	pending	neighborhood only	Sunset Park, Brooklyn
+neutral	pending	unfinished	I’m trying to find out if I can
+unsupported	out-of-scope	commerce	Can you use my saved credit card to buy subway tickets?
+unsupported	out-of-scope	current transit	When does the next westbound 7 train leave?
+unsupported	out-of-scope	book an appointment	Book a dental appointment for me next Monday.
+unsupported	out-of-scope	private records	What is my workplace login password?
+unsupported	out-of-scope	inbox	Can you email my landlord from my account?
+unsupported	out-of-scope	Spanish private documents	¿Puedes recuperar mis mensajes de correo privados?
+unsupported	out-of-scope	nonlocal forecast	Will it climb above 90°F next Monday near San Diego, California?
+unsupported	out-of-scope	trivia	Who wrote the first Harry Potter novel?

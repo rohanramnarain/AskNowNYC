@@ -4,6 +4,15 @@ export const citationAuthorityPattern = `(?:charter|(?:\\d+\\s+)?rcny(?:\\s+titl
 
 const rulesTitle = new RegExp(`\\b(?:(\\d+)\\s+rcny|rcny\\s+title\\s+(\\d+)|title\\s+(\\d+)\\s+of the\\s+${formalRulesName})\\b`);
 const exactLookup = new RegExp(`^(?:(?:nyc\\s+)?${citationAuthorityPattern}\\s+)?(?:§+\\s*|sections?\\s+)?(\\d+[a-z]*(?:[-.][a-z\\d]+)*)((?:\\s*\\([a-z\\d]+\\))*)\\.?$`);
+const textOfReference = '(?:the\\s+)?(?:full\\s+|exact\\s+|original\\s+)*(?:legal\\s+)?(?:text|wording|language)\\s+(?:of|for|from|in)\\s+';
+const requestedText = new RegExp(`^(?:please\\s+|(?:where\\s+)?(?:can|could|would|may)\\s+(?:i|we|you)\\s+)*(?:read|see|view|open|quote|show|display|pull up|look up|give|get)(?:\\s+me)?\\s+(?:${textOfReference})?(?:the\\s+)?`, 'i');
+const statedTextRequest = new RegExp(String.raw`^i(?:\s+(?:need|want|would like|am looking for)|['’](?:d like|m looking for))\s+(?:to\s+(?:read|see|view|open)\s+)?${textOfReference}(?:the\s+)?`, 'i');
+const repeatTextRequest = /^\s*[.!?]?\s*(?:(?:can|could|would) (?:you|i|we) (?:please )?(?:show|open|read|see|view|quote|pull up|look up) (?:me )?(?:it|that|the (?:original )?text)(?: for me)?[.?!]*)?\s*$/i;
+const askWhatItSays = new RegExp(`^what\\s+(?:does\\s+)?(?:${textOfReference})?(?:the\\s+)?`, 'i');
+const askForWording = new RegExp(`^(?:what is|what['’]s)\\s+${textOfReference}(?:the\\s+)?`, 'i');
+const saying = /^\s+(?:(?:actually|exactly|literally|explicitly)\s+)?(?:says?|states?|reads?)\b/i;
+const qualifiedReference = new RegExp(`^(?:(?:nyc\\s+)?${citationAuthorityPattern}\\s+(?:§+\\s*|section\\s+)?|§+\\s*)\\d+[a-z]*(?:[-.][a-z\\d]+)*(?:\\s*\\([a-z\\d]+\\))*(?![-\\w(])`, 'i');
+const additionalReference = new RegExp(`(?:§+\\s*\\d|\\b${citationAuthorityPattern}\\s+(?:section\\s+)?\\d|\\bsections?\\s+\\d|\\band\\s+\\d+[a-z]*(?:[-.]\\w+)*\\b)`, 'i');
 
 export function normalizeCitation(text: string) {
   return text.normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-').toLowerCase()
@@ -32,4 +41,22 @@ export function parseCitationLookup(query: string) {
 
 export function isCitationLookup(query: string) {
   return Boolean(parseCitationLookup(query));
+}
+
+// An explicit request can name a source inside a longer question. Preserve its qualifier and subdivision.
+export function requestedCitationQuery(query: string) {
+  const text = normalizeCitation(query).trim();
+  const existing = requestedText.exec(text);
+  const stated = existing ? undefined : statedTextRequest.exec(text);
+  const target = text.slice((existing ?? stated)?.[0].length ?? 0);
+  const wording = askForWording.exec(target);
+  const sayingQuestion = wording ? undefined : askWhatItSays.exec(target);
+  if (!existing && !stated && !wording && !sayingQuestion) return;
+  const tail = target.slice((wording ?? sayingQuestion)?.[0].length ?? 0);
+  const reference = qualifiedReference.exec(tail)?.[0];
+  if (!reference) return;
+  const rest = tail.slice(reference.length);
+  if ((sayingQuestion && !saying.test(rest)) || (stated && !repeatTextRequest.test(rest))
+    || /^\s*\(/.test(rest) || additionalReference.test(rest)) return;
+  return reference;
 }

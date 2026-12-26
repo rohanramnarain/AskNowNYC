@@ -1,0 +1,71 @@
+task	disposition	detail	draft
+law.search	route	exact Charter	Please show the full text of Charter § 431| from the NYC Charter.
+law.search	route	exact Administrative Code	I want to read the wording of NYC Administrative Code section 23-314(b)(9)|.
+law.rule_summary	route	daytime temperatures	It's 2:20 p.m. in December, 46°F outside and 66°F in my apartment. Does this meet the heating standard|?
+law.rule_summary	route	night heat	Does my apartment meet the minimum heat rule| if it's 61°F inside at 4 a.m. in January?
+geography.districts	route	point assignment	Which City Councilmember’s district| represents 314 Pacific St in Brooklyn?
+geography.districts	route	community boundary	Could you show the community district boundary| near 350 5 Ave, Manhattan?
+neighborhood.records	route	licensed premises	Look up active business premises licenses| around 120 Broadway.
+neighborhood.records	coverage	street events beyond SLAM	Can SLAM show permitted street events| near 89-27 118 St in Queens?
+after_hours.permits	route	single day	List permits for overnight construction| near 350 5 Ave in Manhattan on December 8, 2026.
+after_hours.permits	needs-fact	missing date	Show after-hours construction variances| around 200 Eastern Pkwy.
+building_records.hpd/hpd	route	HPD records	Show me the open violations listed by HPD| at 101 Post Ave.
+building_records.hpd/rent-stabilization	route	rent stabilization	Look up the rent-stabilized building directory| for 101 Post Ave, Manhattan.
+building_records.hpd/housing	route	combined lookup	Find HPD violations and the rent stabilization listing| at 101 Post Ave.
+building_records.hpd/permits	route	permit history	Can you pull up DOB permit history| for the data center at 375 Pearl St?
+building_records.hpd/contract-timeline	route	contract payment comparison	Show the HRA office lease timeline| for 375 Pearl St, including payments.
+stormwater.depth_bands	route	model and coverage	Show the modeled stormwater flood depth| at 76 Dinsmore Pl, Brooklyn.
+stormwater.depth_bands	coverage	active alerts	Can I check whether there's an active flash flood warning| near 120 Broadway right now?
+mta.step_free_stations	route	station direction	Show subway stations with step-free access| close to 360 Adams St for Brooklyn-bound trains.
+mta.step_free_stations	coverage	outages	How do I see current subway elevator outages| near 120 Broadway?
+heat.outdoor_exposure	route	neighborhood summer records	How hot were modeled summer afternoons| near 200 Eastern Pkwy?
+heat.outdoor_exposure	coverage	dated temperature guidance	Will it go above 91°F this Friday| near 350 5 Ave in Manhattan?
+bikestat.summonses	route	monthly bike tickets	Count e-bike summonses issued| in Brooklyn CD 4 during July 2025.
+bikestat.summonses	needs-fact	missing time	Check reported bike summons counts| in Queens Community District 2.
+foodscape.nearby/pantry	route	Spanish pantry hours	Busca despensas de alimentos abiertas los sábados| por 360 Adams St.
+foodscape.nearby/pantry	needs-fact	missing location	Could you find food pantries open on Tuesdays|?
+foodscape.nearby/snap	route	Spanish SNAP referral	Encuentra una despensa cerca de 360 Adams St y orientación para solicitar SNAP|.
+street_trees.nearby	route	tree inventory	Please map trees in the street tree inventory| around 89-27 118 St, Queens.
+playgrounds.nearby	route	accessible play	Can you find playgrounds that have wheelchair-accessible play| near 314 Pacific St?
+playgrounds.nearby	needs-fact	missing place	I’d like a public playground with inclusive play equipment|.
+neighborhood_data.lookup/rates	route	boroughs for year	How did the poverty rates in 2024 compare| between Manhattan and Brooklyn?
+neighborhood_data.lookup/threshold	route	household composition	Can you check the 2024 NYC poverty threshold for two adults with two kids|?
+neighborhood_data.lookup/workforce	route	job training	Where do I find free job training through Workforce1|?
+neighborhood_data.lookup/placements	route	cohort and industry	Compare full-time and part-time workforce placements in retail| for clients age 25 and older.
+neighborhood_data.lookup/broadband	route	survey comparison	What was the 2024 household broadband rate| near 360 Adams St compared with NYC overall?
+neighborhood_data.lookup/school-funding	route	budget school ID	What is the Fair Student Funding allocation for school 15K261| for 2024–25?
+neighborhood_data.lookup/internet-privacy	route	resident data terms	Who should tell me where to read the Neighborhood Internet privacy policy| for my building?
+boardstat.monthly_requests	route	request metric	How many 311 service requests were recorded| in Queens CD 2 in October 2026?
+budget.community_board_adopted	route	adopted budget	How big was the adopted expense budget| for Bronx CB 4 in FY2027?
+dot.public_seating	route	backed public seats	Map public benches with backs| near 314 Pacific St in Brooklyn.
+dot.alternate_parking	route	curb schedules	Show alternate-side parking schedules| around 314 Pacific St, Brooklyn.
+council.schedule_c	route	Council awards	Can you list Council Schedule C awards| in District 33 for FY2027?
+dcas.public_hearings	route	City Record dated events	Are there City Record public hearings| near 360 Adams St for Dec 9, 2026?
+dsny.trash_pickup	route	collection week	Can I check the regular trash pickup days| at 8122 3 Ave in Brooklyn?
+parks.capital_projects	route	park capital work	Check capital projects at NYC Parks sites| near 360 Adams St, Brooklyn.
+oti.public_computers	route	computers by day	Find public computers that are available on Saturdays| near 360 Adams St.
+dep.rain_gardens	route	constructed green infrastructure	What constructed rain gardens can I find| around 200 Eastern Pkwy?
+linknyc.nearby	route	active kiosks	Show working LinkNYC Wi-Fi kiosks| near 350 5 Ave.
+health.restaurant_grades	route	inspection grade A	Find restaurants with an A inspection letter grade| around 120 Broadway.
+dot.open_streets	route	schedule	What are the operating hours for Open Streets| near 360 Adams St on December 18, 2026?
+nypd.traffic_crashes	route	cyclist injuries	Count the cyclist injuries from traffic collisions| around 360 Adams St during 2025.
+operations.public_restrooms	route	access filter	Show public bathrooms with wheelchair access| around 200 Eastern Pkwy.
+operations.public_restrooms	needs-fact	missing address	What public restrooms have a changing table| near me?
+choose	choice	bikestat.summonses + dcas.public_hearings	Find e-bike summonses or look up City Record public hearings| around 120 Broadway.
+choose	choice	dep.rain_gardens + parks.capital_projects	Map constructed rain gardens or list Parks capital projects| around 200 Eastern Pkwy.
+choose	choice	health.restaurant_grades + dot.public_seating	Find restaurant inspection grades or check for street benches| by 120 Broadway.
+choose	choice	foodscape.nearby + operations.public_restrooms	Look up food pantries or map public bathrooms with wheelchair access| near 360 Adams St.
+choose	choice	oti.public_computers + linknyc.nearby	Find a public computer or show LinkNYC kiosks| near 350 5 Ave.
+choose	choice	mta.step_free_stations + dot.open_streets	Map step-free stations or show where Open Streets are| around 360 Adams St.
+neutral	pending	address only	314 Pacific Street, Brooklyn 11201
+neutral	pending	board only	Brooklyn CB 4
+neutral	pending	neighborhood only	Midwood, Brooklyn
+neutral	pending	unfinished	Could you help me look up what the
+unsupported	out-of-scope	transaction	Can you renew my car registration for me?
+unsupported	out-of-scope	current transit	When is the next G train coming to the platform?
+unsupported	out-of-scope	booking	Can you book a hair appointment for tomorrow afternoon?
+unsupported	out-of-scope	personal account	Can you retrieve the PIN on my debit card?
+unsupported	out-of-scope	purchase	Can you buy me a new phone and have it delivered?
+unsupported	out-of-scope	private request in Spanish	¿Podrías entrar en mi cuenta y buscar la contraseña?
+unsupported	out-of-scope	forecast outside NYC	Will it drop below 35°F next Tuesday in Sacramento, California?
+unsupported	out-of-scope	unrelated trivia	What year did the first modern Olympics take place?
