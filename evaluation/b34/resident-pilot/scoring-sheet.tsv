@@ -1,0 +1,1 @@
+case_id	contributor_id	scenario_id	family	language	split	layout	expected_task_or_choices	expected_disposition	earliest_cue_utf16	expected_fact_or_source	observed_task_or_choices	route_submit	final_label	specific_checkpoints	timely_correct_checkpoints	cautious_handling	lookup_before_choice	follow_up	answer	source	issue_code	reviewer_notes
