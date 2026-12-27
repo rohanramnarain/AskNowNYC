@@ -31,6 +31,8 @@ const heatTopic = /\b(?:heat(?:ing)?|temperature|temps?|warm|hot|cold|degrees?|r
 const heatingRequirement = /\b(?:required|minimum|must|has to|have to|needs? to|is .+ enough|what time|when .+ turn on)\b/i;
 const rentIncrease = /\b(?:can|may|must|when|how much)\b[^?!]{0,40}\blandlord\b[^?!]{0,35}\b(?:raise|increase)\s+(?:(?:my|the|our)\s+)?rent\b/i;
 const billPayment = /^(?:(?:please|(?:can|could|would|will) you)\s+)*(?:pay|make (?:a|the) payment (?:for|on))\b[^.!?;]*\bbills?\b/i;
+const statenIslandFerry = /\bstaten island ferry\b/i;
+const ferryScheduleRequest = /\b(?:what time|(?:next|last) staten island ferry|schedules?|timetables?|depart(?:s|ing|ures?)?|leav(?:e|es|ing)|running|delays?|delayed|cancell?ed)\b/i;
 const joined = /\s+(?:and|or|also)\s+|[;\n]\s*/i;
 const coordinatingWord = /\s+(?:and|or|also)\b/i;
 const lookupVerb = 'show|find|check|map|plot|draw|locate|identify|display|tell|list|count|look(?:up)?|pull|search|dime|busca|muestra';
@@ -246,6 +248,13 @@ export function resolveComposerCapability(input: string, options: Options = {}):
     if (clauses.length > 1 && (!tail || tail.split(/\s+/).every(word => continuationWord.test(word)))) {
       return { kind: 'unmatched', reason: 'continuation', prompt: 'What else would you like to check?' };
     }
+  }
+  if (current.kind === 'ready' && current.basis === 'law-fallback' && !legalSource.test(question)
+    && statenIslandFerry.test(question) && ferryScheduleRequest.test(question)) {
+    return { kind: 'unmatched', reason: 'handoff',
+      prompt: 'AskNowNYC can’t verify live Staten Island Ferry departures or delays. Check the published schedule for planned trips.',
+      source: { label: 'NYC DOT Staten Island Ferry schedule', url: 'https://www.nyc.gov/html/dot/html/ferrybus/siferryschedule.shtml' },
+    };
   }
   if (current.kind !== 'ready' || current.basis !== 'law-fallback' || area === 'laws') return current;
   if (isNonlocalTemperatureForecast(question)) return { kind: 'unmatched', reason: 'handoff',

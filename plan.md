@@ -2000,12 +2000,33 @@ People can start typing any NYC question from the homepage. Once there is enough
 #### B34.6 — Resident-written holdout
 
 - [x] Draft the standalone pilot packet. It proposes 10 volunteers and up to 40 drafts across 12 fictional situations, with English and Spanish cards, a split by contributor and scenario family, and a blank sheet for coded observations. [Facilitator guide](evaluation/b34/resident-pilot/README.md) · [Scenario cards](evaluation/b34/resident-pilot/scenarios.md) · [Scoring sheet](evaluation/b34/resident-pilot/scoring-sheet.tsv)
+- [x] Dry-run the packet with separate fictional cases before recruiting. Exercise both Chrome layouts and validate the scoring sheet without collecting any resident responses.
+- [x] Fix the exact Charter citation and live ferry guidance found in the dry run. Replay the same fictional cases on both layouts.
 - [ ] Run the pilot with consenting NYC residents before recruiting for the full study. Give participants scenarios before showing tool names or example wording. Review whether they understand the cards and whether reviewers agree on the labels. The full collection targets **800–1,000** independently written questions across all five boroughs and at least **20 per supported task**, including Spanish where supported, mobile shorthand, missing facts, mixed requests, unsupported intents, and variation in place and date order.
 - [ ] Run recruitment and drafting outside AskNowNYC. Use only the supplied neighborhoods, districts, and public landmarks. Exclude real street addresses, precise location pins, and personal details. Keep only opted-in final fictional drafts in a private local fixture outside GitHub. Keep the scoring sheet free of question text and production free of question logging and typing telemetry.
 - [ ] Have two reviewers label the intended tool, earliest decisive cue, expected clarification or abstention, and any answer or source check before replay. Reserve about **30%** by contributor and scenario family, keeping translations and paraphrases together. Freeze the resident holdout, build, and source snapshots before tuning. Keep assistant-authored stress tests in a separate report.
 - [ ] Replay the pilot locally on desktop and mobile using the packet protocol. Use the B34.4 gates for the full untouched run. Report denominators by task, language, and device layout for routing, final labels, timing, and ambiguity. Report answer and citation correctness separately. Tune on development cases and reserve new questions for the next independent check.
 
-The packet is ready for review. Recruitment, resident data collection, and replay have yet to begin.
+**December 26 standalone dry run.** Eight fictional cases produced 16 coded rows and 100 nonempty checkpoints per layout in headless Chrome `159.0.8154.113` on desktop (1440 × 960) and mobile emulation (390 × 844). The local production build was `a6c42b5` with `home-DlsykpHb.js`, Data Saver on, and legal index `6a280413e74f4225`. The synthetic fixture hash was `153e314766ac8497c65f7ae02dd8137330615bd5028bcd5ba39b6d128c4e6b78`. These cases and scores are separate from the resident holdout.
+
+| Check | Result on each layout |
+|---|---|
+| Supported submission and final label | 4/5 submissions and 5/5 labels |
+| Timely correct specific labels | 7/8 specific-label checkpoints |
+| Mixed or unsupported requests | 1/2. The seating/restrooms choice offered both tools before either lookup ran. |
+| Place-only control | 1/1. Stayed neutral and requested more detail. |
+| Missing facts | 2/2. Heating gave the outdoor condition and after-hours permits asked for the address first. |
+| Answers and in-app source targets | 3/4 answers and 4/4 source targets. External link availability was untested. |
+
+The Spanish pantry question showed the Saturday filter, explained that the snapshot had no matching hours in Brooklyn CD 4, and displayed both Spanish ACCESS NYC SNAP links. Its food label appeared one checkpoint before the preassigned SNAP cue. The two-sentence Charter § 431 question returned general search results with the correct source among them, leaving the exact text collapsed. The ferry question showed generic unmatched guidance without explaining the live-departure limitation. Keep those two response gaps as development cases independent of the resident holdout.
+
+Offline contexts fulfilled 60 requests for pinned local assets per layout. The replay observed zero outside requests, question text in request headers, or question state in the URL, cookies, local or session storage, IndexedDB, or cached request keys. The scored copy stayed outside the repo and the blank template now distinguishes in-app citations from external link availability. Recruitment and resident replay remain pending.
+
+**December 26 fix verification.** The local candidate `home-CZ_C2NyW.js` replayed the same eight cases and frozen fixture hash in offline headless Chrome `159.0.8154.113` at 1440 × 960 and 390 × 844 with Data Saver on. The two-sentence request opened the full § 431 text and exact publisher reference. The ferry question explained that live departure and delay information cannot be verified here, then offered the published schedule without dispatching a lookup. [NYC DOT Staten Island Ferry schedule](https://www.nyc.gov/html/dot/html/ferrybus/siferryschedule.shtml)
+
+Both layouts passed **5/5 supported submissions**, **5/5 final labels**, **2/2 mixed or unsupported cases**, **2/2 missing-fact checks**, **4/4 answers**, and **5/5 in-app source targets** including the new ferry link. The place-only control passed. Timing was **7/8** specific-label checkpoints on each layout, with the same early Spanish food label relative to the frozen SNAP cue. External link loading was outside the browser replay.
+
+Each layout fulfilled 60 pinned asset requests with zero outside requests or persisted question data observed. The coded sheets stayed outside the repo and the resident holdout remains empty. The production build and **1,211 tests** passed. The local retrieval benchmark refreshed the build fingerprint and reproduced every rank and ranked source ID for all 17 benchmark questions.
 
 ## 8. Workstream C — Optional connection between the projects
 

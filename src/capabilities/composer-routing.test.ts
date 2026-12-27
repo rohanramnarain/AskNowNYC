@@ -104,6 +104,28 @@ describe('inferred composer tools', () => {
       .toMatchObject({ invocation: { id: 'nypd.traffic_crashes' } });
   });
 
+  it.each([
+    'When exactly will the next Staten Island Ferry leave St. George?',
+    'Is the Staten Island Ferry delayed right now?',
+    'Where is the Staten Island Ferry schedule from Whitehall?',
+  ])('offers the official ferry schedule for %s', question => {
+    expect(resolveComposerCapability(question)).toMatchObject({
+      kind: 'unmatched', reason: 'handoff', prompt: expect.stringMatching(/can’t verify live Staten Island Ferry departures/),
+      source: { label: 'NYC DOT Staten Island Ferry schedule', url: 'https://www.nyc.gov/html/dot/html/ferrybus/siferryschedule.shtml' },
+    });
+  });
+
+  it('keeps ferry-related legal and nearby questions out of the ferry schedule handoff', () => {
+    expect(resolveComposerCapability('Which NYC laws govern Staten Island Ferry departures?')).toMatchObject({
+      kind: 'ready', invocation: { id: 'law.search' },
+    });
+    expect(resolveComposerCapability('Find public restrooms near the Staten Island Ferry Terminal')).toMatchObject({
+      kind: 'ready', invocation: { id: 'operations.public_restrooms' },
+    });
+    expect(resolveComposerCapability('When is the next NYC Ferry from St. George?')).toMatchObject({ kind: 'unmatched' });
+    expect(resolveComposerCapability('When is the next NYC Ferry from St. George?')).not.toHaveProperty('source');
+  });
+
   it('waits for a subject when warmer weather and indoor heat are both plausible', () => {
     expect(resolveComposerCapability('At 11 pm in January, how warm is a heated')).toMatchObject({ kind: 'unmatched' });
     expect(resolveComposerCapability('At 11 pm in January, how warm is a heated apartment required to be?'))
@@ -414,6 +436,24 @@ describe('inferred composer tools', () => {
     expect(requestedCitationQuery('Where can I read NYC Charter § 394(a) for my notes?')).toBe('nyc charter § 394(a)');
     expect(requestedCitationQuery('May I see Charter § 394 and section 395?')).toBeUndefined();
     expect(requestedCitationQuery('Can I do that under Charter § 394?')).toBeUndefined();
+  });
+
+  it.each([
+    ['I have a handout that cites NYC Charter § 431. Can I read the complete section?', 'nyc charter § 431'],
+    ['A notice refers to 24 RCNY § 135-03(b)(2). Could you show me the exact wording?', '24 rcny § 135-03(b)(2)'],
+    ['The letter cites Administrative Code § 27-2029(a). Where can I read it?', 'administrative code § 27-2029(a)'],
+  ])('opens a cited provision from a separate request to read it, %s', (question, reference) => {
+    expect(requestedCitationQuery(question)).toBe(reference);
+    expect(resolveComposerCapability(question)).toMatchObject({ kind: 'ready', invocation: { id: 'law.search' } });
+  });
+
+  it.each([
+    'The handout cites Charter § 431. Can you explain what it means for me?',
+    'The handout cites Charter § 431 and § 432. Can I read the complete section?',
+    'The handout mentions § 430 and cites Charter § 431. Can I read it?',
+    'The handout cites Charter § 431(b. Can I read the complete section?',
+  ])('requires a single complete citation and a request for the text, %s', question => {
+    expect(requestedCitationQuery(question)).toBeUndefined();
   });
 
   it('holds a partial condition or comparison while retaining submit routing', () => {
