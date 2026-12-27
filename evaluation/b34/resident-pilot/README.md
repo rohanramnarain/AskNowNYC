@@ -2,7 +2,7 @@
 
 This draft tests whether residents understand the scenarios and whether independent reviewers can score their questions consistently. The proposed pilot is 10 consenting adult NYC residents, four cards each, for up to 40 drafts. Invite residents from all five boroughs and include Spanish and mixed-language writers. Set aside about 20 minutes per session. This pilot does not establish citywide or language-wide accuracy.
 
-Give participants only the [scenario cards](scenarios.md), in their preferred language. The facilitator keeps this guide and the [blank scoring sheet](scoring-sheet.tsv).
+Use the [bilingual invite](invite.md) to recruit and the [first-session run sheet](first-sessions.md) to assign [scenario cards](scenarios.md). Give participants only their assigned cards in their preferred language. The facilitator keeps this guide and the [blank scoring sheet](scoring-sheet.tsv).
 
 ## Run the session outside the app
 
