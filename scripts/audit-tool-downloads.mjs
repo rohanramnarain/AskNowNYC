@@ -9,6 +9,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 import { stored } from './check-building-watchlist.mjs';
 import { examples } from './bus-timepoint-examples.mjs';
 import { addressCases, selectAddress } from './address-examples.mjs';
+import { treeExamples } from './street-tree-examples.mjs';
 import { cases } from './audit-tool-cases.mjs';
 
 const read = path => readFileSync(path, 'utf8');
@@ -29,7 +30,8 @@ files.set('/', files.get('/index.html'));
 files.set('/search-performance/', files.get('/search-performance/index.html'));
 const timepoints = process.argv.includes('--timepoints');
 const addresses = process.argv.includes('--addresses');
-if (!timepoints && !addresses) {
+const trees = process.argv.includes('--trees');
+if (!timepoints && !addresses && !trees) {
   const model = read('src/search/embedding.ts').match(/embeddingRevision = '([a-f0-9]+)'/)[1];
   for (const path of ['config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx']) {
     files.set('/mirror/Xenova/all-MiniLM-L6-v2/resolve/' + model + '/' + path,
@@ -94,7 +96,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 const heat = JSON.parse(read('public/urban-heat/PROVENANCE.json'));
 const mirrors = [heat.heatIndex, heat.summerAirTemperature].map(item => item.pinnedBrowserDownload);
-async function exercise(page, [id, , prompt, evidence, mode], warm) {
+async function exercise(page, [id, , prompt, evidence, mode, extra], warm) {
   if (page.url() === 'about:blank') await page.goto(origin + (id === 'performance' ? '/search-performance/' : '/'));
   const field = page.getByRole('textbox', { name: 'Your question' });
   if (!prompt) return page.locator('body').filter({ hasText: evidence }).waitFor();
@@ -107,6 +109,10 @@ async function exercise(page, [id, , prompt, evidence, mode], warm) {
   if (mode === 'school') await reply.getByRole('list', { name: 'Schools', exact: true })
     .getByRole('button', { name: /P\.S\. 261 Zipporiah Mills/ }).click();
   await reply.filter({ hasText: evidence }).waitFor();
+  if (mode === 'trees') {
+    await reply.getByText(extra, { exact: true }).waitFor();
+    await reply.locator('.street-tree-roads[d^="M"]').waitFor({ state: 'attached' });
+  }
   if (mode === 'hybrid') await reply.filter({ hasText: /Keyword \+ semantic search/ }).waitFor();
   if (mode === 'saver') await reply.filter({ hasText: /Keyword matches/ }).waitFor();
   if (mode === 'watch') {
@@ -178,12 +184,16 @@ const busCases = examples.map(([route, from, to, averages]) => [
   'mta.bus_performance', route.split(' ')[0], `Compare ${route} timepoints from ${from} to ${to}.`,
   new RegExp(averages[1].replace('.', '\\.') + ' min'), 'timepoints',
 ]);
+const treeCases = treeExamples.map(({ label, mailing, confirmed, newer }) => [
+  'street_trees.nearby', label, 'Which street trees grow near ' + mailing + '?',
+  new RegExp(confirmed + ' confirmed street trees'), 'trees', newer + ' newer plantings',
+]);
 const ephemeral = process.argv.includes('--private');
 const checkCache = process.argv.includes('--cache-check');
 const journey = process.argv.includes('--journey');
 const pattern = process.argv.slice(2).find(a => !a.startsWith('--'));
 report.profile = ephemeral ? 'private' : 'disk';
-const output = out + '/' + report.profile + (addresses ? '-addresses' : timepoints ? '-timepoints' : journey ? '-journey' : pattern ? '-sample' : '') + '.json';
+const output = out + '/' + report.profile + (addresses ? '-addresses' : timepoints ? '-timepoints' : trees ? '-trees' : journey ? '-journey' : pattern ? '-sample' : '') + '.json';
 
 function inspect(request) {
   if (!request.url().startsWith(origin + '/') || request.method() !== 'GET' || request.postData()) violations.push('Unexpected browser request');
@@ -339,7 +349,7 @@ async function runLayout(mobile) {
   try {
     if (checkCache) return await checkDownloads(disk ?? await browser.newContext(opts), layout);
     if (journey) return await runJourney(disk ?? await browser.newContext(opts), layout);
-    for (const scenario of addresses ? addressCases : timepoints ? busCases : cases) {
+    for (const scenario of addresses ? addressCases : timepoints ? busCases : trees ? treeCases : cases) {
       const [id, label] = scenario;
       if (pattern && !new RegExp(pattern, 'i').test(label)) continue;
       if (reset) {
@@ -373,11 +383,12 @@ try {
   for (const mobile of [false, true]) await runLayout(mobile);
   assert.ok(report.results.length);
   assert.deepEqual(report.failures, []);
-  if (timepoints || addresses) {
+  if (timepoints || addresses || trees) {
     const file = addresses ? JSON.parse(read('dist/addresses/manifest.json'))
+      : trees ? JSON.parse(read('dist/street-trees/PROVENANCE.json'))
       : JSON.parse(read('dist/bus-performance/TIMEPOINT-PROVENANCE.json')).asset;
-    const pack = addresses ? '/addresses/' + file.asset : '/bus-performance/' + file.file;
-    assert.equal(report.results.length, (addresses ? addressCases : busCases).length * 2);
+    const pack = addresses ? '/addresses/' + file.asset : (trees ? '/street-trees/' : '/bus-performance/') + file.file;
+    assert.equal(report.results.length, (addresses ? addressCases : trees ? treeCases : busCases).length * 2);
     const paths = visit => visit.requests.map(r => r.file).sort();
     for (const { cold, warm } of report.results) {
       assert.deepEqual(cold.requests.filter(r => r.file === pack), [{ file: pack, status: 200, bytes: file.bytes }]);
@@ -385,7 +396,7 @@ try {
       assert.deepEqual(paths(warm), paths(report.results[0].warm), 'Warm requests varied by input or layout');
       assert.equal(warm.hosting + warm.thirdParty, 0);
       assert.equal(cold.thirdParty, 0);
-      assert.equal(cold.workerCount, 1);
+      assert.equal(cold.workerCount, trees ? 2 : 1);
     }
     for (const layout of ['desktop', 'mobile']) {
       const rows = report.results.filter(row => row.layout === layout);

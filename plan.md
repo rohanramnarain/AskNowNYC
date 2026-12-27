@@ -338,7 +338,7 @@ A retrieval outcome should distinguish `ok`, `no_match`, `out_of_scope`, `ambigu
 | B33 | What changed since this was shared? | AskNowNYC | B18 source records and B30.1 permit identifiers | B33.3 live December 20, 2026. Exact sharing is opt-in. One published snapshot is available. Later changes and expired archives were tested locally. |
 | B34 | One question box and human routing tests | AskNowNYC | B4 browser checks, shared Civic Dictionary, and the capability registry | B34.4 live. Round 34 passed 70/70 submits and 95/95 timed labels on both layouts. [Physical screen-reader walkthrough](#b345--live-screen-reader-walkthrough) and [resident-written holdout](#b346--resident-written-holdout) remain open. |
 | B35 | Bus performance across all NYC routes | AskNowNYC | MTA monthly route and segment data, audited historical trips, and the shared composer and map | Monthly route speeds and timepoint comparisons are live. Timepoint snapshots cover 365 route IDs. The B41 corridor demo uses the local preview. |
-| B36 | Performance, privacy and Spark capacity | AskNowNYC | Production build, Chrome replay, read-only project metrics | Worker caching and the smaller address, bus and permit files are live. [Baseline](docs/b36-tool-audit.md) · [Cache and memory retest](docs/b36-cache-audit.md) · [Address verification](#b363--address-autocomplete-december-27-2026-new-york) · [Bus verification](#b363--bus-timepoint-download-december-27-2026-new-york) · [Permit history](#b363--permit-history-download-december-27-2026-new-york). |
+| B36 | Performance, privacy and Spark capacity | AskNowNYC | Production build, Chrome replay, read-only project metrics | Worker caching and the smaller address, bus, permit and street tree files are live. [Baseline](docs/b36-tool-audit.md) · [Cache and memory retest](docs/b36-cache-audit.md) · [Address verification](#b363--address-autocomplete-december-27-2026-new-york) · [Bus verification](#b363--bus-timepoint-download-december-27-2026-new-york) · [Permit history](#b363--permit-history-download-december-27-2026-new-york) · [Street trees](#b363--street-tree-download-december-27-2026-new-york). |
 | C1 | Two-origin WebMCP feasibility spike | Local sandbox/fork | A2 | [ ] |
 | C2 | Define evidence adapter and connect fork to AskNowNYC | Both experiment branches | C1, B2 | [ ] |
 | C3 | Comparative evaluation, demo and integration proposal | Both | C2, B3 | [ ] |
@@ -2150,9 +2150,42 @@ Keep the site on Spark. No accounts, question logs, address or coordinate reques
 - [x] **B36.3 Reduce the bus timepoint download.** Deployed and verified on December 27, 2026. One 4.21 MB citywide file preserves the two November snapshots. Live desktop and mobile tests passed the five borough examples with one download per layout.
 - [x] **B36.3 Address autocomplete.** Deployed and verified on [AskNowNYC](https://asknownyc.web.app/) on December 27, 2026. The 2.67 MB citywide download preserves all 967,870 points and pickup route positions. Desktop and mobile autocomplete passed in all five boroughs.
 - [x] **B36.3 Permit history.** Deployed and verified on December 27, 2026. The 5.53 MB citywide file preserves all 153,215 issuances. Desktop and mobile passed live checks for 375 Pearl St, existing share links, downloads and privacy. Memory was measured locally.
-- [ ] **B36.3 remaining datasets.** Compare compression and memory trade-offs for trees and flood data. Test legal search separately. Check that filenames, ranges and request patterns do not reveal addresses or routes. Keep a full-city option.
+- [x] **B36.3 Street trees.** Deployed and verified on December 27, 2026. The 5.41 MB citywide file preserves the original coverage and geometry. All three addresses passed live desktop and mobile checks for autocomplete, maps, downloads and privacy. Memory was measured locally.
+- [ ] **B36.3 remaining datasets.** Compare compression and memory trade-offs for flood data. Test legal search separately. Check that filenames, ranges and request patterns do not reveal addresses or routes. Keep a full-city option.
 - [ ] **B36.4 Budget release tests.** Run the full matrix locally. Set measured byte budgets for the build and a small production smoke test, report regressions, and stop before an oversized live run.
 - [ ] **B36.5 Reassess Firestore.** Compare remaining needs with static delivery on Spark. Preserve zero database operations per question. Only consider public data that needs frequent changes, test in an emulator first and require a separate decision before adding infrastructure.
+
+#### B36.3 — Street tree download, December 27, 2026 (New York)
+
+Firebase Hosting released build `home-C78Z-kUN.js` on December 27 after all 1,254 tests and the production build passed. Before deployment, the live server reported 7,551,252 bytes for the previous file. A read-only billing check confirmed the project remains on Spark. [Live street tree provenance](https://asknownyc.web.app/street-trees/PROVENANCE.json)
+
+Live headless Chrome 159.0.8154.113 verified all three addresses below at 1440 × 960 desktop and 390 × 844 mobile touch emulation. Autocomplete, address and tree pins, record lists and the nearest tree IDs matched. Each layout downloaded **5,412,888 gzip bytes** once, with immutable caching and a checksum that matched provenance. A second tab replayed 360 Adams St with **0 street-tree file bytes** transferred. Offline replay of all three addresses generated zero requests.
+
+The browser observed only fixed, same-origin GETs during lookups, with zero addresses, coordinates, questions, request bodies, query strings or byte ranges. All four source links opened separately with HTTP 200 and empty referrers. [Live browser checks](scripts/check-street-trees-browser.mjs)
+
+The citywide street tree file fell from **7,551,252 to 5,412,888 bytes**, a **28.3%** reduction. The new file encodes tree fields and street lines as differences between consecutive values. The worker keeps a compact directory of street bounds and decodes map lines as needed. The canonical comparison matched all 684,720 confirmed trees, 1,873 newer plantings, named street lines and shoreline polygons from the previous release. Rebuilding from the pinned Parks and Centerline files produced identical output. [Snapshot provenance](public/street-trees/PROVENANCE.json) · [Citywide fidelity test](src/street-trees/street-trees.test.ts)
+
+Headless Chrome 159.0.8154.113 ran the same three queries on loopback before and after, using a fresh disk profile and a temporary profile. The figures are means of six independent cold and repeat pairs per layout per build. Page memory includes the address and tree workers and was measured after the map appeared. Mobile uses touch emulation. Sizes are decimal MB. Transfer figures count response bodies, and memory figures describe settled use.
+
+| Metric | Desktop 1440 × 960 before → after | Mobile 390 × 844 before → after |
+| --- | ---: | ---: |
+| Cold download including app, address index and map | 10.63 → 8.49 MB | 10.63 → 8.49 MB |
+| Cold settled page memory | 57.68 → 32.97 MB | 57.65 → 32.99 MB |
+| Cold memory from both workers | 47.16 → 22.43 MB | 47.16 → 22.44 MB |
+| Repeat response bodies in a second tab | 0 → 0 bytes | 0 → 0 bytes |
+| Repeat settled page memory | 57.62 → 32.89 MB | 57.68 → 32.91 MB |
+
+Each fresh lookup used the same full citywide files, with identical request paths across the three addresses and both layouts. No address, coordinates, question, byte range, request body or third-party lookup was sent. The offline cache test also reopened street trees after releasing both workers and recovered from a corrupted cached file. The test ran entirely on loopback. Static Hosting on Spark remains the delivery model.
+
+Desktop and mobile passed autocomplete, the map, the record list and offline replay at each address. The local source-tab tests used simulated destinations to check the public link targets and empty referrers. Both Queens library regression fixtures also passed. The production build and all **1,254 tests** passed. [Street tree browser checks](scripts/check-street-trees-browser.mjs)
+
+| Address | Confirmed trees | Newer plantings |
+| --- | ---: | ---: |
+| 360 Adams St, Brooklyn | 78 | 7 |
+| 89-27 118 St, Richmond Hill | 137 | 0 |
+| 219-55 67 Ave, Oakland Gardens | 92 | 0 |
+
+Run `npm run ingest:street-trees` with the pinned inputs and Shapely, then `npm test` and `npm run build`. Use the [B36.2 browser settings](docs/b36-cache-audit.md#reproduce-locally). Run `node scripts/audit-tool-downloads.mjs --trees` with and without `--private` for the measurements, `node scripts/check-street-trees-browser.mjs --addresses` for the three address lookups, and `node scripts/audit-tool-downloads.mjs --cache-check` for offline restart and cache recovery. Run `node scripts/check-street-trees-browser.mjs https://asknownyc.web.app --addresses` for the focused live check.
 
 #### B36.3 — Permit history download, December 27, 2026 (New York)
 

@@ -21,7 +21,6 @@ LOCK = ROOT / 'scripts/street-trees-inputs.json'
 SCALE = 10_000_000
 CELL = 50_000
 EPOCH = date(2000, 1, 1)
-RECORD = Struct('<IHHHBH')
 UINT32 = Struct('<I')
 POINT = re.compile(r'POINT\s*\((-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\)')
 PORTAL = 'https://data.cityofnewyork.us/d/'
@@ -203,6 +202,58 @@ def display_polygons(boroughs):
     return polygons
 
 
+def unsigned(data, value):
+    while value >= 128:
+        data.append((value & 127) | 128)
+        value >>= 7
+    data.append(value)
+
+
+def signed(data, value):
+    unsigned(data, 2 * abs(value) - (value < 0))
+
+
+def pack_streets(streets):
+    data = bytearray()
+    previous_x = previous_y = 0
+    for name, x, y, *rest in streets:
+        unsigned(data, name)
+        unsigned(data, len(rest) // 2)
+        signed(data, x - previous_x)
+        signed(data, y - previous_y)
+        previous_x, previous_y = x, y
+        for next_x, next_y in zip(rest[::2], rest[1::2]):
+            signed(data, next_x - x)
+            signed(data, next_y - y)
+            x, y = next_x, next_y
+    return data
+
+
+def pack_cells(cells):
+    data, directory = bytearray(), []
+    days = sorted({row[5] for rows in cells.values() for row in rows})
+    day_index = {day: index for index, day in enumerate(days)}
+    ensure(len(days) <= 256, 'Too many distinct planting dates for the street-tree format')
+    for (x, y), rows in sorted(cells.items()):
+        start = len(data)
+        ids, xs, ys, species = bytearray(), bytearray(), bytearray(), bytearray()
+        conditions, planted = bytearray(), bytearray()
+        last_id = last_x = last_y = 0
+        # Sorting by Parks ID keeps the gaps small. The UI still orders by distance.
+        for identifier, local_x, local_y, name, condition, day in sorted(rows):
+            unsigned(ids, identifier - last_id)
+            signed(xs, local_x - last_x)
+            signed(ys, local_y - last_y)
+            unsigned(species, name)
+            conditions.append(condition)
+            planted.append(day_index[day])
+            last_id, last_x, last_y = identifier, local_x, local_y
+        for column in (ids, xs, ys, species, conditions, planted):
+            data.extend(column)
+        directory.append([x, y, len(rows), len(data) - start])
+    return data, directory, days
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, default=ROOT / '.cache')
@@ -216,21 +267,22 @@ def main():
     species, conditions, cells, counts, borough_counts = build_trees(inputs['trees'], spaces, boroughs, lock)
     del spaces
     names, streets = build_streets(inputs['centerline'])
-    ordered = sorted(cells)
+    packed, directory, days = pack_cells(cells)
+    street_bytes = pack_streets(streets)
     header = json.dumps({
-        'species': species, 'conditions': conditions, 'streetNames': names, 'streets': streets,
+        'species': species, 'conditions': conditions, 'streetNames': names,
+        'streetCount': len(streets), 'streetBytes': len(street_bytes), 'days': days,
         'land': display_polygons(boroughs),
-        'cells': [[x, y, len(cells[x,y])] for x, y in ordered],
+        'cells': directory,
     }, ensure_ascii=False, separators=(',', ':')).encode()
-    packed = b''.join(RECORD.pack(*row) for cell in ordered
-                      for row in sorted(cells[cell], key=lambda row: (row[2], row[1], row[0])))
-    raw = b'NYCT' + UINT32.pack(len(header)) + header + packed
-    version = sha256(raw).hexdigest()[:16]
+    raw = b'NYT3' + UINT32.pack(len(header)) + header + street_bytes + packed
+    decoded_digest = sha256(raw).hexdigest()
+    version = decoded_digest[:16]
     filename = f'trees-{version}.bin.gz'
     content = gzip.compress(raw, compresslevel=9, mtime=0)
     provenance = {
-        'schema': 2, 'version': version, 'file': filename, 'bytes': len(content), 'uncompressedBytes': len(raw),
-        'sha256': sha256(content).hexdigest(), 'auditedOn': lock['auditedOn'],
+        'schema': 3, 'version': version, 'file': filename, 'bytes': len(content), 'uncompressedBytes': len(raw),
+        'sha256': sha256(content).hexdigest(), 'decodedSha256': decoded_digest, 'auditedOn': lock['auditedOn'],
         'treeUpdatedAt': lock['updatedAt']['trees'], 'spaceUpdatedAt': lock['updatedAt']['spaces'],
         'centerlineUpdatedAt': lock['updatedAt']['centerline'], 'boundaryRevision': lock['boundaryRevision'],
         'sources': SOURCES, 'sourceRows': lock['sourceRows'], 'counts': dict(counts), 'byBorough': borough_counts,

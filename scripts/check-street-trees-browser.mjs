@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { treeExamples } from './street-tree-examples.mjs';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,15 +9,33 @@ import { pathToFileURL } from 'node:url';
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const local = 'http://127.0.0.1:4195';
-const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
+const target = process.argv.slice(2).find(arg => !arg.startsWith('--'));
+const origin = target ? new URL(target).origin : local;
+const treeManifest = JSON.parse(readFileSync('dist/street-trees/PROVENANCE.json', 'utf8'));
+const treePath = '/street-trees/' + treeManifest.file;
 const screenshotDir = process.env.ASKNOWNYC_TREE_SCREENSHOTS;
-const cases = [
+const publicCases = [
   { short: '360 Adams St', mailing: '360 Adams St, Brooklyn', label: /360 Adams St.*Brooklyn 11201/i, confirmed: 78, newer: 7, closest: 3638886 },
   { short: '11814 Hillside Ave', mailing: '11814 Hillside Ave, Richmond Hill, NY 11418', label: /118-14 Hillside Ave.*Queens 11418/i, confirmed: 86, newer: 0, closest: 6418016 },
   { short: '7950 Bell Blvd', mailing: '7950 Bell Blvd, Queens 11364', label: /79-50 Bell Blvd.*Queens 11364/i, confirmed: 71, newer: 0, closest: 4676784 },
 ];
+const cases = process.argv.includes('--addresses')
+  ? treeExamples.map(sample => ({ ...sample, label: new RegExp(sample.mailing.replace(', ', '.*'), 'i') }))
+  : publicCases;
 const assets = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|street-trees\/(?:PROVENANCE\.json|trees-[a-f0-9]{16}\.bin\.gz)$)/;
-const sensitive = /360(?:%20|\s|\+)Adams|118-?14(?:%20|\s|\+)Hillside|79-?50(?:%20|\s|\+)Bell|(?:73\.9892|40\.6939|73\.8317|40\.7008|73\.7555|40\.7345)|what street trees|Richmond Hill/i;
+const sensitive = /360(?:%20|\s|\+)Adams|118-?14(?:%20|\s|\+)Hillside|79-?50(?:%20|\s|\+)Bell|(?:73\.9892|40\.6939|73\.8317|40\.7008|73\.7555|40\.7345)|89-?27|219-?55|73\.82993|40\.69639|73\.75623|40\.74545|what street trees|Richmond Hill/i;
+
+async function verifyCachedTrees(page) {
+  const file = await page.evaluate(async path => {
+    const response = await caches.match(path);
+    if (!response) throw new Error('Street-tree file missing from Cache Storage');
+    const bytes = await response.arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    return { bytes: bytes.byteLength, sha256 };
+  }, treePath);
+  assert.deepEqual(file, { bytes: treeManifest.bytes, sha256: treeManifest.sha256 });
+}
 
 async function check(browser, width) {
   const mobile = width < 600;
@@ -24,11 +44,21 @@ async function check(browser, width) {
     hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   try {
     const requests = [];
+    const treeDownloads = [];
     context.on('request', request => requests.push(request));
-    await context.route('**/*', route => {
+    context.on('response', response => {
+      if (response.url() !== origin + treePath) return;
+      const headers = response.headers();
+      treeDownloads.push({ status: response.status(), bytes: Number(headers['content-length']),
+        type: headers['content-type'], cache: headers['cache-control'], encoding: headers['content-encoding'] });
+    });
+    await context.route('**/*', async route => {
       const request = route.request();
       const url = new URL(request.url());
-      return url.origin === origin && !url.search && request.method() === 'GET' && assets.test(url.pathname)
+      const headers = await request.allHeaders();
+      const fields = decodeURIComponent(url.href + JSON.stringify(headers)).replaceAll('+', ' ');
+      return url.origin === origin && !url.search && !url.hash && request.method() === 'GET'
+        && request.postDataBuffer() === null && !headers.range && assets.test(url.pathname) && !sensitive.test(fields)
         ? route.continue() : route.abort();
     });
     const page = await context.newPage();
@@ -36,6 +66,7 @@ async function check(browser, width) {
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(20_000);
     assert.ok((await page.goto(origin)).ok());
+    assert.ok(!requests.some(request => new URL(request.url()).pathname.startsWith('/street-trees/')));
     const input = page.getByRole('textbox', { name: 'Your question' });
     const category = page.getByRole('group', { name: 'What to search' }).getByRole('button', { name: 'Street trees', exact: true });
     const submit = page.getByRole('button', { name: 'Map street trees' });
@@ -100,6 +131,12 @@ async function check(browser, width) {
       await map.locator('.street-tree-marker[data-selected="true"]').waitFor({ state: 'attached' });
       sources = await reply.getByRole('list', { name: 'Street tree sources' }).getByRole('link').evaluateAll(links =>
         links.map(({ href, rel }) => [href, rel]));
+      if (sample === cases.at(-1)) {
+        // Intercepting requests disables the HTTP cache for worker scripts.
+        // Keep the warmed workers here. The B36 cache audit tests offline restart.
+        await context.setOffline(true);
+        await page.waitForFunction(() => !navigator.onLine);
+      }
       await reset();
       assert.equal(await input.inputValue(), '');
     }
@@ -111,13 +148,36 @@ async function check(browser, width) {
     ]);
 
     const before = requests.length;
-    await context.setOffline(true);
     for (const sample of cases) {
       await lookup(sample, false);
       await reset();
     }
     assert.equal(requests.length, before, 'A warmed address and map lookup must make zero requests');
     await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
+
+    if (origin !== local) {
+      assert.equal(treeDownloads.length, 1);
+      const [download] = treeDownloads;
+      assert.equal(download.status, 200);
+      assert.equal(download.bytes, treeManifest.bytes);
+      assert.match(download.type, /^application\/gzip/);
+      assert.match(download.cache, /immutable/);
+      assert.equal(download.encoding, undefined);
+      await verifyCachedTrees(page);
+
+      const secondTab = await context.newPage();
+      try {
+        await secondTab.goto(origin);
+        await secondTab.getByRole('textbox', { name: 'Your question' }).fill(`What street trees are near ${cases[0].mailing}?`);
+        await secondTab.getByRole('button', { name: 'Map street trees' })[action]();
+        await secondTab.getByText(`${cases[0].confirmed} confirmed street trees`, { exact: true }).waitFor();
+        await secondTab.locator('.street-tree-roads[d^="M"]').waitFor({ state: 'attached' });
+        assert.equal(treeDownloads.length, 1, 'Second tab fetched the citywide file again');
+      } finally {
+        await secondTab.close();
+      }
+    }
 
     const fetched = [];
     for (const request of requests) {
@@ -128,10 +188,13 @@ async function check(browser, width) {
       assert.equal(request.postData(), null);
       assert.match(url.pathname, assets);
       assert.doesNotMatch(request.url(), sensitive);
-      assert.doesNotMatch(JSON.stringify(await request.allHeaders()), sensitive);
+      const headers = await request.allHeaders();
+      assert.equal(headers.range, undefined);
+      assert.doesNotMatch(JSON.stringify(headers), sensitive);
       if (url.pathname.startsWith('/street-trees/')) fetched.push(url.pathname);
     }
-    assert.equal(fetched.length, 2);
+    assert.ok(fetched.includes('/street-trees/PROVENANCE.json'));
+    assert.deepEqual(fetched.filter(path => path.endsWith('.bin.gz')), [treePath]);
     assert.equal(page.url(), `${origin}/`);
     assert.deepEqual(errors, []);
 
@@ -157,12 +220,13 @@ async function check(browser, width) {
       assert.equal(response?.status(), 200, `Source response for ${url}`);
       assert.equal(source.url(), final.url());
       assert.equal(await source.evaluate(() => document.referrer), '');
-      if (origin !== local && url.startsWith(origin)) assert.equal((await response.json()).schema, 2);
+      if (origin !== local && url.startsWith(origin)) assert.equal((await response.json()).version, treeManifest.version);
       sourcePopups.push(response.status());
       await source.close();
     }
     console.log(JSON.stringify({ width, counts: cases.map(({ confirmed, newer }) => [confirmed, newer]),
-      lookupDurations, offlineRequests: 0, requests: before, assets: fetched, sourcePopups }));
+      lookupDurations, offlineRequests: 0, requests: before, assets: fetched, sourcePopups,
+      ...(origin === local ? {} : { treeDownloadBytes: treeDownloads[0].bytes, secondTabTreeBytes: 0, cachedChecksum: 'matched' }) }));
   } finally {
     await context.close();
   }
@@ -181,7 +245,8 @@ try {
       server.once('exit', code => { clearTimeout(timeout); fail(new Error(`Preview exited ${code}`)); });
     });
   }
-  browser = await chromium.launch({ executablePath: process.env.ASKNOWNYC_CHROME || undefined, args: ['--disable-background-networking'] });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.ASKNOWNYC_CHROME || undefined,
+    args: ['--disable-background-networking'] });
   console.log(`Chrome ${browser.version()}`);
   for (const width of [1440, 390]) await check(browser, width);
 } finally {

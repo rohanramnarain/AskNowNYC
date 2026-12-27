@@ -23,6 +23,35 @@ describe('Citywide street-tree snapshot', () => {
     expect(manifest.counts).toMatchObject({ confirmed: 684_720, newer: 1_873 });
   });
 
+  it('preserves every tree field, street line and shoreline from the original citywide release', () => {
+    const rows = createHash('sha256');
+    const geometry = createHash('sha256').update(
+      JSON.stringify([snapshot.species, snapshot.conditions, snapshot.land.map(({ polygon }) => polygon)]) + '\n');
+    const fields = Buffer.alloc(13);
+    let confirmed = 0, newer = 0;
+    for (const [cell, group] of snapshot.cells) {
+      rows.update('[' + cell + ']\n');
+      const entries = [...snapshot.readCell(group)].sort((a, b) => a[2] - b[2] || a[1] - b[1] || a[0] - b[0]);
+      for (const [id, x, y, species, condition, day] of entries) {
+        fields.writeUInt32LE(id, 0);
+        fields.writeUInt16LE(x, 4);
+        fields.writeUInt16LE(y, 6);
+        fields.writeUInt16LE(species, 8);
+        fields.writeUInt8(condition, 10);
+        fields.writeUInt16LE(day, 11);
+        rows.update(fields);
+        if (day) newer++;
+        else confirmed++;
+      }
+    }
+    const city = { west: -Infinity, south: -Infinity, east: Infinity, north: Infinity };
+    for (const line of snapshot.streetsNear(city)) geometry.update(JSON.stringify(line) + '\n');
+    expect({ confirmed, newer }).toEqual({ confirmed: 684_720, newer: 1_873 });
+    // Digests taken from the pre-compression a35153cd24bf3bc4 release.
+    expect(rows.digest('hex')).toBe('4e1db17cac6ea5233298a82143803e67be963a4a30bae48b52f0f28483cd97a0');
+    expect(geometry.digest('hex')).toBe('16374fb07c8641ee1b4a2561e5e497a2c528c7390b104a908d54e2178774032f');
+  });
+
   it('replays the independent 360 Adams St audit with no double-counted plantings', () => {
     const result = lookupStreetTrees(location, snapshot);
     expect(result.confirmed).toHaveLength(78);
