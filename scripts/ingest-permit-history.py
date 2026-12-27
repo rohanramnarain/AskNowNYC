@@ -16,6 +16,10 @@ BOROUGHS = ['Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island']
 CONTACT = re.compile(
     r'@|https?://|www\.|(?:\d[\s.()/-]*){9}|'
     r'\b(?:e-?mail|tel(?:ephone)?|phone|cellular phone|call|contact|fax|ssn|mr|mrs|ms|dr|attention|attn)\b', re.I)
+# Exact links and saved watchlists already use this version for these rows.
+PUBLISHED_VERSIONS = {
+    '2e7d18b1dac6250dc9d55f5abd5f9bb6573ce93be186c99fff4a93d3c4c65ef6': '37c970391b356208',
+}
 
 
 def digest(data):
@@ -34,13 +38,15 @@ def retained_releases(output, latest):
     for release in [previous, *history]:
         version, captured = release['version'], release['date']
         if version in seen:
-            # One content version always refers to one dated release. Rebuilding
-            # the same data must never invalidate links already in circulation.
-            if (release['sha256'], captured) != (latest['sha256'], latest['date']):
-                raise ValueError('Conflicting DOB revisions. Preserve the original date for identical content.')
+            # Equivalent rows keep one version even when their encoding changes.
+            canonical = release.get('canonicalSha256', release['decodedSha256'])
+            if (canonical, captured) != (latest['canonicalSha256'], latest['date']):
+                raise ValueError('Conflicting DOB revisions for this version')
             continue
-        if (not re.fullmatch('[0-9a-f]{16}', version) or release['schema'] != 1
-                or version != release['sha256'][:16] or release['file'] != f'permits-{version}.tsv.gz'
+        asset_version = release['sha256'][:16]
+        if (not re.fullmatch('[0-9a-f]{16}', version) or release['schema'] not in (1, 2)
+                or (release['schema'] == 1 and version != asset_version)
+                or release['file'] != f'permits-{asset_version}.tsv.gz'
                 or date.fromisoformat(captured) > date.fromisoformat(latest['date'])
                 or digest((output / release['file']).read_bytes()) != release['sha256']):
             raise ValueError('Unable to retain a verified DOB release')
@@ -77,6 +83,37 @@ def day(value):
 
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+
+
+def pack_buildings(buildings):
+    streets, statuses, days, work_types = {}, {}, {}, {}
+    descriptions = sorted({row[8] for items in buildings.values() for _, _, row in items if row[8] is not None},
+                          key=lambda text: (text.casefold(), text))
+    description_ids = {text: i for i, text in enumerate(descriptions)}
+
+    def intern(values, value):
+        return values.setdefault(value, len(values))
+
+    canonical = hashlib.sha256()
+    payload = bytearray()
+    for bin_id, items in sorted(buildings.items()):
+        addresses = sorted({(house, street) for house, street, _ in items if house and street})
+        lots = sorted({row[0] for _, _, row in items if row[0]})
+        lot_ids = {lot: i for i, lot in enumerate(lots)}
+        rows = sorted((row for _, _, row in items), key=lambda row: (row[6], row[2], row[3], row[4] or ''))
+        canonical.update((compact([bin_id, addresses, lots]) + '\t' + compact(rows) + '\n').encode())
+        header = [bin_id, [(house, intern(streets, street)) for house, street in addresses], lots]
+        entries = []
+        for lot, filing, permit, seq, tracking, status, issued, expires, description, types in rows:
+            # DOB NOW's filing number is the first 12 characters of its permit.
+            # BIS has a separate filing number and may have a padded sequence.
+            entries.append([lot_ids.get(lot), filing if tracking is None else None, permit, seq, tracking,
+                            intern(statuses, status), intern(days, issued), intern(days, expires),
+                            description_ids.get(description), intern(work_types, tuple(types))])
+        payload.extend((compact(header) + '\t' + compact(entries) + '\n').encode())
+    dictionary = [list(streets), list(statuses), list(days), list(work_types), len(descriptions)]
+    prefix = compact(dictionary) + '\n' + ''.join(compact(text) + '\n' for text in descriptions)
+    return prefix.encode() + payload, canonical.hexdigest()
 
 
 def build(cache, output):
@@ -146,23 +183,17 @@ def build(cache, output):
         if len(types) > 1:
             counts['multipleWorkTypes'] += 1
 
-    # One small header and one payload per BIN. A browser can leave all other
-    # buildings' descriptions as bytes while indexing streets and parcels.
-    data = bytearray()
-    for bin_id, items in sorted(buildings.items()):
-        addresses = sorted({(house, street) for house, street, _ in items if house and street})
-        lots = sorted({row[0] for _, _, row in items if row[0]})
-        rows = sorted((row for _, _, row in items), key=lambda row: (row[6], row[2], row[3], row[4] or ''))
-        header = compact([bin_id, addresses, lots])
-        data.extend((header + '\t' + compact(rows) + '\n').encode())
+    data, canonical = pack_buildings(buildings)
     counts['buildings'] = len(buildings)
-    compressed = gzip.compress(bytes(data), compresslevel=9, mtime=0)
+    compressed = gzip.compress(data, compresslevel=9, mtime=0)
     sha = digest(compressed)
-    version = sha[:16]
-    file = f'permits-{version}.tsv.gz'
+    version = PUBLISHED_VERSIONS.get(canonical, canonical[:16])
+    file = f'permits-{sha[:16]}.tsv.gz'
     manifest = {
-        'schema': 1, 'version': version, 'date': AUDIT['captured'], 'file': file, 'sha256': sha,
+        'schema': 2, 'version': version, 'date': AUDIT['captured'], 'file': file, 'sha256': sha,
         'bytes': len(compressed), 'decodedBytes': len(data), 'decodedSha256': digest(data),
+        'canonicalSha256': canonical,
+        'format': 'Gzipped byte-indexed TSV with shared street, status, date, work type and description tables. The canonical digest covers the expanded rows in the original building and issuance order.',
         'counts': counts, 'issuancesByBorough': by_borough,
         'publisher': AUDIT['publisher'], 'terms': AUDIT['terms'],
         'window': {'from': '2026-01-01', 'through': max(AUDIT['sources'][k]['last'][:10] for k in ('now', 'bis'))},

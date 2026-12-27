@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expandedStreets } from '../src/addresses/codec.mjs';
 import { gunzipSync } from 'node:zlib';
+import { permitFixtures } from './permit-fixtures.mjs';
 
 const frozen = JSON.parse(readFileSync('evaluation/b30/375-pearl.json', 'utf8'));
 const history = 'Show permit history for ';
@@ -53,10 +54,9 @@ const sensitive = new RegExp([
 function verifyRelease(manifest) {
   const packed = readFileSync('dist/permit-history/' + manifest.file);
   assert.equal(createHash('sha256').update(packed).digest('hex'), manifest.sha256);
-  const lines = gunzipSync(packed).toString().trimEnd().split('\n');
+  const buildings = permitFixtures(packed, manifest.schema, new Set(cases.map(c => c.bin)));
   for (const c of cases) {
-    const building = lines.find(line => line.startsWith('["' + c.bin + '"'));
-    const rows = JSON.parse(building.split('\t')[1]);
+    const { rows } = buildings.get(c.bin);
     assert.equal(rows.length, c.count);
     const matching = rows.filter(row => row[2] === c.id && row[3] === c.seq && row[4] === (c.tracking ?? null));
     assert.equal(matching.length, 1);

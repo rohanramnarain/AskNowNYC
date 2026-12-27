@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gzipSync } from 'node:zlib';
+import { permitFixtures } from './permit-fixtures.mjs';
 import { stored } from './check-building-watchlist.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -11,10 +12,8 @@ const reviewed = ({ lastCheckedAt, ...baseline }) => baseline;
 // The only published release is the real baseline. Later snapshots are served
 // in this browser context only, with valid digests and dated catalog entries.
 function releases(manifest, compressed) {
-  const row = gunzipSync(compressed).toString().split('\n').find(line => line.startsWith('["1001389"'));
-  const [header, payload] = row.split('\t');
-  const initial = JSON.parse(payload);
-  const entries = structuredClone(initial);
+  const { header, rows } = permitFixtures(compressed, manifest.schema, new Set(['1001389'])).get('1001389');
+  const entries = structuredClone(rows);
   const dataCenter = entries.find(item => item[2] === 'M01415768-I1-GC');
   const sprinkler = entries.find(item => item[2] === 'M01415559-I1-EW-SP');
   const scaffold = entries.find(item => item[2] === 'M01463904-I1-SC');
@@ -28,7 +27,7 @@ function releases(manifest, compressed) {
   entries.push(renewal, addition);
   const { archives, ...original } = manifest;
   function release(date, rows, from) {
-    const decoded = Buffer.from(header + '\t' + JSON.stringify(rows) + '\n');
+    const decoded = Buffer.from(JSON.stringify(header) + '\t' + JSON.stringify(rows) + '\n');
     const bytes = gzipSync(decoded);
     const sha256 = digest(bytes);
     const version = sha256.slice(0, 16);

@@ -3,6 +3,7 @@ import { streetTokens } from '../addresses/index';
 import type { MapLocation } from '../addresses/types';
 import { isPermitDate } from '../after-hours/query';
 import { parseBuildingAddress } from './data';
+import { openPermitPack, permitBuildingRanges, type PermitEntry } from './permit-pack.mjs';
 import { sameKey, selectPermit, type PermitKey, type PermitRevision, type PermitRow, type PermitSnapshot } from './permit-record';
 
 const base = import.meta.env.BASE_URL + 'permit-history/';
@@ -15,10 +16,10 @@ export type Issuance = Extract<ReturnType<typeof selectPermit>, { kind: 'matched
 export type PermitJob = { filing: string; issuances: Issuance[] };
 type Coverage = PermitRevision & { window: { from: string; through: string } };
 export type Manifest = Coverage & { schema: number; file: string; sha256: string; decodedSha256: string; bytes: number;
-  decodedBytes: number; counts: { buildings: number }; stale?: boolean };
+  decodedBytes: number; canonicalSha256?: string; counts: { buildings: number }; stale?: boolean };
 type Building = { labels: string[]; lots: string[]; start: number; end: number };
 type Index = {
-  coverage: Coverage; data: Uint8Array; buildings: Map<string, Building>;
+  coverage: Coverage; data: Uint8Array; pack: ReturnType<typeof openPermitPack>; buildings: Map<string, Building>;
   addresses: Map<string, Set<string>>; lots: Map<string, Set<string>>;
 };
 export type PermitPlace = { address?: string; aliases?: string[]; location?: MapLocation };
@@ -51,27 +52,20 @@ function add(index: Map<string, Set<string>>, key: string, bin: string) {
 
 // Keep the large filing descriptions encoded. Parse only the header of each building
 // during indexing and decode the selected building on demand in the existing worker.
-export function indexPermits(data: Uint8Array, coverage: Coverage): Index {
-  const result: Index = { coverage, data, buildings: new Map(), addresses: new Map(), lots: new Map() };
-  for (let offset = 0; offset < data.length;) {
-    const tab = data.indexOf(9, offset);
-    const end = data.indexOf(10, offset);
-    if (tab < offset || end <= tab) throw new Error('Invalid permit building');
-    const [bin, addresses, lots]: [string, [string, string][], string[]] = JSON.parse(decoder.decode(data.subarray(offset, tab)));
+export function indexPermits(data: Uint8Array, coverage: Coverage, schema = 1): Index {
+  const pack = openPermitPack(data, schema);
+  const result: Index = { coverage, data, pack, buildings: new Map(), addresses: new Map(), lots: new Map() };
+  for (const { offset, tab, end } of permitBuildingRanges(data, pack.start)) {
+    const [bin, addresses, lots] = pack.readHeader(offset, tab);
     if (!/^[1-5]\d{6}$/.test(bin) || result.buildings.has(bin)) throw new Error('Invalid building ID');
     result.buildings.set(bin, { labels: addresses.map(parts => parts.join(' ')), lots, start: tab + 1, end });
     for (const [number, street] of addresses) add(result.addresses, addressKey(bin[0], number, street), bin);
     for (const lot of lots) add(result.lots, lot, bin);
-    offset = end + 1;
   }
   return result;
 }
 
-type Entry = [lot: string | null, filing: string, id: string, sequence: string, tracking: string | null,
-  status: string | null, issued: string, expires: string | null, description: string | null, types: string[]];
-
-function buildingRows(bin: string, payload: string) {
-  const entries: Entry[] = JSON.parse(payload);
+function buildingRows(bin: string, entries: PermitEntry[]) {
   return entries.map(([bbl, filing, id, sequence, tracking, status, issued, expires, description, types]) => {
     const key: PermitKey = tracking === null ? { source: 'ipu4-2q9a', permitSiNo: id }
       : { source: 'rbx6-tga4', workPermit: id, sequence, tracking };
@@ -82,9 +76,9 @@ function buildingRows(bin: string, payload: string) {
 }
 
 export function readBuilding(index: Index, bin: string) {
-  const { start, end } = index.buildings.get(bin)!;
+  const { start, end, lots } = index.buildings.get(bin)!;
   const payload = decoder.decode(index.data.subarray(start, end));
-  return buildingRows(bin, payload).map(({ key, sequence, rows }): Issuance => {
+  return buildingRows(bin, index.pack.readRows(payload, lots)).map(({ key, sequence, rows }): Issuance => {
     const selected = selectPermit({ ...index.coverage, rows }, key);
     if (selected.kind !== 'matched') throw new Error('Invalid issuance in permit snapshot');
     return { ...selected, sequence };
@@ -101,7 +95,7 @@ export function findIssuance(index: Index, key: PermitKey) {
   for (const [bin, building] of index.buildings) {
     const payload = decoder.decode(index.data.subarray(building.start, building.end));
     if (!payload.includes(id)) continue;
-    for (const entry of buildingRows(bin, payload)) {
+    for (const entry of buildingRows(bin, index.pack.readRows(payload, building.lots))) {
       if (!sameKey(key, entry.key)) continue;
       rows.push(...entry.rows);
       sequence = entry.sequence;
@@ -210,7 +204,10 @@ let cached: Catalog | undefined;
 
 function validateRelease(manifest: Manifest) {
   const { version, date, window, sha256, file } = manifest;
-  if (manifest.schema !== 1 || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || version !== sha256.slice(0, 16)
+  if (![1, 2].includes(manifest.schema) || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)
+      || typeof version !== 'string' || !/^[a-f0-9]{16}$/.test(version)
+      || (manifest.schema === 1 && version !== sha256.slice(0, 16))
+      || (manifest.schema === 2 && !/^[a-f0-9]{64}$/.test(manifest.canonicalSha256 ?? ''))
       || ![date, window?.from, window?.through].every(day => typeof day === 'string' && isPermitDate(day))
       || window.from > window.through || window.through > date
       || typeof manifest.decodedSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(manifest.decodedSha256)
@@ -218,7 +215,7 @@ function validateRelease(manifest: Manifest) {
       || !Number.isSafeInteger(manifest.counts.buildings) || manifest.counts.buildings < 1
       || (manifest.stale !== undefined && typeof manifest.stale !== 'boolean')
       || !Number.isSafeInteger(manifest.decodedBytes) || manifest.decodedBytes < 1 || manifest.decodedBytes > 100_000_000
-      || file !== 'permits-' + version + '.tsv.gz') throw new Error('Invalid permit manifest');
+      || file !== 'permits-' + sha256.slice(0, 16) + '.tsv.gz') throw new Error('Invalid permit manifest');
 }
 
 export async function permitCatalog(refresh = false) {
@@ -253,7 +250,7 @@ async function load(manifest: Manifest) {
   const { version, date, window } = manifest;
   return readPublicAsset(permitAsset(manifest), async response => {
     const data = await decodePermitSnapshot(response, manifest);
-    const index = indexPermits(data, { version, date, window });
+    const index = indexPermits(data, { version, date, window }, manifest.schema);
     if (index.buildings.size !== manifest.counts.buildings) throw new Error('Incomplete permit history');
     return index;
   }, options);
@@ -262,7 +259,7 @@ async function load(manifest: Manifest) {
 // Keep at most the current and one retained citywide file in the worker.
 const loaded = new Map<string, Promise<Index>>();
 export function loadPermitIndex(manifest: Manifest) {
-  const id = [manifest.sha256, manifest.decodedSha256, manifest.decodedBytes, manifest.counts.buildings,
+  const id = [manifest.schema, manifest.version, manifest.sha256, manifest.decodedSha256, manifest.decodedBytes, manifest.counts.buildings,
     manifest.date, manifest.window.from, manifest.window.through].join('/');
   const existing = loaded.get(id);
   if (existing) return existing;

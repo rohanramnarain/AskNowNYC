@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gzipSync } from 'node:zlib';
+import { permitFixtures } from './permit-fixtures.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { preview } from 'vite';
@@ -20,8 +21,11 @@ const fixedAssets = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addre
 const privateFields = /(?:375[ +]pearl|data[ +]cent|1001389|1001137501|M01415|M01463904|470007496|180333269|768065907|3997431|4000484|#question-|scaffold|sprinkler|[-+]?\d{2}\.\d{4,})/i;
 
 const manifest = JSON.parse(readFileSync('dist/permit-history/PROVENANCE.json', 'utf8'));
+const permitPath = '/permit-history/' + manifest.file;
 const permit = 'M01415768-I1-GC';
+// This is the exact share link already issued for the December 20 release.
 const exactHash = '#question-permit-v1=rbx6-tga4/' + permit + '/1/470007496/' + manifest.version + '/' + manifest.date;
+if (manifest.date === '2026-12-20') assert.equal(manifest.version, '37c970391b356208');
 
 async function session(browser, width, simulation, sensitive = privateFields) {
   if (live && simulation) throw new Error('Live runs require unmodified Hosting assets');
@@ -31,6 +35,7 @@ async function session(browser, width, simulation, sensitive = privateFields) {
     isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   const requests = [];
   const errors = [];
+  const permitDownloads = [];
   // Capture the OS handoff without sending a URL to any person or changing the real clipboard.
   await context.addInitScript(isMobile => {
     window.links = [];
@@ -46,10 +51,14 @@ async function session(browser, width, simulation, sensitive = privateFields) {
     if (!response.ok()) errors.push('HTTP ' + response.status() + ' on ' + path);
     if (path.startsWith('/permit-history/')) {
       const headers = response.headers();
-      if (path.endsWith(manifest.file)) {
+      if (path === permitPath) {
         if (!headers['content-type']?.startsWith('application/gzip') || !headers['cache-control']?.includes('immutable')) {
           errors.push('Unexpected permit file headers');
         }
+        if (response.status() !== 200 || headers['content-encoding'] || Number(headers['content-length']) !== manifest.bytes) {
+          errors.push('Unexpected permit download size or encoding');
+        }
+        permitDownloads.push(Number(headers['content-length']));
       } else if (!path.endsWith('/PROVENANCE.json') || !headers['cache-control']?.includes('must-revalidate')) {
         errors.push('Unexpected permit catalog or cache policy');
       }
@@ -58,9 +67,11 @@ async function session(browser, width, simulation, sensitive = privateFields) {
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
+    const headers = await request.allHeaders();
     requests.push(url.pathname);
     if (url.origin !== origin || !(fixedAssets.test(url.pathname) || (watchlist || watchChanges) && hpdAssets.test(url.pathname)) || url.search || url.hash
-      || request.method() !== 'GET' || request.postData() || sensitive.test(decodeURIComponent(url.href) + JSON.stringify(await request.allHeaders()))) {
+      || request.method() !== 'GET' || request.postDataBuffer() !== null || headers.range
+      || sensitive.test(decodeURIComponent(url.href + JSON.stringify(headers)).replaceAll('+', ' '))) {
       errors.push('Unexpected request ' + url.pathname);
       return route.abort();
     }
@@ -76,13 +87,25 @@ async function session(browser, width, simulation, sensitive = privateFields) {
     }
     return route.continue();
   });
-  return { context, requests, errors, page, mobile, press };
+  return { context, requests, errors, page, mobile, press, permitDownloads };
+}
+
+async function verifyCachedPermitFile(page) {
+  const file = await page.evaluate(async path => {
+    const response = await caches.match(path);
+    if (!response) throw new Error('Missing cached permit file');
+    const bytes = await response.arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return { bytes: bytes.byteLength, sha256: Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') };
+  }, permitPath);
+  assert.deepEqual(file, { bytes: manifest.bytes, sha256: manifest.sha256 });
 }
 
 async function check(browser, width) {
-  const { context, requests, errors, page, mobile, press } = await session(browser, width);
+  const { context, requests, errors, page, mobile, press, permitDownloads } = await session(browser, width);
   try {
     assert.ok((await page.goto(origin))?.ok());
+    assert.equal(requests.some(path => path.startsWith('/permit-history/')), false);
     const input = page.getByRole('textbox', { name: 'Your question' });
     const submit = page.getByRole('button', { name: 'Check permit history', exact: true });
     const reply = page.getByRole('region', { name: 'Permit history', exact: true });
@@ -174,8 +197,13 @@ async function check(browser, width) {
       await reply.getByRole('button', { name: 'New question' })[press]();
     }
     assert.equal(requests.length, warmed);
+    if (live) {
+      assert.deepEqual(permitDownloads, [manifest.bytes]);
+      await verifyCachedPermitFile(page);
+    }
     assert.deepEqual(errors, []);
-    console.log({ width, requests: warmed, offlineRequests: requests.length - warmed, first: 'M01415768-I1-GC', result: 'passed' });
+    console.log({ width, requests: warmed, offlineRequests: requests.length - warmed, first: 'M01415768-I1-GC',
+      ...(live ? { permitDownloads, cachedChecksum: 'matched' } : {}), result: 'passed' });
     return { exact, draft, sprinkler };
   } catch (error) {
     console.error(width, errors, (await page.locator('main').innerText()).slice(0, 1050));
@@ -187,9 +215,9 @@ async function check(browser, width) {
 
 // Synthetic later releases exist only in the intercepted test browser.
 function simulate(revision) {
-  const [header, text] = gunzipSync(readFileSync('dist/permit-history/' + manifest.file)).toString()
-    .split('\n').find(line => line.startsWith('["1001389"')).split('\t');
-  const entries = JSON.parse(text).reverse();
+  const fixtures = permitFixtures(readFileSync('dist/permit-history/' + manifest.file), manifest.schema, new Set(['1001389']));
+  const { header, rows } = fixtures.get('1001389');
+  const entries = rows.reverse();
   const entry = entries.find(row => row[2] === permit);
   if (revision === 'changed') {
     entry[5] = 'Permit Issued';
@@ -198,19 +226,19 @@ function simulate(revision) {
     entry[3] = '2';
     entry[4] = '470007497';
   }
-  const bytes = Buffer.from(header + '\t' + JSON.stringify(entries) + '\n');
+  const bytes = Buffer.from(JSON.stringify(header) + '\t' + JSON.stringify(entries) + '\n');
   const compressed = gzipSync(bytes);
   const sha = data => createHash('sha256').update(data).digest('hex');
   const version = sha(compressed).slice(0, 16);
   const { archives, ...original } = manifest;
-  return { compressed, catalog: { ...original, version, file: 'permits-' + version + '.tsv.gz', date: '2026-12-21',
+  return { compressed, catalog: { ...original, schema: 1, version, file: 'permits-' + version + '.tsv.gz', date: '2026-12-21',
     bytes: compressed.length, decodedBytes: bytes.length, sha256: sha(compressed), decodedSha256: sha(bytes),
     counts: { buildings: 1 }, archives: revision === 'expired' ? [] : [original] } };
 }
 
 async function receive(browser, width, links, scenario) {
   const synthetic = ['changed', 'unchanged', 'renewal', 'expired'].includes(scenario);
-  const { page, context, requests, press, errors } = await session(browser, width, synthetic ? simulate(scenario) : undefined);
+  const { page, context, requests, press, errors, permitDownloads } = await session(browser, width, synthetic ? simulate(scenario) : undefined);
   try {
     const url = scenario === 'draft' ? links.draft : links.exact;
     assert.ok((await page.goto(url))?.ok());
@@ -309,8 +337,24 @@ async function receive(browser, width, links, scenario) {
         assert.equal(await card.count(), 0);
       }
     }
+    if (live && scenario === 'actual') {
+      assert.deepEqual(permitDownloads, [manifest.bytes]);
+      const requestCount = requests.length;
+      const secondTab = await context.newPage();
+      secondTab.setDefaultTimeout(40000);
+      try {
+        await secondTab.goto(links.exact);
+        await secondTab.locator('.permit-card').getByText(/M01415768-I1-GC/).waitFor();
+        assert.ok(requests.slice(requestCount).includes('/permit-history/PROVENANCE.json'));
+        assert.ok(!requests.slice(requestCount).includes(permitPath));
+        await verifyCachedPermitFile(secondTab);
+      } finally {
+        await secondTab.close();
+      }
+    }
     assert.deepEqual(errors, []);
-    console.log({ width, scenario, synthetic, result: 'passed', requests: requests.length });
+    console.log({ width, scenario, synthetic, result: 'passed', requests: requests.length,
+      ...(live ? { permitDownloads, ...(scenario === 'actual' ? { secondTabPermitBytes: 0 } : {}) } : {}) });
   } catch (error) {
     console.error(width, scenario, errors, (await page.locator('main').innerText()).slice(0, 1450));
     throw error;

@@ -6,6 +6,7 @@ import { resolveCapability } from '../capabilities/registry';
 import { suggestQuestions } from '../capabilities/question-suggestions';
 import { isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, permitExample } from './query';
 import { decodePermitSnapshot, findIssuance, indexPermits, lookupPermitHistory, permitId, workLabel } from './permit-history';
+import { openPermitPack, permitBuildingRanges } from './permit-pack.mjs';
 import { exactPermitHash, readPermitHash } from './permit-record';
 import { watchBaseline, validBin } from './watchlist';
 
@@ -18,7 +19,7 @@ let index: ReturnType<typeof indexPermits>;
 
 beforeAll(async () => {
   const bytes = await decodePermitSnapshot(new Response(new Uint8Array(compressed)), manifest);
-  index = indexPermits(bytes, { version: manifest.version, date: manifest.date, window: manifest.window });
+  index = indexPermits(bytes, { version: manifest.version, date: manifest.date, window: manifest.window }, manifest.schema);
 });
 
 function history(question: string, place = address) {
@@ -65,6 +66,26 @@ describe('local 2026 permit history', () => {
     await expect(decodePermitSnapshot(new Response('bad', { headers: {
       'Content-Type': 'text/tab-separated-values', 'Content-Encoding': 'gzip',
     } }), { ...manifest, decodedBytes: 3 })).rejects.toThrow(/manifest/);
+  });
+
+  it('round-trips every original issuance and preserves links issued before repacking', () => {
+    const data = gunzipSync(compressed);
+    const pack = openPermitPack(data, manifest.schema);
+    const digest = createHash('sha256');
+    let issuances = 0;
+    for (const { offset, tab, end } of permitBuildingRanges(data, pack.start)) {
+      const header = pack.readHeader(offset, tab);
+      const rows = pack.readRows(data.toString('utf8', tab + 1, end), header[2]);
+      digest.update(JSON.stringify(header) + '\t' + JSON.stringify(rows) + '\n');
+      issuances += rows.length;
+    }
+    expect(issuances).toBe(153215);
+    expect(digest.digest('hex')).toBe('2e7d18b1dac6250dc9d55f5abd5f9bb6573ce93be186c99fff4a93d3c4c65ef6');
+    const savedLink = '#question-permit-v1=rbx6-tga4/M01415768-I1-GC/1/470007496/37c970391b356208/2026-12-20';
+    const { jobs } = history(permitExample);
+    expect(exactPermitHash(jobs[0].issuances[0].record)).toBe(savedLink);
+    const { snapshot } = findIssuance(index, readPermitHash(savedLink)!.key);
+    expect([...snapshot.rows][0].status).toBe('Signed-off');
   });
 
   it('routes the example, the editable question and Civic Dictionary aliases together', () => {
