@@ -5,8 +5,11 @@ import { pathToFileURL } from 'node:url';
 
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
-const origin = 'http://127.0.0.1:4295';
-const publicPaths = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|boundaries\/districts\.json$|bus-performance\/(?:monthly-v1\.json\.gz|b41-audit-v1\.json))$/;
+const liveOrigin = process.argv[2] ? new URL(process.argv[2]).origin : undefined;
+const localAudit = !liveOrigin && process.env.ASKNOWNYC_BUS_MODE !== 'production';
+const origin = liveOrigin ?? 'http://127.0.0.1:4295';
+const publicPaths = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|bus-performance\/monthly-v1\.json\.gz$)/;
+const auditPaths = /^\/(?:boundaries\/districts\.json|bus-performance\/b41-audit-v1\.json)$/;
 const privateToken = /bus-check-private|360(?:\+|%20| )Adams/i;
 const routes = [
   ['B41', 'Brooklyn', 'Local / Limited', '6.61', '6.74'],
@@ -46,7 +49,7 @@ async function verify(browser, mobile) {
         assert.equal(url.origin, origin);
         assert.equal(url.search, '');
         assert.doesNotMatch(decodeURIComponent(url.href) + JSON.stringify(await request.allHeaders()), privateToken);
-        assert.match(url.pathname, publicPaths);
+        assert.ok(publicPaths.test(url.pathname) || localAudit && auditPaths.test(url.pathname), `Unexpected asset ${url.pathname}`);
       } catch (error) {
         violations.push(error.message);
         return route.abort();
@@ -109,33 +112,48 @@ async function verify(browser, mobile) {
     await reset();
 
     await ask('Did the B41 get faster after the Flatbush bus lanes opened?');
-    await reply.getByText('The median B41 trip was 5m 12s shorter (31.2%).').waitFor();
-    assert.match(await reply.innerText(), /16m 39s[\s\S]*569 trips over 15 days[\s\S]*11m 27s[\s\S]*597 trips over 14 days/);
     const map = reply.getByRole('img', { name: 'B41 corridor map between 8 Av and Smith St' });
-    await map.locator('.local-map-corridor[d^="M"]').waitFor({ state: 'attached' });
-    assert.equal(await reply.getByRole('link', { name: 'Catalin Lazia’s B41 Busway Explorer' }).getAttribute('href'), 'https://chromatika.net/experiments/B41/');
-    const measurement = reply.getByRole('button', { name: '1. 8 Av', exact: true });
-    if (mobile) await measurement.tap();
-    else await measurement.press('Enter');
-    await reply.getByText('Start of the measured stretch · Toward Downtown', { exact: true }).waitFor();
-    await reply.getByRole('button', { name: 'Close map details' })[activate]();
-    await reply.getByRole('button', { name: 'Other direction' })[activate]();
-    await reply.getByText(/Smith St to 8 Av · Away from Downtown/).waitFor();
-    assert.match(await reply.innerText(), /480 trips over 15 days[\s\S]*495 trips over 14 days/);
-    await ask('Show me evening rush');
-    await reply.getByText(/Smith St to 8 Av · Away from Downtown · Weekdays, 4–7 p\.m\./).waitFor();
-    assert.match(await reply.innerText(), /528 trips over 15 days[\s\S]*558 trips over 14 days/);
-    await replayShare('Compare B41 Flatbush busway trip times, away from downtown, evening rush.',
-      /Smith St to 8 Av · Away from Downtown · Weekdays, 4–7 p\.m\./, /528 trips over 15 days/);
+    if (localAudit) {
+      await reply.getByText('The median B41 trip was 5m 12s shorter (31.2%).').waitFor();
+      assert.match(await reply.innerText(), /16m 39s[\s\S]*569 trips over 15 days[\s\S]*11m 27s[\s\S]*597 trips over 14 days/);
+      await map.locator('.local-map-corridor[d^="M"]').waitFor({ state: 'attached' });
+      assert.equal(await reply.getByRole('link', { name: 'Catalin Lazia’s B41 Busway Explorer' }).getAttribute('href'), 'https://chromatika.net/experiments/B41/');
+      const measurement = reply.getByRole('button', { name: '1. 8 Av', exact: true });
+      if (mobile) await measurement.tap();
+      else await measurement.press('Enter');
+      await reply.getByText('Start of the measured stretch · Toward Downtown', { exact: true }).waitFor();
+      await reply.getByRole('button', { name: 'Close map details' })[activate]();
+      await reply.getByRole('button', { name: 'Other direction' })[activate]();
+      await reply.getByText(/Smith St to 8 Av · Away from Downtown/).waitFor();
+      assert.match(await reply.innerText(), /480 trips over 15 days[\s\S]*495 trips over 14 days/);
+      await ask('Show me evening rush');
+      await reply.getByText(/Smith St to 8 Av · Away from Downtown · Weekdays, 4–7 p\.m\./).waitFor();
+      assert.match(await reply.innerText(), /528 trips over 15 days[\s\S]*558 trips over 14 days/);
+      await replayShare('Compare B41 Flatbush busway trip times, away from downtown, evening rush.',
+        /Smith St to 8 Av · Away from Downtown · Weekdays, 4–7 p\.m\./, /528 trips over 15 days/);
+    } else {
+      await reply.getByText(/For trip times on this stretch, open the B41 Busway Explorer/).waitFor();
+      assert.equal(await reply.getByRole('link', { name: 'Open the B41 Busway Explorer' }).getAttribute('href'),
+        'https://chromatika.net/experiments/B41/');
+      assert.equal(await map.count(), 0);
+    }
     await reset();
 
     for (const [route, borough, service, before, latest] of routes) {
       await ask(`Compare weekday bus speeds for ${route} in November 2025 and November 2026.`);
-      await reply.getByText(`${service} · ${borough} · Weekdays · All published hours · Both directions`, { exact: true }).waitFor();
+      const scope = `${service} · ${borough} · Weekdays · All published hours · Both directions`;
+      await reply.getByText(scope, { exact: true }).waitFor();
       await reply.getByText(`${before} mph`, { exact: true }).waitFor();
       await reply.getByText(`${latest} mph`, { exact: true }).waitFor();
+      const bars = reply.locator('.bus-bar-track > div');
+      assert.equal(await bars.count(), 2);
+      for (const bar of await bars.all()) assert.ok(await bar.evaluate(node => node.getBoundingClientRect().width) > 0);
       assert.equal(await reply.getByRole('link', { name: /MTA monthly bus speeds/ }).getAttribute('href'),
         'https://data.ny.gov/Transportation/MTA-Bus-Speeds-Beginning-2015/cudb-vcni');
+      if (!localAudit) {
+        await replayShare(`Show weekday bus speeds for ${route.toUpperCase()} in 2025-11 and 2026-11.`,
+          await reply.locator('.bus-headline').innerText(), scope);
+      }
       await reset();
     }
 
@@ -183,9 +201,11 @@ async function verify(browser, mobile) {
     await reply.getByRole('button', { name: 'Weekends' })[activate]();
     await reply.getByText(/Weekends · All published hours/).waitFor();
     await reset();
-    await ask('Did the B41 get faster after the Flatbush bus lanes opened?');
-    await reply.getByText('The median B41 trip was 5m 12s shorter (31.2%).').waitFor();
-    await map.waitFor();
+    if (localAudit) {
+      await ask('Did the B41 get faster after the Flatbush bus lanes opened?');
+      await reply.getByText('The median B41 trip was 5m 12s shorter (31.2%).').waitFor();
+      await map.waitFor();
+    }
     assert.deepEqual(composerPaths.slice(warmRequestCount), [], 'The warm tab should make no offline requests');
 
     // Another tab has the app shell but has never loaded the bus data in this document.
@@ -205,19 +225,21 @@ async function verify(browser, mobile) {
     assert.deepEqual(await context.cookies(), []);
     assert.deepEqual(violations, []);
     assert.deepEqual(errors, []);
-    console.log(`${mobile ? 'Mobile' : 'Desktop'}: five boroughs, three service groups, both B41 directions, map controls, route autocomplete, two share replays, missing periods, live handoff, warm offline reuse, and uncached retry passed. ${paths.length} static requests and no question data in requests or browser storage.`);
+    const coverage = localAudit ? 'both B41 directions, map controls, two share replays' : 'B41 explorer handoff, six share replays';
+    console.log(`${mobile ? 'Mobile' : 'Desktop'}: five boroughs, three service groups, ${coverage}, autocomplete, missing periods, live handoff, warm offline reuse, and uncached retry passed. ${paths.length} static requests and no question data in requests or browser storage.`);
   } finally {
     await context.close();
   }
 }
 
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--mode', 'bus-audit',
-  '--host', '127.0.0.1', '--port', '4295', '--strictPort'], { stdio: ['ignore', 'pipe', 'pipe'] });
+const server = liveOrigin ? undefined : spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview',
+  '--mode', localAudit ? 'bus-audit' : 'production', '--host', '127.0.0.1', '--port', '4295', '--strictPort'],
+  { stdio: ['ignore', 'pipe', 'pipe'] });
 let serverOutput = '';
-for (const stream of [server.stdout, server.stderr]) stream.on('data', chunk => { serverOutput += chunk; });
+if (server) for (const stream of [server.stdout, server.stderr]) stream.on('data', chunk => { serverOutput += chunk; });
 let browser;
 try {
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt = 0; server; attempt++) {
     try { if ((await fetch(origin)).ok) break; } catch {}
     if (server.exitCode !== null || attempt === 50) throw new Error(`Preview server did not start.\n${serverOutput}`);
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -228,5 +250,5 @@ try {
   await verify(browser, true);
 } finally {
   await browser?.close();
-  server.kill();
+  server?.kill();
 }
