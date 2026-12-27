@@ -24,8 +24,16 @@ function readPerformanceReport(): PerformanceReport {
   return JSON.parse(readFileSync(reportPath, 'utf8'));
 }
 
-export default defineConfig({
-  plugins: [tailwindcss(), {
+export default defineConfig(({ mode }) => ({
+  plugins: [tailwindcss(), ...(mode === 'bus-audit' ? [{
+    name: 'local-b41-audit-assets',
+    generateBundle() {
+      for (const file of ['b41-audit-v1.json', 'B41-PROVENANCE.json']) {
+        const source = readFileSync(new URL(`./.cache/bus-performance/${file}`, import.meta.url));
+        this.emitFile({ type: 'asset', fileName: `bus-performance/${file}`, source });
+      }
+    },
+  } satisfies import('vite').Plugin] : []), {
     name: 'asknownyc-search-performance',
     resolveId(id) {
       if (id === benchmarkQuestions || id === corpusMetadata) return '\0' + id;
@@ -56,9 +64,12 @@ export default defineConfig({
       },
     },
   }],
-  build: { rollupOptions: { input: { home: homeEntry, performance: performanceEntry } } },
+  build: {
+    ...(mode === 'bus-audit' ? { outDir: '.cache/bus-audit-dist', emptyOutDir: true } : {}),
+    rollupOptions: { input: { home: homeEntry, performance: performanceEntry } },
+  },
   esbuild: { jsx: 'automatic' },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
   preview: { headers: securityHeaders },
-});
+}));

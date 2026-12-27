@@ -24,6 +24,7 @@ import { WatchlistDialog } from './building-records/BuildingWatchlist';
 import { searchBuildingRecords } from './building-records/client';
 import { buildingQuestionDraft, housingDraft, isHousingOverviewQuestion, isRentStabilizationQuestion, isTenantTopic,
   isPermitHistoryQuestion, parseBuildingRecordsQuestion, permitDraft, rentQuestionDraft, wantsHousingSavedPlace, type HousingDestination } from './building-records/query';
+import { isBareBusRoute, isBusArrivalQuestion, isBusFollowUp, isBusPerformanceQuestion } from './bus-performance/query';
 import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
@@ -97,6 +98,7 @@ const aroundBlockTools = [
   snapshotMapTools['park-projects'],
   snapshotMapTools['trash-pickup'],
   snapshotMapTools['alternate-parking'],
+  snapshotMapTools['bus-performance'],
   { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
 ] as const;
 
@@ -163,7 +165,8 @@ export function App() {
   useEffect(() => () => window.clearTimeout(toolPreviewTimer.current), []);
   const internetPrivacy = isInternetPrivacyQuestion(question);
   const contractTimeline = isContractTimelineQuestion(question);
-  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline);
+  const busIntent = isBusPerformanceQuestion(question) || isBusArrivalQuestion(question) || selectedArea === 'bus-performance' && isBareBusRoute(question);
+  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
 
@@ -292,6 +295,7 @@ export function App() {
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
     const query = input.trim();
     if (!query || query.length > 500) return;
+    const busContext = area === 'bus-performance' && isBusFollowUp(query) ? activeBusQuery : undefined;
     cancelAddressLookup();
     addressAutocomplete.dismiss();
     setIntent(undefined);
@@ -329,7 +333,7 @@ export function App() {
     } else if (area === 'neighborhood-data') {
       neighborhoodData.search(query, address);
     } else if (isSnapshotMapArea(area)) {
-      snapshotMapTool.search(query, { area, address,
+      snapshotMapTool.search(query, { area, address, previousBus: busContext,
         date: shared?.area === 'open-streets' || shared?.area === 'public-hearings' ? shared.date : undefined,
         noticeId: shared?.area === 'public-hearings' ? shared.noticeId : undefined });
     } else {
@@ -446,6 +450,11 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
+    if (area === 'bus-performance') {
+      clearPlace();
+      searchLocalMap(input, area);
+      return;
+    }
     if (area === 'building-records' && isContractTimelineQuestion(input)) {
       clearPlace();
       searchLocalMap(input, area, address);
@@ -656,7 +665,8 @@ export function App() {
 
   const followUp = placeFollowUp(question);
   const addressSlotStart = question.indexOf(addressSlot);
-  const addressSpan = addressAutocomplete.span ?? findAddressSpan(question, question.length) ?? findAddressSpan(question, question.length, true);
+  const addressSpan = busIntent ? undefined
+    : addressAutocomplete.span ?? findAddressSpan(question, question.length) ?? findAddressSpan(question, question.length, true);
   const incompatiblePlace = /\b(?:district|precinct|community board|cd|cb)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question)
     || hasOutsideNYCAddress(question);
   const heatAtSavedPlace = isOutdoorHeatQuestion(question) && /\b(?:my|this|that) (?:address|block)\b/i.test(question);
@@ -670,7 +680,18 @@ export function App() {
   const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' || searchArea === 'playgrounds' || searchArea === 'after-hours' || searchArea === 'building-records' || searchArea === 'stormwater' || searchArea === 'step-free' || isSnapshotMapArea(searchArea) ? searchArea
     : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
   const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
-  const resolvedSelection: ComposerSelection = followUp.bare
+  const activeBusRun = snapshotMapTool.run;
+  const activeBusQuery = activeBusRun?.parameters?.area === 'bus-performance' ? activeBusRun.parameters.query
+    : activeBusRun?.context.previousBus;
+  const busFollowUp = (!selectedArea || selectedArea === 'bus-performance') && activeBusQuery && isBusFollowUp(question);
+  const busRouteReply = activeBusRun?.context.area === 'bus-performance' && activeBusRun.outcome.kind === 'clarify'
+    && activeBusRun.outcome.missing === 'bus-route' && isBareBusRoute(question)
+    ? `${activeBusRun.question.replace(/[?.!]+$/, '')} for ${question.trim()}` : undefined;
+  const resolvedSelection: ComposerSelection = busRouteReply
+    ? { kind: 'ready', invocation: mapInvocation('bus-performance', busRouteReply) }
+    : busFollowUp
+    ? { kind: 'ready', invocation: mapInvocation('bus-performance', question.trim()) }
+    : followUp.bare
     ? barePlace ? { kind: 'ready', invocation: mapInvocation(bareArea, question, inheritedAddress) }
       : { kind: 'missing', invocation: mapInvocation(bareArea, question), prompt: capabilities[mapInvocation(bareArea, question).id].requiredFacts[0].prompt }
     : selection;
@@ -679,7 +700,7 @@ export function App() {
   const proposedTool = resolvedSelection.kind === 'ready' || resolvedSelection.kind === 'missing'
     ? resolvedSelection.invocation.id === 'building_records.hpd' ? buildingTool : resolvedSelection.invocation.id
     : resolvedSelection.kind === 'choose' ? resolvedSelection.choices.map(({ id }) => id).join(',') : '';
-  const needsPreviewEvidence = !shouldPreviewTool(question, resolvedSelection, selectedArea);
+  const needsPreviewEvidence = !busFollowUp && !busRouteReply && !shouldPreviewTool(question, resolvedSelection, selectedArea);
   const waitingOnTool = needsPreviewEvidence
     || Boolean(proposedTool && !selectedArea && (composingQuestion || typingFromTool !== undefined && typingFromTool !== proposedTool));
   const currentSelection: ComposerSelection = waitingOnTool ? unmatchedQuestion : resolvedSelection;
@@ -1009,6 +1030,7 @@ export function App() {
                 onNewQuestion={clearQuestion} onEdit={() => { searchInput.current?.focus(); searchInput.current?.select(); }}
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}
+                onBusRefine={input => runCapability(mapInvocation('bus-performance', input))}
                 onDate={date => { if (snapshotMapTool.run && (snapshotMapTool.run.context.area === 'open-streets'
                   || snapshotMapTool.run.context.area === 'public-hearings' || snapshotMapTool.run.context.area === 'alternate-parking')) {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });

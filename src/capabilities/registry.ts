@@ -284,6 +284,8 @@ export const capabilities = {
     alternatePhrasings: ['Show the stormwater flooding map near 360 Adams St, Brooklyn.'],
     execute: (question, executors, location) => executors.map('stormwater', question, location),
   },
+  [snapshotMapTools['bus-performance'].id]: { ...snapshotCapability(snapshotMapTools['bus-performance']),
+    resultKinds: ['bus-monthly', 'bus-corridor', 'clarify', 'unsupported', 'error'] },
   [snapshotMapTools['free-wifi'].id]: snapshotCapability(snapshotMapTools['free-wifi']),
   'mta.step_free_stations': {
     id: 'mta.step_free_stations', area: 'step-free', label: 'Find step-free stations', readiness: 'available',
@@ -454,6 +456,7 @@ export function resolveCapability(input: string, options: {
   if (isBroadbandPlanLawQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
+  if (snapshotMapTools['bus-performance'].matches(question)) return { kind: 'ready', invocation: mapInvocation('bus-performance', question) };
   if (snapshotMapTools['council-funding'].matches(question)) {
     return { kind: 'ready', invocation: mapInvocation('council-funding', question, options.location) };
   }
@@ -494,7 +497,7 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
+  if (area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
     || area === 'neighborhood-data' || area === 'restaurants') {
     return { kind: 'ready', invocation: mapInvocation(area, question, location), basis: 'selected-area' };
   }

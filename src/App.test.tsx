@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -181,6 +182,40 @@ async function ask(value: string, enter = false) {
     else host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
   });
 }
+
+it('routes bus questions, compares the MTA data, and refines the result without sending the draft', async () => {
+  const monthly = gunzipSync(readFileSync('public/bus-performance/monthly-v1.json.gz'));
+  const fetchAsset = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(monthly.toString('utf8')));
+  vi.stubGlobal('fetch', fetchAsset);
+  await mount();
+  await ask('How fast do NYC buses go?');
+  expect(host.querySelector('.bus-reply')?.textContent).toContain('Which NYC bus route should I check?');
+  expect(fetchAsset).not.toHaveBeenCalled();
+  await ask('SIM1');
+  await vi.waitFor(() => expect(host.querySelector('.bus-reply')?.textContent).toContain('SIM1 averaged 16.66 mph'));
+  expect(host.querySelector('.bus-reply a')?.getAttribute('href')).toBe('https://data.ny.gov/Transportation/MTA-Bus-Speeds-Beginning-2015/cudb-vcni');
+  await ask('What about weekends?');
+  await vi.waitFor(() => expect(host.querySelector('.bus-reply')?.textContent).toContain('No matching SIM1 rows'));
+  await ask('How fast was the M15 SBS in November 2026?');
+  await vi.waitFor(() => expect(host.querySelector('.bus-reply')?.textContent).toContain('M15 averaged 7.66 mph'));
+  await ask('What about weekends?');
+  await vi.waitFor(() => expect(host.querySelector('.bus-reply')?.textContent).toContain('Weekends · All published hours'));
+  const button = [...host.querySelectorAll<HTMLButtonElement>('.bus-options button')].find(node => node.textContent === 'Off-Peak');
+  expect(button).toBeDefined();
+  await act(() => button!.click());
+  await vi.waitFor(() => expect(host.querySelector('.bus-reply')?.textContent).toContain('Weekends · Off-Peak'));
+  expect(fetchAsset.mock.calls).toEqual([['/bus-performance/monthly-v1.json.gz', { redirect: 'error' }]]);
+  expect(window.location.hash).toBe('');
+  expect(localStorage.length).toBe(0);
+  expect(workerNames).toEqual([]);
+
+  await ask('When is the next B41 bus near 360 Adams St?');
+  const source = host.querySelector<HTMLAnchorElement>('.conversation-reply a');
+  expect(source?.textContent).toBe('Open MTA Bus Time');
+  expect(source?.href).toBe('https://bustime.mta.info/');
+  expect(source?.rel).toBe('noreferrer');
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+});
 
 function publish(id: number, hits = [passage], evidence = true) {
   worker.onmessage?.({ data: { type: 'results', id, hits: hits.map(item => ({ passage: item, score: 1 })), done: true, mode: 'hybrid', evidence } });

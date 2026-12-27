@@ -18,6 +18,7 @@ const fixtures = [
   ['open-streets', 'car-free streets', 'Find car-free streets near ' + address + ' on December 18, 2026'],
   ['public-hearings', 'CROL hearings', 'Find public hearings in CROL near ' + address + ' on December 9, 2026'],
   ['council-funding', 'FY27 Schedule C Sanch', 'Find FY2027 Schedule C awards by Sanchez'],
+  ['bus-performance', 'bus speeds M15', 'Compare M15 bus speeds in November 2025 and November 2026.'],
   ['traffic-crashes', 'NYPD MVCs cyclists injured', 'How many cyclists were injured in NYPD MVCs near ' + address + ' in 2025?'],
   ['traffic-crashes', 'ped injury MVCs', 'Show ped injury MVCs near ' + address + ' in 2025'],
   ['restrooms', 'comfort station', 'Find public comfort stations near ' + address],

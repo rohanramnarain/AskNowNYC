@@ -1,3 +1,6 @@
+import { BusPerformanceReply } from '../bus-performance/BusPerformanceReply';
+import { searchBusPerformance } from '../bus-performance/data';
+import { parseBusQuestion, type BusQuery } from '../bus-performance/query';
 import type { MapLocation } from '../addresses/types';
 import { searchParking } from '../alternate-parking/client';
 import { ParkingReply } from '../alternate-parking/ParkingReply';
@@ -42,8 +45,9 @@ import { parseHearingsQuestion, type HearingQuery } from '../public-hearings/que
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
-type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string };
+type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; previousBus?: BusQuery };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
+  | { area: 'bus-performance'; query: BusQuery }
   | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
   | { area: 'traffic-crashes'; query: CrashQuery } | { area: 'restrooms'; query: RestroomQuery }
@@ -52,7 +56,11 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
-function parse(question: string, { area, address, date, noticeId }: Context) {
+function parse(question: string, { area, address, date, noticeId, previousBus }: Context) {
+  if (area === 'bus-performance') {
+    const query = parseBusQuestion(question, previousBus);
+    return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
+  }
   if (area === 'alternate-parking') {
     const query = parseParkingQuestion(question, address, date);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
@@ -107,6 +115,7 @@ function parse(question: string, { area, address, date, noticeId }: Context) {
 
 async function lookup(params: Parameters) {
   switch (params.area) {
+    case 'bus-performance': return searchBusPerformance(params.query);
     case 'alternate-parking': return searchParking(params.query);
     case 'free-wifi': return searchFreeWifi(params.address);
     case 'restaurants': return searchRestaurants(params.query);
@@ -127,14 +136,15 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
-  onExplore: ExploreMobility;
+  onExplore: ExploreMobility; onBusRefine: (question: string) => void;
   onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor') return <BusPerformanceReply outcome={outcome} onRefine={onBusRefine} {...actions} />;
   if (outcome.kind === 'parking-calendar' || outcome.kind === 'parking-block') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;
@@ -148,6 +158,9 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
   if (outcome.kind === 'open-streets') return <OpenStreetsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'public-hearings') return <PublicHearingsReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'council-funding' || outcome.kind === 'council-funding-place') return <CouncilFundingReply outcome={outcome} {...actions} />;
+  if (context.area === 'bus-performance' && (outcome.kind === 'clarify' || outcome.kind === 'unsupported' || outcome.kind === 'loading' || outcome.kind === 'error')) {
+    return <BusPerformanceReply outcome={outcome} onRefine={onBusRefine} {...actions} />;
+  }
   if (context.area === 'free-wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (context.area === 'traffic-crashes') return <TrafficCrashesReply outcome={outcome} {...actions} />;
   if (context.area === 'restrooms') return <RestroomsReply onExplore={onExplore} outcome={outcome} {...actions} />;

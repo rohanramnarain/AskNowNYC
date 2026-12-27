@@ -13,10 +13,31 @@ import { isPublicSeatingQuestion, seatingAddressPrompt, seatingDataset, seatingD
   seatingMap, seatingProvenance, seatingQuestion } from '../public-seating/query';
 
 import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
+import { b41Explorer, busExample, busMonthlyExample, busRoutePrompt, busSpeedSource, isBusPerformanceQuestion } from '../bus-performance/query';
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
 export const snapshotMapTools = {
+  'bus-performance': {
+    id: 'mta.bus_performance', area: 'bus-performance', label: 'Bus performance', guideLabel: 'bus performance',
+    coverage: 'Published monthly route speeds across all five boroughs, plus a preview of historical B41 trip times between 8 Av and Smith St.',
+    sources: [{ label: 'MTA monthly bus speeds', url: busSpeedSource }, { label: 'B41 Busway Explorer', url: b41Explorer }],
+    currency: { label: 'MTA route snapshot provenance', url: '/bus-performance/PROVENANCE.json' },
+    requiredFacts: [{ fact: 'NYC bus route', prompt: busRoutePrompt }],
+    resultKind: 'bus-monthly', examples: [busMonthlyExample, busExample],
+    suggestions: [
+      { question: busExample, keywords: 'b41 flatbush busway bus lanes travel time faster historical comparison' },
+      { question: busMonthlyExample, keywords: 'mta route speed sbs express bus monthly miles per hour weekday' },
+    ],
+    alternatePhrasings: ['How fast was the SIM1 bus in November 2026?'],
+    shareDraft: busExample, shareNeedsAddress: false, matches: isBusPerformanceQuestion,
+    composer: {
+      label: 'Compare bus performance', submit: 'Compare bus speeds', pending: 'Checking local bus records…',
+      examplesLabel: 'Suggested bus questions', placeholder: busMonthlyExample,
+      help: 'Compare monthly MTA bus speeds by route. Ask about the B41 bus lanes for a trip-time comparison.',
+    },
+    loadError: 'The local bus snapshot couldn’t load.',
+  },
   'public-seating': {
     id: 'dot.public_seating', area: 'public-seating', label: 'Find a place to sit', guideLabel: 'public seating',
     coverage: 'NYC DOT’s public seating inventory and published installation records across all five boroughs.',

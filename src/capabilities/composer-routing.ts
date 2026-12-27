@@ -14,6 +14,7 @@ import { hasNeighborhoodActivityTopic, walkingDistanceCue } from '../neighborhoo
 import { endsWithWorkforcePlacementCohort } from '../neighborhood-data/workforce-placements';
 import { lawInvocation, mapInvocation, resolveCapability,
   type CapabilityInvocation, type CapabilitySelection, type SearchArea } from './registry';
+import { busTime, isBusArrivalQuestion } from '../bus-performance/query';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 type Options = Omit<Parameters<typeof resolveCapability>[1], 'area' | 'assumePlaceLookup'>
@@ -222,6 +223,10 @@ export function resolveComposerCapability(input: string, options: Options = {}):
   });
   if (current.kind === 'invalid') return current;
   const exactLegalRequest = current.kind === 'ready' && current.invocation.id === 'law.search' && !current.basis;
+  if (!exactLegalRequest && isBusArrivalQuestion(question)) {
+    return { kind: 'unmatched', reason: 'handoff',
+      prompt: 'For live NYC bus arrivals and delays, check MTA Bus Time.', source: busTime };
+  }
   if (!exactLegalRequest && isDobPermitPayment(question)) {
     return { kind: 'unmatched', reason: 'handoff', ...dobPaymentHelp };
   }

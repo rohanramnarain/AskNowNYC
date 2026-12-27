@@ -28,6 +28,7 @@ describe('local question suggestions', () => {
     ['open-streets', 'car free', /open streets|car-free streets/i],
     ['public-hearings', 'city record', /public hearings/i],
     ['council-funding', 'Restl funding', /Council District 33/i],
+    ['bus-performance', 'bus speeds M15', /M15/],
     ['traffic-crashes', 'cyclist collisions', /cyclist/i],
     ['public-computers', 'library desktop', /public computer/i],
     ['public-seating', 'backrest', /bench with a back/i],

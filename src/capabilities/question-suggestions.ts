@@ -20,6 +20,7 @@ import { isStepFreeQuestion, stationQuestion, stationsDraft } from '../step-free
 import { stormwaterDraft } from '../stormwater/query';
 import { crashQuestion, parseTrafficCrashQuestion, trafficCrashFilter } from '../traffic-crashes/query';
 import { capabilities, resolveCapability, restroomSearchArea, type CapabilityId } from './registry';
+import { busRouteSuggestions } from '../bus-performance/query';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 export type SuggestionArea = (typeof capabilities)[CapabilityId]['area'];
@@ -66,6 +67,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
     { question: stormwaterDraft, keywords: 'heavy rain flooding flood risk ponding modeled storm' },
     { question: `Show the modeled flood depth bands near ${addressSlot}.`, keywords: 'stormwater flooding rainfall' },
   ],
+  'bus-performance': snapshotMapTools['bus-performance'].suggestions,
   'free-wifi': snapshotMapTools['free-wifi'].suggestions,
   'step-free': [
     { question: stationsDraft, keywords: 'wheelchair accessible subway train stations ADA elevator no stairs' },
@@ -213,6 +215,10 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     routedArea = selected.kind === 'ready' || selected.kind === 'missing' ? capabilities[selected.invocation.id].area : null;
   }
   const routedTool = routedArea && routedArea !== 'laws' ? routedArea : undefined;
+  if (!routedTool || routedTool === 'bus-performance') {
+    const buses = busRouteSuggestions(value, (routedTool ?? area) === 'bus-performance');
+    if (buses.length) return buses.map(option => ({ area: 'bus-performance', ...option }));
+  }
   const civic = councilFundingSuggestions(value, (routedTool ?? area) === 'council-funding');
   if (civic.length) return civic.map(option => ({ area: 'council-funding', ...option }));
   const members = completeCouncilDistrictMember(value).flatMap(member => {
