@@ -1,3 +1,4 @@
+import { openPublicCache } from '../search/public-cache';
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundaryRegion } from '../boundaries/types';
@@ -106,7 +107,7 @@ function describeHeatArea(area: BoundaryRegion, { regions, scores, average, summ
 
 async function loadPublisherCsv<T>(filename: string, integrity: string, parse: (csv: string) => T) {
   const url = `${publisherFiles}/${filename}`;
-  const cache = await globalThis.caches?.open('asknownyc-urban-heat-v1').catch(() => undefined);
+  const cache = await openPublicCache('asknownyc-urban-heat-v1');
   const cached = await cache?.match(url).catch(() => undefined);
   if (cached) return parse(await cached.text());
   const response = await fetch(url, {

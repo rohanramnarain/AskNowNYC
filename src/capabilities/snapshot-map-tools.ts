@@ -13,6 +13,7 @@ import { isPublicSeatingQuestion, seatingAddressPrompt, seatingDataset, seatingD
   seatingMap, seatingProvenance, seatingQuestion } from '../public-seating/query';
 
 import { cityRecordDataset, cityRecordSite, hearingsDatePrompt, hearingsDraft, hearingsExample, hearingsPlacePrompt, isPublicHearingsQuestion } from '../public-hearings/query';
+import { timepointExample, timepointSource } from '../bus-performance/timepoint-query';
 import { b41Explorer, busExample, busMonthlyExample, busRoutePrompt, busSpeedSource, isBusPerformanceQuestion } from '../bus-performance/query';
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
@@ -20,21 +21,22 @@ import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, 
 export const snapshotMapTools = {
   'bus-performance': {
     id: 'mta.bus_performance', area: 'bus-performance', label: 'Bus performance', guideLabel: 'bus performance',
-    coverage: 'Published monthly route speeds across all five boroughs, plus a preview of historical B41 trip times between 8 Av and Smith St.',
-    sources: [{ label: 'MTA monthly bus speeds', url: busSpeedSource }, { label: 'B41 Busway Explorer', url: b41Explorer }],
+    coverage: 'Published monthly route speeds and MTA timepoint travel times across all five boroughs.',
+    sources: [{ label: 'MTA monthly bus speeds', url: busSpeedSource }, { label: 'MTA timepoint data', url: timepointSource }, { label: 'B41 Busway Explorer', url: b41Explorer }],
     currency: { label: 'MTA route snapshot provenance', url: '/bus-performance/PROVENANCE.json' },
     requiredFacts: [{ fact: 'NYC bus route', prompt: busRoutePrompt }],
-    resultKind: 'bus-monthly', examples: [busMonthlyExample, busExample],
+    resultKind: 'bus-monthly', examples: [busMonthlyExample, timepointExample, busExample],
     suggestions: [
       { question: busExample, keywords: 'b41 flatbush busway bus lanes travel time faster historical comparison' },
       { question: busMonthlyExample, keywords: 'mta route speed sbs express bus monthly miles per hour weekday' },
+      { question: timepointExample, keywords: 'timepoints stop to stop measured segment travel minutes' },
     ],
     alternatePhrasings: ['How fast was the SIM1 bus in November 2026?'],
     shareDraft: busExample, shareNeedsAddress: false, matches: isBusPerformanceQuestion,
     composer: {
       label: 'Compare bus performance', submit: 'Compare bus speeds', pending: 'Checking local bus records…',
       examplesLabel: 'Suggested bus questions', placeholder: busMonthlyExample,
-      help: 'Compare monthly MTA bus speeds by route. Ask about the B41 bus lanes for a trip-time comparison.',
+      help: 'Compare monthly MTA bus speeds by route or ask about travel time between published timepoints.',
     },
     loadError: 'The local bus snapshot couldn’t load.',
   },

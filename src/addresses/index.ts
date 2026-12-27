@@ -1,3 +1,4 @@
+import { addressGroups, streetRows, type PackedStreet } from './codec.mjs';
 import type { AddressMatch } from './types';
 import { zipsForPostalLocality } from './postal-localities';
 
@@ -25,31 +26,20 @@ export function streetTokens(value: string) {
   });
 }
 
-interface Group {
-  street: string;
-  words: string[];
-  borough: string;
-  start: number;
-  end: number;
-}
-
 export interface AddressIndex {
-  text: string;
-  groups: Group[];
+  groups: (PackedStreet & { words: string[] })[];
+  count: number;
 }
 
-// Street groups keep the million-plus address rows in one compact working string.
 export function parseAddressIndex(text: string): AddressIndex {
-  const groups: Group[] = [];
-  for (const header of text.matchAll(/^\t([^\t\r\n]+)\t([1-5])\r?$/gm)) {
-    const previous = groups.at(-1);
-    if (previous) previous.end = header.index;
-    const street = header[1];
-    groups.push({ street, words: streetTokens(street), borough: boroughs[Number(header[2])],
-      start: header.index + header[0].length + 1, end: text.length });
+  const groups: AddressIndex['groups'] = [];
+  let count = 0;
+  for (const group of addressGroups(text)) {
+    groups.push({ ...group, words: streetTokens(group.street), borough: boroughs[Number(group.borough)] });
+    count += group.count;
   }
   if (!groups.length) throw new Error('The local address index has no street data.');
-  return { text, groups };
+  return { groups, count };
 }
 
 function parseAddressText(text: string) {
@@ -103,27 +93,20 @@ export function searchAddressIndex(index: AddressIndex, text: string, exact = fa
   }).sort((a, b) => b.score - a.score);
 
   const entries: AddressMatch[] = [];
-  const housePattern = (houses: string) => new RegExp(`^(${houses})\\t([^\\t\\n]*)\\t(-?[\\d.]+)\\t(-?[\\d.]+)\\r?$`, 'gm');
-  const exactHouse = housePattern(query.house);
   // NYC's Queens grid separates the cross-street number from the two-digit lot number.
   const compact = /^(\d{1,3})(\d{2}[A-Z]?)$/.exec(query.house);
-  const queensHouse = compact ? housePattern(`${query.house}|${compact[1]}-${compact[2]}`) : exactHouse;
+  const queensHouse = compact ? compact[1] + '-' + compact[2] : undefined;
   for (const { group, groupNumber } of filtered) {
-    const content = index.text.slice(group.start, group.end);
-    const pattern = group.borough === 'Queens' ? queensHouse : exactHouse;
-    pattern.lastIndex = 0;
-    for (let match = pattern.exec(content); match; match = pattern.exec(content)) {
-      const [, house, rawZip, rawLon, rawLat] = match;
+    const alternate = group.borough === 'Queens' ? queensHouse : undefined;
+    for (const { house, zip: rawZip, lon, lat, row } of streetRows(group, query.house, alternate)) {
       const zip = rawZip || undefined;
       if ((query.zip && zip !== query.zip) || (query.postalZips && (!zip || !query.postalZips.includes(zip)))) continue;
-      const lon = Number(rawLon);
-      const lat = Number(rawLat);
       if (!(lon >= -74.3 && lon <= -73.65 && lat >= 40.45 && lat <= 40.95)) continue;
       const streetAddress = `${house} ${displayStreet(group.street)}`;
       const label = `${streetAddress}, ${group.borough}${zip ? ` ${zip}` : ''}`;
       if (!asset && entries.some(result => result.label === label
         && Math.hypot(result.point[0] - lon, result.point[1] - lat) < 0.0003)) continue;
-      const indexRow = asset ? { asset, group: groupNumber, row: content.slice(0, match.index).split('\n').length - 1 } : undefined;
+      const indexRow = asset ? { asset, group: groupNumber, row } : undefined;
       entries.push({ label, streetAddress, borough: group.borough, zip, point: [lon, lat], ...(indexRow ? { indexRow } : {}) });
       if (entries.length === 6) return entries;
     }

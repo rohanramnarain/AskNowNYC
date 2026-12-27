@@ -1,3 +1,4 @@
+import { activateWorker, forgetWorker, idleWorker } from '../search/worker-lifetime';
 import type { AddressMatch, AddressReply, AddressRequest } from './types';
 
 let worker: Worker | undefined;
@@ -8,9 +9,11 @@ function getWorker() {
   if (worker) return worker;
   const instance = new Worker(new URL('./address.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-addresses' });
   instance.onmessage = ({ data }: MessageEvent<AddressReply>) => pending.get(data.id)?.('matches' in data ? data.matches : new Error(data.error));
-  instance.onerror = () => {
+  instance.onerror = instance.onmessageerror = () => {
+    if (worker !== instance) return;
+    forgetWorker(instance);
     instance.terminate();
-    if (worker === instance) worker = undefined;
+    worker = undefined;
     for (const resolve of pending.values()) resolve(new Error('Local address search could not start.'));
   };
   worker = instance;
@@ -21,10 +24,12 @@ function askWorker(text: string, exact: boolean, signal?: AbortSignal, includeIn
   return new Promise<AddressMatch[]>((resolve, reject) => {
     signal?.throwIfAborted();
     const instance = getWorker();
+    activateWorker(instance, 'addresses', () => { worker = undefined; });
     const id = ++sequence;
     function abort() { complete(new DOMException('Address search was canceled.', 'AbortError')); }
     function complete(result: AddressMatch[] | Error) {
       pending.delete(id);
+      if (!pending.size) idleWorker(instance);
       signal?.removeEventListener('abort', abort);
       if (result instanceof Error) reject(result);
       else resolve(result);

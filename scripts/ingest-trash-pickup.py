@@ -8,6 +8,7 @@ import json
 from math import cos, isfinite, pi
 from pathlib import Path
 import re
+import subprocess
 import unicodedata
 from urllib.parse import urlencode
 
@@ -255,8 +256,9 @@ def build(frequencies, centerline, lion, address_manifest, output):
     groups = []
     project = Transformer.from_crs(4326, 2263, always_xy=True)
     by_borough = defaultdict(Counter)
-    with gzip.open(address_file, 'rt', encoding='utf-8') as source:
-        for line in source:
+    with subprocess.Popen(['node', ROOT / 'scripts/expand-addresses.mjs', address_manifest],
+                          stdout=subprocess.PIPE, encoding='utf-8') as source:
+        for line in source.stdout:
             parts = line.rstrip('\n').split('\t')
             if not parts[0]:
                 _, name, borough = parts
@@ -269,6 +271,9 @@ def build(frequencies, centerline, lion, address_manifest, output):
             routes.append(codes.get(route, 0))
             by_borough[borough]['addressRows'] += 1
             by_borough[borough]['matched'] += int(route is not None)
+
+        if source.wait():
+            raise ValueError('Address expansion failed.')
 
     if len(groups) != address_info['groups'] or sum(len(group) for group in groups) != address_info['count']:
         raise ValueError('The route rows do not align with the address manifest.')

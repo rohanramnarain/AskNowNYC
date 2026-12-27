@@ -1,3 +1,5 @@
+import { releaseDecodedSnapshots } from './search/snapshot-assets';
+import { activateWorker, forgetWorker, idleWorker, releaseIdleWorkers } from './search/worker-lifetime';
 import { Bike, BookOpen, Bookmark, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import metadata from 'virtual:corpus-metadata';
@@ -175,7 +177,8 @@ export function App() {
     const instance = new Worker(new URL('./search/search.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-search' });
     worker.current = instance;
     instance.onmessage = ({ data }: MessageEvent<SearchEvent>) => {
-      if (!('id' in data)) return;
+      if (worker.current !== instance || !('id' in data)) return;
+      if (data.id === searchSequence.current && (data.type === 'error' || data.done)) idleWorker(instance);
       setRun((current) => {
         if (current?.id !== data.id) return current;
         if (data.type === 'error') return { ...current, phase: 'error', notice: data.message };
@@ -183,7 +186,8 @@ export function App() {
           phase: data.done ? 'done' : 'semantic', mode: data.mode, notice: data.notice };
       });
     };
-    instance.onerror = () => {
+    instance.onerror = instance.onmessageerror = () => {
+      forgetWorker(instance);
       instance.terminate();
       if (worker.current !== instance) return;
       worker.current = undefined;
@@ -194,7 +198,15 @@ export function App() {
 
   useEffect(() => {
     try { localStorage.removeItem('asknownyc.search-mode'); } catch { /* Storage can be disabled. */ }
-    return () => { worker.current?.terminate(); worker.current = undefined; addressLookup.current?.abort(); };
+    return () => {
+      if (worker.current) {
+        forgetWorker(worker.current);
+        worker.current.terminate();
+        worker.current = undefined;
+      }
+      addressLookup.current?.abort();
+      releaseIdleWorkers();
+    };
   }, []);
 
   useEffect(() => {
@@ -247,7 +259,7 @@ export function App() {
     addressAutocomplete.reset();
     setSearchArea('laws');
     clearSnapshotReplies();
-    clearMapReplies();
+    clearMapReplies('laws');
     setQuestion(query);
     const id = ++searchSequence.current;
     const workerQuery = continuation ? query : requestedCitationQuery(query) ?? query;
@@ -258,8 +270,11 @@ export function App() {
       if (housing) request.keywordOnly = true;
       if (connection?.saveData) request.saveData = true;
       if (continuation) request.followUpSourceIds = continuation.bound?.sourceIds ?? [continuation.option.sourceId];
-      getWorker().postMessage(request);
+      const instance = getWorker();
+      activateWorker(instance, 'laws', () => { worker.current = undefined; });
+      instance.postMessage(request);
     } catch {
+      if (worker.current) idleWorker(worker.current);
       setRun(current => current && { ...current, phase: 'error', notice: 'This browser could not start the search worker. Try a browser with web worker support.' });
     }
     return id;
@@ -276,7 +291,7 @@ export function App() {
     communityBudget.clear();
   }
 
-  function clearMapReplies() {
+  function clearMapReplies(nextArea?: string) {
     boundaries.clear();
     neighborhood.clear();
     urbanHeat.clear();
@@ -290,6 +305,8 @@ export function App() {
     stepFree.clear();
     snapshotMapTool.clear();
     neighborhoodData.clear();
+    releaseIdleWorkers(nextArea);
+    if (nextArea !== searchArea) releaseDecodedSnapshots();
   }
 
   function searchLocalMap(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
@@ -303,7 +320,7 @@ export function App() {
     setQuestion(query);
     setRun(undefined);
     clearSnapshotReplies();
-    clearMapReplies();
+    clearMapReplies(area);
     if (area === 'boundaries') {
       boundaries.search(query, address);
     } else if (area === 'urban-heat') {
@@ -497,7 +514,7 @@ export function App() {
     clearPlace();
     setRun(undefined);
     clearSnapshotReplies();
-    clearMapReplies();
+    clearMapReplies(area);
     const controller = new AbortController();
     addressLookup.current = controller;
     setResolvingAddress(true);
@@ -654,7 +671,7 @@ export function App() {
     setIntent(undefined);
     setRun(undefined);
     clearSnapshotReplies();
-    clearMapReplies();
+    clearMapReplies(next);
     if ([run?.question, neighborhood.run?.question, boundaries.run?.question, urbanHeat.run?.question, bikeStat.run?.question, food.run?.question,
       streetTrees.run?.question, playgrounds.run?.question, afterHours.run?.question, buildingRecords.run?.question, stormwater.run?.question,
       stepFree.run?.question, snapshotMapTool.run?.question, neighborhoodData.run?.question, snapshotRun?.question].includes(submitted)) {

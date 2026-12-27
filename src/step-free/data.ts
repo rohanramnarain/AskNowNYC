@@ -1,3 +1,4 @@
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import { distanceMiles } from '../boundaries/geometry';
 import type { BoundaryPoint } from '../boundaries/types';
 import { stationProvenance, type CardinalDirection, type StationQuery, type StationSystem } from './query';
@@ -82,23 +83,13 @@ export function lookupStepFree(snapshot: Snapshot, request: StationQuery): StepF
   return { kind: 'stations', request, matches, updatedAt: snapshot.sourceUpdatedAt, needsDirection };
 }
 
-async function read(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('MTA station snapshot download failed.');
-  return response;
-}
-
 async function load(): Promise<Snapshot> {
-  const manifest: Manifest = await (await read(stationProvenance)).json();
+  const manifest: Manifest = await readSnapshotJSON(stationProvenance);
   if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
     || manifest.file !== `stations-${manifest.version}.json.gz` || !Number.isInteger(manifest.count) || manifest.count < 1) {
     throw new Error('Invalid MTA station manifest.');
   }
-  const bytes = await (await read(`${import.meta.env.BASE_URL}step-free/${manifest.file}`)).arrayBuffer();
-  const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-  const snapshot: Snapshot = signature[0] === 31 && signature[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    : JSON.parse(new TextDecoder().decode(bytes));
+  const snapshot: Snapshot = await readSnapshotJSON(`${import.meta.env.BASE_URL}step-free/${manifest.file}`);
   if (snapshot.schema !== 1 || snapshot.dataset !== '39hk-dx4f'
     || snapshot.sourceUpdatedAt !== manifest.sourceUpdatedAt || !Number.isFinite(Date.parse(snapshot.sourceUpdatedAt))
     || !Array.isArray(snapshot.stations) || snapshot.stations.length !== manifest.count) {
@@ -107,8 +98,7 @@ async function load(): Promise<Snapshot> {
   return snapshot;
 }
 
-let snapshot: ReturnType<typeof load> | undefined;
+const loadStations = retryableSnapshot(load);
 export async function searchStepFree(request: StationQuery) {
-  snapshot ??= load().catch(error => { snapshot = undefined; throw error; });
-  return lookupStepFree(await snapshot, request);
+  return lookupStepFree(await loadStations(), request);
 }

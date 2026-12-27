@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { clearPublicDownloads } from './search/public-cache';
 import type { CorpusMetadata } from './search/types';
 
 export function CoverageDetails({ metadata, base = '/' }: { metadata?: CorpusMetadata; base?: string }) {
@@ -15,6 +17,25 @@ export function CoverageDetails({ metadata, base = '/' }: { metadata?: CorpusMet
   );
 }
 
+function DownloadSettings() {
+  const [status, setStatus] = useState('');
+  async function clear() {
+    setStatus('Clearing…');
+    try {
+      await clearPublicDownloads();
+      setStatus('Saved downloads cleared. Your watchlist is unchanged.');
+    } catch {
+      setStatus('This browser couldn’t clear all saved downloads. Your watchlist is unchanged.');
+    }
+  }
+
+  return <>
+    <p>AskNowNYC saves public downloads for reuse when your browser allows it. Clearing them keeps your watchlist, current results and the browser’s own web cache. You may need to download files again.</p>
+    <button className="text-button" type="button" disabled={status === 'Clearing…'} onClick={clear}>Clear saved downloads</button>
+    <p role="status">{status}</p>
+  </>;
+}
+
 export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata?: CorpusMetadata; benchmarkHref: string; base?: string }) {
   return (
     <div className="about-details">
@@ -29,6 +50,7 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Privacy and downloads</h3>
       <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads public files to search and display laws, maps, and other datasets. Opening a source link takes you to the publisher.</p>
+      <DownloadSettings />
       <p>Follow a building to save its public building ID and dated permit or HPD details in this browser’s IndexedDB. The ID can identify the building. Anyone using this browser profile can see your watchlist. Open My watchlist to unfollow a building or clear the list. Clearing site data or ending a private session can erase it. Watchlists don’t sync, send alerts or travel with shared links.</p>
       <p>Share builds a result link in your browser. Recipients can read the included question and run it against the current snapshots. You choose whether a link includes an exact location.</p>
 
@@ -113,7 +135,7 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <p>Find NYC Parks playgrounds by address or mapped neighborhood in any of the five boroughs. Search within a named area or near its approximate center. Filter for published wheelchair access, public restrooms, and inclusive play features. Distances are straight-line estimates. The browser uses citywide snapshots for each lookup. Inspired by <a href="https://playgrounds.beta.nyc/" target="_blank" rel="noreferrer">BetaNYC’s Playground Search</a>. <a href="https://www.nycgovparks.org/facilities/playgrounds" target="_blank" rel="noreferrer">NYC Parks directory</a> · <a href="https://data.cityofnewyork.us/d/buk3-3qpr" target="_blank" rel="noreferrer">Parks sites on NYC Open Data</a> · <a href={`${base}playgrounds/PROVENANCE.json`} target="_blank" rel="noreferrer">Playground snapshot coverage</a></p>
 
       <h3>Address suggestions</h3>
-      <p>Suggestions can appear as you type a street address inside a question. The first address lookup downloads a 7.3 MB citywide NYC AddressPoint index. Matching runs in your browser. New, alternate, or interpolated addresses may be missing. Postal locality aliases use GeoNames data under CC BY 4.0. <a href={`${base}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+      <p>Suggestions can appear as you type a street address inside a question. The first address lookup downloads a 2.67 MB citywide NYC AddressPoint index. Matching runs in your browser. New, alternate, or interpolated addresses may be missing. Postal locality aliases use GeoNames data under CC BY 4.0. <a href={`${base}addresses/manifest.json`} target="_blank" rel="noreferrer">NYC AddressPoint source and coverage</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
 
       <h3>Legal notice</h3>
       <p>AskNowNYC is an independent experimental prototype. It does not provide legal advice and is not an official NYC service. Check the linked legal publication for the full, current text before relying on a rule.</p>

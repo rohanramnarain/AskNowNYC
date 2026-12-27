@@ -9,7 +9,7 @@ import type { HearingNotice, HearingSession, HearingsSnapshot, HearingVenue } fr
 const snapshotDate = '2026-12-18';
 const firstDate = '2026-06-18';
 const lastDate = '2027-01-17';
-const addressAsset = 'nyc-oti-20260707-28b969f3a848.tsv.gz';
+const addressAsset = 'nyc-oti-20260707-c0475bbfe430.tsv.gz';
 const sourceQuery = new URL('https://data.cityofnewyork.us/resource/dg92-zbpx.json');
 sourceQuery.search = new URLSearchParams({
   $where: `section_name='Public Hearings and Meetings' AND ((start_date >= '${firstDate}T00:00:00' AND start_date < '2026-12-19T00:00:00') OR (event_date >= '${firstDate}T00:00:00' AND event_date < '2027-01-18T00:00:00'))`,

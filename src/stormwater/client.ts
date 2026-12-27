@@ -6,6 +6,7 @@ import type { StormwaterRequest } from './stormwater.worker';
 const lookup = createSnapshotWorkerClient<StormwaterRequest, StormwaterResult>(
   () => new Worker(new URL('./stormwater.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-stormwater' }),
   'The stormwater snapshot couldn’t load.',
+  'stormwater',
 );
 
 export function searchStormwater(location: MapLocation) {

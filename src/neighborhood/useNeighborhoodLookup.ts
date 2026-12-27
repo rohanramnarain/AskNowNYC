@@ -1,3 +1,4 @@
+import { activateWorker, forgetWorker, idleWorker } from '../search/worker-lifetime';
 import { useEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import type { NeighborhoodRequestFilters, NeighborhoodResult, NeighborhoodRun } from './types';
@@ -10,10 +11,17 @@ export function useNeighborhoodLookup() {
   const sequence = useRef(0);
   const lastRequest = useRef<{ question: string; address?: MapLocation; filters?: NeighborhoodRequestFilters } | undefined>(undefined);
 
-  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => () => {
+    if (worker.current) {
+      forgetWorker(worker.current);
+      worker.current.terminate();
+      worker.current = undefined;
+    }
+  }, []);
 
   function clear() {
     sequence.current++;
+    if (worker.current) idleWorker(worker.current);
     lastRequest.current = undefined;
     setRun(undefined);
   }
@@ -28,12 +36,14 @@ export function useNeighborhoodLookup() {
       if (!worker.current) {
         const instance = new Worker(new URL('./neighborhood.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-neighborhood' });
         instance.onmessage = ({ data }: MessageEvent<LookupReply>) => {
-          if (sequence.current !== data.id) return;
+          if (worker.current !== instance || sequence.current !== data.id) return;
+          idleWorker(instance);
           setRun(current => current?.id !== data.id ? current : 'result' in data
             ? { id: data.id, question: current.question, state: 'ready', result: data.result }
             : { id: data.id, question: current.question, state: 'error', message: data.error });
         };
-        instance.onerror = () => {
+        instance.onerror = instance.onmessageerror = () => {
+          forgetWorker(instance);
           instance.terminate();
           if (worker.current !== instance) return;
           worker.current = undefined;
@@ -42,8 +52,10 @@ export function useNeighborhoodLookup() {
         };
         worker.current = instance;
       }
+      activateWorker(worker.current, 'neighborhood', () => { worker.current = undefined; });
       worker.current.postMessage({ id, question, ...(address ? { address } : {}), ...(filters ? { filters } : {}) });
     } catch {
+      if (worker.current) idleWorker(worker.current);
       fail();
     }
   }

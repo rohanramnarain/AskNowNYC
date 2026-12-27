@@ -1,3 +1,4 @@
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, nearBoundary } from '../boundaries/geometry';
 import type { BoundaryPoint, BoundaryRegion, BoundarySnapshot } from '../boundaries/types';
@@ -43,45 +44,29 @@ export type BikeCount = {
   markers: Marker[];
 } | { kind: 'unavailable'; coverage: Coverage };
 
-function cached<T>(load: () => Promise<T>) {
-  let current: Promise<T> | undefined;
-  return () => current ??= load().catch(error => { current = undefined; throw error; });
-}
-
-async function get(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('BikeStat asset unavailable');
-  return response;
-}
-
 async function readPacked<T>(asset: FileEntry, prefix: 'summons' | 'map') {
   if (!new RegExp(`^${prefix}-[a-f0-9]{16}\\.json\\.gz$`).test(asset.file)) throw new Error('Unexpected BikeStat filename');
-  const bytes = await (await get(`${base}bikestat/${asset.file}`)).arrayBuffer();
-  const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-  const contents = header[0] === 31 && header[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    : JSON.parse(new TextDecoder().decode(bytes));
-  const snapshot = contents as BikeSnapshot<T>;
+  const snapshot: BikeSnapshot<T> = await readSnapshotJSON(`${base}bikestat/${asset.file}`);
   if (snapshot.schema !== 1 || Object.keys(snapshot.districts ?? {}).length !== 59) throw new Error('Unexpected BikeStat asset schema');
   return snapshot.districts;
 }
 
-export const loadBikeManifest = cached(async () => {
-  const manifest = await (await get(bikeProvenanceUrl)).json() as BikeManifest;
+export const loadBikeManifest = retryableSnapshot(async () => {
+  const manifest = await readSnapshotJSON(bikeProvenanceUrl) as BikeManifest;
   if (manifest.schema !== 1 || !manifest.assets?.counts || !manifest.assets?.map || !bikeVehicles.every(vehicle => manifest.vehicleStart?.[vehicle])) {
     throw new Error('Unexpected BikeStat manifest');
   }
   return manifest;
 });
 
-export const loadBikeCounts = cached(async () => readPacked<DistrictCounts>((await loadBikeManifest()).assets.counts, 'summons'));
-const loadBackdrop = cached(async () => readPacked<DistrictBackdrop>((await loadBikeManifest()).assets.map, 'map'));
+export const loadBikeCounts = retryableSnapshot(async () => readPacked<DistrictCounts>((await loadBikeManifest()).assets.counts, 'summons'));
+const loadBackdrop = retryableSnapshot(async () => readPacked<DistrictBackdrop>((await loadBikeManifest()).assets.map, 'map'));
 export async function loadBikeBackdrop(districtId: string) {
   return (await loadBackdrop())[districtId];
 }
 
-export const loadBikeDistricts = cached(async () => {
-  const snapshot = await (await get(`${base}boundaries/districts.json`)).json() as BoundarySnapshot;
+export const loadBikeDistricts = retryableSnapshot(async () => {
+  const snapshot = await readSnapshotJSON(`${base}boundaries/districts.json`) as BoundarySnapshot;
   const regions = snapshot.schema === 1 && snapshot.layers.find(layer => layer.id === 'community')?.regions;
   if (!regions || regions.length !== 59) throw new Error('Unexpected community districts');
   return regions;

@@ -285,7 +285,7 @@ export const capabilities = {
     execute: (question, executors, location) => executors.map('stormwater', question, location),
   },
   [snapshotMapTools['bus-performance'].id]: { ...snapshotCapability(snapshotMapTools['bus-performance']),
-    resultKinds: ['bus-monthly', 'bus-corridor', 'clarify', 'unsupported', 'error'] },
+    resultKinds: ['bus-monthly', 'bus-corridor', 'bus-timepoint-download', 'bus-timepoint-picker', 'bus-timepoint-result', 'bus-timepoint-unavailable', 'clarify', 'unsupported', 'error'] },
   [snapshotMapTools['free-wifi'].id]: snapshotCapability(snapshotMapTools['free-wifi']),
   'mta.step_free_stations': {
     id: 'mta.step_free_stations', area: 'step-free', label: 'Find step-free stations', readiness: 'available',

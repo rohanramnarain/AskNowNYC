@@ -1,3 +1,4 @@
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import type { MapLocation } from '../addresses/types';
 import { containsPoint, distanceMiles } from '../boundaries/geometry';
 import type { BoundaryPoint, BoundaryRegion } from '../boundaries/types';
@@ -47,19 +48,12 @@ export function playgroundSiteSources(site: PlaygroundSite) {
   });
 }
 
-async function readJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('Could not load the NYC Parks snapshot');
-  return response.json();
-}
-
-let snapshot: Promise<PlaygroundSnapshot> | undefined;
 async function loadSnapshot() {
-  const provenance = await readJson<{ file: string; version: string; counts: { listings: number } }>(playgroundProvenanceUrl);
+  const provenance: { file: string; version: string; counts: { listings: number } } = await readSnapshotJSON(playgroundProvenanceUrl);
   if (!/^[a-f0-9]{16}$/.test(provenance.version) || provenance.file !== `sites-${provenance.version}.json`) {
     throw new Error('Invalid playground asset name');
   }
-  const data = await readJson<PlaygroundSnapshot>(`${base}playgrounds/${provenance.file}`);
+  const data: PlaygroundSnapshot = await readSnapshotJSON(`${base}playgrounds/${provenance.file}`);
   if (data.schema !== 1 || !Array.isArray(data.sites) || data.sites.length !== provenance.counts.listings) {
     throw new Error('Invalid playground snapshot');
   }
@@ -81,10 +75,7 @@ export function filterPlaygrounds(nearby: PlaygroundMatch[], filters: readonly P
         : site[filter] === 'accessible'));
 }
 
-function loadPlaygroundSnapshot() {
-  snapshot ??= loadSnapshot().catch(error => { snapshot = undefined; throw error; });
-  return snapshot;
-}
+const loadPlaygroundSnapshot = retryableSnapshot(loadSnapshot);
 
 export async function searchPlaygrounds(query: PlaygroundQuery) {
   const { filters, location } = query;

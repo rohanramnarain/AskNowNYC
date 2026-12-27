@@ -1,5 +1,5 @@
 import { ArrowUpRight, BusFront } from 'lucide-react';
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PendingLine } from '../ai/SearchControls';
 import { LocalResultsMap } from '../boundaries/LocalResultsMap';
 import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
@@ -7,6 +7,11 @@ import { useMapPreview } from '../boundaries/useMapPreview';
 import { ReplyActions } from '../ReplyActions';
 import { directionLabels, serviceLabels, shareBusComparison, windowLabels, type BusResult } from './data';
 import { b41Explorer, busSpeedSource, busTime } from './query';
+import { enableTimepointDownload } from './timepoint-client';
+import manifest from './timepoints-manifest.json';
+import { selectedTimepointQuestion, timepointDayLabel, timepointDirections, timepointProvenance, timepointSource,
+  timepointWindowLabel, type TimepointWindow } from './timepoint-query';
+import type { TimepointResult } from './timepoint-data';
 import './bus-performance.css';
 
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -117,6 +122,101 @@ function BusMonthly({ result, onRefine }: { result: Extract<BusResult, { kind: '
   </>;
 }
 
+function TimepointSources() {
+  return <div className="bus-sources" aria-label="MTA timepoint sources">
+    <Source href={timepointSource}>MTA Bus Route Segment Speeds</Source>
+    <Source href={timepointProvenance}>Timepoint snapshot provenance</Source>
+  </div>;
+}
+
+function TimepointPicker({ outcome, onRefine }: {
+  outcome: Extract<TimepointResult, { kind: 'bus-timepoint-picker' }>; onRefine: (question: string) => void;
+}) {
+  const [selected, setSelected] = useState('');
+  const id = useId();
+  const labels = outcome.candidates.map(pair =>
+    `${pair.from.label} → ${pair.to.label} · ${timepointDirections[pair.direction]} · ${pair.service}`);
+  const duplicateLabels = new Set(labels.filter((label, index) => labels.indexOf(label) !== index));
+  return <form className="answer-card bus-answer" onSubmit={event => {
+    event.preventDefault();
+    if (selected === '') return;
+    const pair = outcome.candidates[Number(selected)];
+    if (pair) onRefine(selectedTimepointQuestion(outcome.query, pair));
+  }}>
+    <p role="status">{outcome.message}</p>
+    <label htmlFor={id}>Measured timepoint pair</label>
+    <select id={id} value={selected} onChange={event => setSelected(event.target.value)}>
+      <option value="">Select a timepoint pair</option>
+      {outcome.candidates.map((pair, i) => <option key={`${pair.route}/${pair.service}/${pair.direction}/${pair.order}/${pair.from.id}/${pair.to.id}`} value={i}>
+        {labels[i]}{duplicateLabels.has(labels[i]) &&
+          ` · ${pair.route} · ${pair.months.map(monthLabel).join(' / ')} · Stops ${pair.from.id} to ${pair.to.id} · Order ${pair.order}`}
+      </option>)}
+    </select>
+    <button type="submit" className="new-question-button" disabled={selected === ''}>Check timepoints</button>
+    <TimepointSources />
+  </form>;
+}
+
+function TimepointMap({ outcome }: { outcome: Extract<TimepointResult, { kind: 'bus-timepoint-result' }> }) {
+  const { segment } = outcome;
+  const { from, to } = segment;
+  const { boundaries, retry } = useLocalMapSnapshot(!!from.point && !!to.point);
+  const interaction = useMapPreview<string>();
+  if (!from.point || !to.point) return null;
+  if (!boundaries) return boundaries === null
+    ? <p>The timepoint map couldn’t load. <button className="text-button" type="button" onClick={retry}>Retry map</button></p>
+    : <PendingLine text="Loading the local timepoint map…" />;
+  return <LocalResultsMap boundaries={boundaries} viewPoints={[from.point, to.point]} radius={1} showCenterPin={false} streetBackdrop={false}
+    label={`${segment.route} MTA timepoint map`} descriptionText="Markers show the two published timing stops."
+    markerCountLabel="2 MTA timepoints" interaction={interaction}
+    markers={[
+      { id: 'from', name: from.label, point: from.point, summary: <p>Starting timepoint · stop {from.id}</p>, sources: [] },
+      { id: 'to', name: to.label, point: to.point, summary: <p>Next timepoint · stop {to.id}</p>, sources: [] },
+    ]} />;
+}
+
+const formatMinutes = (minutes: number) => `${minutes.toFixed(2)} min`;
+function TimepointComparison({ outcome, onRefine }: {
+  outcome: Extract<TimepointResult, { kind: 'bus-timepoint-result' }>; onRefine: (question: string) => void;
+}) {
+  const { query, segment, samples, comparable, conflicts } = outcome;
+  const [first, last] = samples;
+  const measured = samples.filter(sample => sample.meanMinutes !== undefined);
+  const change = comparable && first.meanMinutes !== undefined && last?.meanMinutes !== undefined
+    ? Math.round((last.meanMinutes - first.meanMinutes) * 100) / 100 : undefined;
+  const headline = change !== undefined
+    ? change === 0 ? 'Average travel time was about the same.'
+      : `Average travel time was ${formatMinutes(Math.abs(change))} ${change > 0 ? 'longer' : 'shorter'} in ${monthLabel(last.month)}.`
+    : measured.length ? 'Published timepoint travel times' : 'No usable travel-time rows for these filters.';
+  return <>
+    <div className="answer-card bus-answer">
+      <p className="bus-headline" role="status">{headline}</p>
+      <p>{segment.from.label} → {segment.to.label}</p>
+      <p>{segment.route} · {segment.service} · {timepointDirections[segment.direction]} · {timepointDayLabel(query.day)} · {timepointWindowLabel(query.window)}</p>
+      <ComparisonBars format={formatMinutes} rows={samples.map(sample => ({
+        label: monthLabel(sample.month), value: sample.meanMinutes,
+        note: sample.trips === undefined ? 'No usable measurement for this selection'
+          : `${sample.trips.toLocaleString()} reported trips · ${sample.bins} day/hour ${sample.bins === 1 ? 'group' : 'groups'}`,
+      }))} />
+      <p>{comparable
+        ? 'These averages weight each matched day and hour by its reported trip count.'
+        : samples.length > 1 ? 'A change between months requires matching day and hour groups and a consistent measured stretch.' : 'The average is weighted by the reported trip counts.'}</p>
+      {conflicts > 0 && <p>{conflicts} conflicting {conflicts === 1 ? 'day/hour group was' : 'day/hour groups were'} excluded.</p>}
+      <p>Timepoints are the MTA’s designated timing stops. A measured stretch can pass other boarding stops.</p>
+    </div>
+    <div className="bus-options" role="group" aria-label="Refine the timepoint comparison">
+      {(['all', 'weekdays', 'weekends'] as const).map(day => <button key={day} type="button" aria-pressed={query.day === day}
+        onClick={() => onRefine(selectedTimepointQuestion({ ...query, day }, segment))}>{timepointDayLabel(day)}</button>)}
+      {(['all', 'morning', 'midday', 'evening'] satisfies TimepointWindow[]).map(window => <button key={window} type="button"
+        aria-pressed={query.window === window} onClick={() => onRefine(selectedTimepointQuestion({ ...query, window }, segment))}>
+        {timepointWindowLabel(window)}
+      </button>)}
+    </div>
+    <TimepointMap outcome={outcome} />
+    <TimepointSources />
+  </>;
+}
+
 export function BusPerformanceReply({ outcome, onNewQuestion, onEdit, onRetry, onRefine }: {
   outcome: BusResult | { kind: 'loading' } | { kind: 'clarify'; prompt: string } | { kind: 'error'; message: string };
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onRefine: (question: string) => void;
@@ -129,7 +229,9 @@ export function BusPerformanceReply({ outcome, onNewQuestion, onEdit, onRetry, o
       title.current.scrollIntoView({ block: 'start' });
     }
   }, []);
-  const ready = outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor';
+  const share = outcome.kind === 'bus-timepoint-result' ? selectedTimepointQuestion(outcome.query, outcome.segment)
+    : outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor' ? shareBusComparison(outcome.query)
+    : undefined;
   return <section className="conversation-reply bus-reply" aria-labelledby={label}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><BusFront size={19} /></span>
@@ -138,7 +240,15 @@ export function BusPerformanceReply({ outcome, onNewQuestion, onEdit, onRetry, o
     {outcome.kind === 'loading' && <PendingLine text="Checking local bus records…" />}
     {outcome.kind === 'bus-monthly' && <BusMonthly result={outcome} onRefine={onRefine} />}
     {outcome.kind === 'bus-corridor' && <BusCorridor result={outcome} onRefine={onRefine} />}
-    {!ready && outcome.kind !== 'loading' && <div className="answer-card">
+    {outcome.kind === 'bus-timepoint-download' && <div className="answer-card bus-answer">
+      <p role="status">Load the {(manifest.asset.bytes / 1_000_000).toFixed(2)} MB MTA timepoint snapshot to compare measured stretches on {manifest.routeCount} route IDs.</p>
+      <p>Everyone downloads the same file. Route, stop, and time matching runs on your device.</p>
+      <button type="button" className="new-question-button" onClick={() => { enableTimepointDownload(); onRetry(); }}>Load timepoint data</button>
+      <TimepointSources />
+    </div>}
+    {outcome.kind === 'bus-timepoint-picker' && <TimepointPicker outcome={outcome} onRefine={onRefine} />}
+    {outcome.kind === 'bus-timepoint-result' && <TimepointComparison outcome={outcome} onRefine={onRefine} />}
+    {(outcome.kind === 'clarify' || outcome.kind === 'unsupported' || outcome.kind === 'error' || outcome.kind === 'bus-timepoint-unavailable') && <div className="answer-card">
       <p role={outcome.kind === 'error' ? 'alert' : 'status'}>{outcome.kind === 'clarify' ? outcome.prompt : outcome.message}</p>
       {outcome.kind === 'error' ? <button type="button" className="text-button" onClick={onRetry}>Retry bus lookup</button>
         : <button type="button" className="text-button" onClick={onEdit}>Edit question</button>}
@@ -146,8 +256,9 @@ export function BusPerformanceReply({ outcome, onNewQuestion, onEdit, onRetry, o
         {'corridor' in outcome && outcome.corridor && <Source href={b41Explorer}>Open the B41 Busway Explorer</Source>}
         <Source href={busSpeedSource}>MTA monthly bus speeds</Source>
         <Source href={busTime.url}>{busTime.label}</Source></div>}
+      {outcome.kind === 'bus-timepoint-unavailable' && <TimepointSources />}
     </div>}
-    {outcome.kind !== 'loading' && <ReplyActions onNewQuestion={onNewQuestion} share={ready
-      ? { replay: { area: 'bus-performance', question: shareBusComparison(outcome.query) } } : undefined} />}
+    {outcome.kind !== 'loading' && <ReplyActions onNewQuestion={onNewQuestion}
+      share={share ? { replay: { area: 'bus-performance', question: share } } : undefined} />}
   </section>;
 }

@@ -1,14 +1,36 @@
-export function retryableSnapshot<T>(load: () => Promise<T>) {
+import { readPublicAsset } from './public-cache';
+
+// Page-level snapshots can outlive their results. Drop our references on
+// tool changes. In-flight callers still own their promises, including retries.
+const decoded = new Set<() => void>();
+export function releaseDecodedSnapshots() {
+  if (globalThis.navigator?.onLine === false) return;
+  for (const release of decoded) release();
+  decoded.clear();
+}
+
+export function retryableSnapshot<T>(load: () => Promise<T>, { keepInTab = false } = {}) {
   let snapshot: Promise<T> | undefined;
-  return () => snapshot ??= load().catch(error => { snapshot = undefined; throw error; });
+  function release() { snapshot = undefined; }
+  return () => {
+    if (!snapshot) {
+      if (!keepInTab && typeof window !== 'undefined') decoded.add(release);
+      const current = load().catch(error => {
+        if (snapshot === current) snapshot = undefined;
+        throw error;
+      });
+      snapshot = current;
+    }
+    return snapshot;
+  };
 }
 
 export async function readSnapshotJSON(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error(`Snapshot download failed (${response.status}).`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  // Static hosts may decompress the response before fetch returns it.
-  return bytes[0] === 31 && bytes[1] === 139
-    ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    : JSON.parse(new TextDecoder().decode(bytes));
+  return readPublicAsset(url, async response => {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    // Static hosts may decompress the response before fetch returns it.
+    return bytes[0] === 31 && bytes[1] === 139
+      ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+      : JSON.parse(new TextDecoder().decode(bytes));
+  });
 }

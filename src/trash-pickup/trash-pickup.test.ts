@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { packStreet } from '../addresses/codec.mjs';
 import { parseAddressIndex, searchAddressIndex } from '../addresses/index';
 import { resolveCapability } from '../capabilities/registry';
 import { suggestQuestions } from '../capabilities/question-suggestions';
@@ -41,7 +42,9 @@ describe('DSNY street-side pickup', () => {
   });
 
   it('keeps route candidates for duplicate address points without changing autocomplete', () => {
-    const duplicates = parseAddressIndex('\tMAIN ST\t4\n30\t11368\t-73.86111\t40.74221\n30\t11368\t-73.86112\t40.74222\n');
+    const duplicates = parseAddressIndex(packStreet('MAIN ST', '4', [
+      ['30', '11368', '-73.86111', '40.74221'], ['30', '11368', '-73.86112', '40.74222'],
+    ]));
     expect(searchAddressIndex(duplicates, '30 Main St, Queens 11368', true)).toHaveLength(1);
     expect(searchAddressIndex(duplicates, '30 Main St, Queens 11368', true, routes.addressAsset)
       .map(match => match.indexRow?.row)).toEqual([0, 1]);

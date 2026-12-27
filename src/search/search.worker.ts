@@ -1,3 +1,4 @@
+import { openPublicCache } from './public-cache';
 import { LegalSearch, searchLanguage, type RankedPassage } from './retrieval';
 import { LegalCatalog } from './catalog';
 import { parseCitationLookup } from './citations';
@@ -21,7 +22,7 @@ async function loadAsset(name: string, options: { revalidate?: boolean; expected
   const { revalidate, expectedBytes } = options;
   const url = new URL(name, base);
   if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error('Invalid corpus asset path.');
-  const cache = await globalThis.caches?.open(cacheName).catch(() => undefined);
+  const cache = await openPublicCache(cacheName);
   const cached = await cache?.match(url).catch(() => undefined);
   if (cached && !revalidate) return cached;
   try {

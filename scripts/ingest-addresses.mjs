@@ -9,6 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
+import { expandedStreets, packStreet } from '../src/addresses/codec.mjs';
 
 const release = {
   version: '2026-07-07',
@@ -124,30 +125,41 @@ const counts = Object.fromEntries(['1', '2', '3', '4', '5'].map(borough => [boro
 let groups = 0;
 let decodedBytes = 0;
 
+const decodedHash = createHash('sha256');
+const canonicalHash = createHash('sha256');
+
 async function* groupedRows(path) {
-  const rows = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
+  const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
   let group;
+  let points = [];
   let chunk = '';
-  for await (const row of rows) {
-    const [street, borough, house, ZIP, lon, lat] = row.split('\t');
-    const key = `${street}\t${borough}`;
+  function finishStreet() {
+    const [street, borough] = group.split('\t');
+    const packed = packStreet(street, borough, points);
+    const original = '\t' + group + '\n' + points.map(row => row.join('\t') + '\n').join('');
+    assert.equal([...expandedStreets(packed)].join(''), original, 'Address rows changed during packing');
+    canonicalHash.update(original);
+    decodedHash.update(packed);
+    decodedBytes += Buffer.byteLength(packed);
+    points = [];
+    return packed;
+  }
+  for await (const line of lines) {
+    const [street, borough, ...point] = line.split('\t');
+    const key = street + '\t' + borough;
     if (key !== group) {
-      chunk += `\t${key}\n`;
+      if (group) chunk += finishStreet();
       group = key;
       groups++;
+      if (chunk.length >= 64_000) {
+        yield chunk;
+        chunk = '';
+      }
     }
     counts[borough]++;
-    chunk += `${house}\t${ZIP}\t${lon}\t${lat}\n`;
-    if (chunk.length >= 64_000) {
-      decodedBytes += Buffer.byteLength(chunk);
-      yield chunk;
-      chunk = '';
-    }
+    points.push(point);
   }
-  if (chunk) {
-    decodedBytes += Buffer.byteLength(chunk);
-    yield chunk;
-  }
+  if (group) yield chunk + finishStreet();
 }
 
 const input = await sourceFile();
@@ -166,8 +178,9 @@ try {
   const sha256 = await fileHash(result);
   const asset = `nyc-oti-${versionKey}-${sha256.slice(0, 12)}.tsv.gz`;
   const manifest = {
-    schema: 1, version: release.version, asset, count: total, groups,
+    schema: 2, version: release.version, asset, count: total, groups,
     counts, decodedBytes, bytes: (await stat(result)).size, sha256,
+    decodedSha256: decodedHash.digest('hex'), rowsSha256: canonicalHash.digest('hex'),
     source: {
       name: 'NYC AddressPoint',
       publisher: 'NYC Office of Technology and Innovation',
@@ -178,7 +191,7 @@ try {
       terms: 'https://www.nyc.gov/home/terms-of-use.page',
     },
     coverage: 'Numbered points from the City address file in all five boroughs. The source may omit alternate, recently added, or interpolated addresses. Named places without a house number are excluded.',
-    format: 'UTF-8 gzip TSV. Groups begin with an empty first cell, official street name, and borough code. Records in the group contain house number, ZIP (possibly empty), longitude, and latitude.',
+    format: 'Gzipped UTF-8 TSV. Each street and borough has a point count and four signed delta columns (house, ZIP, longitude and latitude). Printable 5-bit varints reset per street. Negative houses encode a hyphen before the last two digits. !literal! preserves other spellings. Zero ZIP means missing. Coordinates use 1/100000 degree units. rowsSha256 covers the original grouped TSV in pickup route order.',
   };
   await writeFile(resolve(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   await rename(result, resolve(output, asset));

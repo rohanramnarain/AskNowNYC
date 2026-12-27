@@ -1,3 +1,4 @@
+import { readPublicAsset } from '../search/public-cache';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryPoint } from '../boundaries/types';
 import { stormwaterMapRadius, stormwaterProvenance } from './query';
@@ -87,30 +88,28 @@ export function lookupStormwater(geometry: StormwaterGeometry, location: MapLoca
   return { kind: 'flood', location, band, nearEdge, overlays, sourceDate };
 }
 
-async function fetchAsset(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok || !response.body) throw new Error('Stormwater snapshot download failed.');
-  return response;
-}
-
 async function load() {
-  const manifest: StormwaterManifest = await (await fetchAsset(stormwaterProvenance)).json();
-  if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
-    || manifest.file !== `flood-${manifest.version}.json.gz` || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.source?.cityPlanningVersion)) {
-    throw new Error('Invalid stormwater snapshot manifest.');
-  }
-  const response = await fetchAsset(`${import.meta.env.BASE_URL}stormwater/${manifest.file}`);
-  const bytes = await response.arrayBuffer();
-  const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-  const geometry: StormwaterGeometry = prefix[0] === 31 && prefix[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    : JSON.parse(new TextDecoder().decode(bytes));
-  if (geometry.schema !== 1 || geometry.lookupScale !== 1e9 || geometry.displayScale !== 1e7
-    || !Array.isArray(geometry.lookup) || !Array.isArray(geometry.display)
-    || geometry.lookup.length !== manifest.counts.lookup || geometry.display.length !== manifest.counts.display) {
-    throw new Error('Invalid stormwater polygons.');
-  }
-  return { geometry, sourceDate: manifest.source.cityPlanningVersion };
+  const manifest = await readPublicAsset(stormwaterProvenance, async response => {
+    const manifest: StormwaterManifest = await response.json();
+    if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
+      || manifest.file !== `flood-${manifest.version}.json.gz` || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.source?.cityPlanningVersion)) {
+      throw new Error('Invalid stormwater snapshot manifest.');
+    }
+    return manifest;
+  });
+  return readPublicAsset(`${import.meta.env.BASE_URL}stormwater/${manifest.file}`, async response => {
+    const bytes = await response.arrayBuffer();
+    const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+    const geometry: StormwaterGeometry = prefix[0] === 31 && prefix[1] === 139
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+      : JSON.parse(new TextDecoder().decode(bytes));
+    if (geometry.schema !== 1 || geometry.lookupScale !== 1e9 || geometry.displayScale !== 1e7
+      || !Array.isArray(geometry.lookup) || !Array.isArray(geometry.display)
+      || geometry.lookup.length !== manifest.counts.lookup || geometry.display.length !== manifest.counts.display) {
+      throw new Error('Invalid stormwater polygons.');
+    }
+    return { geometry, sourceDate: manifest.source.cityPlanningVersion };
+  });
 }
 
 let loading: ReturnType<typeof load> | undefined;

@@ -7,9 +7,9 @@
     "jsonBytes": 17680
   },
   "addresses": {
-    "asset": "routes-059b2c3b23551bab.json.gz",
-    "sha256": "059b2c3b23551bab203424c10a15e912ce5048340f06ff8107b216b079b0a18a",
-    "bytes": 126911,
+    "asset": "routes-7cac635639b5ec23.json.gz",
+    "sha256": "7cac635639b5ec23a955a416ff904d2a79bb38efee2a201d0d4d38b52caff4ec",
+    "bytes": 126912,
     "jsonBytes": 3710872
   },
   "geometry": {
@@ -41,8 +41,8 @@
       "sha256": "9fdf0803d840009d2e25c98b48e3ddb28aa29cb38b9dfd82fe7de8db3b3dac31"
     },
     "addresses": {
-      "asset": "nyc-oti-20260707-28b969f3a848.tsv.gz",
-      "sha256": "28b969f3a848e5067ed8889b41e5a60cadd42c570eefb64db282576197370c65",
+      "asset": "nyc-oti-20260707-c0475bbfe430.tsv.gz",
+      "sha256": "c0475bbfe43055c99cda24920dc22a62ba4f8e0ca612057382af749430db87c8",
       "url": "/addresses/manifest.json"
     },
     "temporaryChanges": "https://www.nyc.gov/site/dsny/news/26-054/no-trash-composting-recycling-collection-christmas-day-friday-december-25-2026",

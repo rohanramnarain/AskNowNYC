@@ -326,7 +326,7 @@ Use `--refresh` to fetch the latest City datasets. `ASKNOWNYC_BOUNDARIES_CACHE` 
 
 Start a question such as “What’s licensed near 375 Greenw” to open address suggestions beneath the question field. Selecting one keeps the rest of the sentence and leaves submission to the reader. Each choice shows its borough and available ZIP. A fully typed address can resolve on submit, and multiple exact matches ask the reader to choose. **See district map** and **See nearby records** switch views using the resolved point. SLAM distinguishes a recognized address outside its six districts from a covered search with zero records and can still open the district map for that location. If the address index fails to load, the suggestion panel offers a retry in place.
 
-The address worker searches 967,870 official OTI NYC AddressPoint records in a fixed 7.3 MB compressed asset. The browser downloads it on the first address lookup and can reuse the file from cache. The URL is the same for every query. No API key, model, remote geocoder, or user address transmission is required. The index can miss new, alternate, or interpolated addresses. [Address source and provenance](public/addresses/manifest.json)
+The address worker searches 967,870 official OTI NYC AddressPoint records in a fixed 2.67 MB compressed asset. The browser downloads it on the first address lookup and can reuse the file from cache. The URL is the same for every query. No API key, model, remote geocoder, or user address transmission is required. The index can miss new, alternate, or interpolated addresses. [Address source and provenance](public/addresses/manifest.json)
 
 Pasted mailing addresses can include a recognized NYC postal locality, state, and ZIP. The ZIP still has to match an indexed point. A compact Queens house number can also match the City’s hyphenated form. The local postal alias table keeps 41 place names and their ZIPs from GeoNames, filtered against indexed NYC ZIPs. Rebuild it with `python3 scripts/ingest-postal-localities.py`. [GeoNames postal data](https://download.geonames.org/export/zip/readme.txt) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
@@ -334,7 +334,7 @@ Pasted mailing addresses can include a recognized NYC postal locality, state, an
 npm run ingest:addresses -- --offline
 ```
 
-The importer rebuilds from `.cache/addresses/oti-20260707.csv`. It can fetch the source when the cache is missing and requires the pinned input SHA-256. `--refresh` re-downloads and checks that same revision. `ASKNOWNYC_ADDRESSES_CACHE` and `ASKNOWNYC_ADDRESSES_OUTPUT` override the paths.
+The importer rebuilds from `.cache/addresses/oti-20260707.csv`. It checks that each packed street expands to the same address rows in order. Trash pickup depends on these positions. When replacing the file, update the dependent pickup and public hearing snapshots together. `node scripts/expand-addresses.mjs public/addresses/manifest.json` streams the original grouped TSV for offline processing. It can fetch the source when the cache is missing and requires the pinned input SHA-256. `--refresh` re-downloads and checks that same revision. `ASKNOWNYC_ADDRESSES_CACHE` and `ASKNOWNYC_ADDRESSES_OUTPUT` override the paths.
 
 ### District 311 counts
 

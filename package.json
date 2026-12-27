@@ -17,6 +17,7 @@
     "ingest:neighborhood-streets": "node scripts/ingest-neighborhood-streets.mjs",
     "ingest:boundaries": "node scripts/ingest-boundaries.mjs",
     "ingest:addresses": "node scripts/ingest-addresses.mjs",
+    "ingest:bus-timepoints": "python3 scripts/ingest-bus-timepoints.py",
     "ingest:bikestat": "python3 scripts/ingest-bikestat.py",
     "ingest:foodscape": "python3 scripts/ingest-foodscape.py",
     "ingest:street-trees": "python3 scripts/ingest-street-trees.py",

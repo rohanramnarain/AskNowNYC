@@ -48,7 +48,6 @@ describe('on-device bus questions', () => {
   });
 
   it.each([
-    'How fast was the Q44 bus from Main St to Jamaica in November 2026?',
     'How fast was the B41 bus near 314 Pacific St in November 2026?',
     'How fast was the B41 bus on November 17, 2026?',
     'Did the B41 bus lanes make it faster from Flatbush Junction to Smith St?',

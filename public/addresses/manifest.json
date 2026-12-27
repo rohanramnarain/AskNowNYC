@@ -1,7 +1,7 @@
 {
-  "schema": 1,
+  "schema": 2,
   "version": "2026-07-07",
-  "asset": "nyc-oti-20260707-28b969f3a848.tsv.gz",
+  "asset": "nyc-oti-20260707-c0475bbfe430.tsv.gz",
   "count": 967870,
   "groups": 9387,
   "counts": {
@@ -11,9 +11,11 @@
     "4": 360356,
     "5": 130143
   },
-  "decodedBytes": 29160863,
-  "bytes": 7326417,
-  "sha256": "28b969f3a848e5067ed8889b41e5a60cadd42c570eefb64db282576197370c65",
+  "decodedBytes": 5463409,
+  "bytes": 2665603,
+  "sha256": "c0475bbfe43055c99cda24920dc22a62ba4f8e0ca612057382af749430db87c8",
+  "decodedSha256": "0bcb3b832c89daf8ef48b6b0b1068d8dd0749d80c47b2cd3b91f8b65d80c73ae",
+  "rowsSha256": "2f474b98af20d6abdfd565d23433629c2f5d964944427d67e340bc37b27a7108",
   "source": {
     "name": "NYC AddressPoint",
     "publisher": "NYC Office of Technology and Innovation",
@@ -26,5 +28,5 @@
     "terms": "https://www.nyc.gov/home/terms-of-use.page"
   },
   "coverage": "Numbered points from the City address file in all five boroughs. The source may omit alternate, recently added, or interpolated addresses. Named places without a house number are excluded.",
-  "format": "UTF-8 gzip TSV. Groups begin with an empty first cell, official street name, and borough code. Records in the group contain house number, ZIP (possibly empty), longitude, and latitude."
+  "format": "Gzipped UTF-8 TSV. Each street and borough has a point count and four signed delta columns (house, ZIP, longitude and latitude). Printable 5-bit varints reset per street. Negative houses encode a hyphen before the last two digits. !literal! preserves other spellings. Zero ZIP means missing. Coordinates use 1/100000 degree units. rowsSha256 covers the original grouped TSV in pickup route order."
 }

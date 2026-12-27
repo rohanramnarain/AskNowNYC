@@ -1,3 +1,4 @@
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import { distanceMiles } from '../boundaries/geometry';
 import { neighborhoodRadiusMeters } from '../neighborhood/lookup';
 import { nextPermitDate, type AfterHoursRequest } from './query';
@@ -17,24 +18,13 @@ export type AfterHoursMatch = { id: number; name: string; borough: string; point
 type ResultBase = { request: AfterHoursRequest; coverage: Coverage; sourceUpdatedAt: string };
 export type AfterHoursResult = ResultBase & ({ kind: 'permits'; matches: AfterHoursMatch[] } | { kind: 'outside-window' });
 
-async function read(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok || !response.body) throw new Error('DOB snapshot download failed');
-  return response;
-}
-
-let loaded: Promise<{ data: AfterHoursSnapshot; sourceUpdatedAt: string }> | undefined;
 async function loadAfterHours() {
   const manifest: { schema: number; version: string; file: string; sourceUpdatedAt: string; counts: { sites: number } }
-    = await (await read(afterHoursProvenanceUrl)).json();
+    = await readSnapshotJSON(afterHoursProvenanceUrl);
   if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version) || manifest.file !== `permits-${manifest.version}.json.gz`) {
     throw new Error('Invalid DOB snapshot manifest');
   }
-  const response = await read(base + manifest.file);
-  const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
-    && response.headers.get('Content-Type')?.startsWith('application/json');
-  const stream = decodedByFetch ? response.body : response.body!.pipeThrough(new DecompressionStream('gzip'));
-  const data: AfterHoursSnapshot = await new Response(stream).json();
+  const data: AfterHoursSnapshot = await readSnapshotJSON(base + manifest.file);
   if (data.schema !== 1 || !Array.isArray(data.sites) || data.sites.length !== manifest.counts.sites) {
     throw new Error('Invalid DOB snapshot');
   }
@@ -60,8 +50,8 @@ export function lookupAfterHours(data: AfterHoursSnapshot, sourceUpdatedAt: stri
   return { ...base, kind: 'permits', matches };
 }
 
+const load = retryableSnapshot(loadAfterHours);
 export async function searchAfterHours(request: AfterHoursRequest) {
-  loaded ??= loadAfterHours().catch(error => { loaded = undefined; throw error; });
-  const { data, sourceUpdatedAt } = await loaded;
+  const { data, sourceUpdatedAt } = await load();
   return lookupAfterHours(data, sourceUpdatedAt, request);
 }

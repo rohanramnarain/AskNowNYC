@@ -1,3 +1,4 @@
+import { readPublicAsset } from '../search/public-cache';
 import { streetTokens } from '../addresses/index';
 import type { MapLocation } from '../addresses/types';
 import { validHpdBuildingId } from './query';
@@ -70,50 +71,50 @@ export function lookupBuildingRecords(streets: ReturnType<typeof indexSnapshot>,
   return choices.length ? { ...base, kind: 'ambiguous', choices } : { ...base, kind: 'unmatched' };
 }
 
-async function download(url: string, cache?: RequestCache) {
-  const response = await fetch(url, { redirect: 'error', cache, credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!response.ok || !response.body) throw new Error('HPD snapshot download failed');
-  return response;
-}
+const options = { credentials: 'omit', referrerPolicy: 'no-referrer' } as const;
 
 type HpdIndex = { streets: ReturnType<typeof indexSnapshot>; provenance: Provenance };
 
 async function load(previous?: HpdIndex): Promise<HpdIndex> {
-  const manifest: Provenance & { schema: number; version: string; file: string; counts: { streets: number } }
-    = await (await download(hpdProvenanceUrl, 'no-cache')).json();
-  if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
-    || manifest.file !== `buildings-${manifest.version}.json.gz`
-    || ![manifest.buildingsUpdatedAt, manifest.violationsUpdatedAt].every(value => typeof value === 'string' && Number.isFinite(Date.parse(value)))) {
-    throw new Error('Invalid HPD snapshot manifest');
-  }
+  const manifest = await readPublicAsset(hpdProvenanceUrl, async response => {
+    const manifest: Provenance & { schema: number; version: string; file: string; counts: { streets: number } }
+      = await response.json();
+    if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
+      || manifest.file !== `buildings-${manifest.version}.json.gz`
+      || ![manifest.buildingsUpdatedAt, manifest.violationsUpdatedAt].every(value => typeof value === 'string' && Number.isFinite(Date.parse(value)))) {
+      throw new Error('Invalid HPD snapshot manifest');
+    }
+    return manifest;
+  }, { ...options, cache: 'no-cache' });
   if (previous?.provenance.version === manifest.version) {
     return { ...previous, provenance: { version: manifest.version, buildingsUpdatedAt: manifest.buildingsUpdatedAt,
       violationsUpdatedAt: manifest.violationsUpdatedAt } };
   }
-  const response = await download(base + manifest.file);
-  const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
-    && response.headers.get('Content-Type')?.startsWith('application/json');
-  const stream = decodedByFetch ? response.body : response.body!.pipeThrough(new DecompressionStream('gzip'));
-  const data: Snapshot = await new Response(stream).json();
-  if (data.schema !== 1 || !data.streets || Object.keys(data.streets).length !== manifest.counts.streets) {
-    throw new Error('Invalid HPD snapshot');
-  }
-  for (const [key, rows] of Object.entries(data.streets)) {
-    if (!/^[1-5] .+/.test(key) || !Array.isArray(rows) || !rows.every(row => Array.isArray(row)
-      && typeof row[0] === 'string' && Number.isInteger(row[1]) && validHpdBuildingId(row[2])
-      && Number.isInteger(row[3]) && Array.isArray(row[4]) && row[4].every(alias => typeof alias === 'string')
-      && Array.isArray(row[5]) && row[5].length === 5 && row[5].every(count => Number.isSafeInteger(count) && count >= 0))) {
-      throw new Error('Invalid HPD building records');
+  return readPublicAsset(base + manifest.file, async response => {
+    const decodedByFetch = response.headers.get('Content-Encoding') === 'gzip'
+      && response.headers.get('Content-Type')?.startsWith('application/json');
+    const stream = decodedByFetch ? response.body : response.body!.pipeThrough(new DecompressionStream('gzip'));
+    const data: Snapshot = await new Response(stream).json();
+    if (data.schema !== 1 || !data.streets || Object.keys(data.streets).length !== manifest.counts.streets) {
+      throw new Error('Invalid HPD snapshot');
     }
-  }
-  const { buildingsUpdatedAt, violationsUpdatedAt, version } = manifest;
-  return { streets: indexSnapshot(data), provenance: { buildingsUpdatedAt, violationsUpdatedAt, version } };
+    for (const [key, rows] of Object.entries(data.streets)) {
+      if (!/^[1-5] .+/.test(key) || !Array.isArray(rows) || !rows.every(row => Array.isArray(row)
+        && typeof row[0] === 'string' && Number.isInteger(row[1]) && validHpdBuildingId(row[2])
+        && Number.isInteger(row[3]) && Array.isArray(row[4]) && row[4].every(alias => typeof alias === 'string')
+        && Array.isArray(row[5]) && row[5].length === 5 && row[5].every(count => Number.isSafeInteger(count) && count >= 0))) {
+        throw new Error('Invalid HPD building records');
+      }
+    }
+    const { buildingsUpdatedAt, violationsUpdatedAt, version } = manifest;
+    return { streets: indexSnapshot(data), provenance: { buildingsUpdatedAt, violationsUpdatedAt, version } };
+  }, options);
 }
 
 let loading: ReturnType<typeof load> | undefined;
 let refreshing: ReturnType<typeof load> | undefined;
 function hpdIndex(refresh = false) {
-  if (globalThis.navigator?.onLine === false) {
+  if (refresh && globalThis.navigator?.onLine === false) {
     return loading ?? Promise.reject(new Error('HPD records are unavailable offline'));
   }
   if (refresh && loading) {

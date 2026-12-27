@@ -1,3 +1,4 @@
+import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
 import { containsPoint, distanceMiles } from '../boundaries/geometry';
 import type { BoundaryPoint, BoundaryRegion, BoundarySnapshot } from '../boundaries/types';
 import { isPermitDate } from '../after-hours/query';
@@ -31,21 +32,10 @@ export type FoodResult<Directory extends FoodSnapshot = FoodSnapshot> = {
   matches: FoodMatch[]; unknown: FoodMatch[]; shown: FoodMatch[];
 };
 
-function cache<T>(load: () => Promise<T>) {
-  let data: Promise<T> | undefined;
-  return () => data ??= load().catch(error => { data = undefined; throw error; });
-}
-
-async function staticJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('Could not load the public directory files');
-  return response.json();
-}
-
-export const loadFoodDirectory = cache(async () => {
-  const provenance = await staticJson<{ file: string; version: string; counts: { official: number } }>(foodProvenanceUrl);
+export const loadFoodDirectory = retryableSnapshot(async () => {
+  const provenance: { file: string; version: string; counts: { official: number } } = await readSnapshotJSON(foodProvenanceUrl);
   if (!/^sites-[\da-f]{16}\.json$/.test(provenance.file) || provenance.file !== `sites-${provenance.version}.json`) throw new Error('Invalid Foodscape asset name');
-  const data = await staticJson<FoodSnapshot>(`${base}foodscape/${provenance.file}`);
+  const data: FoodSnapshot = await readSnapshotJSON(`${base}foodscape/${provenance.file}`);
   if (data.schema !== 1 || !Array.isArray(data.sites) || data.sites.length !== provenance.counts.official
     || !isPermitDate(data.checkedDate) || !isPermitDate(data.sourceDate)) throw new Error('Invalid Foodscape snapshot');
   return { ...data, version: provenance.version };

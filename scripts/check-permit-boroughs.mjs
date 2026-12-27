@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { expandedStreets } from '../src/addresses/codec.mjs';
 import { gunzipSync } from 'node:zlib';
 
 const frozen = JSON.parse(readFileSync('evaluation/b30/375-pearl.json', 'utf8'));
@@ -74,7 +75,7 @@ function verifyRelease(manifest) {
 // address coordinates and check a projected street segment underneath the pin.
 const points = new Map();
 const addressFile = JSON.parse(readFileSync('dist/addresses/manifest.json', 'utf8')).asset;
-const addressText = gunzipSync(readFileSync('dist/addresses/' + addressFile)).toString();
+const addressText = [...expandedStreets(gunzipSync(readFileSync('dist/addresses/' + addressFile)).toString())].join('');
 for (const c of cases.filter(c => !c.unmapped)) {
   const [street, borough] = c.label.split(', ');
   const [house, ...name] = street.split(' ');

@@ -11,6 +11,7 @@ import { searchContractTimeline, type ContractRequest, type ContractTimeline } f
 const askWorker = createSnapshotWorkerClient<BuildingRequest, BuildingResponse>(
   () => new Worker(new URL('./building-records.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-building-records' }),
   'The building records lookup couldn’t load.',
+  'building-records',
 );
 
 type RecordRequest = Exclude<BuildingRequest['request'], { lookup: 'watch-labels' | 'watch-changes' }>;

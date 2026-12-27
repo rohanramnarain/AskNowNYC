@@ -18,7 +18,7 @@ import * as urbanHeatData from './urban-heat/data';
 class SearchWorker {
   onmessage?: (event: { data: SearchEvent }) => void;
   postMessage = vi.fn<(request: SearchRequest) => void>();
-  terminate() {}
+  terminate = vi.fn();
 }
 const passage: Passage = { id: 'charter:259:1', sourceId: '259', citation: '§ 259', title: 'Budget office', text: 'There shall be an independent budget office.', corpus: 'NYC Charter', sourceUrl: 'https://codelibrary.amlegal.com/', versionDate: '2026-11-27' };
 const manifest: CorpusManifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
@@ -107,7 +107,7 @@ it('hands an address from SLAM to district maps and back without a second addres
   class LocalWorker {
     onmessage?: (event: { data: { id: number; result: NeighborhoodResult | BoundaryResult } | AddressReply }) => void;
     postMessage = vi.fn<(request: { id: number; question: string; address?: MapLocation }) => void>();
-    terminate() {}
+    terminate = vi.fn();
     constructor(_url: URL, options: WorkerOptions) { localWorkers.set(options.name!, this); }
   }
   vi.stubGlobal('Worker', LocalWorker);
@@ -144,7 +144,12 @@ it('hands an address from SLAM to district maps and back without a second addres
   } } }));
 
   await click('See nearby records');
-  expect(neighborhood.postMessage.mock.lastCall![0].address).toEqual(location);
+  expect(neighborhood.terminate).toHaveBeenCalledOnce();
+  expect(boundaries.terminate).toHaveBeenCalledOnce();
+  const restarted = localWorkers.get('asknownyc-neighborhood')!;
+  expect(restarted).not.toBe(neighborhood);
+  expect(restarted.postMessage.mock.lastCall![0].address).toEqual(location);
+  expect(localWorkers.get('asknownyc-addresses')).toBe(addressWorker);
   expect(addressWorker.postMessage).toHaveBeenCalledTimes(1);
   expect(localWorkers.has('asknownyc-local-ai')).toBe(false);
 });
@@ -642,7 +647,9 @@ describe('deterministic law results', () => {
     expect(host.querySelector(selector)).toBeNull();
     await act(() => publish(1, snowPassages));
     expect(host.querySelector('.answer-content')?.nextElementSibling?.querySelector('.new-question-button')?.textContent).toBe('New question');
+    const firstWorker = worker;
     await act(() => host.querySelector<HTMLButtonElement>(selector)!.click());
+    expect(firstWorker.terminate).toHaveBeenCalledOnce();
     const input = host.querySelector('textarea')!;
     expect(input.value).toBe('');
     expect(document.activeElement).toBe(input);
@@ -655,7 +662,8 @@ describe('deterministic law results', () => {
     await act(() => { publish(1, snowPassages); publish(2); });
     expect(host.querySelector('.source-card')?.textContent).toContain('Budget office');
     expect(host.querySelector('.answer-point')).toBeNull();
-    expect(workerNames).toEqual(['asknownyc-search']);
+    expect(worker).not.toBe(firstWorker);
+    expect(workerNames).toEqual(['asknownyc-search', 'asknownyc-search']);
   });
 
   it('opens a verified related subdivision and leaves unrelated context out of the displayed sources', async () => {

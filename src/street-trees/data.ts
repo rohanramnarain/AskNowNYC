@@ -1,3 +1,4 @@
+import { readPublicAsset } from '../search/public-cache';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryPoint } from '../boundaries/types';
 
@@ -79,25 +80,24 @@ export function decodeStreetTrees(bytes: Uint8Array<ArrayBuffer>, manifest: Tree
   };
 }
 
-async function get(url: string) {
-  const response = await fetch(url, { redirect: 'error' });
-  if (!response.ok) throw new Error('Street-tree asset unavailable');
-  return response;
-}
-
 async function readStreetTrees() {
-  const manifest = await (await get(treeProvenanceUrl)).json() as TreeManifest;
-  if (manifest.schema !== 2 || !/^[a-f0-9]{16}$/.test(manifest.version) || manifest.file !== `trees-${manifest.version}.bin.gz`
-    || !Number.isFinite(Date.parse(manifest.treeUpdatedAt)) || !Number.isFinite(Date.parse(manifest.spaceUpdatedAt))) {
-    throw new Error('Invalid street-tree provenance');
-  }
-  const bytes = new Uint8Array(await (await get(`${base}${manifest.file}`)).arrayBuffer());
-  const compressed = bytes[0] === 31 && bytes[1] === 139;
-  if (compressed && bytes.byteLength !== manifest.bytes) throw new Error('Incomplete street-tree download');
-  const decoded = compressed
-    ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-    : bytes;
-  return decodeStreetTrees(decoded, manifest);
+  const manifest = await readPublicAsset(treeProvenanceUrl, async response => {
+    const manifest: TreeManifest = await response.json();
+    if (manifest.schema !== 2 || !/^[a-f0-9]{16}$/.test(manifest.version) || manifest.file !== `trees-${manifest.version}.bin.gz`
+      || !Number.isFinite(Date.parse(manifest.treeUpdatedAt)) || !Number.isFinite(Date.parse(manifest.spaceUpdatedAt))) {
+      throw new Error('Invalid street-tree provenance');
+    }
+    return manifest;
+  });
+  return readPublicAsset(base + manifest.file, async response => {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const compressed = bytes[0] === 31 && bytes[1] === 139;
+    if (compressed && bytes.byteLength !== manifest.bytes) throw new Error('Incomplete street-tree download');
+    const decoded = compressed
+      ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+      : bytes;
+    return decodeStreetTrees(decoded, manifest);
+  });
 }
 
 let cached: Promise<TreeSnapshot> | undefined;

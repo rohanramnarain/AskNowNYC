@@ -1,3 +1,4 @@
+import { activateWorker, forgetWorker, idleWorker } from '../search/worker-lifetime';
 import { useEffect, useRef, useState } from 'react';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryResult, BoundaryRun } from './types';
@@ -11,10 +12,17 @@ export function useBoundaryLookup() {
   const sequence = useRef(0);
   const lastRequest = useRef<{ question: string; address?: MapLocation } | undefined>(undefined);
 
-  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => () => {
+    if (worker.current) {
+      forgetWorker(worker.current);
+      worker.current.terminate();
+      worker.current = undefined;
+    }
+  }, []);
 
   function clear() {
     sequence.current++;
+    if (worker.current) idleWorker(worker.current);
     lastRequest.current = undefined;
     setRun(undefined);
   }
@@ -27,12 +35,14 @@ export function useBoundaryLookup() {
       if (!worker.current) {
         const instance = new Worker(new URL('./boundaries.worker.ts', import.meta.url), { type: 'module', name: 'asknownyc-boundaries' });
         instance.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
-          if (sequence.current !== data.id) return;
+          if (worker.current !== instance || sequence.current !== data.id) return;
+          idleWorker(instance);
           setRun(current => current?.id !== data.id ? current : 'result' in data
             ? { id: data.id, question: current.question, state: 'ready', result: data.result }
             : { id: data.id, question: current.question, state: 'error', message: data.error });
         };
-        instance.onerror = () => {
+        instance.onerror = instance.onmessageerror = () => {
+          forgetWorker(instance);
           if (worker.current !== instance) return;
           instance.terminate();
           worker.current = undefined;
@@ -40,8 +50,10 @@ export function useBoundaryLookup() {
         };
         worker.current = instance;
       }
+      activateWorker(worker.current, 'boundaries', () => { worker.current = undefined; });
       worker.current.postMessage({ id, question, ...(address ? { address } : {}) });
     } catch {
+      if (worker.current) idleWorker(worker.current);
       setRun(current => current?.id === id ? { id, question, state: 'error', message: workerError } : current);
     }
   }

@@ -1,4 +1,5 @@
 import routes from './routes-v1.json';
+import { asksForTimepoints, parseTimepoints, refineTimepoints, timepointRouteIds, type TimepointQuery } from './timepoint-query';
 
 export const busSpeedSource = 'https://data.ny.gov/Transportation/MTA-Bus-Speeds-Beginning-2015/cudb-vcni';
 export const busTime = { label: 'Open MTA Bus Time', url: 'https://bustime.mta.info/' };
@@ -9,7 +10,7 @@ export const busRoutePrompt = 'Which NYC bus route should I check? Enter a route
 export const busFirstMonth = '2025-11';
 export const busLatestMonth = '2026-11';
 
-const routePattern = /\b((?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X)\s*-?\s*\d{1,3}[A-D]?)(\+)?(?=$|[^\w+])/gi;
+const routePattern = /\b((?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X|J|L)\s*-?\s*\d{1,3}[A-D]?)(\+)?(?=$|[^\w+])/gi;
 const routeCatalog = new Set(routes);
 const routeIds = (text: string) => [...new Set([...text.matchAll(routePattern)]
   .map(match => (match[1].replace(/[\s-]/g, '') + (match[2] ?? '')).toUpperCase()))];
@@ -28,8 +29,11 @@ export function isBusArrivalQuestion(question: string) {
 }
 
 export function isBusPerformanceQuestion(question: string) {
+  const hasRoute = routeIds(question).length > 0;
   return !legal.test(question) && !isBusArrivalQuestion(question)
-    && (busProject.test(question) || performance.test(question) && (busTopic.test(question) || routeIds(question).length > 0));
+    && (busProject.test(question) || performance.test(question) && (busTopic.test(question) || hasRoute)
+      || asksForTimepoints(question, false) && (hasRoute || busTopic.test(question))
+      || hasRoute && /\b(?:compare|show)\b/i.test(question) && asksForTimepoints(question, true));
 }
 
 const months = 'january february march april may june july august september october november december'.split(' ');
@@ -57,7 +61,7 @@ const finerTime = /\b(?:[0-9]{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)|\d{1,2}:\d
 export type BusPeriod = 'morning' | 'midday' | 'evening';
 export type BusDirection = 0 | 1;
 export type BusService = 'LCL/LTD' | 'SBS' | 'EXP';
-export type BusQuery = { kind: 'corridor'; direction: BusDirection; period: BusPeriod }
+export type BusQuery = TimepointQuery | { kind: 'corridor'; direction: BusDirection; period: BusPeriod }
   | { kind: 'monthly'; route: string; months: string[]; day: '1' | '2'; peak: 'all' | 'Peak' | 'Off-Peak'; service?: BusService };
 
 type Parsed = { kind: 'ready'; parameters: BusQuery } | { kind: 'clarify'; missing: 'bus-route' | 'bus-month'; prompt: string }
@@ -67,7 +71,7 @@ const ready = (parameters: BusQuery): Parsed => ({ kind: 'ready', parameters });
 const monthPrompt = 'Include one or two months with their years, for example November 2025 and November 2026.';
 
 export function isBareBusRoute(question: string) {
-  return /^(?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X)\s*-?\s*\d{1,3}[A-D]?\+?(?:\s+(?:SBS|local|limited|express))?[.?!]?$/i.test(question.trim());
+  return /^(?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X|J|L)\s*-?\s*\d{1,3}[A-D]?\+?(?:\s+(?:SBS|local|limited|express))?[.?!]?$/i.test(question.trim());
 }
 
 function findMonths(question: string) {
@@ -93,6 +97,10 @@ function corridorDirection(question: string, fallback: BusDirection = 0): BusDir
 }
 
 function refine(previous: BusQuery, question: string): Parsed {
+  if (previous.kind === 'timepoints') {
+    const refined = refineTimepoints(previous, question);
+    return typeof refined === 'string' ? unavailable(refined) : ready(refined);
+  }
   if (previous.kind === 'corridor') {
     if (weekend.test(question) || offPeak.test(question) || /^\s*(?:show (?:me )?)?(?:peak|all hours)\b/i.test(question)) {
       return unavailable('This B41 comparison covers weekdays in three time windows. Try morning, midday, or evening rush.');
@@ -136,7 +144,8 @@ export function parseBusQuestion(question: string, previous?: BusQuery): Parsed 
   if (ids.length > 1) return unavailable('Compare one bus route at a time. Which route should I check first?');
   const id = ids[0] ?? (busProject.test(question) ? 'B41' : undefined);
   if (!id) return { kind: 'clarify', missing: 'bus-route', prompt: busRoutePrompt };
-  const corridor = id === 'B41' && (b41Ends.test(question) || b41Reverse.test(question) || busProject.test(question));
+  const explicitTimepoint = /\b(?:timepoints?|stop[- ]to[- ]stop|bus segments?)\b/i.test(question);
+  const corridor = id === 'B41' && !explicitTimepoint && (b41Ends.test(question) || b41Reverse.test(question) || busProject.test(question));
   if (corridor) {
     const remainder = question.replace(b41Ends, '').replace(b41Reverse, '');
     if (locationLimit.test(remainder) || !b41Ends.test(question) && !b41Reverse.test(question)
@@ -144,6 +153,17 @@ export function parseBusQuestion(question: string, previous?: BusQuery): Parsed 
       return unavailable('The B41 trip comparison covers the measured stretch between 8 Av and Smith St.');
     }
     return corridorQuestion(question);
+  }
+  if (asksForTimepoints(question, ids.length > 0) && (explicitTimepoint || performance.test(question) || /\b(?:compare|show)\b/i.test(question))) {
+    const months = findMonths(question);
+    if (dateExpression.test(question) || dateLanguage.test(question.replace(monthExpression, ''))) {
+      return unavailable('Timepoint travel times are monthly estimates. Choose November 2025 or November 2026, or compare both.');
+    }
+    if (/\b(?:median|percentiles?|reliability|on[- ]time|bunching|headways?|live|today)\b/i.test(question)) {
+      return unavailable('The MTA timepoint data supports average travel times for these two months.');
+    }
+    const parsed = parseTimepoints(question, id, months);
+    return typeof parsed === 'string' ? unavailable(parsed) : ready(parsed);
   }
   if (dateExpression.test(question) || portion.test(question) || locationLimit.test(question)
     || /\bbetween\b/i.test(question) && findMonths(question).length < 2 || spatialOrigin.test(question) || minutes.test(question) || finerTime.test(question)
@@ -171,12 +191,14 @@ export function parseBusQuestion(question: string, previous?: BusQuery): Parsed 
 }
 
 export function busRouteSuggestions(draft: string, scoped: boolean) {
-  const fragment = /(?:^|\s)((?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X)\d{0,3}[A-D]?\+?)$/i.exec(draft.trim())?.[1]?.toUpperCase();
+  const fragment = /(?:^|\s)((?:BXM|SIM|BM|QM|BX|B|M|Q|S|T|X|J|L)\d{0,3}[A-D]?\+?)$/i.exec(draft.trim())?.[1]?.toUpperCase();
   if (!fragment || !/\d/.test(fragment) && !scoped || !scoped && !busTopic.test(draft) && !performance.test(draft)) return [];
-  return routes.filter(route => route.startsWith(fragment)).sort((a, b) =>
-    Number(b === fragment) - Number(a === fragment) || a.length - b.length || a.localeCompare(b)).slice(0, 5).map(route => ({
-    label: `${route} · Monthly bus speeds`, question: `Compare weekday bus speeds on ${route} in November 2025 and November 2026.`,
-  }));
+  const timepoints = asksForTimepoints(draft, false);
+  const catalog = timepoints ? timepointRouteIds : routes;
+  return catalog.filter(route => route.startsWith(fragment)).sort((a, b) =>
+    Number(b === fragment) - Number(a === fragment) || a.length - b.length || a.localeCompare(b)).slice(0, 5).map(route =>
+    timepoints ? { label: `${route} · Bus timepoints`, question: `Compare bus timepoints on ${route} in November 2025 and November 2026.` }
+      : { label: `${route} · Monthly bus speeds`, question: `Compare weekday bus speeds on ${route} in November 2025 and November 2026.` });
 }
 
 export function hasPublishedRoute(route: string) {

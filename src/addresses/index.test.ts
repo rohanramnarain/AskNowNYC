@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { packStreet } from './codec.mjs';
 import { parseAddressIndex, searchAddressIndex } from './index';
 
 const index = parseAddressIndex([
-  '\t3 AVENUE\t1', '362\t10016\t-73.98034\t40.74140',
-  '\tCENTRE STREET\t1', '1\t10007\t-74.00489\t40.71289',
-  '\tCENTRE STREET\t2', '1\t10464\t-73.78841\t40.84667',
-  '\tGRAND CONC\t2', '851\t10451\t-73.92341\t40.82616',
-  '\tGREENWICH STREET\t1', '375\t10013\t-74.00990\t40.71962', '375\t10013\t-74.00991\t40.71963',
-  '\t117 ST\t4', '88-10\t11418\t-73.83001\t40.69700',
-  '\tQUEENS BOULEVARD\t4', '90-10\t11373\t-73.87398\t40.73480',
-  '\tRICHMOND TERRACE\t5', '10\t10301\t-74.07701\t40.64381',
-].join('\n'));
+  packStreet('3 AVENUE', '1', [['362', '10016', '-73.98034', '40.74140']]),
+  packStreet('CENTRE STREET', '1', [['1', '10007', '-74.00489', '40.71289']]),
+  packStreet('CENTRE STREET', '2', [['1', '10464', '-73.78841', '40.84667']]),
+  packStreet('GRAND CONC', '2', [['851', '10451', '-73.92341', '40.82616']]),
+  packStreet('GREENWICH STREET', '1', [['375', '10013', '-74.00990', '40.71962'], ['375', '10013', '-74.00991', '40.71963']]),
+  packStreet('117 ST', '4', [['88-10', '11418', '-73.83001', '40.69700']]),
+  packStreet('QUEENS BOULEVARD', '4', [['90-10', '11373', '-73.87398', '40.73480']]),
+  packStreet('RICHMOND TERRACE', '5', [['10', '10301', '-74.07701', '40.64381']]),
+].join(''));
 
 describe('local address index', () => {
   it('matches the DOB Concourse spelling to the abbreviated address point in both directions', () => {

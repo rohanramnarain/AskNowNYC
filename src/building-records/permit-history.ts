@@ -1,3 +1,4 @@
+import { readPublicAsset } from '../search/public-cache';
 import { streetTokens } from '../addresses/index';
 import type { MapLocation } from '../addresses/types';
 import { isPermitDate } from '../after-hours/query';
@@ -221,29 +222,26 @@ function validateRelease(manifest: Manifest) {
 }
 
 export async function permitCatalog(refresh = false) {
-  if (globalThis.navigator?.onLine === false) {
-    if (cached) return { ...cached, offline: true };
-    throw new Error('The permit catalog is unavailable offline');
-  }
-  if (cached && !refresh && !cached.latest.stale) return { ...cached, offline: false };
-  let meta: Response;
+  const offline = globalThis.navigator?.onLine === false;
+  if (cached && (offline || (!refresh && !cached.latest.stale))) return { ...cached, offline };
   try {
-    meta = await fetch(permitProvenance, { ...options, cache: 'no-cache' });
+    const catalog = await readPublicAsset(permitProvenance, async meta => {
+      const { archives = [], ...latest }: Manifest & { archives?: Manifest[] } = await meta.json();
+      if (!Array.isArray(archives)) throw new Error('Invalid permit archive list');
+      const revisions = new Set<string>();
+      for (const release of [latest, ...archives]) {
+        validateRelease(release);
+        if (revisions.has(release.version) || release.date > latest.date) throw new Error('Ambiguous permit release');
+        revisions.add(release.version);
+      }
+      return { latest, archives };
+    }, { ...options, cache: 'no-cache' });
+    if (!offline) cached = catalog;
+    return { ...catalog, offline };
   } catch (error) {
-    if (cached) return { ...cached, offline: true };
+    if (cached && error instanceof TypeError) return { ...cached, offline: true };
     throw error;
   }
-  if (!meta.ok) throw new Error('Missing permit manifest');
-  const { archives = [], ...latest }: Manifest & { archives?: Manifest[] } = await meta.json();
-  if (!Array.isArray(archives)) throw new Error('Invalid permit archive list');
-  const revisions = new Set<string>();
-  for (const release of [latest, ...archives]) {
-    validateRelease(release);
-    if (revisions.has(release.version) || release.date > latest.date) throw new Error('Ambiguous permit release');
-    revisions.add(release.version);
-  }
-  cached = { latest, archives };
-  return { ...cached, offline: false };
 }
 
 export function permitAsset(manifest: Manifest) {
@@ -253,10 +251,12 @@ export function permitAsset(manifest: Manifest) {
 
 async function load(manifest: Manifest) {
   const { version, date, window } = manifest;
-  const data = await decodePermitSnapshot(await fetch(permitAsset(manifest), options), manifest);
-  const index = indexPermits(data, { version, date, window });
-  if (index.buildings.size !== manifest.counts.buildings) throw new Error('Incomplete permit history');
-  return index;
+  return readPublicAsset(permitAsset(manifest), async response => {
+    const data = await decodePermitSnapshot(response, manifest);
+    const index = indexPermits(data, { version, date, window });
+    if (index.buildings.size !== manifest.counts.buildings) throw new Error('Incomplete permit history');
+    return index;
+  }, options);
 }
 
 // Keep at most the current and one retained citywide file in the worker.
@@ -266,7 +266,6 @@ export function loadPermitIndex(manifest: Manifest) {
     manifest.date, manifest.window.from, manifest.window.through].join('/');
   const existing = loaded.get(id);
   if (existing) return existing;
-  if (globalThis.navigator?.onLine === false) return Promise.reject(new Error('The permit index is unavailable offline'));
   const loading = load(manifest).catch(error => {
     if (loaded.get(id) === loading) loaded.delete(id);
     throw error;

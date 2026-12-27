@@ -144,7 +144,10 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
-  if (outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor') return <BusPerformanceReply outcome={outcome} onRefine={onBusRefine} {...actions} />;
+  if (outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor' || outcome.kind === 'bus-timepoint-download'
+    || outcome.kind === 'bus-timepoint-picker' || outcome.kind === 'bus-timepoint-result' || outcome.kind === 'bus-timepoint-unavailable') {
+    return <BusPerformanceReply outcome={outcome} onRefine={onBusRefine} {...actions} />;
+  }
   if (outcome.kind === 'parking-calendar' || outcome.kind === 'parking-block') return <ParkingReply outcome={outcome} onDate={onDate} {...actions} />;
   if (outcome.kind === 'wifi') return <FreeWifiReply outcome={outcome} {...actions} />;
   if (outcome.kind === 'restaurants') return <RestaurantReply outcome={outcome} question={question} {...actions} />;

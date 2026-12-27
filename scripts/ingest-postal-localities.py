@@ -1,6 +1,6 @@
 """Build a small, offline alias table from the GeoNames US postal download."""
 
-import gzip
+import subprocess
 from collections import defaultdict
 from hashlib import sha256
 import json
@@ -27,9 +27,11 @@ if not cache.exists():
 if sha256(cache.read_bytes()).hexdigest() != digest:
     raise SystemExit("The cached GeoNames export does not match the pinned source.")
 
-manifest = json.loads((address_dir / "manifest.json").read_text(encoding="utf-8"))
-with gzip.open(address_dir / manifest["asset"], "rt", encoding="utf-8") as points:
-    indexed_zips = {line.split("\t", 2)[1] for line in points if not line.startswith("\t")}
+with subprocess.Popen(['node', root / 'scripts/expand-addresses.mjs', address_dir / 'manifest.json'],
+                      stdout=subprocess.PIPE, encoding='utf-8') as points:
+    indexed_zips = {line.split("\t", 2)[1] for line in points.stdout if not line.startswith("\t")}
+    if points.wait():
+        raise SystemExit("Address expansion failed.")
 
 localities = defaultdict(set)
 with ZipFile(cache) as archive, archive.open("US.txt") as rows:
