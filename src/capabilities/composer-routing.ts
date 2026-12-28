@@ -15,6 +15,7 @@ import { endsWithWorkforcePlacementCohort } from '../neighborhood-data/workforce
 import { lawInvocation, mapInvocation, resolveCapability,
   type CapabilityInvocation, type CapabilitySelection, type SearchArea } from './registry';
 import { busTime, isBusArrivalQuestion } from '../bus-performance/query';
+import { billReferences } from '../council-bills/query';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 type Options = Omit<Parameters<typeof resolveCapability>[1], 'area' | 'assumePlaceLookup'>
@@ -121,6 +122,7 @@ export function shouldPreviewTool(input: string, selection: ComposerSelection, s
   if (selectedArea || selection.kind !== 'ready' && selection.kind !== 'missing') return true;
   const text = input.trim().replace(/[,;:]+$/, '');
   const id = selection.invocation.id;
+  if (id === 'council.bill_tracker' && billReferences(text).length) return true;
   if (id === 'law.search' && (parseCitationLookup(text)
     || requestedCitationQuery(text) && citationQualifier(normalizeCitation(text)).book)) return true;
   // A topic match can route a submitted question. A live label needs a

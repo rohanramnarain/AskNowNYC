@@ -310,6 +310,7 @@ export const capabilities = {
     resultKinds: ['parking-calendar', 'parking-block', 'clarify', 'unsupported', 'error'] },
   [snapshotMapTools['rain-gardens'].id]: snapshotCapability(snapshotMapTools['rain-gardens']),
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
+  [snapshotMapTools['council-bills'].id]: snapshotCapability(snapshotMapTools['council-bills']),
   [snapshotMapTools.accountability.id]: snapshotCapability(snapshotMapTools.accountability),
   [snapshotMapTools['public-hearings'].id]: snapshotCapability(snapshotMapTools['public-hearings']),
   [snapshotMapTools['council-funding'].id]: snapshotCapability(snapshotMapTools['council-funding']),
@@ -457,6 +458,9 @@ export function resolveCapability(input: string, options: {
     || options.area === 'accountability' && /^(?:§|(?:charter|admin(?:istrative)? code)\s*§?|\d{1,2}-\d{3})/i.test(question)) {
     return { kind: 'ready', invocation: mapInvocation('accountability', question) };
   }
+  if (snapshotMapTools['council-bills'].matches(question)) {
+    return { kind: 'ready', invocation: mapInvocation('council-bills', question) };
+  }
   if (parseCitationLookup(question) || requestedCitationQuery(question) || explicitLegalSource.test(question) || isRainGardenLegalQuestion(question)) {
     return { kind: 'ready', invocation: lawInvocation('law.search', question) };
   }
@@ -504,7 +508,7 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'accountability' || area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
+  if (area === 'council-bills' || area === 'accountability' || area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
     || area === 'neighborhood-data' || area === 'restaurants') {
     return { kind: 'ready', invocation: mapInvocation(area, question, location), basis: 'selected-area' };
   }

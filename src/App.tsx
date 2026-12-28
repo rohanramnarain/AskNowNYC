@@ -60,6 +60,8 @@ import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
 import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
 import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from './shared-question';
+import { isCouncilBillQuestion } from './council-bills/query';
+import { readBillRecordHash } from './council-bills/record-link';
 import { readRecordHash } from './accountability/record-link';
 import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
@@ -147,7 +149,8 @@ export function App() {
   const internetPrivacy = isInternetPrivacyQuestion(question);
   const contractTimeline = isContractTimelineQuestion(question);
   const busIntent = isBusPerformanceQuestion(question) || isBusArrivalQuestion(question) || selectedArea === 'bus-performance' && isBareBusRoute(question);
-  const trackerIntent = snapshotMapTools.accountability.matches(question) || selectedArea === 'accountability';
+  const trackerIntent = snapshotMapTools.accountability.matches(question) || selectedArea === 'accountability'
+    || isCouncilBillQuestion(question) || selectedArea === 'council-bills';
   const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent && !trackerIntent);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
@@ -194,6 +197,18 @@ export function App() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
       setSelectedArea(undefined);
+      const billId = readBillRecordHash(hash);
+      if (billId !== undefined) {
+        const input = 'Show this shared Council bill.';
+        prepareSnapshotQuestion(input);
+        clearPlace();
+        setSharedView(undefined);
+        setSharedNotice(undefined);
+        sharedFollowUp.current = undefined;
+        setSearchArea('council-bills');
+        snapshotMapTool.search(input, { area: 'council-bills', billId });
+        return;
+      }
       const recordId = readRecordHash(hash);
       if (recordId) {
         const input = 'Show this shared RABRC record.';
@@ -467,7 +482,7 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
-    if (area === 'bus-performance' || area === 'accountability') {
+    if (area === 'bus-performance' || area === 'accountability' || area === 'council-bills') {
       clearPlace();
       searchLocalMap(input, area);
       return;
@@ -1057,6 +1072,13 @@ export function App() {
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}
                 onBusRefine={input => runCapability(mapInvocation('bus-performance', input))}
+                onBillPick={bill => {
+                  forgetSharedQuestion();
+                  prepareSnapshotQuestion(bill.file);
+                  setSearchArea('council-bills');
+                  snapshotMapTool.search(bill.file, { area: 'council-bills', billId: bill.id });
+                }}
+                onReadBillLaw={() => runCapability(lawInvocation('law.search', 'NYC Administrative Code § 23-314'))}
                 onDate={date => { if (snapshotMapTool.run && (snapshotMapTool.run.context.area === 'open-streets'
                   || snapshotMapTool.run.context.area === 'public-hearings' || snapshotMapTool.run.context.area === 'alternate-parking')) {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });

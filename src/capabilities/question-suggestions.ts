@@ -1,3 +1,4 @@
+import { isCouncilBillQuestion } from '../council-bills/query';
 import { isAccountabilityDraft } from '../accountability/query';
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { contractTimelineQuestion, isContractTimelineQuestion } from '../building-records/contract-timeline';
@@ -79,6 +80,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   restaurants: snapshotMapTools.restaurants.suggestions,
   'open-streets': snapshotMapTools['open-streets'].suggestions,
   accountability: snapshotMapTools.accountability.suggestions,
+  'council-bills': snapshotMapTools['council-bills'].suggestions,
   'public-hearings': snapshotMapTools['public-hearings'].suggestions,
   'council-funding': snapshotMapTools['council-funding'].suggestions,
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
@@ -201,7 +203,7 @@ function scopedCivicSuggestion(value: string, area: SuggestionArea): QuestionSug
 export function suggestQuestions(value: string, area: SuggestionArea, routedArea?: SuggestionArea | null): QuestionSuggestion[] {
   const query = normalize(value);
   if (query.length < 2 || value.includes(addressSlot)) return [];
-  if (isBroadbandPlanLawQuestion(value)) {
+  if (!isCouncilBillQuestion(value) && isBroadbandPlanLawQuestion(value)) {
     if (findAddressSpan(value, value.length, true) || /(?:§|\b23-314\s*\()/i.test(value)) return [];
     const topic = broadbandPlanAnswerTopic(value);
     if (!topic) return [];

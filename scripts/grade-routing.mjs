@@ -15,7 +15,7 @@ export function grade(row, result) {
 }
 
 export const uiTasks = new Map(Object.entries({
-  'Compare bus speeds': 'mta.bus_performance', 'Check records': 'rabrc.accountability',
+  'Compare bus speeds': 'mta.bus_performance', 'Check records': 'rabrc.accountability', 'Find bill history': 'council.bill_tracker',
   'Search laws': 'laws', 'Show districts': 'geography.districts', 'Search nearby': 'neighborhood.records',
   'Check permits': 'after_hours.permits', 'Check permit history': 'building_records.hpd/permits',
   'Check building records': 'building_records.hpd/hpd', 'Check housing': 'building_records.hpd/housing',

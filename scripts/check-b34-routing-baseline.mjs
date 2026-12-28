@@ -1115,7 +1115,7 @@ try {
   const labels = await checker.evaluate(() => globalThis.B34Probe.labels());
   assert.deepEqual([...new Set(cases.map(row => row.task.split('/')[0])
     .filter(task => !['neutral', 'choose', 'unsupported'].includes(task)))].sort(),
-    inventory.filter(id => !['mta.bus_performance', 'rabrc.accountability'].includes(id)));
+    inventory.filter(id => !['mta.bus_performance', 'rabrc.accountability', 'council.bill_tracker'].includes(id)));
   const resolver = await checker.evaluate(rows => rows.map(row => row.ends.map(
     end => globalThis.B34Probe.probe(row.question.slice(0, end)))), cases);
   assert.deepEqual(resolverRequests, []);

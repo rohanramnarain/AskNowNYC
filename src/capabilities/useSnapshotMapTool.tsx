@@ -1,3 +1,5 @@
+import { CouncilBillReply } from '../council-bills/CouncilBillReply';
+import { searchCouncilBills, type CouncilBill } from '../council-bills/data';
 import { AccountabilityReply } from '../accountability/AccountabilityReply';
 import { searchAccountability } from '../accountability/data';
 import { BusPerformanceReply } from '../bus-performance/BusPerformanceReply';
@@ -47,9 +49,10 @@ import { parseHearingsQuestion, type HearingQuery } from '../public-hearings/que
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
-type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; previousBus?: BusQuery };
+type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; billId?: number; previousBus?: BusQuery };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'accountability'; query: string; recordId?: string }
+  | { area: 'council-bills'; query: string; billId?: number }
   | { area: 'bus-performance'; query: BusQuery }
   | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
@@ -59,7 +62,8 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
-function parse(question: string, { area, address, date, noticeId, recordId, previousBus }: Context) {
+function parse(question: string, { area, address, date, noticeId, recordId, billId, previousBus }: Context) {
+  if (area === 'council-bills') return { kind: 'ready', parameters: { area, query: question, billId } } as const;
   if (area === 'accountability') return { kind: 'ready', parameters: { area, query: question, recordId } } as const;
   if (area === 'bus-performance') {
     const query = parseBusQuestion(question, previousBus);
@@ -119,6 +123,7 @@ function parse(question: string, { area, address, date, noticeId, recordId, prev
 
 async function lookup(params: Parameters) {
   switch (params.area) {
+    case 'council-bills': return searchCouncilBills(params.query, params.billId);
     case 'accountability': return searchAccountability(params.query, params.recordId);
     case 'bus-performance': return searchBusPerformance(params.query);
     case 'alternate-parking': return searchParking(params.query);
@@ -141,14 +146,18 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
+  onBillPick: (bill: CouncilBill) => void; onReadBillLaw: () => void;
   onExplore: ExploreMobility; onBusRefine: (question: string) => void;
   onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'council-bills' || context.area === 'council-bills' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
+    return <CouncilBillReply key={run.id} outcome={outcome} onPick={onBillPick} onReadLaw={onReadBillLaw} {...actions} />;
+  }
   if (outcome.kind === 'accountability' || context.area === 'accountability' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
     return <AccountabilityReply key={run.id} outcome={outcome} {...actions} />;
   }

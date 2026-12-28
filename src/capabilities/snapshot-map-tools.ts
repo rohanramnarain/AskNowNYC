@@ -19,7 +19,29 @@ import { b41Explorer, busExample, busMonthlyExample, busRoutePrompt, busSpeedSou
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
+import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
+
 export const snapshotMapTools = {
+  'council-bills': {
+    id: 'council.bill_tracker', area: 'council-bills', label: 'Track a City Council bill', guideLabel: 'City Council bills',
+    coverage: 'NYC Council introductions from 2024–2026, with citywide coverage and a dated action history.',
+    sources: [{ label: 'Council legislation search', url: billsSource }, { label: 'BetaNYC Council MCP', url: betaNYCCouncil }],
+    currency: { label: 'Council bill snapshot provenance', url: billsProvenance },
+    requiredFacts: [{ fact: 'Bill number, Local Law number, or topic', prompt: 'Which bill should I check?' }],
+    resultKind: 'council-bills', examples: [billExample, stalledBillExample],
+    suggestions: [
+      { question: billExample, keywords: 'int 1122 2024 local law 153 2025 council bill status broadband internet master plan vote enactment' },
+      { question: stalledBillExample, keywords: 'int 0481 2024 affordable internet information council bill committee filed laid over stalled' },
+    ],
+    alternatePhrasings: ['Show the legislative history of Int. 1122-2024.'],
+    shareDraft: billExample, shareNeedsAddress: false, matches: isCouncilBillQuestion,
+    composer: {
+      label: 'Track a City Council bill', submit: 'Find bill history', pending: 'Checking the local Council bill catalog…',
+      examplesLabel: 'Suggested City Council bill questions', placeholder: billExample,
+      help: 'Search by bill number, Local Law number, or topic. The citywide snapshot covers 2024–2026 introductions and needs no address.',
+    },
+    loadError: 'The Council bill catalog couldn’t load. Connect once to download the citywide snapshot.',
+  },
   'bus-performance': {
     id: 'mta.bus_performance', area: 'bus-performance', label: 'Bus performance', guideLabel: 'bus performance',
     coverage: 'Published monthly route speeds and MTA timepoint travel times across all five boroughs.',

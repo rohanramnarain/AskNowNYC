@@ -1,0 +1,22 @@
+{
+  "file": "bills-4cae39bfde823f3d.json.gz",
+  "date": "2026-12-24",
+  "count": 2777,
+  "revision": "nyc_legislation-2ed72395614ad2fd2bc9740fb0cfdf01d9bc1ca8",
+  "decodedSha256": "98d5a591250823082c88043d912c048e8a8789c516040ec7ee52f935318b009b",
+  "years": [
+    2024,
+    2026
+  ],
+  "scope": "NYC Council introductions citywide",
+  "bytes": 308177,
+  "decodedBytes": 2460487,
+  "actions": 13503,
+  "archiveSha256": "55f7f3b94c522405377d3b6502d3f664680aae84197f2ae285fd70b3db4240d7",
+  "matterSync": "2026-12-24T14:53:13.873Z",
+  "archive": "https://github.com/jehiah/nyc_legislation/tree/2ed72395614ad2fd2bc9740fb0cfdf01d9bc1ca8",
+  "source": "https://legistar.council.nyc.gov/Legislation.aspx",
+  "betaNYC": "https://github.com/BetaNYC/nyc-council-mcp",
+  "reuse": "Factual legislative metadata. Link to official documents and vote records.",
+  "reuseNotes": "https://council.nyc.gov/wp-content/uploads/2026/08/Rules-of-the-Council-05.14.2026.pdf#page=13"
+}

@@ -62,4 +62,6 @@ export const cityQuestions = [
   ['neutral', 'How do I pay my electricity bill?', /tool|payment|bill/i],
   ['Poverty threshold', 'What was the poverty threshold for two parents and two kids in 2024?', /51,978 was NYC’s 2024 poverty threshold for two adults and two children/],
   ['Poverty threshold', 'What threshold did NYC use to count poverty for two adults and two kids in 2024?', /51,978 was NYC’s 2024 poverty threshold for two adults and two children/],
+  ['Council broadband bill', 'Show me the bill history for Int 1122-2024.'],
+  ['Stalled Council bill', 'Did Int. 0481-2024 pass the Council?'],
 ];
