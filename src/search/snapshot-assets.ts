@@ -1,4 +1,4 @@
-import { readPublicAsset } from './public-cache';
+import { readPublicAsset, verifyDigest } from './public-cache';
 
 // Page-level snapshots can outlive their results. Drop our references on
 // tool changes. In-flight callers still own their promises, including retries.
@@ -25,12 +25,15 @@ export function retryableSnapshot<T>(load: () => Promise<T>, { keepInTab = false
   };
 }
 
-export async function readSnapshotJSON(url: string) {
+export async function readSnapshotJSON(url: string, decodedSha256?: string) {
   return readPublicAsset(url, async response => {
     const bytes = new Uint8Array(await response.arrayBuffer());
     // Static hosts may decompress the response before fetch returns it.
-    return bytes[0] === 31 && bytes[1] === 139
-      ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-      : JSON.parse(new TextDecoder().decode(bytes));
+    const uncompressed = bytes[0] === 31 && bytes[1] === 139
+      ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))) : undefined;
+    if (!decodedSha256 && uncompressed) return uncompressed.json();
+    const decoded = uncompressed ? await uncompressed.arrayBuffer() : bytes.buffer;
+    if (decodedSha256) await verifyDigest(decoded, decodedSha256);
+    return JSON.parse(new TextDecoder().decode(decoded));
   });
 }

@@ -27,6 +27,7 @@ describe('local question suggestions', () => {
     ['restaurants', 'pending inspection', /pending grade/i],
     ['open-streets', 'car free', /open streets|car-free streets/i],
     ['council-bills', 'council bill broadband', /broadband plan bill/i],
+    ['city-contracts', 'city bid queens tree', /queens tree planting/i],
     ['accountability', 'rabrc', /reports.*December 2026/i],
     ['public-hearings', 'city record', /public hearings/i],
     ['council-funding', 'Restl funding', /Council District 33/i],

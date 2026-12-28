@@ -1,0 +1,36 @@
+{
+  "file": "notices-24272497cb4f7ce3.json.gz",
+  "date": "2026-12-28",
+  "count": 414,
+  "decodedSha256": "dd7bda87b5a6971f787d606f1715e4b981f04e876ae902377039c9b231a0c38f",
+  "bytes": 22213,
+  "decodedBytes": 123031,
+  "sourceRows": 413,
+  "sourceSha256": "d3b08047efe21994b5888992e8546e1be9b6b284e116a4c6e41ef0fe7b33105f",
+  "sourceBytes": 1288305,
+  "sourceUpdatedAt": "2026-12-28T13:46:16Z",
+  "recentFrom": "2026-06-29",
+  "through": "2026-12-28",
+  "earlierDeadlinesBefore": "2027-03-29",
+  "timeZone": "America/New_York",
+  "publisher": "NYC Department of Citywide Administrative Services",
+  "dataset": "https://data.cityofnewyork.us/d/dg92-zbpx",
+  "sourceQuery": "https://data.cityofnewyork.us/resource/dg92-zbpx.json?%24where=section_name%3D%27Procurement%27+AND+type_of_notice_description%3D%27Solicitation%27+AND+%28%28start_date+%3E%3D+%272026-06-29T00%3A00%3A00%27+AND+start_date+%3C+%272026-12-29T00%3A00%3A00%27%29+OR+%28start_date+%3C+%272026-06-29T00%3A00%3A00%27+AND+due_date+%3E%3D+%272026-12-28T00%3A00%3A00%27+AND+due_date+%3C+%272027-03-29T00%3A00%3A00%27%29%29&%24order=request_id&%24limit=10000",
+  "metadata": "https://data.cityofnewyork.us/api/views/dg92-zbpx.json",
+  "designation": "Public Domain",
+  "terms": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "inspiration": "https://github.com/BetaNYC/nyc-record-mcp",
+  "passportReference": "https://a0333-passportpublic.nyc.gov/rfx.html",
+  "supplementalCancellation": {
+    "id": "20261124040",
+    "sources": [
+      "https://a856-cityrecord.nyc.gov/RequestDetail/20261124040",
+      "https://www.nyc.gov/assets/dcas/downloads/pdf/cityrecord/2026/cityrecord-12-03-26.pdf#page=14"
+    ]
+  },
+  "changes": [
+    "Retain factual solicitation fields, strip control characters, and use NYC local date and time.",
+    "Add reviewed boroughs, PASSPort round links, the verified CFB revision, and one supplemental cancellation.",
+    "Link to official records for the latest deadlines, addenda, and eligibility."
+  ]
+}

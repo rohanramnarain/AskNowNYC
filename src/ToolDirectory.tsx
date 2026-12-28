@@ -19,7 +19,7 @@ const groups = [
     { area: 'stormwater', label: 'Stormwater flooding' },
   ] },
   { name: 'City services', icon: Landmark, items: [
-    tools['free-wifi'], tools['public-computers'], tools.accountability, tools['council-bills'], tools['public-hearings'], tools['council-funding'],
+    tools['free-wifi'], tools['public-computers'], tools.accountability, tools['council-bills'], tools['city-contracts'], tools['public-hearings'], tools['council-funding'],
     { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
   ] },
 ] as const;

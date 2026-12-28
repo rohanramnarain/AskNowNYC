@@ -1,4 +1,6 @@
 import { CouncilBillReply } from '../council-bills/CouncilBillReply';
+import { CityContractsReply } from '../city-contracts/CityContractsReply';
+import { searchCityContracts } from '../city-contracts/data';
 import { searchCouncilBills, type CouncilBill } from '../council-bills/data';
 import { AccountabilityReply } from '../accountability/AccountabilityReply';
 import { searchAccountability } from '../accountability/data';
@@ -53,6 +55,7 @@ type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; no
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'accountability'; query: string; recordId?: string }
   | { area: 'council-bills'; query: string; billId?: number }
+  | { area: 'city-contracts'; query: string; noticeId?: string }
   | { area: 'bus-performance'; query: BusQuery }
   | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
@@ -64,6 +67,7 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
 
 function parse(question: string, { area, address, date, noticeId, recordId, billId, previousBus }: Context) {
   if (area === 'council-bills') return { kind: 'ready', parameters: { area, query: question, billId } } as const;
+  if (area === 'city-contracts') return { kind: 'ready', parameters: { area, query: question, noticeId } } as const;
   if (area === 'accountability') return { kind: 'ready', parameters: { area, query: question, recordId } } as const;
   if (area === 'bus-performance') {
     const query = parseBusQuestion(question, previousBus);
@@ -124,6 +128,7 @@ function parse(question: string, { area, address, date, noticeId, recordId, bill
 async function lookup(params: Parameters) {
   switch (params.area) {
     case 'council-bills': return searchCouncilBills(params.query, params.billId);
+    case 'city-contracts': return searchCityContracts(params.query, params.noticeId);
     case 'accountability': return searchAccountability(params.query, params.recordId);
     case 'bus-performance': return searchBusPerformance(params.query);
     case 'alternate-parking': return searchParking(params.query);
@@ -146,15 +151,19 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw, onContractPick }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
   onBillPick: (bill: CouncilBill) => void; onReadBillLaw: () => void;
+  onContractPick: (id: string) => void;
   onExplore: ExploreMobility; onBusRefine: (question: string) => void;
   onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'city-contracts' || context.area === 'city-contracts' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
+    return <CityContractsReply key={run.id} outcome={outcome} onPick={onContractPick} {...actions} />;
+  }
   if (outcome.kind === 'council-bills' || context.area === 'council-bills' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
     return <CouncilBillReply key={run.id} outcome={outcome} onPick={onBillPick} onReadLaw={onReadBillLaw} {...actions} />;
   }

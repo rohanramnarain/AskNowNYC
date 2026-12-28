@@ -62,6 +62,7 @@ import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
 import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from './shared-question';
 import { isCouncilBillQuestion } from './council-bills/query';
 import { readBillRecordHash } from './council-bills/record-link';
+import { readContractRecordHash } from './city-contracts/record-link';
 import { readRecordHash } from './accountability/record-link';
 import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
@@ -150,7 +151,8 @@ export function App() {
   const contractTimeline = isContractTimelineQuestion(question);
   const busIntent = isBusPerformanceQuestion(question) || isBusArrivalQuestion(question) || selectedArea === 'bus-performance' && isBareBusRoute(question);
   const trackerIntent = snapshotMapTools.accountability.matches(question) || selectedArea === 'accountability'
-    || isCouncilBillQuestion(question) || selectedArea === 'council-bills';
+    || isCouncilBillQuestion(question) || selectedArea === 'council-bills'
+    || snapshotMapTools['city-contracts'].matches(question) || selectedArea === 'city-contracts';
   const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent && !trackerIntent);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
@@ -197,6 +199,18 @@ export function App() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
       setSelectedArea(undefined);
+      const contractId = readContractRecordHash(hash);
+      if (contractId) {
+        const input = 'Show this shared City Record solicitation.';
+        prepareSnapshotQuestion(input);
+        clearPlace();
+        setSharedView(undefined);
+        setSharedNotice(undefined);
+        sharedFollowUp.current = undefined;
+        setSearchArea('city-contracts');
+        snapshotMapTool.search(input, { area: 'city-contracts', noticeId: contractId });
+        return;
+      }
       const billId = readBillRecordHash(hash);
       if (billId !== undefined) {
         const input = 'Show this shared Council bill.';
@@ -482,7 +496,7 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
-    if (area === 'bus-performance' || area === 'accountability' || area === 'council-bills') {
+    if (area === 'bus-performance' || area === 'accountability' || area === 'council-bills' || area === 'city-contracts') {
       clearPlace();
       searchLocalMap(input, area);
       return;
@@ -1072,6 +1086,13 @@ export function App() {
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}
                 onBusRefine={input => runCapability(mapInvocation('bus-performance', input))}
+                onContractPick={noticeId => {
+                  forgetSharedQuestion();
+                  const input = `Show City Record solicitation notice ${noticeId}.`;
+                  prepareSnapshotQuestion(input);
+                  setSearchArea('city-contracts');
+                  snapshotMapTool.search(input, { area: 'city-contracts', noticeId });
+                }}
                 onBillPick={bill => {
                   forgetSharedQuestion();
                   prepareSnapshotQuestion(bill.file);

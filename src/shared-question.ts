@@ -28,7 +28,7 @@ export type SharedQuestion = { question: string; place?: MapLocation; edit?: tru
   | { area: 'playgrounds'; filters: readonly PlaygroundFilter[]; radius: number }
   | { area: 'foodscape'; district?: string; asOf?: number; sourceRecord?: FoodSourceRecord }
   | { area: 'stormwater' }
-  | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets' | 'public-hearings' | 'accountability' | 'council-bills'> }
+  | { area: 'step-free' | Exclude<SnapshotMapArea, 'open-streets' | 'public-hearings' | 'accountability' | 'council-bills' | 'city-contracts'> }
   | { area: 'open-streets'; date: string }
   | { area: 'public-hearings'; date: string; noticeId?: string }
   | { area: 'building-records'; buildingId?: number }
@@ -60,7 +60,7 @@ function valid(value: unknown): value is SharedQuestion {
   if (!record(value) || !text(value.question, 500) || (value.place !== undefined && !location(value.place))
     || (value.edit !== undefined && value.edit !== true)) return false;
   if (value.sourceRecord !== undefined && (value.area !== 'foodscape' || !validFoodSourceRecord(value.sourceRecord))) return false;
-  if (value.area === 'accountability' || value.area === 'council-bills') return false; // Record-only fragments have a separate parser.
+  if (value.area === 'accountability' || value.area === 'council-bills' || value.area === 'city-contracts') return false; // Record-only fragments have a separate parser.
   if (value.area === 'open-streets' && (typeof value.date !== 'string' || !isPermitDate(value.date))) return false;
   if (value.area === 'public-hearings') return typeof value.date === 'string' && isPermitDate(value.date)
     && (value.noticeId === undefined || isNoticeId(value.noticeId))

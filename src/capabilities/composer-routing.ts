@@ -16,6 +16,7 @@ import { lawInvocation, mapInvocation, resolveCapability,
   type CapabilityInvocation, type CapabilitySelection, type SearchArea } from './registry';
 import { busTime, isBusArrivalQuestion } from '../bus-performance/query';
 import { billReferences } from '../council-bills/query';
+import { contractKeys } from '../city-contracts/query';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 type Options = Omit<Parameters<typeof resolveCapability>[1], 'area' | 'assumePlaceLookup'>
@@ -123,6 +124,7 @@ export function shouldPreviewTool(input: string, selection: ComposerSelection, s
   const text = input.trim().replace(/[,;:]+$/, '');
   const id = selection.invocation.id;
   if (id === 'council.bill_tracker' && billReferences(text).length) return true;
+  if (id === 'dcas.contract_opportunities' && contractKeys(text).length) return true;
   if (id === 'law.search' && (parseCitationLookup(text)
     || requestedCitationQuery(text) && citationQualifier(normalizeCitation(text)).book)) return true;
   // A topic match can route a submitted question. A live label needs a
@@ -239,7 +241,8 @@ export function resolveComposerCapability(input: string, options: Options = {}):
   if (reporting && !exactLegalRequest) {
     return { kind: 'unmatched', reason: 'handoff', prompt: 'For help with a vehicle crash report, use NYC311’s guide.', source: reporting };
   }
-  if (!options.selectedArea && bareNumber.test(question)) return unmatchedQuestion;
+  if (!options.selectedArea && bareNumber.test(question)
+    && !(current.kind === 'ready' && current.invocation.id === 'dcas.contract_opportunities')) return unmatchedQuestion;
   if (!options.selectedArea && hasNumberedCommunityBoardOrDistrict(question)
     && !parseCommunityDistricts(canonicalizeCivicServices(question, 'CB')).rest.replace(/[!?.\s]/g, '')) return unmatchedQuestion;
   const complete = findAddressSpan(question, question.length, true);

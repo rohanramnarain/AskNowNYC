@@ -20,8 +20,32 @@ import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 
 import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
+import { cityRecordTool, contractsExample, contractsExtensionExample, contractsProvenance, contractsTopicExample,
+  isCityContractQuestion, passportSearch } from '../city-contracts/query';
 
 export const snapshotMapTools = {
+  'city-contracts': {
+    id: 'dcas.contract_opportunities', area: 'city-contracts', label: 'Find City contract opportunities', guideLabel: 'City contract opportunities',
+    coverage: 'City Record solicitation notices across NYC, with borough filters for verified work areas.',
+    sources: [{ label: 'City Record Open Data', url: cityRecordDataset }, { label: 'PASSPort', url: passportSearch },
+      { label: 'BetaNYC City Record tool', url: cityRecordTool }],
+    currency: { label: 'City Record solicitation snapshot', url: contractsProvenance },
+    requiredFacts: [{ fact: 'Bid number, notice ID, agency, or topic', prompt: 'Which City bid or topic should I check?' }],
+    resultKind: 'city-contracts', examples: [contractsExample, contractsTopicExample, contractsExtensionExample],
+    suggestions: [
+      { question: contractsExample, keywords: '84627B0037 Queens parks tree planting city bid procurement PASSPort CROL deadline' },
+      { question: contractsTopicExample, keywords: 'city bids contracts tenders solicitation find Queens tree planting Parks agency' },
+      { question: contractsExtensionExample, keywords: '004202700003 bid extension campaign finance stakeholder mapping change revised deadline' },
+    ],
+    alternatePhrasings: ['Was City bid 85726B0064 cancelled?'],
+    shareDraft: contractsExample, shareNeedsAddress: false, matches: isCityContractQuestion,
+    composer: {
+      label: 'Find City contract opportunities', submit: 'Find City bids', pending: 'Checking local City Record notices…',
+      examplesLabel: 'Suggested City contract questions', placeholder: contractsExample,
+      help: 'Search the City Record snapshot by topic, agency, borough, or bid number.',
+    },
+    loadError: 'The City Record snapshot couldn’t load. Connect once to download the catalog.',
+  },
   'council-bills': {
     id: 'council.bill_tracker', area: 'council-bills', label: 'Track a City Council bill', guideLabel: 'City Council bills',
     coverage: 'NYC Council introductions from 2024–2026, with citywide coverage and a dated action history.',

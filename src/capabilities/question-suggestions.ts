@@ -81,6 +81,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   'open-streets': snapshotMapTools['open-streets'].suggestions,
   accountability: snapshotMapTools.accountability.suggestions,
   'council-bills': snapshotMapTools['council-bills'].suggestions,
+  'city-contracts': snapshotMapTools['city-contracts'].suggestions,
   'public-hearings': snapshotMapTools['public-hearings'].suggestions,
   'council-funding': snapshotMapTools['council-funding'].suggestions,
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
