@@ -1,3 +1,4 @@
+import { isAccountabilityDraft } from '../accountability/query';
 import everydayLawQuestions from '../../evaluation/everyday-law-questions.json';
 import { contractTimelineQuestion, isContractTimelineQuestion } from '../building-records/contract-timeline';
 import { findAddressSpan, replaceAddressSpan } from '../addresses/address-span';
@@ -77,6 +78,7 @@ const patterns: Record<SuggestionArea, readonly Pattern[]> = {
   ],
   restaurants: snapshotMapTools.restaurants.suggestions,
   'open-streets': snapshotMapTools['open-streets'].suggestions,
+  accountability: snapshotMapTools.accountability.suggestions,
   'public-hearings': snapshotMapTools['public-hearings'].suggestions,
   'council-funding': snapshotMapTools['council-funding'].suggestions,
   'traffic-crashes': snapshotMapTools['traffic-crashes'].suggestions,
@@ -214,7 +216,11 @@ export function suggestQuestions(value: string, area: SuggestionArea, routedArea
     const selected = resolveCapability(value, { area: area === 'boardstat' || area === 'community-budget' ? 'laws' : area });
     routedArea = selected.kind === 'ready' || selected.kind === 'missing' ? capabilities[selected.invocation.id].area : null;
   }
-  const routedTool = routedArea && routedArea !== 'laws' ? routedArea : undefined;
+  const routedTool = isAccountabilityDraft(value) ? 'accountability'
+    : routedArea && routedArea !== 'laws' ? routedArea : undefined;
+  if (/^(?:rab|rabr|rabrc|(?:nyc )?government accountability(?: tracker)?)$/.test(query)) {
+    return snapshotMapTools.accountability.suggestions.slice(0, 5).map(({ question }) => ({ question, area: 'accountability' }));
+  }
   if (!routedTool || routedTool === 'bus-performance') {
     const buses = busRouteSuggestions(value, (routedTool ?? area) === 'bus-performance');
     if (buses.length) return buses.map(option => ({ area: 'bus-performance', ...option }));

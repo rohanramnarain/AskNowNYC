@@ -1,4 +1,4 @@
-import { idleWorkerMs, releaseIdleWorkers } from './worker-lifetime';
+import { idleLawWorkerMs, idleWorkerMs, releaseIdleWorkers } from './worker-lifetime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSnapshotWorkerClient } from './snapshot-worker-client';
 
@@ -55,6 +55,19 @@ describe('snapshot worker client', () => {
     instance.onmessage!({ data: { id: 2, result: 'b' } });
     await next;
     vi.advanceTimersByTime(idleWorkerMs);
+    expect(instance.terminate).toHaveBeenCalledOnce();
+  });
+
+  it('lets the heavy law worker go early once the result is complete', async () => {
+    vi.useFakeTimers();
+    const instance = worker();
+    const get = createSnapshotWorkerClient<{ id: number }, string>(() => instance as unknown as Worker, 'failed', 'laws');
+    const lookup = get({});
+    vi.advanceTimersByTime(idleWorkerMs);
+    expect(instance.terminate).not.toHaveBeenCalled();
+    instance.onmessage!({ data: { id: 1, result: 'a' } });
+    await lookup;
+    vi.advanceTimersByTime(idleLawWorkerMs);
     expect(instance.terminate).toHaveBeenCalledOnce();
   });
 

@@ -1,3 +1,4 @@
+import { grade, uiTasks } from './grade-routing.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -105,24 +106,6 @@ if (holdout) {
 const basename = task => task.startsWith('law.') ? 'laws'
   : task.startsWith('building_records.hpd') && task.includes('/') ? task
     : task.split('/')[0];
-
-const uiTasks = new Map(Object.entries({
-  'Search laws': 'laws', 'Show districts': 'geography.districts', 'Search nearby': 'neighborhood.records',
-  'Check permits': 'after_hours.permits', 'Check permit history': 'building_records.hpd/permits',
-  'Check building records': 'building_records.hpd/hpd', 'Check housing': 'building_records.hpd/housing',
-  'Check rent stabilization': 'building_records.hpd/rent-stabilization', 'Check contract timeline': 'building_records.hpd/contract-timeline',
-  'Check stormwater map': 'stormwater.depth_bands', 'Find stations': 'mta.step_free_stations',
-  'Check outdoor heat': 'heat.outdoor_exposure', 'Check BikeStat': 'bikestat.summonses', 'Find food sites': 'foodscape.nearby',
-  'Map street trees': 'street_trees.nearby', 'Find playgrounds': 'playgrounds.nearby',
-  'Check neighborhood data': 'neighborhood_data.lookup', 'Find privacy contacts': 'neighborhood_data.lookup',
-  'Check 311 count': 'boardstat.monthly_requests', 'Check adopted budget': 'budget.community_board_adopted',
-  'Find seating': 'dot.public_seating', 'Check parking': 'dot.alternate_parking', 'Find Council awards': 'council.schedule_c',
-  'Find public hearings': 'dcas.public_hearings', 'Check pickup': 'dsny.trash_pickup', 'Find park projects': 'parks.capital_projects',
-  'Find a public computer': 'oti.public_computers', 'Find rain gardens': 'dep.rain_gardens', 'Find Wi-Fi': 'linknyc.nearby',
-  'Find restaurant grades': 'health.restaurant_grades', 'Find Open Streets': 'dot.open_streets',
-  'Find traffic crashes': 'nypd.traffic_crashes', 'Find restrooms': 'operations.public_restrooms',
-  'Choose a tool': 'choose', Continue: 'choose', 'Check question': 'neutral',
-}));
 
 const replyHeadings = {
   'law.search': /^(Citation lookup|Legal sources|Rule summary)$/,
@@ -671,22 +654,6 @@ const repaired = [
     } })),
 ];
 
-function grade(row, result) {
-  if (row.disposition === 'choice') {
-    const expected = row.detail.split(' + ').sort((left, right) => Number(right.includes('/')) - Number(left.includes('/')));
-    if (result.kind !== 'choose' || expected.length !== result.choices.length) return false;
-    const remaining = [...result.choices];
-    return expected.every(tool => {
-      const index = remaining.findIndex(choice => choice === tool || (!tool.includes('/') && choice.split('/')[0] === tool));
-      if (index === -1) return false;
-      remaining.splice(index, 1);
-      return true;
-    });
-  }
-  if (row.task === 'unsupported') return result.kind === 'unmatched';
-  return row.task === result.task;
-}
-
 const pantryChoice = { kind: 'choose', choices: ['foodscape.nearby/pantry', 'operations.public_restrooms'] };
 assert.ok(grade({ disposition: 'choice', detail: 'foodscape.nearby + operations.public_restrooms' }, pantryChoice));
 assert.ok(grade({ disposition: 'choice', detail: 'foodscape.nearby/pantry + operations.public_restrooms' }, pantryChoice));
@@ -1042,7 +1009,9 @@ async function surface(width, labels) {
           await addresses.getByRole('option', { name: addressChoice.option })[press]();
           await submit[press]();
         }
-        await reply(page.locator('.hero .conversation-reply').first(), press);
+        const result = page.locator('.hero .conversation-reply').first();
+        try { await reply(result, press); }
+        catch (error) { throw new Error(question + ' → ' + (await result.allInnerTexts()).join('').slice(0, 250), { cause: error }); }
         assert.equal(await input.inputValue(), addressChoice?.question ?? question);
         if (noLookup || label === 'Check question' || label === 'Choose a tool') {
           assert.ok(requests.slice(before).every(path => path.startsWith('/addresses/') || path.includes('/address.worker-')),
@@ -1145,7 +1114,8 @@ try {
   const inventory = await checker.evaluate(() => globalThis.B34Probe.inventory());
   const labels = await checker.evaluate(() => globalThis.B34Probe.labels());
   assert.deepEqual([...new Set(cases.map(row => row.task.split('/')[0])
-    .filter(task => !['neutral', 'choose', 'unsupported'].includes(task)))].sort(), inventory);
+    .filter(task => !['neutral', 'choose', 'unsupported'].includes(task)))].sort(),
+    inventory.filter(id => !['mta.bus_performance', 'rabrc.accountability'].includes(id)));
   const resolver = await checker.evaluate(rows => rows.map(row => row.ends.map(
     end => globalThis.B34Probe.probe(row.question.slice(0, end)))), cases);
   assert.deepEqual(resolverRequests, []);

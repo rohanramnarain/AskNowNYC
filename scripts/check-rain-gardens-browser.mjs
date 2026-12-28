@@ -22,7 +22,7 @@ const samples = [
   { address: '567 Tompkins Ave', borough: 'Staten Island', zip: '10305', id: '188326',
     project: 'DeMatti Playground', name: 'DeMatti Playground', status: 'Constructed', count: 4, pins: 4 },
 ];
-const fixedPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[a-f\d]{16}\.json\.gz)$|rain-gardens\/(?:PROVENANCE\.json|gardens-[a-f\d]{16}\.json\.gz)$|stormwater\/(?:PROVENANCE\.json|flood-[a-f\d]{16}\.json\.gz)$)/;
+const fixedPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|bikestat\/(?:PROVENANCE\.json|map-[a-f\d]{16}\.json\.gz)$|rain-gardens\/(?:PROVENANCE\.json|gardens-[a-f\d]{16}\.json\.gz)$|stormwater\/(?:PROVENANCE\.json|flood-[a-f\d]{16}\.(?:json|bin)\.gz)$)/;
 const privateText = /(?:360[ +]Adams|1695[ +]Seward|440[ +]W[ +]53|120-55[ +]Queens|567[ +]Tompkins|314[ +]Pacific|65-30[ +]Kissena|350[ +]5[ +]Ave|\b(?:11201|10473|10019|11415|10305|11367|10118)\b|[-+]?\b(?:73|74|40)\.\d{4,}|(?:find|are there any) rain gardens)/i;
 
 async function check(browser, width) {

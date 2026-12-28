@@ -117,11 +117,15 @@ export function hasAddressText(value: string) {
 export function findAddressSpan(value: string, caret: number, includeCompleted = false): AddressSpan | undefined {
   const candidates = [...value.matchAll(houseNumbers)].flatMap(match => {
     const candidate = inspect(value, match);
-    // A partial 311 request is a topic until the reader supplies a street qualifier.
-    if (candidate && match[2] === '311') {
+    // Civic report names can start like house numbers. Preserve completed
+    // street names and keep the conservative sharing check unchanged.
+    if (candidate && (match[2] === '311' || match[2] === '911')) {
       const topic = value.slice(candidate.streetStart, candidate.streetEnd).toLowerCase();
-      if (['service requests', 'requests', 'complaints'].some(phrase => phrase.startsWith(topic)
-        || !candidate.complete && topic.startsWith(`${phrase} `))) return [];
+      const subjects = match[2] === '311'
+        ? ['service requests', 'requests', 'complaints', 'report', 'reporting', 'annual report']
+        : ['report', 'reporting', 'response times', 'response-time', 'waiver', 'operational time analysis'];
+      if (subjects.some(phrase => phrase === topic || !candidate.complete &&
+        (phrase.startsWith(topic) || topic.startsWith(`${phrase} `)))) return [];
     }
     return candidate && !candidate.outsideNYC ? [candidate] : [];
   });

@@ -14,7 +14,7 @@ const fiscalYear = /\b(?:fy[ -]*|fiscal[ -]+year\s+)(\d{4})\b(?![-/.]\d)/gi;
 const unqualifiedYear = /\b(\d{4})\b(?![-/.]\d)/gi;
 const boardRemainder = new RegExp(`\\b${communityBoroughPattern}\\b`, 'gi');
 const missingYearPhrase = /\b(?:this|last|next|current|previous|coming)\s+(?:fiscal\s+)?year\b/gi;
-const budgetWords = /\b(?:show|tell|give|find|check|look|up|can|could|would|please|let|me|you|what|how|much|was|were|did|does|is|had|has|have|receive|received|get|got|total|(?:expense )?budget|adopted|original|approved|allocat(?:e|ed|ion)|appropriat(?:e|ed|ion)|for|of|in|at|near|around|on|during|to|from|by|as|the|an?|community|board|district|cd|cb|nyc|new york city|year|fiscal|breakdown)\b/gi;
+const budgetWords = /\b(?:show|tell|give|find|check|look|up|can|could|would|please|let|me|you|what|how(?: (?:big|large))?|much|was|were|did|does|is|had|has|have|receive|received|get|got|total|(?:expense )?budget|adopted|original|approved|allocat(?:e|ed|ion)|appropriat(?:e|ed|ion)|for|of|in|at|near|around|on|during|to|from|by|as|the|an?|community|board|district|cd|cb|nyc|new york city|year|fiscal|breakdown)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This lookup covers the adopted budget for one NYC community board and one fiscal year.' };
 
 function normalize(text: string) {

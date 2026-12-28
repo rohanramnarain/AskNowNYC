@@ -1,3 +1,4 @@
+import { annualExample, decemberExample, isAccountabilityQuestion, reversalExample, trackerIndex, trackerProvenance, trackerSource } from '../accountability/query';
 import { isOpenStreetsQuestion, openStreetsAddressPrompt, openStreetsCenterlines, openStreetsDatePrompt, openStreetsDraft, openStreetsExample, openStreetsSource } from '../open-streets/query';
 import { isFreeWifiQuestion, wifiAddressPrompt, wifiDataset, wifiDraft, wifiExample, wifiLocator } from '../free-wifi/query';
 import { abcEats, isRestaurantQuestion, restaurantDataset, restaurantDraft, restaurantExample, restaurantNameExample, restaurantPrompt } from '../restaurants/query';
@@ -98,6 +99,30 @@ export const snapshotMapTools = {
       help: 'Look up adopted FY2027 awards by NYC address, Council district, or Council member.',
     },
     loadError: 'The local Council funding snapshot couldn’t load.',
+  },
+  accountability: {
+    id: 'rabrc.accountability', area: 'accountability', label: 'Government accountability', guideLabel: 'report waivers and advisory board reviews',
+    coverage: 'Selected citywide report and advisory board reviews from 2012 through December 2026.',
+    sources: [{ label: 'NYC commission records', url: trackerSource }, { label: 'BetaNYC report index', url: trackerIndex }],
+    currency: { label: 'Government accountability snapshot provenance', url: trackerProvenance },
+    requiredFacts: [{ fact: 'Record or date', prompt: 'Which report, agency, advisory board or meeting date should I check?' }],
+    resultKind: 'accountability', examples: [decemberExample, reversalExample, annualExample],
+    suggestions: [
+      { question: decemberExample, keywords: 'RABRC government accountability tracker proposals reports advisory board review commission meeting agenda' },
+      { question: reversalExample, keywords: 'RABRC NYPD response times reporting waiver reversal operational time analysis government accountability' },
+      { question: annualExample, keywords: 'RABRC waiver complaint service request types' },
+      { question: 'Which advisory boards did the RABRC review?', keywords: 'committee waivers' },
+      { question: 'Which NYPD reports did the RABRC consider?', keywords: 'police reporting requirements' },
+      { question: 'What did the RABRC propose for Jamaica Bay in December 2026?', keywords: 'watershed plan' },
+    ],
+    alternatePhrasings: ['Did NYC try to stop reporting 911 response times?'],
+    shareDraft: decemberExample, shareNeedsAddress: false, matches: isAccountabilityQuestion,
+    composer: {
+      label: 'NYC Government Accountability Tracker', submit: 'Check records', pending: 'Checking commission records…',
+      examplesLabel: 'Suggested accountability questions', placeholder: decemberExample,
+      help: 'Search by report, agency, advisory board, date or legal citation. No address needed.',
+    },
+    loadError: 'The commission records couldn’t load. Connect once to download the citywide snapshot.',
   },
   'public-hearings': {
     id: 'dcas.public_hearings', area: 'public-hearings', label: 'Public hearings', guideLabel: 'public hearings',

@@ -28,7 +28,7 @@ const liveOps = /\b(?:where(?:'s| is) (?:the |my )?(?:street )?sweeper|sweeper (
 const calendarStatus = /\b(?:suspend\w*|paus(?:e[ds]?|ing)|in effect|cancel\w*|resum\w*|waiv\w*|lift(?:ed)?)\b/i;
 const dateReference = /\b(?:holiday\w*|christmas|today|tomorrow|yesterday)\b/i;
 const christmas = /\bchristmas(?:\s+day)?(?!\s+eve\b)(?:\s*,?\s*((?:19|20)\d{2}))?\b/i;
-const namedBlock = /^(.*?)\s+between\s+([^,?]+?)\s+and\s+([^,?]+),?\s+(Manhattan|(?:the\s+)?Bronx|Brooklyn|Queens|Staten Island)[.?!\s]*$/i;
+const namedBlock = /^(.*?)\s+between\s+([^,?]+?)\s+and\s+([^,?]+?),?\s+(?:in\s+)?(Manhattan|(?:the\s+)?Bronx|Brooklyn|Queens|Staten Island)[.?!\s]*$/i;
 const sideName = /\b(north|south|east|west)\s*(?:-\s*)?(?:side|curb)\b/gi;
 const boroughNames = ['Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island'];
 const boroughName = (word: string) => boroughNames.find(borough => borough.toLowerCase() === word.toLowerCase().replace(/^the\s+/, ''));

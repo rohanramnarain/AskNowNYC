@@ -35,6 +35,13 @@ export default defineConfig(({ mode }) => ({
     },
   } satisfies import('vite').Plugin] : []), {
     name: 'asknownyc-search-performance',
+    configurePreviewServer(server) {
+      // Match Hosting for content-addressed Vite bundles, including workers.
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.startsWith('/assets/')) response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        next();
+      });
+    },
     resolveId(id) {
       if (id === benchmarkQuestions || id === corpusMetadata) return '\0' + id;
     },

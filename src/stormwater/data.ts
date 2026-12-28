@@ -1,21 +1,28 @@
-import { readPublicAsset } from '../search/public-cache';
+import { readPublicAsset, verifyDigest } from '../search/public-cache';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryPoint } from '../boundaries/types';
 import { stormwaterMapRadius, stormwaterProvenance } from './query';
 
-export type DepthBand = 1 | 2;
-type Box = [west: number, south: number, east: number, north: number];
-type Polygon = [band: DepthBand, bounds: Box, rings: number[][]];
+import { boxIntersects, openStormwaterPack, type Box, type DepthBand, type FloodLayer, type Polygon } from './flood-pack';
+
+export type { DepthBand } from './flood-pack';
 export type StormwaterGeometry = { schema: 1; lookupScale: number; displayScale: number; lookup: Polygon[]; display: Polygon[] };
-type StormwaterManifest = { schema: 1; version: string; file: string; counts: { lookup: number; display: number };
+type PackedGeometry = ReturnType<typeof openStormwaterPack>;
+type StormwaterManifest = { schema: 1 | 2; version: string; file: string; bytes: number; sha256: string;
+  decodedBytes?: number; decodedSha256?: string; counts: Record<FloodLayer, number>;
   source: { cityPlanningVersion: string } };
 export type StormwaterResult = {
   kind: 'flood'; location: MapLocation; band: DepthBand | null; nearEdge: boolean;
   overlays: { band: DepthBand; polygons: BoundaryPoint[][][] }[]; sourceDate: string;
 };
 
-function boxIntersects(a: Box, b: Box) {
-  return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+function* matchingPolygons(geometry: StormwaterGeometry | PackedGeometry, layer: FloodLayer, box: Box) {
+  if ('polygons' in geometry) yield* geometry.polygons(layer, box);
+  else {
+    for (const polygon of geometry[layer]) {
+      if (boxIntersects(polygon[1], box)) yield polygon;
+    }
+  }
 }
 
 function decodeRing(ring: number[], scale: number): BoundaryPoint[] {
@@ -56,8 +63,8 @@ function surveyRing(ring: number[], x: number, y: number, scale: number, metresL
   return [inside, nearEdge];
 }
 
-export function lookupStormwater(geometry: StormwaterGeometry, location: MapLocation, sourceDate: string): StormwaterResult {
-  const { lookup, display, lookupScale, displayScale } = geometry;
+export function lookupStormwater(geometry: StormwaterGeometry | PackedGeometry, location: MapLocation, sourceDate: string): StormwaterResult {
+  const { lookupScale, displayScale } = geometry;
   const [lon, lat] = location.point;
   const cosLatitude = Math.cos(lat * Math.PI / 180);
   const longitudeMetres = 111_195 * cosLatitude;
@@ -68,8 +75,7 @@ export function lookupStormwater(geometry: StormwaterGeometry, location: MapLoca
   const queryBox = boxAt(marginX, marginY, lookupScale);
   let band: DepthBand | null = null;
   let nearEdge = false;
-  for (const [code, bounds, rings] of lookup) {
-    if (!boxIntersects(bounds, queryBox)) continue;
+  for (const [code, , rings] of matchingPolygons(geometry, 'lookup', queryBox)) {
     let inside = false;
     for (const ring of rings) {
       const [crossed, nearRing] = surveyRing(ring, lon * lookupScale, lat * lookupScale, lookupScale, longitudeMetres);
@@ -82,8 +88,8 @@ export function lookupStormwater(geometry: StormwaterGeometry, location: MapLoca
   const view = stormwaterMapRadius / 69.05;
   const displayBox = boxAt(2.1 * view / cosLatitude, 1.4 * view, displayScale);
   const overlays: StormwaterResult['overlays'] = [{ band: 1, polygons: [] }, { band: 2, polygons: [] }];
-  for (const [code, bounds, rings] of display) {
-    if (boxIntersects(bounds, displayBox)) overlays[code - 1].polygons.push(rings.map(ring => decodeRing(ring, displayScale)));
+  for (const [code, , rings] of matchingPolygons(geometry, 'display', displayBox)) {
+    overlays[code - 1].polygons.push(rings.map(ring => decodeRing(ring, displayScale)));
   }
   return { kind: 'flood', location, band, nearEdge, overlays, sourceDate };
 }
@@ -91,24 +97,43 @@ export function lookupStormwater(geometry: StormwaterGeometry, location: MapLoca
 async function load() {
   const manifest = await readPublicAsset(stormwaterProvenance, async response => {
     const manifest: StormwaterManifest = await response.json();
-    if (manifest.schema !== 1 || !/^[a-f0-9]{16}$/.test(manifest.version)
-      || manifest.file !== `flood-${manifest.version}.json.gz` || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.source?.cityPlanningVersion)) {
+    const extension = manifest.schema === 2 ? 'bin' : 'json';
+    if (![1, 2].includes(manifest.schema) || !/^[a-f0-9]{64}$/.test(manifest.sha256)
+      || manifest.version !== manifest.sha256.slice(0, 16) || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1
+      || !['lookup', 'display'].every(key => Number.isSafeInteger(manifest.counts?.[key as FloodLayer])
+        && manifest.counts[key as FloodLayer] > 0)
+      || manifest.file !== `flood-${manifest.version}.${extension}.gz`
+      || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.source?.cityPlanningVersion)
+      || (manifest.schema === 2 && (!Number.isSafeInteger(manifest.decodedBytes) || manifest.decodedBytes! < 8
+        || !/^[a-f0-9]{64}$/.test(manifest.decodedSha256 ?? '')))) {
       throw new Error('Invalid stormwater snapshot manifest.');
     }
     return manifest;
   });
   return readPublicAsset(`${import.meta.env.BASE_URL}stormwater/${manifest.file}`, async response => {
-    const bytes = await response.arrayBuffer();
-    const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-    const geometry: StormwaterGeometry = prefix[0] === 31 && prefix[1] === 139
-      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-      : JSON.parse(new TextDecoder().decode(bytes));
+    const buffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    const compressed = bytes[0] === 31 && bytes[1] === 139;
+    if (compressed) {
+      if (buffer.byteLength !== manifest.bytes) throw new Error('Incomplete stormwater download');
+      await verifyDigest(buffer, manifest.sha256);
+    }
+    const decoded = compressed
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      : buffer;
+    const sourceDate = manifest.source.cityPlanningVersion;
+    if (manifest.schema === 2) {
+      if (decoded.byteLength !== manifest.decodedBytes) throw new Error('Incomplete stormwater geometry');
+      if (!compressed) await verifyDigest(decoded, manifest.decodedSha256!);
+      return { geometry: openStormwaterPack(new Uint8Array(decoded), manifest.counts), sourceDate };
+    }
+    const geometry: StormwaterGeometry = JSON.parse(new TextDecoder().decode(decoded));
     if (geometry.schema !== 1 || geometry.lookupScale !== 1e9 || geometry.displayScale !== 1e7
       || !Array.isArray(geometry.lookup) || !Array.isArray(geometry.display)
       || geometry.lookup.length !== manifest.counts.lookup || geometry.display.length !== manifest.counts.display) {
       throw new Error('Invalid stormwater polygons.');
     }
-    return { geometry, sourceDate: manifest.source.cityPlanningVersion };
+    return { geometry, sourceDate };
   });
 }
 

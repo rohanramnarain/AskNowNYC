@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { findAddressSpan, hasAddressText, replaceAddressSpan } from './address-span';
 
 describe('address fragments in questions', () => {
+  it('separates emergency reporting drafts from actual 911 and 311 addresses', () => {
+    for (const draft of ['911 rep', '911 report waiver', '911 response time', '911 operational time', '311 report']) {
+      expect(findAddressSpan(draft, draft.length)).toBeUndefined();
+    }
+    for (const address of ['911 Riverside Dr, Manhattan', '911 Broadway', '311 West 34 St']) {
+      expect(findAddressSpan(address, address.length, true)?.text).toBe(address);
+      expect(hasAddressText(address)).toBe(true);
+    }
+  });
+
   it('stops at the abbreviated Grand Concourse suffix in a submitted question', () => {
     const question = 'Show construction permits at 851 Grand Conc for this year';
     expect(findAddressSpan(question, question.length, true)?.text).toBe('851 Grand Conc');

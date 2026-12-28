@@ -5,6 +5,7 @@ import gzip
 import json
 from math import ceil, floor
 from pathlib import Path
+from struct import pack
 from urllib.request import urlopen
 
 import geopandas as gpd
@@ -15,10 +16,6 @@ CITY_DATA = 'https://data.cityofnewyork.us/d/9i7c-xyvv'
 CITY_MAP = 'https://experience.arcgis.com/experience/6f5482ced986448a8ba86a0e9bb8ad88/'
 LOOKUP_SCALE = 1_000_000_000
 DISPLAY_SCALE = 10_000_000
-
-
-def encode(data):
-    return json.dumps(data, separators=(',', ':')).encode()
 
 
 def pack_ring(ring, scale, rounded=True):
@@ -50,6 +47,48 @@ def pack_polygons(data, scale):
     return records
 
 
+def unsigned(buffer, number):
+    while number >= 128:
+        buffer.append((number & 127) | 128)
+        number >>= 7
+    buffer.append(number)
+
+
+def signed(buffer, number):
+    unsigned(buffer, 2 * abs(number) - (number < 0))
+
+
+def encode_layer(polygons):
+    buffer = bytearray()
+    previous_west = previous_south = 0
+    for band, (west, south, east, north), rings in polygons:
+        buffer.append(band)
+        signed(buffer, west - previous_west)
+        signed(buffer, south - previous_south)
+        unsigned(buffer, east - west)
+        unsigned(buffer, north - south)
+        previous_west, previous_south = west, south
+        payload = bytearray()
+        unsigned(payload, len(rings))
+        for ring in rings:
+            fractional = any(isinstance(value, float) for value in ring)
+            unsigned(payload, len(ring) + fractional)
+            if fractional:
+                # Preserve the full precision of rings that were too small to round.
+                payload.extend(pack(f'<{len(ring)}d', *ring))
+                continue
+            signed(payload, ring[0] - west)
+            signed(payload, ring[1] - south)
+            step_x = step_y = 0
+            for x, y in zip(ring[2::2], ring[3::2]):
+                signed(payload, x - step_x)
+                signed(payload, y - step_y)
+                step_x, step_y = x, y
+        unsigned(buffer, len(payload))
+        buffer.extend(payload)
+    return buffer
+
+
 def build(source, output):
     digest = sha256(source.read_bytes()).hexdigest()
     if digest != SOURCE_HASH:
@@ -61,15 +100,21 @@ def build(source, output):
     lookup = pack_polygons(data, LOOKUP_SCALE)
     # Three US survey feet in the source projection. Keep the lookup rings unsimplified.
     display = pack_polygons(data.set_geometry(data.simplify(3, preserve_topology=True)), DISPLAY_SCALE)
-    body = gzip.compress(encode({'schema': 1, 'lookupScale': LOOKUP_SCALE, 'displayScale': DISPLAY_SCALE, 'lookup': lookup, 'display': display}), mtime=0)
+    lookup_bytes = encode_layer(lookup)
+    raw = b'NYS2' + pack('<I', len(lookup_bytes)) + lookup_bytes + encode_layer(display)
+    body = gzip.compress(raw, mtime=0)
     checksum = sha256(body).hexdigest()
-    filename = f'flood-{checksum[:16]}.json.gz'
+    filename = f'flood-{checksum[:16]}.bin.gz'
     provenance = {
-        'schema': 1,
+        'schema': 2,
         'version': checksum[:16],
         'file': filename,
         'sha256': checksum,
         'bytes': len(body),
+        'decodedBytes': len(raw),
+        'decodedSha256': sha256(raw).hexdigest(),
+        'format': 'Gzipped binary lookup and display layers. Each polygon includes its band, bounds and ring payload length. '
+                  'Integer rings store changes in coordinate steps. Fractional rings use 64-bit floats.',
         'counts': {'lookup': len(lookup), 'display': len(display)},
         'scenario': {'rainfallInchesPerHour': 2.13, 'seaLevels': 'Current', 'depthBands': {
             '1': '4 inches to under 1 foot',

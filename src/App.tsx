@@ -6,6 +6,7 @@ import metadata from 'virtual:corpus-metadata';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
 import { ComposerSuggestionList } from './ComposerSuggestionList';
 import { ConversationReply } from './ConversationReply';
+import { ToolDirectory, aroundBlockTools } from './ToolDirectory';
 import { ExampleQuestions } from './ExampleQuestions';
 import { findAddressSpan, hasOutsideNYCAddress } from './addresses/address-span';
 import { AddressSuggestions } from './addresses/AddressSuggestions';
@@ -59,6 +60,7 @@ import { NeighborhoodResults } from './neighborhood/NeighborhoodResults';
 import type { NeighborhoodRequestFilters } from './neighborhood/types';
 import { useNeighborhoodLookup } from './neighborhood/useNeighborhoodLookup';
 import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from './shared-question';
+import { readRecordHash } from './accountability/record-link';
 import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
 import { PlaygroundReply } from './playgrounds/PlaygroundReply';
@@ -80,29 +82,6 @@ import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/qu
 import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
 import { useUrbanHeatLookup } from './urban-heat/useUrbanHeatLookup';
 import { useSnapshotLookup } from './useSnapshotLookup';
-
-const aroundBlockTools = [
-  { area: 'neighborhood', label: 'Licenses and activity' },
-  { area: 'after-hours', label: 'After-hours construction' },
-  { area: 'building-records', label: 'Building records' },
-  { area: 'stormwater', label: 'Stormwater flooding' },
-  snapshotMapTools['rain-gardens'],
-  snapshotMapTools['free-wifi'],
-  { area: 'step-free', label: 'Find step-free stations' },
-  snapshotMapTools.restaurants,
-  snapshotMapTools['open-streets'],
-  snapshotMapTools['public-hearings'],
-  snapshotMapTools['council-funding'],
-  snapshotMapTools['traffic-crashes'],
-  snapshotMapTools.restrooms,
-  snapshotMapTools['public-computers'],
-  snapshotMapTools['public-seating'],
-  snapshotMapTools['park-projects'],
-  snapshotMapTools['trash-pickup'],
-  snapshotMapTools['alternate-parking'],
-  snapshotMapTools['bus-performance'],
-  { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
-] as const;
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {
   return { districtId: link.district, year: link.year, inherited: {
@@ -168,7 +147,8 @@ export function App() {
   const internetPrivacy = isInternetPrivacyQuestion(question);
   const contractTimeline = isContractTimelineQuestion(question);
   const busIntent = isBusPerformanceQuestion(question) || isBusArrivalQuestion(question) || selectedArea === 'bus-performance' && isBareBusRoute(question);
-  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent);
+  const trackerIntent = snapshotMapTools.accountability.matches(question) || selectedArea === 'accountability';
+  const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent && !trackerIntent);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
 
@@ -213,6 +193,19 @@ export function App() {
     function openLink() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
+      setSelectedArea(undefined);
+      const recordId = readRecordHash(hash);
+      if (recordId) {
+        const input = 'Show this shared RABRC record.';
+        prepareSnapshotQuestion(input);
+        clearPlace();
+        setSharedView(undefined);
+        setSharedNotice(undefined);
+        sharedFollowUp.current = undefined;
+        setSearchArea('accountability');
+        snapshotMapTool.search(input, { area: 'accountability', recordId });
+        return;
+      }
       const permitRecord = readPermitHash(hash);
       if (permitRecord) {
         const input = 'What changed since this construction permit was shared?';
@@ -305,6 +298,13 @@ export function App() {
     stepFree.clear();
     snapshotMapTool.clear();
     neighborhoodData.clear();
+    // No consumer remains for an abandoned law search. Stop even a pending
+    // semantic download. Keep the offline worker until it is safe to restart.
+    if (nextArea !== 'laws' && worker.current && navigator.onLine !== false) {
+      forgetWorker(worker.current);
+      worker.current.terminate();
+      worker.current = undefined;
+    }
     releaseIdleWorkers(nextArea);
     if (nextArea !== searchArea) releaseDecodedSnapshots();
   }
@@ -467,7 +467,7 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
-    if (area === 'bus-performance') {
+    if (area === 'bus-performance' || area === 'accountability') {
       clearPlace();
       searchLocalMap(input, area);
       return;
@@ -547,6 +547,11 @@ export function App() {
     if (buttonBusy || composingQuestion || resolvedSelection.kind === 'invalid') return;
     settleToolPreview();
     questionAutocomplete.dismiss();
+    const tracker = snapshotMapTool.run;
+    if (tracker?.context.recordId && tracker.question === question.trim()) {
+      snapshotMapTool.search(tracker.question, tracker.context);
+      return;
+    }
     const active = buildingRecords.run;
     if (active?.context.permitRecord && active.question === question.trim()) {
       buildingRecords.search(active.question, active.context);
@@ -622,7 +627,7 @@ export function App() {
   function chooseSearchArea(next: SearchArea) {
     settleToolPreview();
     setSelectedArea(next);
-    if (next === searchArea && !snapshotRun) return;
+    if (next === searchArea && !snapshotRun && !intent) return;
     forgetSharedQuestion();
     questionAutocomplete.reset();
     const submitted = question.trim();
@@ -682,7 +687,7 @@ export function App() {
 
   const followUp = placeFollowUp(question);
   const addressSlotStart = question.indexOf(addressSlot);
-  const addressSpan = busIntent ? undefined
+  const addressSpan = busIntent || trackerIntent ? undefined
     : addressAutocomplete.span ?? findAddressSpan(question, question.length) ?? findAddressSpan(question, question.length, true);
   const incompatiblePlace = /\b(?:district|precinct|community board|cd|cb)\s*#?\s*\d+\b|\b\d{2}\.\d{3,}\s*,\s*-\d{2}\.\d{3,}\b/i.test(question)
     || hasOutsideNYCAddress(question);
@@ -693,7 +698,9 @@ export function App() {
   const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace
     || wantsHousingSavedPlace(question) || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace || playgroundsAtSavedPlace)
     ? place?.location : undefined;
-  const selection = resolveComposerCapability(question, { selectedArea, hasAddressFragment: Boolean(addressSpan) || addressSlotStart >= 0, location: inheritedAddress });
+  const hasAddressFragment = Boolean(addressSpan) || addressSlotStart >= 0;
+  const selection = useMemo(() => resolveComposerCapability(question, { selectedArea, hasAddressFragment, location: inheritedAddress }),
+    [question, selectedArea, hasAddressFragment, inheritedAddress]);
   const bareArea = followUp.lastYear ? 'neighborhood' : searchArea === 'street-trees' || searchArea === 'playgrounds' || searchArea === 'after-hours' || searchArea === 'building-records' || searchArea === 'stormwater' || searchArea === 'step-free' || isSnapshotMapArea(searchArea) ? searchArea
     : place?.area ?? (searchArea !== 'laws' ? searchArea : 'boundaries');
   const barePlace = Boolean(inheritedAddress || followUp.lastYear && place?.neighborhoodDistrictId);
@@ -731,7 +738,6 @@ export function App() {
   }
 
   const sameQuestion = run?.question === question.trim();
-  const canClearQuestion = outcome && outcome.kind !== 'pending';
   const isAfterHours = searchArea === 'after-hours';
   const isBuildingRecords = searchArea === 'building-records';
   const isStormwater = searchArea === 'stormwater';
@@ -750,6 +756,8 @@ export function App() {
   const mapReply = mapSnapshotRun ?? mapRun;
   const mapLoading = mapSnapshotRun ? mapSnapshotRun.outcome.kind === 'loading' : mapRun?.state === 'loading';
   const hasReply = Boolean(intent || run || mapReply || snapshotRun);
+  const canClearQuestion = Boolean(question.trim() && !resolvingAddress && !mapLoading
+    && outcome?.kind !== 'pending' && snapshotRun?.outcome.kind !== 'loading');
   const snapshotPending = snapshotRun?.outcome.kind === 'loading' && snapshotRun.question === question.trim();
   const buttonBusy = resolvingAddress || snapshotPending || (isMapSearch ? mapLoading && mapReply?.question === question.trim()
     : sameQuestion && outcome?.kind === 'pending');
@@ -911,14 +919,14 @@ export function App() {
                     setQuestion(event.target.value);
                     questionAutocomplete.reset();
                     addressAutocomplete.onEdit(event.currentTarget);
-                  }} maxLength={500} rows={2} autoComplete="off" spellCheck={false} translate="no" placeholder={isMapSearch ? mapPlaceholder : 'How warm does my apartment have to be?'} onKeyDown={(event) => {
+                  }} maxLength={500} rows={2} autoComplete="off" spellCheck={false} translate="no" placeholder={!selectedArea && !hasReply && !place && searchArea === 'neighborhood' ? 'Ask a question about NYC or enter an address…' : isMapSearch ? mapPlaceholder : 'How warm does my apartment have to be?'} onKeyDown={(event) => {
                     if (addressAutocomplete.onKeyDown(event) || questionAutocomplete.onKeyDown(event)) return;
                     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                       event.preventDefault();
                       event.currentTarget.form?.requestSubmit();
                     }
                   }} />
-                  {(canClearQuestion || (mapReply && !mapLoading) || (snapshotRun && snapshotRun.outcome.kind !== 'loading')) && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
+                  {canClearQuestion && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
                 <ComposerSuggestionList label={questionAutocomplete.label} listId={questionAutocomplete.listId} optionId={questionAutocomplete.optionId}
@@ -948,10 +956,11 @@ export function App() {
                     if (questionOptionsOpen || addressAutocomplete.addresses.length || addressAutocomplete.state === 'loading' || addressAutocomplete.state === 'error') event.preventDefault();
                   }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{buttonLabel}</button>
                 </div>
-                {(isNeighborhood || autoAroundBlock) && <div className="query-neighborhood-tools" role="group" aria-label="Around your block tools">
-                  {aroundBlockTools.map(tool => <button key={tool.area} type="button" aria-pressed={activeAroundBlockTool?.area === tool.area}
-                    onClick={() => chooseSearchArea(tool.area)}>{tool.label}</button>)}
-                </div>}
+                {(isNeighborhood || autoAroundBlock) && <ToolDirectory hasReply={hasReply} active={activeAroundBlockTool?.area}
+                  onChoose={area => {
+                    chooseSearchArea(area);
+                    if (!hasReply) searchInput.current?.focus();
+                  }} />}
               </form>
               {place && <PlaceContextBar place={place} onClear={() => { clearPlace(); clearQuestion(); }} onChange={changePlace} />}
               {intent ? <section className="conversation-reply" aria-label="One more detail">

@@ -26,6 +26,7 @@ describe('local question suggestions', () => {
     ['step-free', 'subway no stairs', /step-free/i],
     ['restaurants', 'pending inspection', /pending grade/i],
     ['open-streets', 'car free', /open streets|car-free streets/i],
+    ['accountability', 'rabrc', /reports.*December 2026/i],
     ['public-hearings', 'city record', /public hearings/i],
     ['council-funding', 'Restl funding', /Council District 33/i],
     ['bus-performance', 'bus speeds M15', /M15/],

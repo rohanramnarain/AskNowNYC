@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-27",
+  "revision": "5a823c3b12043d644dde69b832c12f8a30395447",
+  "inputs": {
+    "LICENSE-DATA": "8495c534ebcddc1c67510fad8a9dafb6ace910339b022e8b493d08fa4fd96d7f",
+    "scripts/meta/rabrc-page.json": "075844cd52282d48467bb6080dcb1dd5d2830cc53b05068c35bae4e5f922aeb9",
+    "rabrc/reports-reviewed.csv": "d4036b944f0d6e1cf36c44744a60c5b9685f1a8b31fbe693243dccf55b0a1fff",
+    "rabrc/2021-01-27/documents/manifest.csv": "e57a3f04bb49a11388955cbcc37eb15c40bfbfc1b57419b72894697b70c4154f",
+    "rabrc/2021-05-19/documents/manifest.csv": "b27f2820cec90307959558ae7dcca81a64e44ddc5cf3b0fa8f00c65dce3e2da5",
+    "rabrc/2021-07-28/documents/manifest.csv": "b1e2e3c380957bf4302111172bea6f9be207af97b34c550c4e87f24b6d77ee56",
+    "rabrc/2021-12-10/documents/manifest.csv": "866ee1e2287de630ccc10c3ce64c8b8f9d9e5e8bc36bf04874731cdf8a82ba2a",
+    "rabrc/2022-03-31/documents/manifest.csv": "9ea01c26be1632a64f7ad640e0c0e2a67244dce9d8fe6d3253c7d53e7b16cb67",
+    "rabrc/2022-07-13/documents/manifest.csv": "3dc695cab38182fbc2a6d720111f63a6b1b5beebd0a445c342ad599ef0c4ae6d",
+    "rabrc/2023-01-11/documents/manifest.csv": "ffa53fc22bf4a7f79d8fbbe86b3fa13d880428d64bfb487b066d0a731538bc48",
+    "rabrc/2023-06-15/documents/manifest.csv": "bff16e6324d4774a89665518dfd22bce958cc4e1f71a3b8087409e0d495cf735",
+    "rabrc/2024-12-13/documents/manifest.csv": "28b1dda77f5b48ea6e72a1a640900755b261fa563109a8220fc19788d3eef7e3",
+    "rabrc/documents/manifest.csv": "d060829324d5f77db4a1b34ad25d9a6146e0e86dd18940172776f6204c298caa",
+    "rabrc/2021-01-27/hearing.json": "e65eebad4e986537b14724396749062d7ad1ed1ec65680d897f912aef8678629",
+    "rabrc/2021-05-19/hearing.json": "c600878390d688603e83e8b246fa63d5288dc33344e4ce5018e0b095ba5f5e48",
+    "rabrc/2021-07-28/hearing.json": "de5447c80cf87a865c98ccb2d79e9e988d9aca1d73f954ebd7b4afd34625a3d6",
+    "rabrc/2021-12-10/hearing.json": "cb2f9f0a2aca2a1840db78278217a1855cc4cd32223121a0fa20e1116945090e",
+    "rabrc/2022-03-31/hearing.json": "5be47de0642a06223f62a16adbf23f5b513d5475f21c172c7ef7395f3ec478de",
+    "rabrc/2022-07-13/hearing.json": "55c9bc7482773d723c4617a6666c9eeb7e4424ce0913ee154757aa9bd0b75cba",
+    "rabrc/2023-01-11/hearing.json": "a69ea7d93d581e0cf7756fa3c8e7982713db1fbc1e0331219450571f36ad5fbd",
+    "rabrc/2023-06-15/hearing.json": "537479cb035625d465fb5ca818466b149c3bba052a2be19693ab3cb16f9d4bb8",
+    "rabrc/2024-12-13/hearing.json": "3c82bf5896659408029d0e99270d3f043c9a2babec03016ba4832d27cee76c87"
+  },
+  "agendaDate": "2026-12-18",
+  "agendaURL": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/December-18-2026-Agenda.pdf",
+  "agendaSha256": "b9d8dc303e9fdc996a8fc7227c3d8f6a4c17e919a4d5ffb20100f3e4fd4ecb0a",
+  "proposals": [
+    {
+      "item": "3a.i",
+      "topic": "Ferry terminal accessibility",
+      "change": "waive-report",
+      "printed": "19-711",
+      "page": 1
+    },
+    {
+      "item": "3a.ii",
+      "topic": "Retirement Savings Board annual reporting",
+      "change": "waive-report",
+      "printed": "20-1412",
+      "page": 1
+    },
+    {
+      "item": "3a.iii",
+      "topic": "Sewer overflow and floating debris",
+      "change": "waive-report",
+      "printed": "24-504.2(a)(6)",
+      "page": 1
+    },
+    {
+      "item": "3a.iv",
+      "topic": "Lead water service lines",
+      "change": "waive-report",
+      "printed": "24-309.1(d)",
+      "page": 1
+    },
+    {
+      "item": "3a.v",
+      "topic": "Retrofit technology on sightseeing buses",
+      "change": "waive-report",
+      "printed": "12-163.6(g)",
+      "possible": "24-163.6(g)",
+      "page": 1
+    },
+    {
+      "item": "3a.vi",
+      "topic": "Diesel school buses",
+      "change": "waive-report",
+      "printed": "24-163.7",
+      "page": 1
+    },
+    {
+      "item": "3a.vii",
+      "topic": "Healthy animals euthanized in shelters",
+      "change": "waive-report",
+      "printed": "17-805(c)",
+      "page": 1
+    },
+    {
+      "item": "3a.viii",
+      "topic": "311 service and complaint type changes",
+      "change": "waive-report",
+      "printed": "23-309(b)",
+      "page": 1
+    },
+    {
+      "item": "3a.ix",
+      "topic": "Street sweepers using alternative fuel",
+      "change": "waive-report",
+      "printed": "24-163.2(d)(2)",
+      "page": 1
+    },
+    {
+      "item": "3a.x",
+      "topic": "Volunteer firefighters’ benevolent fund",
+      "change": "waive-report",
+      "printed": "11-909(a)(3)(k)",
+      "page": 1
+    },
+    {
+      "item": "3a.xi",
+      "topic": "Vehicle inspection wait times",
+      "change": "waive-report",
+      "printed": "Charter 2302(b)",
+      "page": 1
+    },
+    {
+      "item": "3a.xii",
+      "topic": "Alignment of local service boundaries",
+      "change": "waive-report",
+      "printed": "Charter 2704(k)",
+      "page": 1
+    },
+    {
+      "item": "3a.xiii",
+      "topic": "Advisory committee on female genital mutilation and cutting",
+      "change": "waive-advisory-body",
+      "printed": "3-184",
+      "page": 1
+    },
+    {
+      "item": "3b.i",
+      "topic": "Three-quarter housing",
+      "change": "quarterly-to-annual",
+      "printed": "3-152(h)",
+      "page": 1
+    },
+    {
+      "item": "3b.ii",
+      "topic": "Jamaica Bay watershed plan",
+      "change": "2-years-to-5",
+      "printed": "4-527",
+      "possible": "24-527",
+      "page": 1
+    },
+    {
+      "item": "3b.iii",
+      "topic": "City agencies’ pesticide use",
+      "change": "annual-to-2-years",
+      "printed": "17-208",
+      "possible": "17-1208",
+      "page": 2
+    },
+    {
+      "item": "3b.iv",
+      "topic": "Changes to lists of carcinogenic or developmentally toxic pesticides",
+      "change": "annual-to-2-years",
+      "printed": "17-1203(f)",
+      "page": 2
+    },
+    {
+      "item": "3b.v",
+      "topic": "Shelter medical services",
+      "change": "annual-to-2-years",
+      "printed": "21-317(b)",
+      "page": 2
+    },
+    {
+      "item": "3b.vi",
+      "topic": "Shelter mental health services",
+      "change": "annual-to-2-years",
+      "printed": "21-317(c)",
+      "page": 2
+    },
+    {
+      "item": "3b.vii",
+      "topic": "Fire Department building closures and reopenings",
+      "change": "Jan-1-to-Feb-1",
+      "printed": "15-227(f)",
+      "page": 2
+    },
+    {
+      "item": "3b.viii",
+      "topic": "Inspector language skills",
+      "change": "Jan-1-to-Feb-1",
+      "printed": "23-1104(b)",
+      "page": 2
+    },
+    {
+      "item": "3b.ix",
+      "topic": "Customer service training for inspectors",
+      "change": "Jan-1-to-Feb-1",
+      "printed": "Charter 15(g)(3)",
+      "page": 2
+    }
+  ],
+  "council": {
+    "2021-12-10": {
+      "date": "2022-04-14",
+      "resolution": "120-A",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=5534936&GUID=CBCC76B4-3647-4669-A7D7-7F270F280CEF",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/December-10-2021-Waiver-determination.pdf#page=4",
+      "items": {
+        "2021-12-10-0371a8d863": "approve",
+        "2021-12-10-89947ba270": "approve",
+        "2021-12-10-6306853869": "approve",
+        "2021-12-10-344fb32d73": "disapprove",
+        "2021-12-10-480eb5e3ea": "disapprove",
+        "2021-12-10-d22957653b": "approve"
+      }
+    },
+    "2023-01-11": {
+      "date": "2023-04-27",
+      "resolution": "566",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=527670F4-CC26-4FCC-949F-D04905353B03&ID=6100296",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/January-11-2023-Waiver-Determination.pdf#page=4",
+      "items": {
+        "2023-01-11-88be883473": "approve",
+        "2023-01-11-101da37808": "approve",
+        "2023-01-11-07cb21eff0": "approve",
+        "2023-01-11-ef8fdceb61": "approve",
+        "2023-01-11-9d5e907232": "approve",
+        "2023-01-11-a74281068d": "approve",
+        "2023-01-11-cca0d56288": "approve",
+        "2023-01-11-4413881f56": "approve"
+      }
+    },
+    "2024-12-13": {
+      "date": "2025-07-14",
+      "resolution": "933",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=7430311&GUID=A7DD8337-7254-4785-8395-06EE7EBA57F8",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/Decemer-13-2024-waiver-determination.pdf#page=4",
+      "items": {
+        "2024-12-13-f30dc8f7d0": "approve",
+        "2024-12-13-26fd227acc": "approve",
+        "2024-12-13-f31bc6c009": "approve",
+        "2024-12-13-ceac17bd83": "approve",
+        "2024-12-13-0801e65125": "partial-approve",
+        "2024-12-13-b04a01e8ac": "approve"
+      }
+    }
+  },
+  "commentary": "https://www.beta.nyc/2026/12/18/rabrc-311-report-testimony/",
+  "reversal": {
+    "record": "2021-12-10-344fb32d73",
+    "waive": 4,
+    "retain": 3,
+    "councilYes": 45,
+    "councilNo": 5,
+    "rollCall": "https://www.nyc.gov/assets/dcas/downloads/pdf/cityrecord/stated-meetings/2022/stated-meeting-2022-04-14.pdf#page=46",
+    "law": "https://law.beta.nyc/admin-code/sections/14-149"
+  }
+}

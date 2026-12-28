@@ -32,6 +32,7 @@ export const cases = [
   ['dot.public_seating', 'Public seating', 'Where’s the closest bench with a back near 360 Adams St, Brooklyn?', /212 Montague Street/],
   ['dot.alternate_parking', 'Alternate-side parking', 'What are the street cleaning hours on Pacific St between Court St and Clinton St, Brooklyn?', /North curb/i],
   ['council.schedule_c', 'Council funding', 'What tenant services did the Council member for 360 Adams St, Brooklyn fund in FY2027?', /5,000/],
+  ['rabrc.accountability', 'Report waivers', 'Did the City Council reject the 911 report waiver?', /45–5/],
   ['dcas.public_hearings', 'Public hearings', 'What public hearings were near 360 Adams St, Brooklyn on December 9, 2026?', /209 Joralemon Street/],
   ['dsny.trash_pickup', 'Trash and recycling', 'When is trash and recycling pickup at 8122 3 Ave, Brooklyn 11209?', /3102D/],
   ['parks.capital_projects', 'Park projects', 'What park projects are underway near 360 Adams St, Brooklyn?', /October 2028/],

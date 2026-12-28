@@ -1,3 +1,4 @@
+import { trackerProvenance } from './accountability/query';
 import { useState } from 'react';
 import { clearPublicDownloads } from './search/public-cache';
 import type { CorpusMetadata } from './search/types';
@@ -71,6 +72,8 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
 
       <h3>Open Streets</h3>
       <p>Find nearby Open Streets by address and date. See published closure hours, school-day conditions, and mapped blocks across all five boroughs. <a href="https://www.nyc.gov/html/dot/html/pedestrians/openstreets.shtml#locations" target="_blank" rel="noreferrer">NYC DOT locations and hours</a> · <a href={`${base}open-streets/PROVENANCE.json`} target="_blank" rel="noreferrer">Open Streets snapshot coverage</a></p>
+      <h3>NYC Government Accountability Tracker</h3>
+      <p>Look up proposals to change City reports or advisory boards. AskNowNYC adapted <a href="https://github.com/BetaNYC/hearings-transcripts" target="_blank" rel="noreferrer">NYC hearing and meeting transcripts</a> © 2026 BetaNYC, a project of the Fund for the City of New York, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. We reorganized the index and added agenda summaries and Council actions. Machine transcripts and speaker labels are unofficial. City records and testimony have separate terms. <a href={trackerProvenance} target="_blank" rel="noreferrer">Sources and coverage</a></p>
       <h3>Public hearings</h3>
       <p>Look up published hearing notices by NYC address or borough and date. The browser searches a dated City Record snapshot and maps verified venues. Check the official notice for participation details and schedule changes. <a href="https://a856-cityrecord.nyc.gov/Section" target="_blank" rel="noreferrer">City Record Online</a> · <a href={`${base}public-hearings/PROVENANCE.json`} target="_blank" rel="noreferrer">Hearing snapshot coverage</a></p>
       <h3>Council funding in your district</h3>

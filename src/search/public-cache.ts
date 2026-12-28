@@ -2,7 +2,10 @@
 // generated result, a watchlist entry, or the private B41 audit.
 export const snapshotCache = 'asknownyc-snapshots-v1';
 const downloadCaches = [snapshotCache, 'asknownyc-corpus', 'asknownyc-urban-heat-v1', 'transformers-cache'];
-const versioned = /-(?:[a-f0-9]{12}|[a-f0-9]{16})\.(?:json|bin|(?:json|tsv|bin)\.gz)$/;
+const versioned = /(?:-(?:[a-f0-9]{12}|[a-f0-9]{16})\.(?:json|bin|(?:json|tsv|bin)\.gz)|\.json-[A-Za-z0-9_-]{8}\.gz)$/;
+// These older feeds have fixed filenames. Refresh online and allow a validated
+// cached copy for an offline lookup, just like a manifest.
+const namedSnapshots = new Set(['/boundaries/districts.json', '/neighborhood/slam-snapshot.json']);
 const metadata = /\/(?:PROVENANCE|manifest)\.json$/;
 
 export async function openPublicCache(name: string) {
@@ -39,7 +42,7 @@ async function save(cache: Cache, path: string, copy: Response) {
 
 export async function readPublicAsset<T>(path: string, decode: (response: Response) => Promise<T>, options: RequestInit = {}) {
   const immutable = versioned.test(path);
-  const eligible = /^\/[a-z0-9-]+\/[\w.-]+$/.test(path) && (immutable || metadata.test(path));
+  const eligible = /^\/[a-z0-9-]+\/[\w.-]+$/.test(path) && (immutable || metadata.test(path) || namedSnapshots.has(path));
   const cache = eligible ? await openPublicCache(snapshotCache) : undefined;
   const offline = globalThis.navigator?.onLine === false;
   // Always check current manifests online. A failed refresh cannot silently

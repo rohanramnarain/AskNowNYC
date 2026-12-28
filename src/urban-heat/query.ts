@@ -64,7 +64,9 @@ export interface OutdoorHeatPlace { name: string; borough?: string }
 
 export function outdoorHeatPlace(question: string): OutdoorHeatPlace | undefined {
   const input = question.trim().replace(/[.!?]+$/, '')
-    .split(/\s+(?:compared? (?:with|to)|versus|vs\.?|(?:in|during) (?:the )?summer)\b/i)[0];
+    .split(/\s+(?:compared? (?:with|to)|versus|vs\.?)\b/i)[0]
+    .replace(/\s+(?:in|during) (?:the )?summer\b/gi, '')
+    .replace(/(?:,\s*|\s+)n\.?y\.?$/i, '');
   const tail = /\b(?:outside(?:\s+(?:near|in|at|around))?|around|near|in|at|for)\s+(.+)$/iu.exec(input)?.[1]
     ?? /\bhow (?:hot|warm) (?:is|was) (.+)$/iu.exec(input)?.[1];
   const bare = !/^(?:how|what|where|which|when|why|who|is|are|can|could|does|do|show|compare|check|find|tell)\b/i.test(input);

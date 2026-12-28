@@ -1,9 +1,12 @@
 {
-  "schema": 1,
-  "version": "54f2435e9858d004",
-  "file": "flood-54f2435e9858d004.json.gz",
-  "sha256": "54f2435e9858d004a43318dddb31f644006308a2941d234a77d6de156a00f9b1",
-  "bytes": 6590838,
+  "schema": 2,
+  "version": "0e272ce593e224a8",
+  "file": "flood-0e272ce593e224a8.bin.gz",
+  "sha256": "0e272ce593e224a8855bf836b21e4bcfd33cc76cc31c637fc564118c745e4b46",
+  "bytes": 4926840,
+  "decodedBytes": 5592258,
+  "decodedSha256": "7161dacf3b8e28e2841a5c6e7c554d134c77062041ec0c7914eb91aa8f462973",
+  "format": "Gzipped binary lookup and display layers. Each polygon includes its band, bounds and ring payload length. Integer rings store changes in coordinate steps. Fractional rings use 64-bit floats.",
   "counts": {
     "lookup": 24998,
     "display": 24998

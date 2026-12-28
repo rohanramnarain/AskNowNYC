@@ -1,3 +1,4 @@
+import { observeRequests, offlineDataRequests } from './browser-request-audit.mjs';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,24 +15,12 @@ async function check(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: isMobile ? 844 : 960 },
     isMobile, hasTouch: isMobile, serviceWorkers: 'block' });
   const requests = [];
-  const rejected = [];
   const errors = [];
   try {
     await context.addInitScript(() => {
       Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
     });
-    await context.route('**/*', async route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const allowed = /^\/(?:$|assets\/[\w.-]+|favicon\.ico|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz))$/;
-      if (url.origin !== origin || !allowed.test(url.pathname) || url.search || url.hash || request.method() !== 'GET'
-        || request.postData() || privateMarker.test(request.url() + JSON.stringify(await request.allHeaders()))) {
-        rejected.push(request.url());
-        return route.abort();
-      }
-      requests.push(url.pathname);
-      return route.continue();
-    });
+    const finishAudit = observeRequests(context, requests);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin);
@@ -121,10 +110,18 @@ async function check(browser, width) {
     await shown('matched', /Looks like Find Open Streets/).waitFor();
     await input.fill('Queens');
     await shown('address', /What would you like to know about this borough/).waitFor();
-    assert.equal(requests.length, beforeOffline);
+    assert.deepEqual(offlineDataRequests(requests, beforeOffline), [], 'Going offline should not start downloads');
     assert.equal(new URL(page.url()).href, origin + '/');
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } })), privateMarker);
-    assert.deepEqual(rejected, []);
+    await finishAudit();
+    for (const { url, headers, method, body } of requests) {
+      assert.equal(url.origin, origin);
+      assert.match(url.pathname, /^\/(?:$|assets\/[\w.-]+|favicon\.ico|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz))$/);
+      assert.equal(url.search + url.hash, '');
+      assert.equal(method, 'GET');
+      assert.equal(body, null);
+      assert.doesNotMatch(decodeURIComponent(url.href) + JSON.stringify(headers), privateMarker);
+    }
     assert.deepEqual(errors, []);
     console.log(width, 'passed address autocomplete, tool hints, choice focus and tab order, clarification, unknown, IME, layout, privacy and offline');
   } finally {

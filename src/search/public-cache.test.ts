@@ -69,6 +69,18 @@ describe('public downloads', () => {
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
+  it('reopens a fingerprinted funding download offline and evicts only its superseded version', async () => {
+    const { files, fetch } = setup();
+    const first = '/assets/fy27-awards.json-oLd_FiLe.gz';
+    const second = '/assets/fy27-awards.json-ja6bdAgs.gz';
+    await read(first);
+    await read(second);
+    vi.stubGlobal('navigator', { onLine: false });
+    expect(await read(second)).toBe('ok');
+    expect(Array.from(files.keys())).toEqual([second]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('recovers from a corrupt entry and from eviction', async () => {
     const { fetch, files } = setup();
     files.set(original, new Response('corrupt'));

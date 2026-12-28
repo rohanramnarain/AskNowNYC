@@ -1,6 +1,9 @@
 // Keep decoded indexes only while they are useful. A tool can have more than
 // one request in flight, so its client signals when the last reply has arrived.
 export const idleWorkerMs = 60_000;
+// The law worker can hold the full text index, vectors and inference runtime.
+// Its finished answer and citations are already available in the UI.
+export const idleLawWorkerMs = 15_000;
 const workers = new Map<Worker, {
   area: string;
   release: () => void;
@@ -35,7 +38,7 @@ export function idleWorker(worker: Worker) {
   if (!entry || entry.idle) return;
   entry.idle = true;
   if (entry.retiring) retire(worker);
-  else entry.timer = setTimeout(() => retire(worker), idleWorkerMs);
+  else entry.timer = setTimeout(() => retire(worker), entry.area === 'laws' ? idleLawWorkerMs : idleWorkerMs);
 }
 
 export function releaseIdleWorkers(nextArea?: string) {

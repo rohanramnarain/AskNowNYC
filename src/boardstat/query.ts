@@ -25,7 +25,7 @@ const countSyntax = new RegExp(`^(?:boardstat[ :,-]+)?(?:please\\s+)?(?:(?:can|c
 const countAfterDistrict = /^(.+?)\s+(311 (?:service )?(?:requests|complaints))\s+(.+?)\s+how many[?.!]*$/i;
 const otherCalculation = /\b(?:compared|comparisons?|compare|versus|vs\.?|more|fewer|change|growth|rate|average|median|percent(?:age)?|trend|breakdown|between|quarter|weekly|annual|yearly|daily|per (?:day|week|month)|since|through|by (?:agency|category|type)|top|most common)\b/i;
 const otherGeography = /\b(?:(?:city )?council districts?|(?:police )?precincts?|school districts?|citywide|all boroughs|across nyc)\b/i;
-const harmless = /\b(?:were|was|are|is|there|been|had|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|at|near|around|by|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
+const harmless = /\b(?:were|was|are|is|there|been|had|get|got|did|record(?:ed)?|open(?:ed)?|creat(?:e|ed)|fil(?:e|ed)|submit(?:ted)?|made|logged|reported|receiv(?:e|ed)|in|at|near|around|by|on|for|from|during|across|the|a|an|of|community|board|district|cd|cb|nyc|new york city|please)\b/gi;
 const unsupported = { kind: 'unsupported' as const, message: 'This BoardStat preview counts all 311 service requests created in one NYC community district during one calendar month.' };
 
 function normalize(text: string) {
@@ -93,7 +93,8 @@ export function parseBoardStatQuestion(question: string, { detail, districtId: c
   if (address && /\bat\s*$/i.test(locationText.slice(0, address.start))) return unsupported;
   const withoutAddress = address ? text.slice(0, metricEnd + address.start) + ' ' + locationText.slice(address.end) : text;
   const month = monthsIn(withoutAddress, now);
-  const count = normalize(month.rest);
+  // Removing a leading reporting period can leave a separator before the request.
+  const count = normalize(month.rest.replace(/^\s*[,:\u2013\u2014-]\s+/, ''));
   const match = countSyntax.exec(count);
   if (!match || text.length > 500 || otherCalculation.test(text) || otherGeography.test(text)) return unsupported;
   const district = parseCommunityDistricts(count.slice(match[0].length), contextId);

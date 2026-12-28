@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "asOf": "2026-12-27",
+  "file": "rabrc-6d2c2b8611e5f65b.json.gz",
+  "sha256": "6d2c2b8611e5f65bfd87d1069a18896d5e274375802774ba6a1dd1ea148aacd2",
+  "bytes": 9053,
+  "decodedBytes": 58018,
+  "credit": "NYC hearing and meeting transcripts © 2026 BetaNYC, a project of the Fund for the City of New York",
+  "source": "https://github.com/BetaNYC/hearings-transcripts/tree/5a823c3b12043d644dde69b832c12f8a30395447/rabrc",
+  "revision": "5a823c3b12043d644dde69b832c12f8a30395447",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "notice": "/accountability/LICENSE-DATA.txt",
+  "changes": "AskNowNYC reorganized the index and added IDs, agenda summaries, source checks and Council actions.",
+  "limits": "The 141 index appearances are leads. Machine transcripts and speaker labels are unofficial. The 22 December proposals have unverified outcomes.",
+  "exceptions": "The compilation license excludes City documents, recordings and testimony. Follow links to the originals.",
+  "cityTerms": "https://www.nyc.gov/main/terms-of-use",
+  "agenda": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/December-18-2026-Agenda.pdf",
+  "agendaSha256": "b9d8dc303e9fdc996a8fc7227c3d8f6a4c17e919a4d5ffb20100f3e4fd4ecb0a",
+  "indexSha256": "d4036b944f0d6e1cf36c44744a60c5b9685f1a8b31fbe693243dccf55b0a1fff",
+  "decisions": [
+    {
+      "date": "2022-04-14",
+      "resolution": "120-A",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=5534936&GUID=CBCC76B4-3647-4669-A7D7-7F270F280CEF",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/December-10-2021-Waiver-determination.pdf#page=4"
+    },
+    {
+      "date": "2023-04-27",
+      "resolution": "566",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?GUID=527670F4-CC26-4FCC-949F-D04905353B03&ID=6100296",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/January-11-2023-Waiver-Determination.pdf#page=4"
+    },
+    {
+      "date": "2025-07-14",
+      "resolution": "933",
+      "url": "https://legistar.council.nyc.gov/LegislationDetail.aspx?ID=7430311&GUID=A7DD8337-7254-4785-8395-06EE7EBA57F8",
+      "tally": "https://www.nyc.gov/assets/operations/downloads/pdf/rabrc/Decemer-13-2024-waiver-determination.pdf#page=4"
+    }
+  ],
+  "reversal": {
+    "record": "2021-12-10-344fb32d73",
+    "waive": 4,
+    "retain": 3,
+    "councilYes": 45,
+    "councilNo": 5,
+    "rollCall": "https://www.nyc.gov/assets/dcas/downloads/pdf/cityrecord/stated-meetings/2022/stated-meeting-2022-04-14.pdf#page=46",
+    "law": "https://law.beta.nyc/admin-code/sections/14-149"
+  },
+  "commentary": "https://www.beta.nyc/2026/12/18/rabrc-311-report-testimony/"
+}

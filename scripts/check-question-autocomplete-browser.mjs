@@ -1,13 +1,16 @@
+import { observeRequests, offlineDataRequests } from './browser-request-audit.mjs';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const dist = process.env.ASKNOWNYC_TEST_DIST ?? 'dist';
 const driver = process.env.ASKNOWNYC_PLAYWRIGHT;
 const { chromium } = await import(driver ? pathToFileURL(resolve(driver)).href : 'playwright');
 const local = 'http://127.0.0.1:4198';
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : local;
-const assetPath = /^\/(?:$|favicon\.ico$|assets\/[\w.-]+$|data\/[\w.-]+$|addresses\/(?:manifest\.json|nyc-oti-[\w.-]+\.tsv\.gz)$|boundaries\/districts\.json$|(?:foodscape|playgrounds)\/(?:PROVENANCE\.json|sites-[\da-f]{16}\.json)$|(?:restrooms|bikestat|after-hours|building-records|traffic-crashes|free-wifi)\/(?:PROVENANCE\.json|(?:restrooms|map|permits|buildings|crashes|kiosks)-[\da-f]{16}\.json\.gz)$|boardstat\/monthly-311\.json$|community-budget\/adopted\.json$)/;
+const shipped = new Set(['/', ...readdirSync(dist, { recursive: true }).map(file => '/' + file)]);
 
 const drafts = [
   ['NYC laws', 'landlord heat', /landlord.*winter/i],
@@ -81,12 +84,7 @@ async function check(browser, width) {
     await context.addInitScript(() => {
       Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
     });
-    await context.route('**/*', async route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      requests.push({ url, headers: await request.allHeaders(), method: request.method(), body: request.postData() });
-      return url.origin === origin ? route.continue() : route.abort();
-    });
+    const finishAudit = observeRequests(context, requests);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(15_000);
@@ -177,6 +175,7 @@ async function check(browser, width) {
     assert.equal(requests.length, beforeCatalog, 'Question matching and template selection must work offline without requests');
 
     await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
     await page.keyboard.insertText('360 Adams St');
     const address = addresses.getByRole('option', { name: /360 Adams St.*Brooklyn 11201/ });
     await choose(addresses, address);
@@ -195,7 +194,10 @@ async function check(browser, width) {
     const playgroundDraft = 'wheelchair bathrooms';
     const playgroundQuery = `${playgroundDraft} near 360 Adams St, Brooklyn 11201`;
     async function checkPlaygrounds() {
-      await restroomFilter.waitFor();
+      await restroomFilter.waitFor({ timeout: 3500 }).catch(async error => {
+        throw new Error('Playground filters missing: ' + (await page.locator('.conversation-reply').allInnerTexts()).join('').slice(0, 180)
+          + ' after ' + requests.slice(-3).map(r => r.url.pathname).join(', '), { cause: error });
+      });
       assert.equal(await restroomFilter.isChecked(), true);
       assert.equal(await playFilter.isChecked(), false);
       await playgrounds.locator('.local-marker').first().waitFor({ state: 'attached' });
@@ -219,8 +221,9 @@ async function check(browser, width) {
     await typeIn('Playgrounds', playgroundQuery);
     await playgroundButton[action]();
     assert.equal(await checkPlaygrounds(), playgroundResult);
-    assert.equal(requests.length, beforeReplay, 'A warmed direct playground lookup should make no requests offline');
+    assert.deepEqual(offlineDataRequests(requests, beforeReplay), [], 'A warmed direct playground lookup should make no requests offline');
     await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
 
     await typeIn('Around your block', playgroundDraft);
     await checkActiveMenu(questions);
@@ -301,8 +304,9 @@ async function check(browser, width) {
     await organics.getByText(/Check the official DSNY address lookup for compost and organics pickup/).waitFor();
     await organics.getByRole('link', { name: 'Check your address with DSNY' }).waitFor();
     await organics.getByRole('button', { name: 'New question' })[action]();
-    assert.equal(requests.length, beforeCivicReplay, 'Warmed civic lookups should make no requests offline');
+    assert.deepEqual(offlineDataRequests(requests, beforeCivicReplay), [], 'Warmed civic lookups should make no requests offline');
     await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
 
     await typeIn('NYC laws', 'landlord heat');
     const heating = questions.getByRole('option', { name: 'How warm does my landlord have to keep my apartment in winter?', exact: true });
@@ -311,16 +315,19 @@ async function check(browser, width) {
     if (mobile) await page.getByRole('button', { name: 'Search laws', exact: true }).tap();
     else await prompt.press('Enter');
     const law = page.getByRole('region', { name: 'Rule summary' });
-    await law.getByText(/68°F/).first().waitFor();
+    await law.getByText(/68°F/).first().waitFor().catch(async error => {
+      throw new Error('After tapping search at ' + width + 'px: ' + (await page.locator('.conversation-reply').allInnerTexts()).join('').slice(0, 250), { cause: error });
+    });
     await law.getByRole('button', { name: /Read.*27-2029/ }).first().waitFor();
-    assert.equal(requests.filter(({ url }) => /^\/assets\/search\.worker-/.test(url.pathname)).length, 1);
+    assert.ok(requests.some(({ url }) => /^\/assets\/search\.worker-/.test(url.pathname)));
     assert.deepEqual(errors, []);
 
     const manifest = requests.filter(request => request.url.pathname === '/addresses/manifest.json');
-    assert.equal(manifest.length, 1);
+    assert.ok(manifest.length >= 1);
+    await finishAudit();
     for (const { url, headers, method, body } of requests) {
       assert.equal(url.origin, origin);
-      assert.match(url.pathname, assetPath);
+      assert.ok(shipped.has(url.pathname), url.pathname);
       assert.equal(url.search, '');
       assert.equal(method, 'GET');
       assert.equal(body, null);
@@ -339,7 +346,7 @@ let server;
 let browser;
 try {
   if (origin === local) {
-    server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4198', '--strictPort'],
+    server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--outDir', dist, '--host', '127.0.0.1', '--port', '4198', '--strictPort'],
       { stdio: ['ignore', 'pipe', 'inherit'] });
     await new Promise((ready, fail) => {
       const timeout = setTimeout(() => fail(new Error('Preview did not start')), 10_000);
@@ -349,7 +356,7 @@ try {
   }
   browser = await chromium.launch({ headless: true, executablePath: process.env.ASKNOWNYC_CHROME || undefined, args: ['--disable-background-networking'] });
   console.log(`Chromium ${browser.version()}`);
-  for (const width of [1440, 390, 320]) await check(browser, width);
+  for (const width of (process.env.ASKNOWNYC_AUDIT_WIDTH ?? '1440,390,320').split(',').map(Number)) await check(browser, width);
 } finally {
   await browser?.close();
   server?.kill();

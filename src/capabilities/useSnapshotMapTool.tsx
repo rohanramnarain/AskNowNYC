@@ -1,3 +1,5 @@
+import { AccountabilityReply } from '../accountability/AccountabilityReply';
+import { searchAccountability } from '../accountability/data';
 import { BusPerformanceReply } from '../bus-performance/BusPerformanceReply';
 import { searchBusPerformance } from '../bus-performance/data';
 import { parseBusQuestion, type BusQuery } from '../bus-performance/query';
@@ -45,8 +47,9 @@ import { parseHearingsQuestion, type HearingQuery } from '../public-hearings/que
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
-type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; previousBus?: BusQuery };
+type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; previousBus?: BusQuery };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
+  | { area: 'accountability'; query: string; recordId?: string }
   | { area: 'bus-performance'; query: BusQuery }
   | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
@@ -56,7 +59,8 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
-function parse(question: string, { area, address, date, noticeId, previousBus }: Context) {
+function parse(question: string, { area, address, date, noticeId, recordId, previousBus }: Context) {
+  if (area === 'accountability') return { kind: 'ready', parameters: { area, query: question, recordId } } as const;
   if (area === 'bus-performance') {
     const query = parseBusQuestion(question, previousBus);
     return query.kind === 'ready' ? { kind: 'ready', parameters: { area, query: query.parameters } } as const : query;
@@ -115,6 +119,7 @@ function parse(question: string, { area, address, date, noticeId, previousBus }:
 
 async function lookup(params: Parameters) {
   switch (params.area) {
+    case 'accountability': return searchAccountability(params.query, params.recordId);
     case 'bus-performance': return searchBusPerformance(params.query);
     case 'alternate-parking': return searchParking(params.query);
     case 'free-wifi': return searchFreeWifi(params.address);
@@ -144,6 +149,9 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'accountability' || context.area === 'accountability' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
+    return <AccountabilityReply key={run.id} outcome={outcome} {...actions} />;
+  }
   if (outcome.kind === 'bus-monthly' || outcome.kind === 'bus-corridor' || outcome.kind === 'bus-timepoint-download'
     || outcome.kind === 'bus-timepoint-picker' || outcome.kind === 'bus-timepoint-result' || outcome.kind === 'bus-timepoint-unavailable') {
     return <BusPerformanceReply outcome={outcome} onRefine={onBusRefine} {...actions} />;

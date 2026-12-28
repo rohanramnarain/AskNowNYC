@@ -31,7 +31,7 @@ function heatPeriod(question: string) {
   if (periods.size === 1) return [...periods][0];
   if (periods.size > 1) return;
   if (/\b(?:overnight|night(?:[ -]time)?)\b/i.test(question)) return 'overnight';
-  if (/\bdaytime\b/i.test(question)) return 'daytime';
+  if (/\b(?:daytime|during the day)\b/i.test(question)) return 'daytime';
 }
 
 const monthName = 'January|February|March|April|May|June|July|August|September|October|November|December';
@@ -58,7 +58,7 @@ export function statutoryTopic(question: string) {
     if (period === 'overnight') return 'overnight-heat';
     if (period === 'daytime') return 'daytime-heat';
     if (!period && /(?:^|[.!?]\s*)\s*(?:how (?:warm|cold)|what (?:is the )?(?:minimum )?temp(?:s|eratures?)?)\b/i.test(question)
-      && /\b(?:must|have to|has to|required|needs? to|minimum)\b/i.test(question) && !/\b(?:cool|hot|summer)\b/i.test(question)) return 'heat-minimum';
+      && /\b(?:must|have to|has to|required|supposed to|needs? to|minimum)\b/i.test(question) && !/\b(?:cool|hot|summer)\b/i.test(question)) return 'heat-minimum';
   }
   if (/\bwindow (?:guards?|fall prevention devices?)\b/i.test(question)) return 'window-guards';
   if (/\b(?:snow(?:s|ed|ing|fall|storm)?|ice|icy)\b/i.test(question)

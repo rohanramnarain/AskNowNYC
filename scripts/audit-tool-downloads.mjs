@@ -10,6 +10,7 @@ import { stored } from './check-building-watchlist.mjs';
 import { examples } from './bus-timepoint-examples.mjs';
 import { addressCases, selectAddress } from './address-examples.mjs';
 import { treeExamples } from './street-tree-examples.mjs';
+import { stormwaterAddresses } from './stormwater-examples.mjs';
 import { cases } from './audit-tool-cases.mjs';
 
 const read = path => readFileSync(path, 'utf8');
@@ -31,7 +32,8 @@ files.set('/search-performance/', files.get('/search-performance/index.html'));
 const timepoints = process.argv.includes('--timepoints');
 const addresses = process.argv.includes('--addresses');
 const trees = process.argv.includes('--trees');
-if (!timepoints && !addresses && !trees) {
+const flood = process.argv.includes('--flood');
+if (!timepoints && !addresses && !trees && !flood) {
   const model = read('src/search/embedding.ts').match(/embeddingRevision = '([a-f0-9]+)'/)[1];
   for (const path of ['config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx']) {
     files.set('/mirror/Xenova/all-MiniLM-L6-v2/resolve/' + model + '/' + path,
@@ -113,6 +115,7 @@ async function exercise(page, [id, , prompt, evidence, mode, extra], warm) {
     await reply.getByText(extra, { exact: true }).waitFor();
     await reply.locator('.street-tree-roads[d^="M"]').waitFor({ state: 'attached' });
   }
+  if (mode === 'flood') await reply.locator('.local-map-streets[d^="M"]').waitFor({ state: 'attached' });
   if (mode === 'hybrid') await reply.filter({ hasText: /Keyword \+ semantic search/ }).waitFor();
   if (mode === 'saver') await reply.filter({ hasText: /Keyword matches/ }).waitFor();
   if (mode === 'watch') {
@@ -128,6 +131,10 @@ async function openTab(context, saver) {
   const page = await context.newPage();
   page.setDefaultTimeout(8_000);
   await page.addInitScript(({ mirrors, saver }) => {
+    window.auditTasks = [];
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) window.auditTasks.push(entry.duration);
+    }).observe({ type: 'longtask' });
     if (saver) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
     const original = window.fetch.bind(window);
     window.fetch = (resource, options) => mirrors.includes(resource)
@@ -142,7 +149,12 @@ async function measure(context, scenario, warm, existing) {
   requests = [];
   const page = existing ?? await openTab(context, scenario[4] === 'saver');
   try {
+    const start = performance.now();
     await exercise(page, scenario, warm);
+    const resultMs = Math.round(performance.now() - start);
+    if (process.env.ASKNOWNYC_SCREENSHOTS && scenario[0] === 'home' && !warm && !existing) {
+      await page.screenshot({ path: '.cache/b36/home-' + page.viewportSize().width + '.png' });
+    }
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => !document.querySelector('.reply-activity'));
     // Include async cartography requested after the first text is painted.
@@ -165,7 +177,8 @@ async function measure(context, scenario, warm, existing) {
       if (status === 304) totals.revalidations++;
     }
     assert.deepEqual(violations, []);
-    return { ...totals, ...memory, requests };
+    const longestTaskMs = await page.evaluate(() => Math.max(0, ...window.auditTasks.splice(0)));
+    return { ...totals, ...memory, resultMs, longestTaskMs, requests };
   } catch (error) {
     console.error((await page.locator('.conversation-reply').allInnerTexts()).join(' ').slice(0, 300),
       requests.map(r => r.file), error.message.slice(0, 350));
@@ -188,12 +201,16 @@ const treeCases = treeExamples.map(({ label, mailing, confirmed, newer }) => [
   'street_trees.nearby', label, 'Which street trees grow near ' + mailing + '?',
   new RegExp(confirmed + ' confirmed street trees'), 'trees', newer + ' newer plantings',
 ]);
+const floodCases = stormwaterAddresses.map(([address, borough, zip, answer]) => [
+  'stormwater.depth_bands', address, `Does the stormwater map show flooding around ${address}, ${borough} ${zip}?`,
+  new RegExp(answer), 'flood',
+]);
 const ephemeral = process.argv.includes('--private');
 const checkCache = process.argv.includes('--cache-check');
 const journey = process.argv.includes('--journey');
 const pattern = process.argv.slice(2).find(a => !a.startsWith('--'));
 report.profile = ephemeral ? 'private' : 'disk';
-const output = out + '/' + report.profile + (addresses ? '-addresses' : timepoints ? '-timepoints' : trees ? '-trees' : journey ? '-journey' : pattern ? '-sample' : '') + '.json';
+const output = out + '/' + report.profile + (addresses ? '-addresses' : timepoints ? '-timepoints' : trees ? '-trees' : flood ? '-flood' : journey ? '-journey' : pattern ? '-sample' : '') + '.json';
 
 function inspect(request) {
   if (!request.url().startsWith(origin + '/') || request.method() !== 'GET' || request.postData()) violations.push('Unexpected browser request');
@@ -210,6 +227,16 @@ async function runJourney(context, layout) {
       const step = await measure(context, scenario, false, page);
       report.results.push({ label, layout, ...step });
       console.log(layout, label, step.hosting, step.bytes, step.workerBytes);
+      if (scenario[4] === 'hybrid' && process.argv.includes('--idle-law')) {
+        const idle = performance.now();
+        while (page.workers().length && performance.now() - idle < 20000) await page.waitForTimeout(250);
+        assert.equal(page.workers().length, 0);
+        const settled = await measure(context, cases[0], false, page);
+        assert.match(await page.locator('.conversation-reply').innerText(), /68°F/);
+        assert.equal(settled.hosting + settled.thirdParty, 0);
+        report.results.push({ label: 'Law answer after idle', layout, ...settled });
+        console.log(layout, 'law result retained after idle', settled.bytes, settled.workerBytes);
+      }
       if (scenario[2]) {
         await page.locator('.conversation-reply').getByRole('button', { name: 'New question', exact: true }).click();
         await page.locator('.conversation-reply').waitFor({ state: 'hidden' });
@@ -262,13 +289,16 @@ async function checkDownloads(context, layout) {
     await button('Close watchlist').click();
     await reset();
     const keys = await cached();
-    assert.equal(keys.length, 9); // Includes the shared BikeStat basemap and its manifest.
+    // The four versioned packs, their manifests, and the shared district and
+    // BikeStat map assets should be the only saved downloads.
+    assert.equal(keys.length, 10);
+    assert.ok(keys.includes(origin + '/boundaries/districts.json'));
     for (const key of keys) {
       const url = new URL(key);
       assert.equal(url.origin, origin);
       assert.ok(files.has(url.pathname));
       assert.equal(url.search + url.hash, '');
-      assert.match(url.pathname, /^\/(?:addresses|street-trees|bus-performance|permit-history|bikestat)\//);
+      assert.match(url.pathname, /^\/(?:boundaries\/districts\.json$|(?:addresses|street-trees|bus-performance|permit-history|bikestat)\/)/);
     }
     console.log(layout, 'public files only, watchlist saved, workers released');
     const start = requests.length;
@@ -349,7 +379,7 @@ async function runLayout(mobile) {
   try {
     if (checkCache) return await checkDownloads(disk ?? await browser.newContext(opts), layout);
     if (journey) return await runJourney(disk ?? await browser.newContext(opts), layout);
-    for (const scenario of addresses ? addressCases : timepoints ? busCases : trees ? treeCases : cases) {
+    for (const scenario of addresses ? addressCases : timepoints ? busCases : trees ? treeCases : flood ? floodCases : cases) {
       const [id, label] = scenario;
       if (pattern && !new RegExp(pattern, 'i').test(label)) continue;
       if (reset) {
@@ -383,12 +413,13 @@ try {
   for (const mobile of [false, true]) await runLayout(mobile);
   assert.ok(report.results.length);
   assert.deepEqual(report.failures, []);
-  if (timepoints || addresses || trees) {
+  if (timepoints || addresses || trees || flood) {
     const file = addresses ? JSON.parse(read('dist/addresses/manifest.json'))
       : trees ? JSON.parse(read('dist/street-trees/PROVENANCE.json'))
+      : flood ? JSON.parse(read('dist/stormwater/PROVENANCE.json'))
       : JSON.parse(read('dist/bus-performance/TIMEPOINT-PROVENANCE.json')).asset;
-    const pack = addresses ? '/addresses/' + file.asset : (trees ? '/street-trees/' : '/bus-performance/') + file.file;
-    assert.equal(report.results.length, (addresses ? addressCases : trees ? treeCases : busCases).length * 2);
+    const pack = addresses ? '/addresses/' + file.asset : (trees ? '/street-trees/' : flood ? '/stormwater/' : '/bus-performance/') + file.file;
+    assert.equal(report.results.length, (addresses ? addressCases : trees ? treeCases : flood ? floodCases : busCases).length * 2);
     const paths = visit => visit.requests.map(r => r.file).sort();
     for (const { cold, warm } of report.results) {
       assert.deepEqual(cold.requests.filter(r => r.file === pack), [{ file: pack, status: 200, bytes: file.bytes }]);
@@ -396,7 +427,7 @@ try {
       assert.deepEqual(paths(warm), paths(report.results[0].warm), 'Warm requests varied by input or layout');
       assert.equal(warm.hosting + warm.thirdParty, 0);
       assert.equal(cold.thirdParty, 0);
-      assert.equal(cold.workerCount, trees ? 2 : 1);
+      assert.equal(cold.workerCount, trees || flood ? 2 : 1);
     }
     for (const layout of ['desktop', 'mobile']) {
       const rows = report.results.filter(row => row.layout === layout);

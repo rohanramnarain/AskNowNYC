@@ -16,6 +16,7 @@ const fixtures = [
   ['step-free', 'SIR no stairs', 'Find an SIR station with no stairs near 1 Bay St, Staten Island'],
   ['restaurants', 'ABCEats', 'Show ABCEats A-grade restaurants near ' + address],
   ['open-streets', 'car-free streets', 'Find car-free streets near ' + address + ' on December 18, 2026'],
+  ['accountability', 'RABRC', 'Did the City Council reject the 911 report waiver?'],
   ['public-hearings', 'CROL hearings', 'Find public hearings in CROL near ' + address + ' on December 9, 2026'],
   ['council-funding', 'FY27 Schedule C Sanch', 'Find FY2027 Schedule C awards by Sanchez'],
   ['bus-performance', 'bus speeds M15', 'Compare M15 bus speeds in November 2025 and November 2026.'],

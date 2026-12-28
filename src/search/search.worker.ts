@@ -24,7 +24,8 @@ async function loadAsset(name: string, options: { revalidate?: boolean; expected
   if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error('Invalid corpus asset path.');
   const cache = await openPublicCache(cacheName);
   const cached = await cache?.match(url).catch(() => undefined);
-  if (cached && !revalidate) return cached;
+  if (cached && (!revalidate || scope.navigator.onLine === false)) return cached;
+  if (scope.navigator.onLine === false) throw new Error('This part of the legal index is unavailable offline.');
   try {
     const response = await fetch(url, { cache: revalidate ? 'no-cache' : 'default' });
     const looksLikeHTML = response.headers.get('Content-Type')?.includes('text/html');

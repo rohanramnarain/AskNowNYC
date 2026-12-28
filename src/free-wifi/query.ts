@@ -10,7 +10,7 @@ export const wifiDraft = 'Where can I get free Wi-Fi near [NYC address]?';
 export const wifiExample = wifiDraft.replace('[NYC address]', '360 Adams St, Brooklyn');
 
 const topic = /\b(?:wi[\s\p{Pd}]*fi|free internet|public (?:wireless|internet)(?: access)?)\b/iu;
-const nearby = /\b(?:near(?:by|est)?|around|closest|at|where|find|show|map|locations?|kiosks?|hotspots?|on my block)\b/i;
+const nearby = /\b(?:near(?:by|est)?|around|closest|close to|by|at|where|find|show|map|locations?|kiosks?|hotspots?|on my block)\b/i;
 const otherTopic = /\b(?:landlord|law|legal|broadband plan|home internet|password|troubleshoot|how (?:do|can) i connect)\b/i;
 
 export function isFreeWifiQuestion(question: string, selectedMode = false) {
