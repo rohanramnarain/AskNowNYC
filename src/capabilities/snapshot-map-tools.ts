@@ -18,12 +18,36 @@ import { timepointExample, timepointSource } from '../bus-performance/timepoint-
 import { b41Explorer, busExample, busMonthlyExample, busRoutePrompt, busSpeedSource, isBusPerformanceQuestion } from '../bus-performance/query';
 import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
+import { capitalAddressDraft, capitalBoroughExample, capitalBudgetSource, capitalDataset, capitalExample, capitalProvenance,
+  isCapitalFundingQuestion } from '../capital-funding/query';
 
 import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
 import { cityRecordTool, contractsExample, contractsExtensionExample, contractsProvenance, contractsTopicExample,
   isCityContractQuestion, passportSearch } from '../city-contracts/query';
 
 export const snapshotMapTools = {
+  'capital-funding': {
+    id: 'council.capital_funding', area: 'capital-funding', label: 'Find City capital funding', guideLabel: 'City capital funding',
+    coverage: 'FY2027 Council capital additions across all five boroughs, with pins for verified sites.',
+    sources: [{ label: 'Council adopted budget', url: capitalBudgetSource }, { label: 'NYC Open Data', url: capitalDataset }],
+    currency: { label: 'Council capital funding snapshot', url: capitalProvenance },
+    requiredFacts: [{ fact: 'Project, borough, agency, sponsor, Council Sub ID, or verified street address',
+      prompt: 'Which capital project, agency, or area should I check?' }],
+    resultKind: 'capital-funding', examples: [capitalExample, capitalBoroughExample],
+    suggestions: [
+      { question: capitalExample, keywords: 'McKinley Park Library renovation BPL Brooklyn LB CC0719' },
+      { question: capitalAddressDraft, keywords: 'city capital funding street address capital budget capital project location' },
+      { question: capitalBoroughExample, keywords: 'Queens Borough Public Library capital funding' },
+    ],
+    alternatePhrasings: ['Show City capital funding record LB CC0719.'],
+    shareDraft: capitalExample, shareNeedsAddress: false, matches: isCapitalFundingQuestion,
+    composer: {
+      label: 'Find City capital funding', submit: 'Find capital funding', pending: 'Checking the Council capital budget…',
+      examplesLabel: 'Suggested City capital funding questions', placeholder: capitalExample,
+      help: 'Search by project name, borough, agency, sponsor, or Council Sub ID. Try a street address for a verified project site.',
+    },
+    loadError: 'The Council capital funding snapshot couldn’t load. Connect once to download the catalog.',
+  },
   'city-contracts': {
     id: 'dcas.contract_opportunities', area: 'city-contracts', label: 'Find City contract opportunities', guideLabel: 'City contract opportunities',
     coverage: 'City Record solicitation notices across NYC, with borough filters for verified work areas.',

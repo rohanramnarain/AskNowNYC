@@ -28,6 +28,7 @@ describe('local question suggestions', () => {
     ['open-streets', 'car free', /open streets|car-free streets/i],
     ['council-bills', 'council bill broadband', /broadband plan bill/i],
     ['city-contracts', 'city bid queens tree', /queens tree planting/i],
+    ['capital-funding', 'capital funding McKinley', /mckinley park library/i],
     ['accountability', 'rabrc', /reports.*December 2026/i],
     ['public-hearings', 'city record', /public hearings/i],
     ['council-funding', 'Restl funding', /Council District 33/i],

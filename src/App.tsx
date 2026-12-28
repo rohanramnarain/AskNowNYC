@@ -63,6 +63,7 @@ import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from '.
 import { isCouncilBillQuestion } from './council-bills/query';
 import { readBillRecordHash } from './council-bills/record-link';
 import { readContractRecordHash } from './city-contracts/record-link';
+import { readCapitalRecordHash } from './capital-funding/record-link';
 import { readRecordHash } from './accountability/record-link';
 import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
@@ -199,6 +200,18 @@ export function App() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
       setSelectedArea(undefined);
+      const capitalKey = readCapitalRecordHash(hash);
+      if (capitalKey) {
+        const input = 'Show this shared City capital funding record.';
+        prepareSnapshotQuestion(input);
+        clearPlace();
+        setSharedView(undefined);
+        setSharedNotice(undefined);
+        sharedFollowUp.current = undefined;
+        setSearchArea('capital-funding');
+        snapshotMapTool.search(input, { area: 'capital-funding', capitalKey });
+        return;
+      }
       const contractId = readContractRecordHash(hash);
       if (contractId) {
         const input = 'Show this shared City Record solicitation.';
@@ -1086,6 +1099,15 @@ export function App() {
                 onRetry={() => { if (snapshotMapTool.run) snapshotMapTool.search(snapshotMapTool.run.question, snapshotMapTool.run.context); }}
                 onStormwater={location => showMapAt('stormwater', location)}
                 onBusRefine={input => runCapability(mapInvocation('bus-performance', input))}
+                onCapitalRefine={input => runCapability(mapInvocation('capital-funding', input))}
+                onCapitalPick={(capitalKey, year) => {
+                  forgetSharedQuestion();
+                  const input = `Show this FY${year} City capital funding record.`;
+                  prepareSnapshotQuestion(input);
+                  clearPlace();
+                  setSearchArea('capital-funding');
+                  snapshotMapTool.search(input, { area: 'capital-funding', capitalKey });
+                }}
                 onContractPick={noticeId => {
                   forgetSharedQuestion();
                   const input = `Show City Record solicitation notice ${noticeId}.`;

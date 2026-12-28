@@ -1,6 +1,8 @@
 import { CouncilBillReply } from '../council-bills/CouncilBillReply';
 import { CityContractsReply } from '../city-contracts/CityContractsReply';
 import { searchCityContracts } from '../city-contracts/data';
+import { CapitalFundingReply } from '../capital-funding/CapitalFundingReply';
+import { searchCapitalFunding } from '../capital-funding/data';
 import { searchCouncilBills, type CouncilBill } from '../council-bills/data';
 import { AccountabilityReply } from '../accountability/AccountabilityReply';
 import { searchAccountability } from '../accountability/data';
@@ -51,11 +53,12 @@ import { parseHearingsQuestion, type HearingQuery } from '../public-hearings/que
 import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
-type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; billId?: number; previousBus?: BusQuery };
+type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; billId?: number; capitalKey?: string; previousBus?: BusQuery };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'accountability'; query: string; recordId?: string }
   | { area: 'council-bills'; query: string; billId?: number }
   | { area: 'city-contracts'; query: string; noticeId?: string }
+  | { area: 'capital-funding'; query: string; address?: MapLocation; key?: string }
   | { area: 'bus-performance'; query: BusQuery }
   | { area: 'alternate-parking'; query: ParkingQuery }
   | { area: 'restaurants'; query: RestaurantQuery } | { area: 'open-streets'; query: OpenStreetsQuery }
@@ -65,9 +68,10 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
-function parse(question: string, { area, address, date, noticeId, recordId, billId, previousBus }: Context) {
+function parse(question: string, { area, address, date, noticeId, recordId, billId, capitalKey, previousBus }: Context) {
   if (area === 'council-bills') return { kind: 'ready', parameters: { area, query: question, billId } } as const;
   if (area === 'city-contracts') return { kind: 'ready', parameters: { area, query: question, noticeId } } as const;
+  if (area === 'capital-funding') return { kind: 'ready', parameters: { area, query: question, address, key: capitalKey } } as const;
   if (area === 'accountability') return { kind: 'ready', parameters: { area, query: question, recordId } } as const;
   if (area === 'bus-performance') {
     const query = parseBusQuestion(question, previousBus);
@@ -129,6 +133,7 @@ async function lookup(params: Parameters) {
   switch (params.area) {
     case 'council-bills': return searchCouncilBills(params.query, params.billId);
     case 'city-contracts': return searchCityContracts(params.query, params.noticeId);
+    case 'capital-funding': return searchCapitalFunding(params.query, params);
     case 'accountability': return searchAccountability(params.query, params.recordId);
     case 'bus-performance': return searchBusPerformance(params.query);
     case 'alternate-parking': return searchParking(params.query);
@@ -151,16 +156,22 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw, onContractPick }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw, onContractPick, onCapitalPick, onCapitalRefine }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
   onBillPick: (bill: CouncilBill) => void; onReadBillLaw: () => void;
   onContractPick: (id: string) => void;
+  onCapitalPick: (key: string, year: 2027 | 2028) => void;
+  onCapitalRefine: (question: string) => void;
   onExplore: ExploreMobility; onBusRefine: (question: string) => void;
   onStormwater: (location: MapLocation) => void;
 }) {
   const { outcome, question, context } = run;
   const actions = { onNewQuestion, onEdit, onRetry };
+  if (outcome.kind === 'capital-funding' || context.area === 'capital-funding' &&
+    (outcome.kind === 'loading' || outcome.kind === 'error' || outcome.kind === 'unsupported')) {
+    return <CapitalFundingReply key={run.id} outcome={outcome} onPick={onCapitalPick} onRefine={onCapitalRefine} {...actions} />;
+  }
   if (outcome.kind === 'city-contracts' || context.area === 'city-contracts' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
     return <CityContractsReply key={run.id} outcome={outcome} onPick={onContractPick} {...actions} />;
   }
