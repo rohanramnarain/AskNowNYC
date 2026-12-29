@@ -1,0 +1,15 @@
+.capital-timeline-title { font: 740 clamp(1.15rem, 2.6vw, 1.6rem)/1.25 var(--font-display); margin: .6rem 0 .8rem; }
+.capital-timeline-evidence { border: 1px solid #c0d3bc; border-radius: .8rem; padding: clamp(.75rem, 2.5vw, 1.2rem); margin: .95rem 0; }
+.capital-timeline-evidence h4 { font-size: 1.05rem; font-weight: 760; margin: 0 0 .4rem; }
+.capital-timeline-evidence :is(p, ul) { margin: .45rem 0; }
+.capital-timeline-evidence li + li { margin-top: .55rem; }
+.capital-timeline-series { margin: .8rem 0; }
+.capital-timeline-series table { width: 100%; border-collapse: collapse; font-size: clamp(.725rem, 1.6vw, .96rem); font-variant-numeric: tabular-nums; }
+.capital-timeline-series caption { text-align: left; padding: .25rem 0; font-weight: 720; }
+.capital-timeline-series :is(th, td) { text-align: right; padding: .55rem clamp(.15rem, 1vw, .65rem); border-bottom: 1px solid #d7e1d4; }
+.capital-timeline-series :is(th, td):first-child { text-align: left; }
+.capital-timeline-series :is(thead, tfoot) { background: #edf4e9; font-weight: 720; }
+.capital-timeline-citations { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .35rem; }
+.capital-timeline-choices li + li { margin-top: .5rem; }
+.capital-timeline-release { margin: .75rem 0; }
+.capital-timeline-release h5 { font-weight: 740; }

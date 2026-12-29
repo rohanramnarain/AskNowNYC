@@ -64,6 +64,7 @@ import { isCouncilBillQuestion } from './council-bills/query';
 import { readBillRecordHash } from './council-bills/record-link';
 import { readContractRecordHash } from './city-contracts/record-link';
 import { readCapitalRecordHash } from './capital-funding/record-link';
+import { readTimelineRecordHash, type TimelineTarget } from './capital-timeline/record-link';
 import { readRecordHash } from './accountability/record-link';
 import { readPermitHash } from './building-records/permit-record';
 import { searchPlaygrounds } from './playgrounds/data';
@@ -200,6 +201,11 @@ export function App() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
       setSelectedArea(undefined);
+      const timelineTarget = readTimelineRecordHash(hash);
+      if (timelineTarget) {
+        openCapitalTimeline(timelineTarget, 'Show this shared capital funding timeline.');
+        return;
+      }
       const capitalKey = readCapitalRecordHash(hash);
       if (capitalKey) {
         const input = 'Show this shared City capital funding record.';
@@ -449,6 +455,16 @@ export function App() {
     setQuestion(input);
   }
 
+  function openCapitalTimeline(target: TimelineTarget, input: string) {
+    prepareSnapshotQuestion(input);
+    clearPlace();
+    setSharedView(undefined);
+    setSharedNotice(undefined);
+    sharedFollowUp.current = undefined;
+    setSearchArea('capital-timeline');
+    snapshotMapTool.search(input, { area: 'capital-timeline', timelineTarget: target });
+  }
+
   function searchBoardStat(input: string, context?: BoardStatQueryContext) {
     prepareSnapshotQuestion(input);
     const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
@@ -590,7 +606,7 @@ export function App() {
     settleToolPreview();
     questionAutocomplete.dismiss();
     const tracker = snapshotMapTool.run;
-    if (tracker?.context.recordId && tracker.question === question.trim()) {
+    if (tracker && (tracker.context.recordId || tracker.context.timelineTarget) && tracker.question === question.trim()) {
       snapshotMapTool.search(tracker.question, tracker.context);
       return;
     }
@@ -1100,6 +1116,10 @@ export function App() {
                 onStormwater={location => showMapAt('stormwater', location)}
                 onBusRefine={input => runCapability(mapInvocation('bus-performance', input))}
                 onCapitalRefine={input => runCapability(mapInvocation('capital-funding', input))}
+                onTimelinePick={target => {
+                  forgetSharedQuestion();
+                  openCapitalTimeline(target, 'Show the capital funding timeline for this record.');
+                }}
                 onCapitalPick={(capitalKey, year) => {
                   forgetSharedQuestion();
                   const input = `Show this FY${year} City capital funding record.`;

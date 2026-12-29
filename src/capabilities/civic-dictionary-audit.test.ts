@@ -19,6 +19,7 @@ const fixtures = [
   ['council-bills', 'council bill broadband', 'Show the history of Int. 1122-2024.'],
   ['city-contracts', 'crol bid queens tree', 'When is the CROL bid 84627B0037 due?'],
   ['capital-funding', 'capital funding McKinley', 'How much FY2027 capital funding did the Council adopt for McKinley Park Library?'],
+  ['capital-timeline', 'OMB capital commitment P D018', 'How did planned commitments for capital budget line P D018 change?'],
   ['accountability', 'RABRC', 'Did the City Council reject the 911 report waiver?'],
   ['public-hearings', 'CROL hearings', 'Find public hearings in CROL near ' + address + ' on December 9, 2026'],
   ['council-funding', 'FY27 Schedule C Sanch', 'Find FY2027 Schedule C awards by Sanchez'],

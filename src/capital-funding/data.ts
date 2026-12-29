@@ -34,7 +34,7 @@ export type CapitalOutcome =
 type Detail = { address?: MapLocation; key?: string };
 const matchLimit = 12;
 const sourcePath = `${import.meta.env.BASE_URL}capital-funding/${asset.file}`;
-const loadCapital = retryableSnapshot(async () => {
+export const loadCapitalFunding = retryableSnapshot(async () => {
   const snapshot: CapitalSnapshot = await readSnapshotJSON(sourcePath, asset.decodedSha256);
   if (snapshot.schema !== 1 || snapshot.reportFiscalYear !== asset.fiscalYear || snapshot.records.length !== asset.count) {
     throw new Error('Unexpected Council capital funding snapshot');
@@ -90,5 +90,5 @@ export function findCapitalProjects(snapshot: CapitalSnapshot, question: string,
 }
 
 export async function searchCapitalFunding(question: string, detail: Detail) {
-  return findCapitalProjects(await loadCapital(), question, detail);
+  return findCapitalProjects(await loadCapitalFunding(), question, detail);
 }

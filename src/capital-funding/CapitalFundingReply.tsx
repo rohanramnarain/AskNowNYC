@@ -29,9 +29,10 @@ function ProjectMap({ project, citation, year }: { project: CapitalProject; cita
     }]} />;
 }
 
-export function CapitalFundingReply({ outcome, onNewQuestion, onEdit, onRetry, onPick, onRefine }: {
+export function CapitalFundingReply({ outcome, onNewQuestion, onEdit, onRetry, onPick, onRefine, onTimeline }: {
   outcome: Outcome; onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onPick: (key: string, year: 2027 | 2028) => void;
   onRefine: (question: string) => void;
+  onTimeline: (key: string) => void;
 }) {
   const title = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,7 +55,7 @@ export function CapitalFundingReply({ outcome, onNewQuestion, onEdit, onRetry, o
         {outcome.kind === 'error' ? 'Retry lookup' : 'Edit question'}
       </button>
     </div>}
-    {result && selected && <ProjectAnswer result={result} project={selected} />}
+    {result && selected && <ProjectAnswer result={result} project={selected} onTimeline={() => onTimeline(selected.key)} />}
     {result && !selected && <div className="answer-card">
       <p className="tracker-headline">{result.total ? 'Which funding record should I open?' : 'No matching funding record in this snapshot'}</p>
       {result.siteOnly && <p>Address searches cover verified project sites. Search by project name, borough, or Council Sub ID for other records.</p>}
@@ -82,7 +83,9 @@ export function CapitalFundingReply({ outcome, onNewQuestion, onEdit, onRetry, o
   </section>;
 }
 
-function ProjectAnswer({ result, project }: { result: Extract<CapitalOutcome, { kind: 'capital-funding' }>; project: CapitalProject }) {
+function ProjectAnswer({ result, project, onTimeline }: {
+  result: Extract<CapitalOutcome, { kind: 'capital-funding' }>; project: CapitalProject; onTimeline: () => void;
+}) {
   const citation = capitalCitation(result.source, project);
   const year = result.year;
   const amount = capitalAmount(project, year);
@@ -97,6 +100,7 @@ function ProjectAnswer({ result, project }: { result: Extract<CapitalOutcome, { 
       <p>Sponsor · {project.sponsor || 'Unlisted in the source'}</p>
       {project.address && <p>{project.address}</p>}
       <p><a href={citation} target="_blank" rel="noreferrer">Official Council budget · PDF page {project.pdfPage}</a></p>
+      <button type="button" className="tracker-open" onClick={onTimeline}>See planned commitments</button>
     </div>
     <ProjectMap project={project} citation={citation} year={year} />
   </>;

@@ -29,6 +29,7 @@ describe('local question suggestions', () => {
     ['council-bills', 'council bill broadband', /broadband plan bill/i],
     ['city-contracts', 'city bid queens tree', /queens tree planting/i],
     ['capital-funding', 'capital funding McKinley', /mckinley park library/i],
+    ['capital-timeline', 'capital commitment plan P D018', /P D018/],
     ['accountability', 'rabrc', /reports.*December 2026/i],
     ['public-hearings', 'city record', /public hearings/i],
     ['council-funding', 'Restl funding', /Council District 33/i],

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "assets": {
+    "lines": {
+      "file": "lines-79cdcf487fc7.json.gz",
+      "decodedSha256": "79cdcf487fc77e626f893740c53f3861b7991b2d8f4580c3e9e4ea661b899d1f",
+      "count": 1784,
+      "gzipBytes": 42874
+    },
+    "projects": {
+      "file": "projects-e7de8a535ad6.json.gz",
+      "decodedSha256": "e7de8a535ad6e07cdf5c48c8b59d919d28f6c97a6946fd8708921773e098840e",
+      "count": 12929,
+      "gzipBytes": 311041
+    }
+  },
+  "omb": {
+    "publisher": "NYC Mayor’s Office of Management and Budget",
+    "source": "https://data.cityofnewyork.us/d/2cmn-uidm",
+    "releases": [
+      {
+        "id": 20260512,
+        "label": "May Executive plan",
+        "fiscalYears": [
+          2026,
+          2030
+        ],
+        "detailedPlan": "https://www.nyc.gov/assets/omb/downloads/pdf/exec26/com5-26c.pdf",
+        "apiExportSha256": "3946ba0873dab15b0c2ebbb981165114676f1c5855c6787fc41016bce18086e9"
+      },
+      {
+        "id": 20260928,
+        "label": "September Adopted plan",
+        "fiscalYears": [
+          2027,
+          2030
+        ],
+        "detailedPlan": "https://www.nyc.gov/assets/omb/downloads/pdf/ccp/fy27/ccp-09-26c.pdf",
+        "apiExportSha256": "33b793d80c25e3c2ccba98a5d63b957e4ecd7f0e26f5701728174bf5a12784a6"
+      }
+    ],
+    "transform": "Selected two releases and normalized the budget-line keys. Converted thousands of dollars to dollars. Preserved separate funding types, year windows, zeros, signed amounts, and missing rows.",
+    "reviewedProject": {
+      "may": "https://www.nyc.gov/assets/omb/downloads/pdf/exec26/com5-26b.pdf#page=508",
+      "septemberCouncilLine": "https://www.nyc.gov/assets/omb/downloads/pdf/ccp/fy27/ccp-09-26b.pdf#page=477",
+      "septemberBoroughLine": "https://www.nyc.gov/assets/omb/downloads/pdf/ccp/fy27/ccp-09-26b.pdf#page=480"
+    }
+  },
+  "planning": {
+    "publisher": "NYC Department of City Planning",
+    "version": "fisa_2026",
+    "published": "2026-08-24",
+    "projects": "https://data.cityofnewyork.us/d/fi59-268w",
+    "commitments": "https://data.cityofnewyork.us/d/djxg-kcfi",
+    "points": "https://data.cityofnewyork.us/d/h2ic-zdws",
+    "transform": "Joined published budget-line references and mapped points by FMS project ID. Assigned supported boroughs using existing NYC boundaries and rounded published coordinates to five decimal places. Planning locations can be approximate."
+  },
+  "councilDesignations": "/capital-funding/PROVENANCE.json",
+  "reuse": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "betaNYCReference": "https://betanyc.github.io/New-York-City-Budget/mcp.html",
+  "audited": "2026-12-28"
+}

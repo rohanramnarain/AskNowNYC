@@ -1,0 +1,14 @@
+{
+  "lines": {
+    "file": "lines-79cdcf487fc7.json.gz",
+    "decodedSha256": "79cdcf487fc77e626f893740c53f3861b7991b2d8f4580c3e9e4ea661b899d1f",
+    "count": 1784,
+    "gzipBytes": 42874
+  },
+  "projects": {
+    "file": "projects-e7de8a535ad6.json.gz",
+    "decodedSha256": "e7de8a535ad6e07cdf5c48c8b59d919d28f6c97a6946fd8708921773e098840e",
+    "count": 12929,
+    "gzipBytes": 311041
+  }
+}

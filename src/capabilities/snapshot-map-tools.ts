@@ -20,12 +20,35 @@ import { civicDictionarySource } from '../civic-dictionary';
 import { councilFundingDraft, councilFundingExample, councilFundingPlacePrompt, councilSchedule, isCouncilFundingQuestion } from '../council-funding/query';
 import { capitalAddressDraft, capitalBoroughExample, capitalBudgetSource, capitalDataset, capitalExample, capitalProvenance,
   isCapitalFundingQuestion } from '../capital-funding/query';
+import { isCapitalTimelineQuestion, timelineAddressDraft, timelineDataset, timelineExample, timelineLibraryExample,
+  timelinePlanningSource, timelineProvenance } from '../capital-timeline/query';
 
 import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
 import { cityRecordTool, contractsExample, contractsExtensionExample, contractsProvenance, contractsTopicExample,
   isCityContractQuestion, passportSearch } from '../city-contracts/query';
 
 export const snapshotMapTools = {
+  'capital-timeline': {
+    id: 'omb.capital_timeline', area: 'capital-timeline', label: 'Track a capital project’s funding timeline', guideLabel: 'Capital funding timeline',
+    coverage: 'Two 2026 OMB capital plans across all five boroughs, with a City Planning project directory and published locations.',
+    sources: [{ label: 'OMB Capital Commitment Plan', url: timelineDataset }, { label: 'City Planning project directory', url: timelinePlanningSource }],
+    currency: { label: 'Capital timeline snapshot', url: timelineProvenance },
+    requiredFacts: [{ fact: 'Capital project, street address, or budget line', prompt: 'Which project, NYC address, or budget line should I check?' }],
+    resultKind: 'capital-timeline', examples: [timelineExample, timelineLibraryExample],
+    suggestions: [
+      { question: timelineExample, keywords: 'OMB capital commitment plan funding timeline P D018 May September changes' },
+      { question: timelineLibraryExample, keywords: 'McKinley Park Library capital funding timeline planned commitments renovation' },
+      { question: timelineAddressDraft, keywords: 'find nearby projects capital funding timeline street address map' },
+    ],
+    alternatePhrasings: ['Compare capital commitment plans for P D018.'],
+    shareDraft: timelineExample, shareNeedsAddress: false, matches: isCapitalTimelineQuestion,
+    composer: {
+      label: 'Track a capital project’s funding timeline', submit: 'Compare capital plans', pending: 'Checking two OMB capital plans…',
+      examplesLabel: 'Suggested capital timeline questions', placeholder: timelineExample,
+      help: 'Compare planned commitments by budget line or find a capital project by name or NYC address.',
+    },
+    loadError: 'The capital timeline snapshots couldn’t load. Connect once to download the public data.',
+  },
   'capital-funding': {
     id: 'council.capital_funding', area: 'capital-funding', label: 'Find City capital funding', guideLabel: 'City capital funding',
     coverage: 'FY2027 Council capital additions across all five boroughs, with pins for verified sites.',
