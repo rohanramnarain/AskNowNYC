@@ -1,0 +1,38 @@
+{
+  "publisher": "NYC Mayor’s Office of Operations",
+  "reportingPeriod": "202609",
+  "financialDataDate": "2026-05-18",
+  "captured": "2026-12-28",
+  "release": "202609.0a5061f2bf61",
+  "sources": [
+    {
+      "label": "Capital Projects Dashboard — Citywide Budget and Schedule",
+      "url": "https://data.cityofnewyork.us/d/fb86-vt7u",
+      "exportSha256": "a1dfc1959e13ec829d89a53d1aae97f6858d4092595277746f2938c1832bcb61"
+    },
+    {
+      "label": "Capital Projects Dashboard — Citywide Budget and Spend by Fiscal Year",
+      "url": "https://data.cityofnewyork.us/d/gyhf-rsr3",
+      "exportSha256": "12c169e75c5aae3f03ec70de5b77a4c3f55275a7e595b40b370c2a84a8f32f2e"
+    },
+    {
+      "label": "NYC Planning project directory",
+      "url": "https://data.cityofnewyork.us/d/fi59-268w",
+      "version": "fisa_2026",
+      "exportSha256": "34f09805f26791199813e848308afd95d5b2e70a838981b2ef8ed73688f7aac7"
+    }
+  ],
+  "transform": "Grouped the September 2026 records by exact managing agency and FMS ID, keeping one project budget and spending total per key. Retained the published schedule references, separate annual rows, blank spending values, and signed whole-dollar amounts. Matched Planning IDs by the published agency and project ID. This is an AskNowNYC projection of the City’s records.",
+  "coverage": {
+    "projectCount": 5648,
+    "scheduleReferences": 5829,
+    "fiscalRows": 31384,
+    "planningAliases": 4807
+  },
+  "asset": {
+    "file": "spending-202609-0a5061f2bf61.json.gz",
+    "gzipBytes": 537251,
+    "decodedSha256": "0a5061f2bf616a4d94b10cf00ead859c39ea1834f2983a5209e0daa91b17faed"
+  },
+  "terms": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje"
+}

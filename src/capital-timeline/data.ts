@@ -8,6 +8,7 @@ import { displayTimelineLine, mckinleyFundingId, mckinleyProjectId, normalizeTim
   timelineBoroughs, timelineDataset, timelineLineReference, timelineProjectReference, timelineReleases, timelineSearchTerms,
   type TimelineBorough } from './query';
 import type { TimelineTarget } from './record-link';
+import type { CapitalProjectPoint } from './CapitalProjectMap';
 
 type AmountSeries = number[] | null;
 type TimelineLine = [code: string, fund: 0 | 1, title: string, agency: string, may: AmountSeries, september: AmountSeries];
@@ -29,12 +30,11 @@ export interface TimelineDirectory {
   rows: DirectoryProject[];
 }
 
-type PointDetail = { point: MapLocation['point']; verified: boolean; label?: string };
 type AdoptedDetail = { project: CapitalProject; source: string };
 type Choice = { target: TimelineTarget; label: string; detail: string };
 export type TimelineOutcome =
   | { kind: 'capital-timeline'; target: TimelineTarget; code: string; label: string; title: string;
-      lineRows: TimelineLine[]; projectName?: string; reviewed?: ReviewedRow[]; adopted?: AdoptedDetail; points?: PointDetail[] }
+      lineRows: TimelineLine[]; projectName?: string; reviewed?: ReviewedRow[]; adopted?: AdoptedDetail; points?: CapitalProjectPoint[]; spendingProject?: string }
   | { kind: 'capital-timeline-choices'; choices: Choice[]; total: number; message: string }
   | { kind: 'unsupported'; message: string };
 
@@ -77,7 +77,7 @@ function snapshot<T extends { schema: number; rows: unknown[] }>(asset: typeof a
 }
 
 const loadPlans = snapshot<TimelinePlans>(assets.lines);
-const loadDirectory = snapshot<TimelineDirectory>(assets.projects);
+export const loadTimelineDirectory = snapshot<TimelineDirectory>(assets.projects);
 const limit = 12;
 const libraryLine = 'LBD104';
 const unavailable = { kind: 'unsupported', message: 'That public record is unavailable in the two included capital plans.' } as const;
@@ -95,7 +95,7 @@ export function findCapitalTimeline(plans: TimelinePlans, directory: TimelineDir
   question: string, { address, target }: Lookup = {}): TimelineOutcome {
   const nameForLine = (code: string) => displayTimelineLine(code, plans.rows.find(row => row[0] === code)?.[3]);
   const site = adoptedRecord(council, mckinleyFundingId)?.project;
-  const verifiedPoint: PointDetail | undefined = site?.point && { point: site.point, verified: true, label: site.address };
+  const verifiedPoint: CapitalProjectPoint | undefined = site?.point && { point: site.point, verified: true, label: site.address };
 
   function lineResult(code: string, ref: TimelineTarget, project?: DirectoryProject, adopted?: AdoptedDetail): TimelineOutcome {
     const lineRows = plans.rows.filter(row => row[0] === code);
@@ -105,9 +105,9 @@ export function findCapitalTimeline(plans: TimelinePlans, directory: TimelineDir
     const reviewed = project && plans.reviewed.filter(row => row[0] === project[0]);
     if (!first && !adopted && !reviewed?.some(row => row[1] === code)) return unavailable;
     const points = isLibrary && verifiedPoint ? [verifiedPoint] :
-      project?.[4].map(([lon, lat]): PointDetail => ({ point: [lon, lat], verified: false }));
+      project?.[4].map(([lon, lat]): CapitalProjectPoint => ({ point: [lon, lat], verified: false }));
     return { kind: 'capital-timeline', target: ref, code, label: nameForLine(code), title: first?.[2] ?? 'Council designation',
-      lineRows, projectName: project?.[1] ?? adopted?.project.title, reviewed, adopted, points };
+      lineRows, projectName: project?.[1] ?? adopted?.project.title, reviewed, adopted, points, spendingProject: project?.[0] };
   }
 
   function projectResult(project: DirectoryProject, specifiedLine?: string): TimelineOutcome {
@@ -180,7 +180,7 @@ export function findCapitalTimeline(plans: TimelinePlans, directory: TimelineDir
 
 export async function searchCapitalTimeline(question: string, lookup: Lookup) {
   // Identical fixed assets load for every timeline, including exact record replay.
-  const [plans, directory, council] = await Promise.all([loadPlans(), loadDirectory(), loadCapitalFunding()]);
+  const [plans, directory, council] = await Promise.all([loadPlans(), loadTimelineDirectory(), loadCapitalFunding()]);
   if (plans.releases.map(release => release[0]).join() !== timelineReleases.join()) throw new Error('Unexpected OMB plan releases');
   return findCapitalTimeline(plans, directory, council, question, lookup);
 }

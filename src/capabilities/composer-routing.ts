@@ -19,6 +19,7 @@ import { billReferences } from '../council-bills/query';
 import { contractKeys } from '../city-contracts/query';
 import { capitalSubId } from '../capital-funding/query';
 import { timelineLineReference } from '../capital-timeline/query';
+import { readSpendingQuery } from '../capital-spending/query';
 import { snapshotMapTools } from './snapshot-map-tools';
 
 type Options = Omit<Parameters<typeof resolveCapability>[1], 'area' | 'assumePlaceLookup'>
@@ -129,6 +130,7 @@ export function shouldPreviewTool(input: string, selection: ComposerSelection, s
   if (id === 'dcas.contract_opportunities' && contractKeys(text).length) return true;
   if (id === 'council.capital_funding' && capitalSubId(text)) return true;
   if (id === 'omb.capital_timeline' && timelineLineReference(text)) return true;
+  if (id === 'operations.capital_spending' && readSpendingQuery(text).reference) return true;
   if (id === 'law.search' && (parseCitationLookup(text)
     || requestedCitationQuery(text) && citationQualifier(normalizeCitation(text)).book)) return true;
   // A topic match can route a submitted question. A live label needs a

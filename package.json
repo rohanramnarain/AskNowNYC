@@ -47,6 +47,7 @@
     "check:city-contracts": "node scripts/check-city-contracts-browser.mjs",
     "check:capital-funding": "node scripts/check-capital-funding-browser.mjs",
     "check:capital-timeline": "node scripts/check-capital-timeline-browser.mjs",
+    "check:capital-spending": "node scripts/check-capital-spending-browser.mjs",
     "check:accountability": "node scripts/check-accountability-browser.mjs",
     "ingest:public-hearings": "vite-node scripts/ingest-public-hearings.ts",
     "ingest:council-funding": "python3 scripts/ingest-council-funding.py",

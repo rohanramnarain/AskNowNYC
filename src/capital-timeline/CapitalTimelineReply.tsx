@@ -1,9 +1,7 @@
 import { CalendarClock } from 'lucide-react';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { PendingLine } from '../ai/SearchControls';
-import { LocalResultsMap } from '../boundaries/LocalResultsMap';
-import { useLocalMapSnapshot } from '../boundaries/useLocalMapSnapshot';
-import { useMapPreview } from '../boundaries/useMapPreview';
+import { CapitalProjectMap } from './CapitalProjectMap';
 import { capitalAmount, capitalCitation } from '../capital-funding/data';
 import { ReplyActionButtons } from '../ReplyActions';
 import { sharedFragmentUrl } from '../shared-question';
@@ -20,8 +18,8 @@ const deltaCurrency = new Intl.NumberFormat('en-US', { style: 'currency', curren
 const months = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const money = (amount?: number) => amount === undefined ? 'Unlisted' : currency.format(amount);
 
-export function CapitalTimelineReply({ outcome, onPick, onEdit, onRetry, onNewQuestion }: {
-  outcome: Outcome; onPick: (target: TimelineTarget) => void; onEdit: () => void; onRetry: () => void; onNewQuestion: () => void;
+export function CapitalTimelineReply({ outcome, onPick, onSpending, onEdit, onRetry, onNewQuestion }: {
+  outcome: Outcome; onPick: (target: TimelineTarget) => void; onSpending: (planningId: string) => void; onEdit: () => void; onRetry: () => void; onNewQuestion: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
@@ -30,6 +28,7 @@ export function CapitalTimelineReply({ outcome, onPick, onEdit, onRetry, onNewQu
     heading.current?.scrollIntoView?.({ block: 'nearest' });
   }, []);
   const selected = outcome.kind === 'capital-timeline' ? outcome : undefined;
+  const spendingProject = selected?.spendingProject;
   return <section className="conversation-reply accountability-reply capital-timeline" aria-labelledby={headingId}>
     <div className="reply-head">
       <span className="reply-avatar" aria-hidden="true"><CalendarClock size={19} /></span>
@@ -65,6 +64,7 @@ export function CapitalTimelineReply({ outcome, onPick, onEdit, onRetry, onNewQu
         </a></p>
       </div>}
       {selected.projectName && <ProjectCommitments result={selected} />}
+      {spendingProject && <p><button type="button" className="tracker-open" onClick={() => onSpending(spendingProject)}>See reported spending</button></p>}
       <LineComparison result={selected} />
       {selected.points?.length ? <TimelineMap result={selected} /> : null}
       <footer className="tracker-meta">
@@ -145,24 +145,8 @@ function LineComparison({ result }: { result: Timeline }) {
 }
 
 function TimelineMap({ result }: { result: Timeline }) {
-  const points = result.points?.slice(0, 8) ?? [];
-  const { boundaries, retry } = useLocalMapSnapshot(Boolean(points.length));
-  const interaction = useMapPreview<string>();
-  if (!points.length) return null;
-  if (boundaries === null) return <p>Map data couldn’t load. <button type="button" className="text-button" onClick={retry}>Retry map</button></p>;
-  if (!boundaries) return <PendingLine text="Loading the local map…" />;
-  const name = result.projectName ?? result.title;
-  const publicSources = result.adopted ? [{ label: 'Official Council budget', url: capitalCitation(result.adopted.source, result.adopted.project) }] :
+  const sources = result.adopted ? [{ label: 'Official Council budget', url: capitalCitation(result.adopted.source, result.adopted.project) }] :
     [{ label: 'NYC Planning project data', url: timelinePlanningSource }];
-  return <>
-    <LocalResultsMap boundaries={boundaries} center={points.length === 1 ? points[0].point : undefined}
-      viewPoints={points.map(entry => entry.point)} radius={0.25} interaction={interaction} showCenterPin={false}
-      label="Funding timeline project map" descriptionText="The map shows published project locations."
-      markers={points.map(({ point, verified, label }, index) => ({
-        id: String(index), point, name, summary: <p>{label ?? (verified ? 'Verified project site' : 'Location published by NYC Planning')}</p>,
-        sources: publicSources,
-      }))} />
-    <p className="tracker-meta">{points[0].verified ? 'Pin at the verified library address.' :
-      `Showing ${points.length} published ${points.length === 1 ? 'point' : 'points'}. NYC Planning locations can be approximate.`}</p>
-  </>;
+  return <CapitalProjectMap points={result.points ?? []} name={result.projectName ?? result.title}
+    label="Funding timeline project map" sources={sources} />;
 }

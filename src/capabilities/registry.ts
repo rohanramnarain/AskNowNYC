@@ -314,6 +314,8 @@ export const capabilities = {
   [snapshotMapTools['city-contracts'].id]: snapshotCapability(snapshotMapTools['city-contracts']),
   [snapshotMapTools['capital-funding'].id]: snapshotCapability(snapshotMapTools['capital-funding']),
   [snapshotMapTools['capital-timeline'].id]: snapshotCapability(snapshotMapTools['capital-timeline']),
+  [snapshotMapTools['capital-spending'].id]: { ...snapshotCapability(snapshotMapTools['capital-spending']),
+    resultKinds: ['capital-spending', 'spending-choices', 'clarify', 'unsupported', 'error'] },
   [snapshotMapTools.accountability.id]: snapshotCapability(snapshotMapTools.accountability),
   [snapshotMapTools['public-hearings'].id]: snapshotCapability(snapshotMapTools['public-hearings']),
   [snapshotMapTools['council-funding'].id]: snapshotCapability(snapshotMapTools['council-funding']),
@@ -474,6 +476,7 @@ export function resolveCapability(input: string, options: {
     return { kind: 'ready', invocation: lawInvocation('law.rule_summary', question) };
   }
   if (snapshotMapTools['bus-performance'].matches(question)) return { kind: 'ready', invocation: mapInvocation('bus-performance', question) };
+  if (snapshotMapTools['capital-spending'].matches(question)) return { kind: 'ready', invocation: mapInvocation('capital-spending', question, options.location) };
   if (snapshotMapTools['capital-timeline'].matches(question)) return { kind: 'ready', invocation: mapInvocation('capital-timeline', question, options.location) };
   if (snapshotMapTools['capital-funding'].matches(question)) return { kind: 'ready', invocation: mapInvocation('capital-funding', question, options.location) };
   if (snapshotMapTools['council-funding'].matches(question)) {
@@ -516,7 +519,8 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'council-bills' || area === 'city-contracts' || area === 'capital-funding' || area === 'capital-timeline' || area === 'accountability' || area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
+  if (area === 'council-bills' || area === 'city-contracts' || area === 'capital-funding' || area === 'capital-timeline' || area === 'capital-spending'
+    || area === 'accountability' || area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
     || area === 'neighborhood-data' || area === 'restaurants') {
     return { kind: 'ready', invocation: mapInvocation(area, question, location), basis: 'selected-area' };
   }

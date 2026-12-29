@@ -1,4 +1,5 @@
 import { suggestRecords } from '../accountability/data';
+import { suggestSpendingProjects } from '../capital-spending/data';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { isSchoolFundingDraft, schoolBorough, schoolFundingQuestion, suggestFundingSchools } from '../neighborhood-data/school-funding';
 import { addressSlot, suggestQuestions, type QuestionSuggestion, type SuggestionArea } from './question-suggestions';
@@ -35,17 +36,19 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
   const [records, setRecords] = useState<{ revision: string; options: QuestionSuggestion[] }>();
   const trackerDraft = enabled && dismissed !== revision && schoolArea === 'accountability'
     && (!templates.length || /^rabrc\s+\S/i.test(value.trim()));
+  const spendingDraft = enabled && dismissed !== revision && schoolArea === 'capital-spending' && !value.includes(addressSlot);
   useEffect(() => {
-    if (!trackerDraft) return;
+    if (!trackerDraft && !spendingDraft) return;
     let active = true;
     const timer = setTimeout(() => {
-      void suggestRecords(value).then(options => {
+      const suggest = spendingDraft ? suggestSpendingProjects : suggestRecords;
+      void suggest(value).then(options => {
         if (active) setRecords({ revision, options });
       }, () => { if (active) setRecords(undefined); });
     }, 120);
     return () => { active = false; clearTimeout(timer); };
-  }, [trackerDraft, revision, value]);
-  const recordOptions = trackerDraft && records?.revision === revision ? records.options : [];
+  }, [trackerDraft, spendingDraft, revision, value]);
+  const recordOptions = (trackerDraft || spendingDraft) && records?.revision === revision ? records.options : [];
   const options: QuestionSuggestion[] = schoolOptions.length ? schoolOptions : recordOptions.length ? recordOptions : templates;
   const active = selection?.revision === revision ? options.findIndex(option => option.question === selection.question) : -1;
   const optionId = (index: number) => `${listId}-question-${index}`;
@@ -103,5 +106,6 @@ export function useQuestionAutocomplete(value: string, area: SuggestionArea, ena
   }
 
   return { listId, optionId, active, options, choose, dismiss, reset, onKeyDown,
-    label: schoolOptions.length ? 'Matching NYC schools' : recordOptions.length ? 'Matching commission records' : 'Suggested questions' };
+    label: schoolOptions.length ? 'Matching NYC schools' : recordOptions.length
+      ? spendingDraft ? 'Matching capital projects' : 'Matching commission records' : 'Suggested questions' };
 }

@@ -22,12 +22,35 @@ import { capitalAddressDraft, capitalBoroughExample, capitalBudgetSource, capita
   isCapitalFundingQuestion } from '../capital-funding/query';
 import { isCapitalTimelineQuestion, timelineAddressDraft, timelineDataset, timelineExample, timelineLibraryExample,
   timelinePlanningSource, timelineProvenance } from '../capital-timeline/query';
+import { bronxSpendingQuestion, isCapitalSpendingQuestion, mckinleySpendingQuestion, spendingAddressDraft,
+  spendingFiscalDataset, spendingProjectDataset, spendingProvenance } from '../capital-spending/query';
 
 import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
 import { cityRecordTool, contractsExample, contractsExtensionExample, contractsProvenance, contractsTopicExample,
   isCityContractQuestion, passportSearch } from '../city-contracts/query';
 
 export const snapshotMapTools = {
+  'capital-spending': {
+    id: 'operations.capital_spending', area: 'capital-spending', label: 'See what the City has spent on a capital project', guideLabel: 'Capital project spending',
+    coverage: 'September 2026 NYC Capital Projects Dashboard records across all five boroughs, with maps where a location is available.',
+    sources: [{ label: 'City project budget and spending', url: spendingProjectDataset }, { label: 'City spending by fiscal year', url: spendingFiscalDataset }],
+    currency: { label: 'Capital spending snapshot', url: spendingProvenance },
+    requiredFacts: [{ fact: 'Capital project, street address, or public FMS project ID', prompt: 'Which capital project, NYC address, or public FMS ID should I check?' }],
+    resultKind: 'capital-spending', examples: [mckinleySpendingQuestion, bronxSpendingQuestion],
+    suggestions: [
+      { question: mckinleySpendingQuestion, keywords: 'McKinley Park Library BPL LBM27MPOH overhaul reported spending' },
+      { question: bronxSpendingQuestion, keywords: 'NYPL Bronx Library DCAS E21-0006 FY2026 project spending' },
+      { question: spendingAddressDraft, keywords: 'reported spending capital projects near address map' },
+    ],
+    alternatePhrasings: ['Show FY2026 capital spending on FMS project DCAS / E21-0006.'],
+    shareDraft: mckinleySpendingQuestion, shareNeedsAddress: false, matches: isCapitalSpendingQuestion,
+    composer: {
+      label: 'Capital project spending', submit: 'Check project spending', pending: 'Checking the City’s spending snapshot…',
+      examplesLabel: 'Suggested capital spending questions', placeholder: mckinleySpendingQuestion,
+      help: 'Search reported spending by project, public FMS ID or NYC address.',
+    },
+    loadError: 'The capital spending data couldn’t load. Connect once to download the public snapshot.',
+  },
   'capital-timeline': {
     id: 'omb.capital_timeline', area: 'capital-timeline', label: 'Track a capital project’s funding timeline', guideLabel: 'Capital funding timeline',
     coverage: 'Two 2026 OMB capital plans across all five boroughs, with a City Planning project directory and published locations.',

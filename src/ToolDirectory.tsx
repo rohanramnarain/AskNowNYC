@@ -20,7 +20,7 @@ const groups = [
   ] },
   { name: 'City services', icon: Landmark, items: [
     tools['free-wifi'], tools['public-computers'], tools.accountability, tools['council-bills'], tools['city-contracts'], tools['public-hearings'],
-    tools['council-funding'], tools['capital-funding'], tools['capital-timeline'],
+    tools['council-funding'], tools['capital-funding'], tools['capital-timeline'], tools['capital-spending'],
     { area: 'neighborhood-data', label: 'Neighborhood data and job training' },
   ] },
 ] as const;

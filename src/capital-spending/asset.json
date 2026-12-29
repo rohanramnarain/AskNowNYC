@@ -1,0 +1,9 @@
+{
+  "file": "spending-202609-0a5061f2bf61.json.gz",
+  "decodedSha256": "0a5061f2bf616a4d94b10cf00ead859c39ea1834f2983a5209e0daa91b17faed",
+  "gzipBytes": 537251,
+  "reportingPeriod": "202609",
+  "projectCount": 5648,
+  "fiscalRowCount": 31384,
+  "aliasCount": 4807
+}
