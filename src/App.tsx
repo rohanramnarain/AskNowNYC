@@ -63,6 +63,7 @@ import { isSharedQuestionHash, readSharedQuestion, type SharedQuestion } from '.
 import { isCouncilBillQuestion } from './council-bills/query';
 import { readBillRecordHash } from './council-bills/record-link';
 import { readContractRecordHash } from './city-contracts/record-link';
+import { readAwardRecordHash, type AwardTarget } from './city-awards/record-link';
 import { readCapitalRecordHash } from './capital-funding/record-link';
 import { readTimelineRecordHash, type TimelineTarget } from './capital-timeline/record-link';
 import { readSpendingRecordHash, type SpendingTarget } from './capital-spending/record-link';
@@ -155,7 +156,8 @@ export function App() {
   const busIntent = isBusPerformanceQuestion(question) || isBusArrivalQuestion(question) || selectedArea === 'bus-performance' && isBareBusRoute(question);
   const trackerIntent = snapshotMapTools.accountability.matches(question) || selectedArea === 'accountability'
     || isCouncilBillQuestion(question) || selectedArea === 'council-bills'
-    || snapshotMapTools['city-contracts'].matches(question) || selectedArea === 'city-contracts';
+    || snapshotMapTools['city-contracts'].matches(question) || selectedArea === 'city-contracts'
+    || snapshotMapTools['city-awards'].matches(question) || selectedArea === 'city-awards';
   const addressAutocomplete = useAddressAutocomplete(question, setQuestion, searchInput, !internetPrivacy && !contractTimeline && !busIntent && !trackerIntent);
   const searchSequence = useRef(0);
   const dialogHeading = useId();
@@ -202,6 +204,11 @@ export function App() {
       const hash = window.location.hash;
       if (!isSharedQuestionHash(hash)) return;
       setSelectedArea(undefined);
+      const awardTarget = readAwardRecordHash(hash);
+      if (awardTarget) {
+        openCityAward(awardTarget, 'Show this shared City Record award result.');
+        return;
+      }
       const spendingKey = readSpendingRecordHash(hash);
       if (spendingKey) {
         openCapitalSpending({ kind: 'record', key: spendingKey }, 'Show this shared capital project spending record.');
@@ -481,6 +488,17 @@ export function App() {
     snapshotMapTool.search(input, { area: 'capital-spending', spendingTarget: target });
   }
 
+  function openCityAward(target: AwardTarget, input: string) {
+    prepareSnapshotQuestion(input);
+    setSelectedArea(undefined);
+    clearPlace();
+    setSharedView(undefined);
+    setSharedNotice(undefined);
+    sharedFollowUp.current = undefined;
+    setSearchArea('city-awards');
+    snapshotMapTool.search(input, { area: 'city-awards', awardTarget: target });
+  }
+
   function searchBoardStat(input: string, context?: BoardStatQueryContext) {
     prepareSnapshotQuestion(input);
     const districtId = place?.districts.find(district => district.layer === 'community' && district.source === 'boundaries')?.id;
@@ -541,7 +559,7 @@ export function App() {
   }
 
   async function submitMapQuestion(input: string, area: MapArea, address?: MapLocation, filters?: NeighborhoodRequestFilters, shared?: SharedQuestion) {
-    if (area === 'bus-performance' || area === 'accountability' || area === 'council-bills' || area === 'city-contracts') {
+    if (area === 'bus-performance' || area === 'accountability' || area === 'council-bills' || area === 'city-contracts' || area === 'city-awards') {
       clearPlace();
       searchLocalMap(input, area);
       return;
@@ -622,7 +640,8 @@ export function App() {
     settleToolPreview();
     questionAutocomplete.dismiss();
     const tracker = snapshotMapTool.run;
-    if (tracker && (tracker.context.recordId || tracker.context.timelineTarget || tracker.context.spendingTarget) && tracker.question === question.trim()) {
+    if (tracker && (tracker.context.recordId || tracker.context.timelineTarget || tracker.context.spendingTarget || tracker.context.awardTarget)
+      && tracker.question === question.trim()) {
       snapshotMapTool.search(tracker.question, tracker.context);
       return;
     }
@@ -1159,6 +1178,10 @@ export function App() {
                   prepareSnapshotQuestion(input);
                   setSearchArea('city-contracts');
                   snapshotMapTool.search(input, { area: 'city-contracts', noticeId });
+                }}
+                onAwardPick={target => {
+                  forgetSharedQuestion();
+                  openCityAward(target, target.kind === 'bid' ? 'Show published awards for this City bid.' : 'Show this City Record award notice.');
                 }}
                 onBillPick={bill => {
                   forgetSharedQuestion();

@@ -32,8 +32,8 @@ function noticeHeadline(notice: ContractNotice, now: string) {
   return `${label} · ${displayDeadline(notice.due)}${notice.due < now ? ' · Date passed' : ''}`;
 }
 
-function NoticeCard({ notice, related, localTime, onPick }: { notice: ContractNotice; related?: ContractNotice;
-  localTime: string; onPick: (id: string) => void }) {
+function NoticeCard({ notice, related, localTime, onPick, onAwards }: { notice: ContractNotice; related?: ContractNotice;
+  localTime: string; onPick: (id: string) => void; onAwards: (id: string) => void }) {
   const passport = passportContractUrl(notice.passportId);
   const laterRound = passportContractUrl(notice.laterRound?.id);
   return <div className="answer-card" data-notice-id={notice.id}>
@@ -51,14 +51,17 @@ function NoticeCard({ notice, related, localTime, onPick }: { notice: ContractNo
     <p className="tracker-meta">{notice.citywide ? 'Citywide work' : notice.boroughs?.join(' and ') ?? 'Work area unverified'}
       {' · Published '}{displayDate(notice.published)}{' · New York time'}</p>
     <p><Source href={cityRecordNotice(notice.id)}>Official City Record notice</Source>{passport && <> · <Source href={passport}>PASSPort listing</Source></>}</p>
-    {notice.noticeLabel !== 'cancelled' && <p className="tracker-meta">Confirm current status and any addenda with the issuing agency’s listing.</p>}
+    {notice.noticeLabel !== 'cancelled' && <>
+      <p className="tracker-meta">Confirm current status and any addenda with the issuing agency’s listing.</p>
+      <button type="button" className="tracker-open" onClick={() => onAwards(notice.id)}>See published awards</button>
+    </>}
   </div>;
 }
 
 type Outcome = ContractResult | { kind: 'loading' } | { kind: 'error'; message: string };
 
-export function CityContractsReply({ outcome, onNewQuestion, onEdit, onRetry, onPick }: { outcome: Outcome;
-  onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onPick: (id: string) => void }) {
+export function CityContractsReply({ outcome, onNewQuestion, onEdit, onRetry, onPick, onAwards }: { outcome: Outcome;
+  onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onPick: (id: string) => void; onAwards: (id: string) => void }) {
   const title = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -75,7 +78,7 @@ export function CityContractsReply({ outcome, onNewQuestion, onEdit, onRetry, on
     {outcome.kind === 'loading' && <PendingLine text="Checking local City Record notices…" />}
     {outcome.kind === 'error' && <div className="answer-card"><p role="status">{outcome.message}</p>
       <button type="button" className="text-button" onClick={onRetry}>Try again</button></div>}
-    {result?.selected && <NoticeCard notice={result.selected} related={result.related} localTime={result.localTime} onPick={onPick} />}
+    {result?.selected && <NoticeCard notice={result.selected} related={result.related} localTime={result.localTime} onPick={onPick} onAwards={onAwards} />}
     {result && !result.selected && <div className="answer-card">
       <p role="status">{result.message}</p>
       {result.matches.length > 0 && <ul className="tracker-groups" aria-label="Matching solicitation notices">

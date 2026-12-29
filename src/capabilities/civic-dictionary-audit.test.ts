@@ -18,6 +18,7 @@ const fixtures = [
   ['open-streets', 'car-free streets', 'Find car-free streets near ' + address + ' on December 18, 2026'],
   ['council-bills', 'council bill broadband', 'Show the history of Int. 1122-2024.'],
   ['city-contracts', 'crol bid queens tree', 'When is the CROL bid 84627B0037 due?'],
+  ['city-awards', 'QG-724M award', 'Who won the QG-724M Queens park tree-planting bid?'],
   ['capital-funding', 'capital funding McKinley', 'How much FY2027 capital funding did the Council adopt for McKinley Park Library?'],
   ['capital-timeline', 'OMB capital commitment P D018', 'How did planned commitments for capital budget line P D018 change?'],
   ['capital-spending', 'Bronx library project spending', 'How much did the City spend on the Bronx Library project in FY2026?'],

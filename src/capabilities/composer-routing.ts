@@ -17,6 +17,7 @@ import { lawInvocation, mapInvocation, resolveCapability,
 import { busTime, isBusArrivalQuestion } from '../bus-performance/query';
 import { billReferences } from '../council-bills/query';
 import { contractKeys } from '../city-contracts/query';
+import { awardKeys, awardProjectCodes } from '../city-awards/query';
 import { capitalSubId } from '../capital-funding/query';
 import { timelineLineReference } from '../capital-timeline/query';
 import { readSpendingQuery } from '../capital-spending/query';
@@ -128,6 +129,7 @@ export function shouldPreviewTool(input: string, selection: ComposerSelection, s
   const id = selection.invocation.id;
   if (id === 'council.bill_tracker' && billReferences(text).length) return true;
   if (id === 'dcas.contract_opportunities' && contractKeys(text).length) return true;
+  if (id === 'dcas.contract_awards' && (awardKeys(text).length || awardProjectCodes(text).length)) return true;
   if (id === 'council.capital_funding' && capitalSubId(text)) return true;
   if (id === 'omb.capital_timeline' && timelineLineReference(text)) return true;
   if (id === 'operations.capital_spending' && readSpendingQuery(text).reference) return true;

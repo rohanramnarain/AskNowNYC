@@ -28,6 +28,7 @@ import { bronxSpendingQuestion, isCapitalSpendingQuestion, mckinleySpendingQuest
 import { betaNYCCouncil, billExample, billsProvenance, billsSource, isCouncilBillQuestion, stalledBillExample } from '../council-bills/query';
 import { cityRecordTool, contractsExample, contractsExtensionExample, contractsProvenance, contractsTopicExample,
   isCityContractQuestion, passportSearch } from '../city-contracts/query';
+import { awardsAgencyExample, awardsExample, awardsNewBidExample, awardsProvenance, isCityAwardQuestion } from '../city-awards/query';
 
 export const snapshotMapTools = {
   'capital-spending': {
@@ -115,6 +116,27 @@ export const snapshotMapTools = {
       help: 'Search the City Record snapshot by topic, agency, borough, or bid number.',
     },
     loadError: 'The City Record snapshot couldn’t load. Connect once to download the catalog.',
+  },
+  'city-awards': {
+    id: 'dcas.contract_awards', area: 'city-awards', label: 'See who won a City contract', guideLabel: 'City contract awards',
+    coverage: '2026 City Record award and intent notices, with borough filters for reviewed work areas.',
+    sources: [{ label: 'City Record Open Data', url: cityRecordDataset }, { label: 'BetaNYC City Record tool', url: cityRecordTool }],
+    currency: { label: 'City Record awards snapshot', url: awardsProvenance },
+    requiredFacts: [{ fact: 'Bid number, award notice ID, vendor, or topic', prompt: 'Which bid, vendor, or topic should I check?' }],
+    resultKind: 'city-awards', examples: [awardsExample, awardsNewBidExample, awardsAgencyExample],
+    suggestions: [
+      { question: awardsExample, keywords: 'QG-724M 84625B0151 Queens park tree planting contract award winner vendor Dragonetti' },
+      { question: awardsNewBidExample, keywords: '84627B0037 QG-326M Queens street tree planting contract awarded winner' },
+      { question: awardsAgencyExample, keywords: 'DPR NYC Parks procurement published contract awards tree planting' },
+    ],
+    alternatePhrasings: ['Show City Record award notice 20260402009.'],
+    shareDraft: awardsExample, shareNeedsAddress: false, matches: isCityAwardQuestion,
+    composer: {
+      label: 'City contract awards', submit: 'Check City awards', pending: 'Checking local City Record awards…',
+      examplesLabel: 'Suggested City contract award questions', placeholder: awardsExample,
+      help: 'Search published awards by bid number, vendor, agency, or project.',
+    },
+    loadError: 'The City Record awards snapshot couldn’t load. Connect once to download the catalog.',
   },
   'council-bills': {
     id: 'council.bill_tracker', area: 'council-bills', label: 'Track a City Council bill', guideLabel: 'City Council bills',

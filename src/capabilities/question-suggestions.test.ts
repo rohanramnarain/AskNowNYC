@@ -28,6 +28,7 @@ describe('local question suggestions', () => {
     ['open-streets', 'car free', /open streets|car-free streets/i],
     ['council-bills', 'council bill broadband', /broadband plan bill/i],
     ['city-contracts', 'city bid queens tree', /queens tree planting/i],
+    ['city-awards', 'QG-724M award', /QG-724M/i],
     ['capital-funding', 'capital funding McKinley', /mckinley park library/i],
     ['capital-timeline', 'capital commitment plan P D018', /P D018/],
     ['capital-spending', 'Bronx library project spending', /Bronx Library.*FY2026/],

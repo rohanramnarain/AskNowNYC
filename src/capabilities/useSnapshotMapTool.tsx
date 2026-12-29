@@ -1,6 +1,9 @@
 import { CouncilBillReply } from '../council-bills/CouncilBillReply';
 import { CityContractsReply } from '../city-contracts/CityContractsReply';
 import { searchCityContracts } from '../city-contracts/data';
+import { CityAwardsReply } from '../city-awards/CityAwardsReply';
+import { searchCityAwards } from '../city-awards/data';
+import type { AwardTarget } from '../city-awards/record-link';
 import { CapitalFundingReply } from '../capital-funding/CapitalFundingReply';
 import { searchCapitalFunding } from '../capital-funding/data';
 import { CapitalTimelineReply } from '../capital-timeline/CapitalTimelineReply';
@@ -60,11 +63,12 @@ import { useSnapshotLookup } from '../useSnapshotLookup';
 import { snapshotMapTools, type SnapshotMapArea } from './snapshot-map-tools';
 
 type Context = { area: SnapshotMapArea; address?: MapLocation; date?: string; noticeId?: string; recordId?: string; billId?: number;
-  capitalKey?: string; timelineTarget?: TimelineTarget; spendingTarget?: SpendingTarget; previousBus?: BusQuery };
+  capitalKey?: string; timelineTarget?: TimelineTarget; spendingTarget?: SpendingTarget; awardTarget?: AwardTarget; previousBus?: BusQuery };
 type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'accountability'; query: string; recordId?: string }
   | { area: 'council-bills'; query: string; billId?: number }
   | { area: 'city-contracts'; query: string; noticeId?: string }
+  | { area: 'city-awards'; query: string; target?: AwardTarget }
   | { area: 'capital-funding'; query: string; address?: MapLocation; key?: string }
   | { area: 'capital-timeline'; query: string; address?: MapLocation; target?: TimelineTarget }
   | { area: 'capital-spending'; query: string; address?: MapLocation; target?: SpendingTarget }
@@ -77,9 +81,10 @@ type Parameters = { area: 'free-wifi'; address: MapLocation }
   | { area: 'park-projects'; query: ParkProjectQuery } | { area: 'trash-pickup'; query: PickupQuery }
   | { area: 'public-hearings'; query: HearingQuery } | { area: 'council-funding'; query: CouncilFundingQuery };
 
-function parse(question: string, { area, address, date, noticeId, recordId, billId, capitalKey, timelineTarget, spendingTarget, previousBus }: Context) {
+function parse(question: string, { area, address, date, noticeId, recordId, billId, capitalKey, timelineTarget, spendingTarget, awardTarget, previousBus }: Context) {
   if (area === 'council-bills') return { kind: 'ready', parameters: { area, query: question, billId } } as const;
   if (area === 'city-contracts') return { kind: 'ready', parameters: { area, query: question, noticeId } } as const;
+  if (area === 'city-awards') return { kind: 'ready', parameters: { area, query: question, target: awardTarget } } as const;
   if (area === 'capital-funding') return { kind: 'ready', parameters: { area, query: question, address, key: capitalKey } } as const;
   if (area === 'capital-timeline') return { kind: 'ready', parameters: { area, query: question, address, target: timelineTarget } } as const;
   if (area === 'capital-spending') return { kind: 'ready', parameters: { area, query: question, address, target: spendingTarget } } as const;
@@ -144,6 +149,7 @@ async function lookup(params: Parameters) {
   switch (params.area) {
     case 'council-bills': return searchCouncilBills(params.query, params.billId);
     case 'city-contracts': return searchCityContracts(params.query, params.noticeId);
+    case 'city-awards': return searchCityAwards(params.query, params.target);
     case 'capital-funding': return searchCapitalFunding(params.query, params);
     case 'capital-timeline': return searchCapitalTimeline(params.query, params);
     case 'capital-spending': return searchCapitalSpending(params.query, params);
@@ -169,11 +175,12 @@ export function useSnapshotMapTool() {
   return useSnapshotLookup({ parse, lookup, loadError: ({ area }) => snapshotMapTools[area].loadError });
 }
 
-export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw, onContractPick, onCapitalPick, onCapitalRefine, onTimelinePick, onSpendingPick, onSpendingHandoff }: {
+export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDate, onStormwater, onExplore, onBusRefine, onBillPick, onReadBillLaw, onContractPick, onAwardPick, onCapitalPick, onCapitalRefine, onTimelinePick, onSpendingPick, onSpendingHandoff }: {
   run: NonNullable<ReturnType<typeof useSnapshotMapTool>['run']>;
   onNewQuestion: () => void; onEdit: () => void; onRetry: () => void; onDate: (date: string) => void;
   onBillPick: (bill: CouncilBill) => void; onReadBillLaw: () => void;
   onContractPick: (id: string) => void;
+  onAwardPick: (target: AwardTarget) => void;
   onCapitalPick: (key: string, year: 2027 | 2028) => void;
   onCapitalRefine: (question: string) => void;
   onTimelinePick: (target: TimelineTarget) => void;
@@ -198,7 +205,11 @@ export function SnapshotMapToolReply({ run, onNewQuestion, onEdit, onRetry, onDa
       onTimeline={id => onTimelinePick({ kind: 'funding', id })} {...actions} />;
   }
   if (outcome.kind === 'city-contracts' || context.area === 'city-contracts' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
-    return <CityContractsReply key={run.id} outcome={outcome} onPick={onContractPick} {...actions} />;
+    return <CityContractsReply key={run.id} outcome={outcome} onPick={onContractPick}
+      onAwards={id => onAwardPick({ kind: 'bid', id })} {...actions} />;
+  }
+  if (outcome.kind === 'city-awards' || context.area === 'city-awards' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
+    return <CityAwardsReply key={run.id} outcome={outcome} onPick={onAwardPick} onBid={onContractPick} {...actions} />;
   }
   if (outcome.kind === 'council-bills' || context.area === 'council-bills' && (outcome.kind === 'loading' || outcome.kind === 'error')) {
     return <CouncilBillReply key={run.id} outcome={outcome} onPick={onBillPick} onReadLaw={onReadBillLaw} {...actions} />;

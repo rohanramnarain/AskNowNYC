@@ -1,5 +1,6 @@
 import { billsProvenance } from './council-bills/query';
 import { contractsProvenance } from './city-contracts/query';
+import { awardsProvenance } from './city-awards/query';
 import { trackerProvenance } from './accountability/query';
 import { useState } from 'react';
 import { clearPublicDownloads } from './search/public-cache';
@@ -78,6 +79,8 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <p>Look up citywide Council introductions from 2024–2026 and read the actions behind the bill’s status. A dated catalog downloads once and searches on your device. Shared links carry only the public matter ID. <a href={billsProvenance} target="_blank" rel="noreferrer">Coverage and provenance</a></p>
       <h3>City contract opportunities</h3>
       <p>Search City Record solicitation notices across NYC by bid ID, topic, or agency. Borough filters use verified work areas. The browser searches a dated snapshot and shares only the public notice ID. Check PASSPort or the issuing agency for current status. <a href={contractsProvenance} target="_blank" rel="noreferrer">Coverage and provenance</a></p>
+      <h3>City contract awards</h3>
+      <p>Look up who won a City bid and the amount listed in the City Record. The browser searches a 2026 snapshot of award and intent notices and connects verified awards to their bids. Borough filters use reviewed work areas. <a href={awardsProvenance} target="_blank" rel="noreferrer">Coverage and provenance</a></p>
       <h3>NYC Government Accountability Tracker</h3>
       <p>Look up proposals to change City reports or advisory boards. AskNowNYC adapted <a href="https://github.com/BetaNYC/hearings-transcripts" target="_blank" rel="noreferrer">NYC hearing and meeting transcripts</a> © 2026 BetaNYC, a project of the Fund for the City of New York, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. We reorganized the index and added agenda summaries and Council actions. Machine transcripts and speaker labels are unofficial. City records and testimony have separate terms. <a href={trackerProvenance} target="_blank" rel="noreferrer">Sources and coverage</a></p>
       <h3>Public hearings</h3>

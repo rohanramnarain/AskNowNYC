@@ -1,0 +1,28 @@
+{
+  "publisher": "NYC Department of Citywide Administrative Services",
+  "dataset": "https://data.cityofnewyork.us/d/dg92-zbpx",
+  "metadata": "https://data.cityofnewyork.us/api/views/dg92-zbpx.json",
+  "designation": "Public Domain",
+  "reuse": "https://cityofnewyork.github.io/opendatatsm/publicpolicies.html",
+  "reference": "https://github.com/BetaNYC/nyc-record-mcp",
+  "sourceUpdatedAt": "2026-12-28T13:46:16Z",
+  "from": "2026-01-01",
+  "through": "2026-12-28",
+  "sourceSha256": "0184c2e8cbbca5eb3b49413fc6678ad9515597756eb9608b3d8421ae0b07ad5b",
+  "counts": {
+    "awardLabels": 3275,
+    "intentLabels": 464,
+    "reviewedWorkAreas": 7
+  },
+  "asset": {
+    "file": "awards-585cc937b837.json.gz",
+    "decodedSha256": "585cc937b837571aff951c1f416623c885cf1b4e4e32b83d6f7275f141fb5d75",
+    "gzipBytes": 163116
+  },
+  "transform": "AskNowNYC selected factual procurement fields, preserved exact notice IDs and PINs, stored published amounts in cents, and added reviewed work areas and verified notice relationships. City Record notices may be corrected, superseded, or cancelled.",
+  "historicalSolicitations": [
+    "https://a856-cityrecord.nyc.gov/RequestDetail/20250926032",
+    "https://a856-cityrecord.nyc.gov/RequestDetail/20250610025"
+  ],
+  "verifiedNoticeRelationships": 8
+}

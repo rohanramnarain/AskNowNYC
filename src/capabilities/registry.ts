@@ -14,6 +14,7 @@ import { isBoardStatQuestion } from '../boardstat/query';
 import { boundaryExamples, isBoundaryQuestion } from '../boundaries/lookup';
 import { isCommunityBudgetQuestion } from '../community-budget/query';
 import { civicPlaceTerms } from '../civic-dictionary/place-terms';
+import { isBareAwardKey } from '../city-awards/query';
 import { foodPlacePrompt, isFoodDistrictShorthand, isFoodQuestion } from '../foodscape/query';
 import { broadbandExample, equityBroadband } from '../neighborhood-data/broadband-query';
 import { internetPrivacyQuestion, internetPrivacySources } from '../neighborhood-data/internet-privacy';
@@ -312,6 +313,7 @@ export const capabilities = {
   [snapshotMapTools['open-streets'].id]: snapshotCapability(snapshotMapTools['open-streets']),
   [snapshotMapTools['council-bills'].id]: snapshotCapability(snapshotMapTools['council-bills']),
   [snapshotMapTools['city-contracts'].id]: snapshotCapability(snapshotMapTools['city-contracts']),
+  [snapshotMapTools['city-awards'].id]: snapshotCapability(snapshotMapTools['city-awards']),
   [snapshotMapTools['capital-funding'].id]: snapshotCapability(snapshotMapTools['capital-funding']),
   [snapshotMapTools['capital-timeline'].id]: snapshotCapability(snapshotMapTools['capital-timeline']),
   [snapshotMapTools['capital-spending'].id]: { ...snapshotCapability(snapshotMapTools['capital-spending']),
@@ -466,6 +468,10 @@ export function resolveCapability(input: string, options: {
   if (snapshotMapTools['council-bills'].matches(question)) {
     return { kind: 'ready', invocation: mapInvocation('council-bills', question) };
   }
+  if ((snapshotMapTools['city-awards'].matches(question) || options.area === 'city-awards' && isBareAwardKey(question))
+    && !explicitLegalSource.test(question) && !requestedCitationQuery(question)) {
+    return { kind: 'ready', invocation: mapInvocation('city-awards', question) };
+  }
   if (snapshotMapTools['city-contracts'].matches(question) && !explicitLegalSource.test(question) && !requestedCitationQuery(question)) {
     return { kind: 'ready', invocation: mapInvocation('city-contracts', question) };
   }
@@ -519,7 +525,7 @@ export function resolveCapability(input: string, options: {
   }
 
   const { area, hasAddressFragment, location } = options;
-  if (area === 'council-bills' || area === 'city-contracts' || area === 'capital-funding' || area === 'capital-timeline' || area === 'capital-spending'
+  if (area === 'council-bills' || area === 'city-contracts' || area === 'city-awards' || area === 'capital-funding' || area === 'capital-timeline' || area === 'capital-spending'
     || area === 'accountability' || area === 'bus-performance' || area === 'alternate-parking' || area === 'public-hearings' || area === 'council-funding'
     || area === 'neighborhood-data' || area === 'restaurants') {
     return { kind: 'ready', invocation: mapInvocation(area, question, location), basis: 'selected-area' };

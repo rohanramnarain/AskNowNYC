@@ -45,6 +45,7 @@
     "ingest:capital-funding": "python3 scripts/ingest-capital-funding.py",
     "check:council-bills": "node scripts/check-council-bills-browser.mjs",
     "check:city-contracts": "node scripts/check-city-contracts-browser.mjs",
+    "check:city-awards": "node scripts/check-city-awards-browser.mjs",
     "check:capital-funding": "node scripts/check-capital-funding-browser.mjs",
     "check:capital-timeline": "node scripts/check-capital-timeline-browser.mjs",
     "check:capital-spending": "node scripts/check-capital-spending-browser.mjs",

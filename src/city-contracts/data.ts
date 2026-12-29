@@ -1,5 +1,6 @@
 import { isNoticeId } from '../public-hearings/query';
 import { readSnapshotJSON, retryableSnapshot } from '../search/snapshot-assets';
+import { archivedContractNotices } from './archived-notices';
 import { contractKeys, contractSearch, contractWords, type ContractBorough } from './query';
 import asset from './asset.json';
 
@@ -40,15 +41,16 @@ export function lookupContracts(catalog: ContractCatalog, question: string, noti
     const related = selected && catalog.notices.find(row => row.id === (selected.supersededBy ?? selected.revises));
     return { ...base, selected, related, message: selected ? undefined : 'This exact City Record notice is unavailable in this snapshot.' };
   }
-  if (noticeId !== undefined) return open(catalog.notices.find(row => row.id === noticeId));
+  const exactNotices = [...catalog.notices, ...archivedContractNotices];
+  if (noticeId !== undefined) return open(exactNotices.find(row => row.id === noticeId));
 
   const filters = contractSearch(question);
   const keys = contractKeys(question, true);
   const optionCount = 8;
   if (keys.length) {
-    const exact = catalog.notices.filter(row => keys.includes(row.id));
+    const exact = exactNotices.filter(row => keys.includes(row.id));
     if (keys.length === 1 && exact.length === 1) return open(exact[0]);
-    const matches = catalog.notices.filter(row => keys.includes(row.id) || row.pin && keys.includes(row.pin.toUpperCase()));
+    const matches = exactNotices.filter(row => keys.includes(row.id) || row.pin && keys.includes(row.pin.toUpperCase()));
     if (matches.length === 1 && keys.length === 1) return open(matches[0]);
     if (matches.length) {
       const relevant = matches.filter(row => filters.change === 'cancelled' ? row.noticeLabel === 'cancelled'
