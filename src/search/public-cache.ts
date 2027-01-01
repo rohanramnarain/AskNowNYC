@@ -1,3 +1,5 @@
+import { usesBundledSnapshots } from '../platform';
+
 // Only public, fixed citywide files belong here. Never cache a search, a
 // generated result, a watchlist entry, or the private B41 audit.
 export const snapshotCache = 'asknownyc-snapshots-v1';
@@ -41,6 +43,11 @@ async function save(cache: Cache, path: string, copy: Response) {
 }
 
 export async function readPublicAsset<T>(path: string, decode: (response: Response) => Promise<T>, options: RequestInit = {}) {
+  if (usesBundledSnapshots()) {
+    const response = await fetch(path, { redirect: 'error', ...options });
+    if (!response.ok || !response.body) throw new Error(`Bundled snapshot could not load (${response.status}).`);
+    return decode(response);
+  }
   const immutable = versioned.test(path);
   const eligible = /^\/[a-z0-9-]+\/[\w.-]+$/.test(path) && (immutable || metadata.test(path) || namedSnapshots.has(path));
   const cache = eligible ? await openPublicCache(snapshotCache) : undefined;

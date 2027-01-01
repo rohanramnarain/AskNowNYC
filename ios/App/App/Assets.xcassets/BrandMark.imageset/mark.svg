@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 48 48">
+  <g transform="matrix(1,-.0875,0,1,0,2.1)">
+    <path fill="#103d2e" d="M12 4h24q9 0 9 9v20q0 10-10 10H5q-2 0-2-2V14Q3 4 12 4Z"/>
+    <path fill="#dcfa69" d="M12 24.4h6V36h-6zm9-7.3h6V36h-6zm9 4h6V36h-6z"/>
+  </g>
+</svg>

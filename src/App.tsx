@@ -1,12 +1,14 @@
 import { releaseDecodedSnapshots } from './search/snapshot-assets';
 import { activateWorker, forgetWorker, idleWorker, releaseIdleWorkers } from './search/worker-lifetime';
-import { Bike, BookOpen, Bookmark, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
+import { ArrowUp, Bike, BookOpen, Bookmark, Building2, ChevronDown, CircleHelp, Info, LoaderCircle, Map, MapPin, MessageSquareText, Search, ThermometerSun, ToyBrick, Trees, Utensils, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import metadata from 'virtual:corpus-metadata';
 import { AboutDetails, CoverageDetails } from './AboutDetails';
 import { ComposerSuggestionList } from './ComposerSuggestionList';
 import { ConversationReply } from './ConversationReply';
 import { ToolDirectory, aroundBlockTools } from './ToolDirectory';
+import { PhoneComposerInputs } from './PhoneComposerInputs';
+import { PhoneToolDirectory } from './PhoneToolDirectory';
 import { ExampleQuestions } from './ExampleQuestions';
 import { findAddressSpan, hasOutsideNYCAddress } from './addresses/address-span';
 import { AddressSuggestions } from './addresses/AddressSuggestions';
@@ -32,7 +34,7 @@ import { useBoardStatLookup } from './boardstat/useBoardStatLookup';
 import { BoundaryResults } from './boundaries/BoundaryResults';
 import { useBoundaryLookup } from './boundaries/useBoundaryLookup';
 import { capabilities, executeCapability, lawInvocation, mapCapabilityExamples, mapInvocation,
-  type CapabilityInvocation, type MapArea, type SearchArea } from './capabilities/registry';
+  type CapabilityId, type CapabilityInvocation, type MapArea, type SearchArea } from './capabilities/registry';
 import { resolveComposerCapability, shouldPreviewTool, unmatchedQuestion, type ComposerSelection } from './capabilities/composer-routing';
 import { ComposerGuidance, composerGuidance } from './capabilities/ComposerGuidance';
 import { addressSlot } from './capabilities/question-suggestions';
@@ -89,6 +91,7 @@ import { isOutdoorHeatQuestion, isOutdoorWeatherQuestion } from './urban-heat/qu
 import { UrbanHeatReply } from './urban-heat/UrbanHeatReply';
 import { useUrbanHeatLookup } from './urban-heat/useUrbanHeatLookup';
 import { useSnapshotLookup } from './useSnapshotLookup';
+import { performancePagePath, usesBundledSnapshots } from './platform';
 
 function sharedNeighborhoodFilters(link: Extract<SharedQuestion, { area: 'neighborhood' }>): NeighborhoodRequestFilters {
   return { districtId: link.district, year: link.year, inherited: {
@@ -145,6 +148,8 @@ export function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [watchlistOpen, setWatchlistOpen] = useState(false);
   const searchInput = useRef<HTMLTextAreaElement>(null);
+  const [dictating, setDictating] = useState(false);
+  const allowKeyboardLineBreak = useRef(false);
   const addressLookup = useRef<AbortController | undefined>(undefined);
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const [composingQuestion, setComposingQuestion] = useState(false);
@@ -636,7 +641,8 @@ export function App() {
       searchInput.current?.setSelectionRange(addressSlotStart, addressSlotStart + addressSlot.length);
       return;
     }
-    if (buttonBusy || composingQuestion || resolvedSelection.kind === 'invalid') return;
+    if (buttonBusy || dictating || composingQuestion || resolvedSelection.kind === 'invalid') return;
+    if (usesBundledSnapshots()) searchInput.current?.blur();
     settleToolPreview();
     questionAutocomplete.dismiss();
     const tracker = snapshotMapTool.run;
@@ -683,6 +689,11 @@ export function App() {
   }
 
   function clearQuestion() {
+    if (usesBundledSnapshots()) setSearchArea('neighborhood');
+    resetQuestion(true);
+  }
+
+  function resetQuestion(focus: boolean) {
     settleToolPreview();
     forgetSharedQuestion();
     questionAutocomplete.reset();
@@ -694,6 +705,7 @@ export function App() {
     setRun(undefined);
     clearSnapshotReplies();
     clearMapReplies();
+    if (!focus) { searchInput.current?.blur(); return; }
     const input = searchInput.current;
     input?.focus({ preventScroll: true });
     requestAnimationFrame(() => {
@@ -788,7 +800,9 @@ export function App() {
   const foodAtSavedPlace = wantsFoodSavedPlace(question, searchArea === 'foodscape');
   const treesAtSavedPlace = wantsStreetTreeSavedPlace(question, searchArea === 'street-trees');
   const playgroundsAtSavedPlace = wantsPlaygroundSavedPlace(question, searchArea === 'playgrounds');
-  const inheritedAddress = !addressSpan && !incompatiblePlace && (followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace
+  const wantsCurrentLocation = usesBundledSnapshots() && place?.origin === 'device'
+    && /\b(?:near me|around me|nearby|my (?:current )?location|where i am)\b/i.test(question);
+  const inheritedAddress = !addressSpan && !incompatiblePlace && (wantsCurrentLocation || followUp.reusePlace || followUp.bare && followUp.lastYear || heatAtSavedPlace
     || wantsHousingSavedPlace(question) || wantsBikeSavedPlace(question) || foodAtSavedPlace || treesAtSavedPlace || playgroundsAtSavedPlace)
     ? place?.location : undefined;
   const hasAddressFragment = Boolean(addressSpan) || addressSlotStart >= 0;
@@ -938,14 +952,63 @@ export function App() {
       : submitArea === 'neighborhood' ? 'Enter an address to find nearby business and dining licenses and other available records.'
       : targetArea === 'laws' ? 'Ask about a NYC law or enter a citation.'
       : 'Ask what you’d like to find in NYC, or pick a tool above.');
+  const mobileApp = usesBundledSnapshots();
+  useEffect(() => {
+    const field = searchInput.current;
+    if (!mobileApp || !field) return;
+    // A software return can arrive as a WebKit editing event with no keydown.
+    // Read the committed text after that edit, including keyboards that report an empty inputType.
+    function onEdit(event: Event) {
+      const edit = event as InputEvent;
+      if (!field || allowKeyboardLineBreak.current || edit.inputType?.startsWith('insertFrom') || !field.value.endsWith('\n')) return;
+      const draft = field.value.replace(/\n+$/, '');
+      if (!draft.trim()) return;
+      const form = field.form;
+      requestAnimationFrame(() => {
+        setQuestion(draft);
+        setComposingQuestion(false);
+        field.blur();
+        requestAnimationFrame(() => form?.requestSubmit());
+      });
+    }
+    field.addEventListener('input', onEdit, true);
+    return () => field.removeEventListener('input', onEdit, true);
+  }, [mobileApp]);
+  const mobileTool = selectedArea && Object.values(capabilities).find(tool => tool.area === selectedArea);
+  const phoneSuggestion = mobileTool
+    ? mobileTool.templates[0].invocation.parameters.question
+    : place?.origin === 'device' ? 'Which playgrounds are near me?' : 'How warm does my landlord have to keep my apartment in winter?';
+  const questionPlaceholder = mobileApp ? phoneSuggestion
+    : !selectedArea && !hasReply && !place && searchArea === 'neighborhood' ? 'Ask a question about NYC or enter an address…'
+    : isMapSearch ? mapPlaceholder : 'How warm does my apartment have to be?';
+  function fillPhoneDraft(value: string) {
+    cancelAddressLookup();
+    addressAutocomplete.reset();
+    questionAutocomplete.reset();
+    setIntent(undefined);
+    settleToolPreview();
+    setQuestion(value);
+  }
+  function pickPhoneTool(id: CapabilityId) {
+    const tool = capabilities[id];
+    if (tool.area === 'boardstat' || tool.area === 'community-budget') {
+      resetQuestion(false);
+      setSearchArea('laws');
+      setQuestion(tool.templates[0].invocation.parameters.question);
+    } else {
+      chooseSearchArea(tool.area);
+    }
+    searchInput.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
   return (
     <>
       <a className="skip-link" href="#main">Skip to search</a>
-      <SiteHeader>
+      {!mobileApp && <SiteHeader>
         <button type="button" className="nav-text watch-nav" aria-label="My watchlist" title="My watchlist" aria-haspopup="dialog"
           onClick={() => setWatchlistOpen(true)}><Bookmark size={18} aria-hidden="true" /><span>Watchlist</span></button>
         <button type="button" className="nav-text" aria-label="About and coverage" onClick={() => dialog.current?.showModal()}><CircleHelp size={17} aria-hidden="true" /><span>About</span></button>
-      </SiteHeader>
+      </SiteHeader>}
       {watchlistOpen && <WatchlistDialog onClose={() => setWatchlistOpen(false)} onOpen={(entry, address) => {
         forgetSharedQuestion();
         clearPlace();
@@ -959,7 +1022,11 @@ export function App() {
         <section className={hasReply ? 'hero home-hero chat-open' : 'hero home-hero'} aria-labelledby="hero-title">
           <div className="container home-hero-inner">
             <div className="hero-intro">
-              <h1 id="hero-title">Ask about <span>NYC</span></h1>
+              {mobileApp ? <div className="ios-ask-heading">
+                <h1 id="hero-title"><span className="brand-icon" aria-hidden="true"><i /><i /><i /></span>AskNowNYC</h1>
+                <button type="button" className="icon-button" aria-label="My watchlist" aria-haspopup="dialog"
+                  onClick={() => setWatchlistOpen(true)}><Bookmark size={20} aria-hidden="true" /></button></div>
+                : <h1 id="hero-title">Ask about <span>NYC</span></h1>}
               <p className="hero-description">Explore your block, city services, and the laws that shape them.</p>
             </div>
             <div className="composer">
@@ -982,7 +1049,7 @@ export function App() {
                 : targetArea === 'after-hours' ? 'Search after-hours construction'
                 : targetArea === 'urban-heat' || isUrbanHeat ? 'Search neighborhood outdoor heat'
                 : isBoundaries ? 'Search NYC district maps' : isNeighborhood ? 'Search neighborhood public records' : 'Search New York City law'}>
-                <div className="query-area" role="group" aria-label="What to search">
+                {!mobileApp && <div className="query-area" role="group" aria-label="What to search">
                   <button type="button" aria-pressed={autoAroundBlock || (!question.trim() && isNeighborhood)}
                     onClick={() => chooseSearchArea('neighborhood')}><MapPin aria-hidden="true" /><span>Around your block</span></button>
                   <button type="button" aria-pressed={targetArea === 'laws'} onClick={() => chooseSearchArea('laws')}><BookOpen aria-hidden="true" /><span>NYC laws</span></button>
@@ -992,9 +1059,11 @@ export function App() {
                   <button type="button" aria-pressed={targetArea === 'foodscape'} onClick={() => chooseSearchArea('foodscape')}><Utensils aria-hidden="true" /><span>Find food</span></button>
                   <button type="button" aria-pressed={targetArea === 'street-trees'} onClick={() => chooseSearchArea('street-trees')}><Trees aria-hidden="true" /><span>Street trees</span></button>
                   <button type="button" aria-pressed={targetArea === 'playgrounds'} onClick={() => chooseSearchArea('playgrounds')}><ToyBrick aria-hidden="true" /><span>Playgrounds</span></button>
-                </div>
+                </div>}
+                {mobileApp && mobileTool && <p className="phone-selected-tool">{mobileTool.area === 'laws' ? 'NYC laws' : mobileTool.label}</p>}
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
+                  <span className="question-measure" aria-hidden="true">{question || questionPlaceholder}{'\u200b'}</span>
                   <textarea {...addressAutocomplete.inputProps} aria-controls={composerAutocomplete['aria-controls']}
                     aria-describedby={addressSlotStart >= 0 ? 'address-slot-help' : undefined}
                     onCompositionStart={() => {
@@ -1006,13 +1075,15 @@ export function App() {
                       settleToolPreview();
                     }}
                     aria-activedescendant={composerAutocomplete['aria-activedescendant']} id="question" ref={searchInput} value={question} onChange={event => {
-                    waitForToolPreview(event.nativeEvent as InputEvent, event.currentTarget.value.length);
+                    const edit = event.nativeEvent as InputEvent;
+                    waitForToolPreview(edit, event.currentTarget.value.length);
                     cancelAddressLookup();
                     setIntent(undefined);
                     setQuestion(event.target.value);
                     questionAutocomplete.reset();
                     addressAutocomplete.onEdit(event.currentTarget);
-                  }} maxLength={500} rows={2} autoComplete="off" spellCheck={false} translate="no" placeholder={!selectedArea && !hasReply && !place && searchArea === 'neighborhood' ? 'Ask a question about NYC or enter an address…' : isMapSearch ? mapPlaceholder : 'How warm does my apartment have to be?'} onKeyDown={(event) => {
+                  }} enterKeyHint={mobileApp ? 'send' : undefined} onKeyUp={() => { allowKeyboardLineBreak.current = false; }} maxLength={500} rows={2} autoComplete="off" spellCheck={false} translate="no" readOnly={dictating} placeholder={questionPlaceholder} onKeyDown={(event) => {
+                    allowKeyboardLineBreak.current = event.key === 'Enter' && event.shiftKey;
                     if (addressAutocomplete.onKeyDown(event) || questionAutocomplete.onKeyDown(event)) return;
                     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                       event.preventDefault();
@@ -1028,6 +1099,8 @@ export function App() {
                   options={questionAutocomplete.options.map(({ question, label }) => ({ key: question, content: <>
                     <MessageSquareText size={18} aria-hidden="true" /><strong>{label ?? question}</strong>
                   </> }))} />
+                {mobileApp && <PhoneComposerInputs question={question} suggestion={phoneSuggestion} hasPlace={place?.origin === 'device'}
+                  onDraft={fillPhoneDraft} onLocation={value => remember(value, 'device')} onRecording={setDictating} />}
                 <div className="query-tools">
                   <details className="search-help"
                     onBlur={event => {
@@ -1044,12 +1117,12 @@ export function App() {
                   </details>
                   {addressSlotStart >= 0 && <p id="address-slot-help" className="address-slot-help">Replace [NYC address] with the street address you want to look up.</p>}
                   <ComposerGuidance draft={question} guidance={guidance} />
-                  <button type="submit" className="search-button" disabled={!question.trim() || buttonBusy} onMouseDown={event => {
+                  <button type="submit" className="search-button" aria-label={mobileApp ? 'Send question' : undefined} disabled={!question.trim() || buttonBusy || dictating} onMouseDown={event => {
                     // Keep the in-flow suggestions from moving this button before the click lands.
                     if (questionOptionsOpen || addressAutocomplete.addresses.length || addressAutocomplete.state === 'loading' || addressAutocomplete.state === 'error') event.preventDefault();
-                  }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{buttonLabel}</button>
+                  }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : mobileApp ? <ArrowUp size={18} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{mobileApp ? (buttonBusy ? 'Looking up…' : 'Ask') : buttonLabel}</button>
                 </div>
-                {(isNeighborhood || autoAroundBlock) && <ToolDirectory hasReply={hasReply} active={activeAroundBlockTool?.area}
+                {!mobileApp && (isNeighborhood || autoAroundBlock) && <ToolDirectory hasReply={hasReply} active={activeAroundBlockTool?.area}
                   onChoose={area => {
                     chooseSearchArea(area);
                     if (!hasReply) searchInput.current?.focus();
@@ -1194,6 +1267,7 @@ export function App() {
                   || snapshotMapTool.run.context.area === 'public-hearings' || snapshotMapTool.run.context.area === 'alternate-parking')) {
                   snapshotMapTool.search(snapshotMapTool.run.question, { ...snapshotMapTool.run.context, date });
                 } }} />
+              : isMapSearch && mobileApp && (!selectedArea || question.trim()) ? null
               : isMapSearch ? <div className="neighborhood-examples" role="group" aria-label={selectedComposer ? selectedComposer.examplesLabel : isBoundaries ? 'Suggested district maps' : isUrbanHeat ? 'Suggested outdoor heat question' : isBikeStat ? 'Suggested BikeStat question' : isFood ? 'Suggested food help question' : isStreetTrees ? 'Suggested street tree question' : isPlaygrounds ? 'Suggested playground question' : isAfterHours ? 'Suggested permit question' : isBuildingRecords ? 'Suggested building records question' : isStormwater ? 'Suggested stormwater question' : isStepFree ? 'Suggested step-free station questions' : 'Suggested locations'}>
                 {activeMapExamples.map(example => <button key={example.invocation.parameters.question} type="button" onClick={() => runCapability(example.invocation)}><MapPin size={14} aria-hidden="true" />{example.label}</button>)}
               </div>
@@ -1213,7 +1287,8 @@ export function App() {
           </div>
         </section>
         <div className={hasReply ? 'container content-layout chat-end' : 'container content-layout'}>
-          <ExampleQuestions onSelect={runCapability} />
+          {mobileApp ? <PhoneToolDirectory choose={pickPhoneTool} />
+            : <ExampleQuestions onSelect={runCapability} />}
           <aside className="corpus-summary" aria-labelledby="corpus-title">
             <Building2 size={22} aria-hidden="true" />
             <div><h2 id="corpus-title">Legal collection</h2>
@@ -1228,11 +1303,12 @@ export function App() {
           </aside>
         </div>
       </main>
-      <footer className="footer"><div className="container footer-inner"><p>AskNowNYC is an independent experimental prototype, unaffiliated with BetaNYC or the City of New York. It does not provide legal advice.</p><button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>Privacy &amp; credits</button></div></footer>
+      {mobileApp ? <footer className="ios-resources"><a href={performancePagePath()}>Search Performance</a>
+        <button onClick={() => dialog.current?.showModal()}>Privacy &amp; credits</button></footer> : <footer className="footer"><div className="container footer-inner"><p>AskNowNYC is an independent experimental prototype, unaffiliated with BetaNYC or the City of New York. It does not provide legal advice.</p><button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>Privacy &amp; credits</button></div></footer>}
       <dialog ref={dialog} aria-labelledby={dialogHeading} className="about-dialog" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className="dialog-content">
           <div className="dialog-top"><h2 id={dialogHeading}>About AskNowNYC</h2><button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close about"><X size={21} aria-hidden="true" /></button></div>
-          <AboutDetails metadata={metadata} base={import.meta.env.BASE_URL} benchmarkHref={`${import.meta.env.BASE_URL}search-performance/#questions`} />
+          <AboutDetails metadata={metadata} base={import.meta.env.BASE_URL} benchmarkHref={`${performancePagePath()}#questions`} />
         </div>
       </dialog>
     </>

@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from '../search/public-cache';
+import { gunzip } from '../search/gzip';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryPoint } from '../boundaries/types';
 import { indexStreetLines, packedTreeRows, type Bounds, type StreetLine, type TreeRow } from './tree-pack';
@@ -133,7 +134,7 @@ async function readStreetTrees() {
     if (compressed) await verifyDigest(buffer, manifest.sha256);
     else if (manifest.decodedSha256) await verifyDigest(buffer, manifest.decodedSha256);
     const decoded = compressed
-      ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+      ? new Uint8Array(await gunzip(bytes).arrayBuffer())
       : bytes;
     return decodeStreetTrees(decoded, manifest);
   });

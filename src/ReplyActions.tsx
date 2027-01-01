@@ -1,4 +1,6 @@
 import { Plus, Share2 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { hasShareLocation, publicShareReplay, sharedQuestionUrl, type ShareResult } from './shared-question';
 
@@ -62,17 +64,20 @@ export function ReplyActionButtons({ onNewQuestion, link, choice, shareDetails, 
   }, [status]);
 
   async function shareLink(url: string) {
-    const payload: ShareData = { title: copy.title, url };
+    const payload = { title: copy.title, url };
     setFeedback(undefined);
     setSharing(true);
     try {
       try {
-        if (typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(payload))) {
+        if (Capacitor.getPlatform() === 'ios') {
+          await Share.share(payload);
+          return;
+        } else if (typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(payload))) {
           await navigator.share(payload);
           return;
         }
       } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
+        if (error instanceof Error && (error.name === 'AbortError' || error.message === 'Share canceled')) return;
       }
 
       if (navigator.clipboard?.writeText) {

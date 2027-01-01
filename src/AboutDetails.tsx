@@ -5,6 +5,7 @@ import { trackerProvenance } from './accountability/query';
 import { useState } from 'react';
 import { clearPublicDownloads } from './search/public-cache';
 import type { CorpusMetadata } from './search/types';
+import { usesBundledSnapshots } from './platform';
 
 export function CoverageDetails({ metadata, base = '/' }: { metadata?: CorpusMetadata; base?: string }) {
   return (
@@ -53,7 +54,9 @@ export function AboutDetails({ metadata, benchmarkHref, base = '/' }: { metadata
       <CoverageDetails metadata={metadata} base={base} />
 
       <h3>Privacy and downloads</h3>
-      <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads public files to search and display laws, maps, and other datasets. Opening a source link takes you to the publisher.</p>
+      {usesBundledSnapshots()
+        ? <p>Questions, follow-up details, and addresses stay on this iPhone. The guest app has no accounts, analytics, or question history. It includes public snapshots for offline lookups. Some publisher data and source links need a connection.</p>
+        : <p>Questions, follow-up details, and addresses stay in your browser. AskNowNYC has no accounts, analytics, or question history. It downloads public files to search and display laws, maps, and other datasets. Opening a source link takes you to the publisher.</p>}
       <DownloadSettings />
       <p>Follow a building to save its public building ID and dated permit or HPD details in this browser’s IndexedDB. The ID can identify the building. Anyone using this browser profile can see your watchlist. Open My watchlist to unfollow a building or clear the list. Clearing site data or ending a private session can erase it. Watchlists don’t sync, send alerts or travel with shared links.</p>
       <p>Share builds a result link in your browser. Recipients can read the included question and run it against the current snapshots. You choose whether a link includes an exact location.</p>

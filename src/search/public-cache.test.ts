@@ -30,6 +30,7 @@ function setup() {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   releaseDecodedSnapshots();
 });
 
@@ -67,6 +68,16 @@ describe('public downloads', () => {
     await expect(read(meta)).rejects.toThrow(/503/);
     await read(meta);
     expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('reads bundled manifests and snapshots on an offline first launch without Cache Storage', async () => {
+    const { fetch, storage } = setup();
+    vi.stubEnv('MODE', 'ios');
+    vi.stubGlobal('navigator', { onLine: false });
+    expect(await read(meta)).toBe('ok');
+    expect(await read(original)).toBe('ok');
+    expect(storage.open).not.toHaveBeenCalled();
+    expect(fetch.mock.calls).toEqual([[meta, { redirect: 'error' }], [original, { redirect: 'error' }]]);
   });
 
   it('reopens a fingerprinted funding download offline and evicts only its superseded version', async () => {

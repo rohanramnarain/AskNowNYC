@@ -13,6 +13,8 @@ const firebaseConfig = JSON.parse(readFileSync(new URL('./firebase.json', import
 const securityHeaders = Object.fromEntries(firebaseConfig.hosting.headers[0].headers.map(
   ({ key, value }: { key: string; value: string }) => [key, value],
 ));
+// Bundled WebView pages do not receive Firebase Hosting's response headers.
+const bundledCsp = securityHeaders['Content-Security-Policy'].replace(/; frame-ancestors [^;]*/, '');
 const homeEntry = fileURLToPath(new URL('./index.html', import.meta.url));
 const performanceEntry = fileURLToPath(new URL('./search-performance/index.html', import.meta.url));
 const reportPath = fileURLToPath(new URL('./public/data/search-performance.json', import.meta.url));
@@ -70,9 +72,16 @@ export default defineConfig(({ mode }) => ({
         return html.replace('<!--performance-report-->', () => renderToStaticMarkup(createElement(PerformancePage, { report, metadata: manifest })));
       },
     },
-  }],
+  }, ...(mode === 'ios' ? [{
+    name: 'asknownyc-ios-html',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: bundledCsp }, injectTo: 'head-prepend' },
+      { tag: 'meta', attrs: { name: 'referrer', content: 'no-referrer' }, injectTo: 'head-prepend' },
+    ],
+  } satisfies import('vite').Plugin] : [])],
   build: {
     ...(mode === 'bus-audit' ? { outDir: '.cache/bus-audit-dist', emptyOutDir: true } : {}),
+    ...(mode === 'ios' ? { outDir: '.cache/ios-dist', emptyOutDir: true } : {}),
     rollupOptions: { input: { home: homeEntry, performance: performanceEntry } },
   },
   esbuild: { jsx: 'automatic' },

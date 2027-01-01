@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from '../search/public-cache';
+import { gunzip } from '../search/gzip';
 import type { MapLocation } from '../addresses/types';
 import type { BoundaryPoint } from '../boundaries/types';
 import { stormwaterMapRadius, stormwaterProvenance } from './query';
@@ -119,7 +120,7 @@ async function load() {
       await verifyDigest(buffer, manifest.sha256);
     }
     const decoded = compressed
-      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      ? await gunzip(bytes).arrayBuffer()
       : buffer;
     const sourceDate = manifest.source.cityPlanningVersion;
     if (manifest.schema === 2) {

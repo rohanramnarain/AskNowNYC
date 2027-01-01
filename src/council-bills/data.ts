@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from '../search/public-cache';
+import { gunzip } from '../search/gzip';
 import { retryableSnapshot } from '../search/snapshot-assets';
 import { billReferences, billTopic, billWords, type BillReference } from './query';
 import asset from './asset.json';
@@ -19,7 +20,7 @@ const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 export const loadBillCatalog = retryableSnapshot(() => readPublicAsset(billSnapshotPath, async response => {
   const bytes = new Uint8Array(await response.arrayBuffer());
   const decoded = bytes[0] === 31 && bytes[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    ? await gunzip(bytes).arrayBuffer()
     : bytes.buffer;
   await verifyDigest(decoded, asset.decodedSha256);
   const catalog: BillCatalog = JSON.parse(new TextDecoder().decode(decoded));

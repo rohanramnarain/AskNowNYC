@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from './public-cache';
+import { gunzip } from './gzip';
 
 // Page-level snapshots can outlive their results. Drop our references on
 // tool changes. In-flight callers still own their promises, including retries.
@@ -30,7 +31,7 @@ export async function readSnapshotJSON(url: string, decodedSha256?: string) {
     const bytes = new Uint8Array(await response.arrayBuffer());
     // Static hosts may decompress the response before fetch returns it.
     const uncompressed = bytes[0] === 31 && bytes[1] === 139
-      ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))) : undefined;
+      ? gunzip(bytes) : undefined;
     if (!decodedSha256 && uncompressed) return uncompressed.json();
     const decoded = uncompressed ? await uncompressed.arrayBuffer() : bytes.buffer;
     if (decodedSha256) await verifyDigest(decoded, decodedSha256);

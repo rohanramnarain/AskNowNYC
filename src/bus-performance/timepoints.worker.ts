@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from '../search/public-cache';
+import { gunzip } from '../search/gzip';
 import { decodeTimepointBlock, timepointDirectory } from './timepoint-pack';
 import manifest from './timepoints-manifest.json';
 import { compareTimepoints, type TimepointBlock, type TimepointResult } from './timepoint-data';
@@ -23,8 +24,7 @@ async function loadRoute(route: string, file: Awaited<ReturnType<typeof snapshot
   if (!Object.hasOwn(file.routes, route)) throw new Error('Unknown timepoint route.');
   const [offset, length] = file.routes[route];
   const start = file.offset + offset;
-  const stream = new Blob([new Uint8Array(file.bytes, start, length)]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const block = decodeTimepointBlock(new Uint8Array(await new Response(stream).arrayBuffer()));
+  const block = decodeTimepointBlock(new Uint8Array(await gunzip(new Uint8Array(file.bytes, start, length)).arrayBuffer()));
   decoded = { route, block };
   return block;
 }

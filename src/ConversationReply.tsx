@@ -1,3 +1,4 @@
+import { usesBundledSnapshots } from './platform';
 import { BookOpen, ChevronDown, FileSearch } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { GroundedClaim } from './ai/grounding';
@@ -174,6 +175,7 @@ export function ConversationReply({ run, outcome, editedQuestion, onRetry, onEdi
       </div>}
       {run.housing?.location && onExploreHousing && outcome.kind !== 'pending' && <HousingLinks current="law"
         location={run.housing.location} activeQuestion={run.question} onExplore={onExploreHousing} />}
+      {usesBundledSnapshots() && outcome.kind !== 'pending' && <p className="phone-legal-note">General information only. This is not legal advice. Check the cited law for the current text.</p>}
       {onNewQuestion && <ReplyActions onNewQuestion={onNewQuestion} share={shareable ? { replay: {
         area: 'laws', question: run.continuation?.question ?? run.question, detail: run.continuation?.detail, place: run.housing?.location,
       } } : undefined} />}

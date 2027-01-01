@@ -4,9 +4,11 @@ import { LegalCatalog } from './catalog';
 import { parseCitationLookup } from './citations';
 import { assessVerifiedEvidence } from './evidence';
 import type { AnswerDisposition, CatalogRecord, CorpusManifest, Passage, SearchEvent, SearchRequest } from './types';
+import { usesBundledSnapshots } from '../platform';
 
 const scope = self as DedicatedWorkerGlobalScope;
-const base = new URL(`${import.meta.env.BASE_URL}data/`, scope.location.origin);
+const base = new URL(`${import.meta.env.BASE_URL}data/`, scope.location.href);
+const bundled = usesBundledSnapshots();
 const cacheName = 'asknownyc-corpus';
 const limit = 10;
 
@@ -21,11 +23,13 @@ let semanticQueue = Promise.resolve();
 async function loadAsset(name: string, options: { revalidate?: boolean; expectedBytes?: number } = {}): Promise<Response> {
   const { revalidate, expectedBytes } = options;
   const url = new URL(name, base);
-  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error('Invalid corpus asset path.');
-  const cache = await openPublicCache(cacheName);
+  if (url.protocol !== base.protocol || url.host !== base.host || !url.pathname.startsWith(base.pathname)) {
+    throw new Error('Invalid corpus asset path.');
+  }
+  const cache = bundled ? undefined : await openPublicCache(cacheName);
   const cached = await cache?.match(url).catch(() => undefined);
   if (cached && (!revalidate || scope.navigator.onLine === false)) return cached;
-  if (scope.navigator.onLine === false) throw new Error('This part of the legal index is unavailable offline.');
+  if (!bundled && scope.navigator.onLine === false) throw new Error('This part of the legal index is unavailable offline.');
   try {
     const response = await fetch(url, { cache: revalidate ? 'no-cache' : 'default' });
     const looksLikeHTML = response.headers.get('Content-Type')?.includes('text/html');
@@ -100,7 +104,7 @@ async function search({ id, query, saveData = false, keywordOnly, followUpSource
       return;
     }
     const keyword = index.keyword(query, limit);
-    if (saveData || keywordOnly) {
+    if (saveData || keywordOnly || (bundled && scope.navigator.onLine === false)) {
       await publish(keyword, 'keyword', saveData ? 'Data Saver is on. Using keyword search and available rule summaries.' : undefined, saveData);
       return;
     }

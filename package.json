@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:ios": "npm run build -- --mode ios && cap sync ios",
+    "open:ios": "cap open ios",
     "preview": "vite preview",
     "test": "vitest run --exclude \".cache/**\"",
     "ingest": "node scripts/ingest.mjs",
@@ -62,6 +64,9 @@
     "evaluate:pilot": "vite-node scripts/evaluate-pilot.ts"
   },
   "dependencies": {
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/share": "8.0.4",
     "@huggingface/transformers": "3.8.1",
     "@tailwindcss/vite": "4.3.5",
     "lucide-react": "0.575.0",
@@ -71,6 +76,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "@types/node": "^20.19.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

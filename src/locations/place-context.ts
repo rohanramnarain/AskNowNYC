@@ -2,7 +2,7 @@ import type { MapLocation } from '../addresses/types';
 import type { BoundaryLayerId, BoundaryResult } from '../boundaries/types';
 import type { ActivityCategory, NeighborhoodFilters, NeighborhoodResult } from '../neighborhood/types';
 
-export type PlaceOrigin = 'selected' | 'resolved' | 'mapped';
+export type PlaceOrigin = 'device' | 'selected' | 'resolved' | 'mapped';
 
 export interface PlaceDistrict {
   id: string;

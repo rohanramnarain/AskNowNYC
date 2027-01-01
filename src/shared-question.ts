@@ -12,6 +12,7 @@ import { stationsDraft } from './step-free/query';
 import { stormwaterDraft } from './stormwater/query';
 import { playgroundFilterIds, type PlaygroundFilter } from './playgrounds/query';
 import { isNoticeId, nearbyHearingQuestion } from './public-hearings/query';
+import { usesBundledSnapshots } from './platform';
 
 const prefix = '#question-v1=';
 const maxFragment = 8000;
@@ -113,7 +114,8 @@ export function readSharedQuestion(hash: string): SharedQuestion | undefined {
 }
 
 export function sharedFragmentUrl(hash: string) {
-  const url = new URL(import.meta.env.BASE_URL, window.location.origin);
+  const base = usesBundledSnapshots() ? 'https://asknownyc.web.app/' : window.location.href;
+  const url = new URL(import.meta.env.BASE_URL, base);
   url.hash = hash;
   return url.href;
 }

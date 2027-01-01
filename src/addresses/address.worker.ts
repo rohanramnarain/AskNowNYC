@@ -1,4 +1,5 @@
 import { readPublicAsset, verifyDigest } from '../search/public-cache';
+import { gunzip } from '../search/gzip';
 import { parseAddressIndex, searchAddressIndex, type AddressIndex } from './index';
 import type { AddressReply, AddressRequest } from './types';
 
@@ -24,7 +25,7 @@ function loadIndex() {
       if (bytes.byteLength !== (compressed ? manifest.bytes : manifest.decodedBytes)) throw new Error('Incomplete address file');
       await verifyDigest(bytes, compressed ? manifest.sha256 : manifest.decodedSha256);
       const text = compressed
-        ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+        ? await gunzip(bytes).text()
         : new TextDecoder().decode(bytes);
       const index = parseAddressIndex(text);
       if (index.groups.length !== manifest.groups || index.count !== manifest.count) throw new Error('Incomplete address index');
