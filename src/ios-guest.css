@@ -62,3 +62,12 @@ html.ios-guest { background: #f6f6ef; color: #102d22; font-family: -apple-system
 .phone-location-offer button { min-height: 44px; margin-right: 1.2rem; font-weight: 650; text-decoration: underline; }
 
 .phone-legal-note { margin-top: .75rem; color: #475c4c; font-size: .86rem; line-height: 1.4; }
+
+/* Give large text room to reflow while keeping the standard phone layout. */
+.ios-guest[data-large-chat] .container { width: min(calc(100% - 32px), 42rem); }
+.ios-guest[data-large-chat] .phone-category-grid { grid-template-columns: minmax(0, 1fr); }
+.ios-guest[data-large-chat] .ios-ask-heading { gap: .35rem; }
+.ios-guest[data-large-chat] .ios-ask-heading h1 { font-size: min(1.75rem, 10vw); }
+.ios-guest[data-large-chat] .ios-ask-heading h1 .brand-icon { width: 42px; height: 42px; }
+.ios-guest[data-large-chat] .search-button { min-width: 0; max-width: 100%; white-space: normal; }
+.ios-guest[data-large-chat] .composer { overflow-wrap: anywhere; }

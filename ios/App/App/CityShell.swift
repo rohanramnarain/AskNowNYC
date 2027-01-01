@@ -41,12 +41,15 @@ final class CityShell: UITabBarController {
         ])
         chat.didMove(toParent: reader)
         chatLoadObservation = chat.webView?.observe(\.isLoading, options: [.initial, .new]) { [weak self] view, _ in
-            if !view.isLoading { self?.applyChatSize(UserDefaults.standard.bool(forKey: CityStyle.largeChatKey)) }
+            if !view.isLoading { self?.applyChatSize() }
+        }
+        reader.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
+            self?.applyChatSize()
         }
 
         let about = UIHostingController(rootView: CityAbout())
-        let settings = UIHostingController(rootView: CitySettings(account: account) { [weak self] larger in
-            self?.applyChatSize(larger)
+        let settings = UIHostingController(rootView: CitySettings(account: account) { [weak self] in
+            self?.applyChatSize()
         })
         reader.tabBarItem = UITabBarItem(title: "Chat", image: UIImage(systemName: "bubble.left"),
                                          selectedImage: UIImage(systemName: "bubble.left.fill"))
@@ -60,17 +63,24 @@ final class CityShell: UITabBarController {
         viewControllers = [reader, about, settings]
     }
 
-    private func applyChatSize(_ larger: Bool) {
-        // A larger root font reflows the composer and results within the same viewport.
-        let fontSize = larger ? "115%" : ""
-        chat.webView?.evaluateJavaScript("document.documentElement.style.fontSize = '\(fontSize)'")
+    private func applyChatSize() {
+        // Reflow the web content at the iOS body-text scale instead of zooming the viewport.
+        let traits = chat.parent?.traitCollection ?? traitCollection
+        let scale = UIFontMetrics(forTextStyle: .body).scaledValue(for: 100, compatibleWith: traits)
+        let minimum = UserDefaults.standard.bool(forKey: CityStyle.largeChatKey) ? 115 : 0
+        let percent = max(Int(scale.rounded()), minimum)
+        let fontSize = percent == 100 ? "" : "\(percent)%"
+        chat.webView?.evaluateJavaScript("""
+            document.documentElement.style.fontSize = '\(fontSize)';
+            document.documentElement.toggleAttribute('data-large-chat', \(percent >= 150));
+            """)
     }
 }
 
 private struct CitySettings: View {
     @ObservedObject var account: CityAccount
     @AppStorage(CityStyle.largeChatKey) private var largerChat = false
-    let changeChatSize: (Bool) -> Void
+    let changeChatSize: () -> Void
     @State private var formOpen = false
     @State private var deleteOpen = false
     @State private var password = ""
@@ -98,7 +108,8 @@ private struct CitySettings: View {
                 }
                 Section("Chat preferences") {
                     Toggle("Larger chat text", isOn: $largerChat)
-                        .onChange(of: largerChat) { _, value in changeChatSize(value) }
+                        .accessibilityHint("Sets a minimum chat text size. Chat still follows larger iPhone text settings.")
+                        .onChange(of: largerChat) { changeChatSize() }
                 }
             }.navigationTitle("Settings")
                 .scrollContentBackground(.hidden).background(CityStyle.paper).tint(CityStyle.ink)

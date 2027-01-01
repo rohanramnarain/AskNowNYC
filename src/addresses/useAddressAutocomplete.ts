@@ -82,6 +82,7 @@ export function useAddressAutocomplete(value: string, setValue: (value: string) 
 
   function leaveAutocomplete(nextFocus: EventTarget | null) {
     if (nextFocus && (nextFocus === input.current || nextFocus === retryButton.current)) return;
+    if (nextFocus instanceof Element && nextFocus.closest('[data-phone-suggestions], [data-phone-clear]')) return;
     setEditing(current => current?.focused ? { ...current, focused: false } : current);
     setQuery(undefined);
     setActive(-1);

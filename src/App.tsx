@@ -1064,7 +1064,7 @@ export function App() {
                 <label className="question-label" htmlFor="question">Your question</label>
                 <div className="question-field">
                   <span className="question-measure" aria-hidden="true">{question || questionPlaceholder}{'\u200b'}</span>
-                  <textarea {...addressAutocomplete.inputProps} aria-controls={composerAutocomplete['aria-controls']}
+                  <textarea {...addressAutocomplete.inputProps} aria-haspopup={mobileApp ? undefined : 'listbox'} aria-controls={composerAutocomplete['aria-controls']}
                     aria-describedby={addressSlotStart >= 0 ? 'address-slot-help' : undefined}
                     onCompositionStart={() => {
                       addressAutocomplete.inputProps.onCompositionStart();
@@ -1090,12 +1090,14 @@ export function App() {
                       event.currentTarget.form?.requestSubmit();
                     }
                   }} />
-                  {canClearQuestion && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question" onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
+                  {canClearQuestion && <button type="button" className="icon-button clear-question" aria-label="Clear question" title="Start a new question"
+                    data-phone-clear={mobileApp || undefined} onBlur={mobileApp ? event => addressAutocomplete.leaveAutocomplete(event.relatedTarget) : undefined}
+                    onClick={clearQuestion}><X size={19} aria-hidden="true" /></button>}
                 </div>
                 <AddressSuggestions autocomplete={addressAutocomplete} />
                 <ComposerSuggestionList label={questionAutocomplete.label} listId={questionAutocomplete.listId} optionId={questionAutocomplete.optionId}
-                  active={questionAutocomplete.active} choose={questionAutocomplete.choose}
-                  announcement={`${questionAutocomplete.options.length} options. Use the arrow keys to choose.`}
+                  active={questionAutocomplete.active} choose={questionAutocomplete.choose} onLeave={addressAutocomplete.leaveAutocomplete}
+                  announcement={`${questionAutocomplete.options.length} question suggestions.`}
                   options={questionAutocomplete.options.map(({ question, label }) => ({ key: question, content: <>
                     <MessageSquareText size={18} aria-hidden="true" /><strong>{label ?? question}</strong>
                   </> }))} />
@@ -1117,7 +1119,7 @@ export function App() {
                   </details>
                   {addressSlotStart >= 0 && <p id="address-slot-help" className="address-slot-help">Replace [NYC address] with the street address you want to look up.</p>}
                   <ComposerGuidance draft={question} guidance={guidance} />
-                  <button type="submit" className="search-button" aria-label={mobileApp ? 'Send question' : undefined} disabled={!question.trim() || buttonBusy || dictating} onMouseDown={event => {
+                  <button type="submit" className="search-button" disabled={!question.trim() || buttonBusy || dictating} onMouseDown={event => {
                     // Keep the in-flow suggestions from moving this button before the click lands.
                     if (questionOptionsOpen || addressAutocomplete.addresses.length || addressAutocomplete.state === 'loading' || addressAutocomplete.state === 'error') event.preventDefault();
                   }}>{buttonBusy ? <LoaderCircle size={17} className="spin" aria-hidden="true" /> : mobileApp ? <ArrowUp size={18} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}{mobileApp ? (buttonBusy ? 'Looking up…' : 'Ask') : buttonLabel}</button>

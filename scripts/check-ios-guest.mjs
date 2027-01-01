@@ -88,7 +88,7 @@ try {
   const chatUrl = page.url();
   const directory = page.getByRole('region', { name: 'Browse city tools' });
   const doc = await page.evaluateHandle(() => document);
-  const send = page.getByRole('button', { name: 'Send question', exact: true });
+  const send = page.getByRole('button', { name: 'Ask', exact: true });
   const assertSameChat = async () => {
     assert.equal(page.url(), chatUrl);
     assert.ok(await doc.evaluate(original => original === document));
@@ -136,7 +136,20 @@ try {
   await assertWholeQuestion('resized viewport');
   await page.evaluate(() => document.documentElement.style.fontSize = '125%');
   await assertWholeQuestion('larger type');
-  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  // iOS can scale body text to roughly three times its default size.
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '312%';
+    document.documentElement.setAttribute('data-large-chat', '');
+  });
+  await assertWholeQuestion('largest iOS text at 320px');
+  const askBounds = await send.boundingBox();
+  assert.ok(askBounds && askBounds.x >= 0 && askBounds.x + askBounds.width <= 321, JSON.stringify(askBounds));
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty('font-size');
+    document.documentElement.removeAttribute('data-large-chat');
+  });
+  await page.setViewportSize(normalViewport);
   await input.fill('Heat?');
   assert.ok(await assertWholeQuestion('shortened draft') < tallHeight);
   assert.equal(await page.locator('.conversation-reply').count(), 0);
@@ -157,18 +170,35 @@ try {
   await directory.getByRole('button', { name: 'Playgrounds near you', exact: true }).tap();
   assert.ok(await input.evaluate(el => document.activeElement === el));
   await assertSameChat();
+  await input.fill('Find playgrounds');
+  const templates = page.getByRole('list', { name: 'Suggested questions' });
+  const template = templates.getByRole('button', { name: /playgrounds/i }).first();
+  await template.tap();
+  assert.match(await input.inputValue(), /playgrounds.+\[NYC address\]/i);
+  assert.ok(await input.evaluate(el => document.activeElement === el));
   await input.fill(playground);
-  const suggestion = page.getByRole('option', { name: address }).first();
+  const addresses = page.getByRole('list', { name: 'Matching NYC addresses' });
+  const suggestion = addresses.getByRole('button', { name: address }).first();
   await suggestion.waitFor().catch(async error => {
     const form = await page.locator('form.query').innerText();
     throw new Error(`Address suggestions failed. Composer: ${form}. Requests: ${[...served].join(', ')}. Page errors: ${errors.join(', ')}.`, { cause: error });
   });
-  await suggestion.tap();
+  // Sequential focus must reach suggestions without dismissing them when the input blurs.
+  await input.press('Alt+Tab');
+  const clear = page.getByRole('button', { name: 'Clear question' });
+  assert.ok(await clear.evaluate(element => element === document.activeElement));
+  await page.keyboard.press('Alt+Tab');
+  assert.ok(await addresses.getByRole('button').first().evaluate(element => element === document.activeElement));
+  assert.ok(await suggestion.evaluate(element => element === document.activeElement));
+  await suggestion.press('Enter');
   await send.tap();
   const reply = page.getByRole('region', { name: 'Playgrounds near you' });
   await reply.getByRole('img', { name: /Playgrounds map near/ }).waitFor();
-  await reply.getByRole('region', { name: 'Matching playgrounds' })
-    .getByRole('button', { name: /Van Voorhees Playground/ }).waitFor();
+  const list = reply.getByRole('region', { name: 'Matching playgrounds' });
+  const firstPlayground = list.getByRole('button', { name: 'Van Voorhees Playground', exact: true });
+  await firstPlayground.press('Enter');
+  assert.equal(await firstPlayground.getAttribute('aria-pressed'), 'true');
+  await list.getByRole('link', { name: /NYC Parks details/ }).first().waitFor();
 
   await assertSameChat();
   const shareButton = reply.getByRole('button', { name: 'Share', exact: true });
@@ -202,7 +232,7 @@ try {
   assert.match(await input.getAttribute('placeholder'), /landlord/);
   await directory.getByRole('button', { name: 'Street trees near you', exact: true }).tap();
   await input.fill('How many street trees are near 360 Adams St, Brooklyn?');
-  await page.getByRole('option', { name: address }).first().tap();
+  await page.getByRole('list', { name: 'Matching NYC addresses' }).getByRole('button', { name: address }).first().tap();
   await send.tap();
   await page.getByText(/78 confirmed street trees/).first().waitFor();
 
@@ -230,7 +260,7 @@ try {
   assert.ok(served.has('/addresses/manifest.json') && served.has('/data/manifest.json'));
   assert.ok(served.has('/playgrounds/PROVENANCE.json'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  console.log(`WebKit ${browser.version()}: single-screen chat, 36 tools, cold offline laws, address autocomplete, playground map, street trees, one-tap suggestions, simulated GPS and dictation, benchmark navigation, and native share payload checks passed. ${served.size} fixed bundled paths and no outbound requests.`);
+  console.log(`WebKit ${browser.version()}: single-screen chat, largest text layout, 36 tools, cold offline laws, keyboard navigation for address suggestions, question suggestions, playground map, street trees, simulated GPS and dictation, benchmark navigation, and native share payload checks passed. ${served.size} fixed bundled paths and no outbound requests.`);
 } finally {
   await browser.close();
 }

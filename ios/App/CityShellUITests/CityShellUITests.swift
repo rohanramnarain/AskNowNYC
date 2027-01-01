@@ -2,6 +2,62 @@ import XCTest
 import CoreLocation
 
 final class CityShellUITests: XCTestCase {
+    func testAutocompleteAndResultsExposeNamedControls() {
+        let app = XCUIApplication()
+        app.launch()
+        let guest = app.buttons["Continue as guest"]
+        if guest.waitForExistence(timeout: 3) { guest.tap() }
+        let web = app.webViews.firstMatch
+        let later = web.buttons["Not now"]
+        if later.exists { later.tap() }
+        let question = web.textViews["Your question"]
+        XCTAssertTrue(question.waitForExistence(timeout: 12))
+        question.tap()
+        question.typeText("Find playgrounds near 360 Adams St, Brooklyn")
+        let address = web.buttons.containing(NSPredicate(format: "label CONTAINS[c] '360 Adams St' AND label CONTAINS[c] 'Brooklyn'")).firstMatch
+        guard address.waitForExistence(timeout: 15) else { return XCTFail(web.debugDescription) }
+        address.tap()
+        XCTAssertTrue((question.value as? String ?? "").contains("11201"))
+        web.buttons["Ask"].tap()
+        let reply = web.descendants(matching: .any).matching(identifier: "Playgrounds near you").firstMatch
+        guard reply.waitForExistence(timeout: 15) else { return XCTFail(web.debugDescription) }
+        // WebKit exposes the pressed state as an accessibility switch. The list label has no map-pin number.
+        let playground = web.switches["McLaughlin Park Playground"]
+        guard playground.waitForExistence(timeout: 12) else { return XCTFail(web.debugDescription) }
+        for _ in 0..<5 {
+            if playground.isHittable && playground.frame.midY < web.frame.maxY { break }
+            web.swipeUp()
+        }
+        playground.tap()
+        XCTAssertEqual(playground.value as? String, "1")
+        XCTAssertTrue(web.links["NYC Parks details · B061"].exists)
+    }
+
+    // The Simulator runner changes the system category after the composer is on screen.
+    func testChatTracksSystemTextSize() throws {
+        guard ProcessInfo.processInfo.environment["ASKNOW_QA_DYNAMIC_TYPE"] == "1" else {
+            throw XCTSkip("Run with the Simulator Dynamic Type driver.")
+        }
+        let app = XCUIApplication()
+        app.launch()
+        let guest = app.buttons["Continue as guest"]
+        if guest.waitForExistence(timeout: 3) { guest.tap() }
+        let web = app.webViews.firstMatch
+        let question = web.textViews["Your question"]
+        XCTAssertTrue(question.waitForExistence(timeout: 12))
+        let standardHeight = question.frame.height
+        print("ASKNOW_READY_FOR_LARGER_SYSTEM_TEXT")
+        let grows = NSPredicate { _, _ in question.frame.height >= standardHeight * 2 }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: grows, object: question)], timeout: 15), .completed)
+        let ask = web.buttons["Ask"]
+        XCTAssertTrue(ask.exists)
+        XCTAssertGreaterThanOrEqual(ask.frame.minX, app.frame.minX - 1)
+        XCTAssertLessThanOrEqual(ask.frame.maxX, app.frame.maxX + 1)
+        print("ASKNOW_READY_FOR_DEFAULT_SYSTEM_TEXT")
+        let shrinks = NSPredicate { _, _ in abs(question.frame.height - standardHeight) < 2 }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shrinks, object: question)], timeout: 15), .completed)
+    }
+
     func testChatIsTheLaunchScreenAndKeepsTheAnswerAcrossSettings() {
         let app = XCUIApplication()
         app.launch()
@@ -27,7 +83,7 @@ final class CityShellUITests: XCTestCase {
         web.buttons["Close watchlist"].tap()
         question.tap()
         question.typeText("How warm does my landlord have to keep my apartment in winter?")
-        web.buttons["Send question"].tap()
+        web.buttons["Ask"].tap()
         let result = web.staticTexts.containing(NSPredicate(format: "label CONTAINS '68°F'")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 20))
         XCTAssertTrue(chat.isSelected)
@@ -44,7 +100,7 @@ final class CityShellUITests: XCTestCase {
         XCTAssertNotEqual(size.value as? String, original)
         chat.tap()
         XCTAssertTrue(result.waitForExistence(timeout: 8))
-        XCTAssertLessThanOrEqual(web.buttons["Send question"].frame.maxX, app.frame.maxX + 1)
+        XCTAssertLessThanOrEqual(web.buttons["Ask"].frame.maxX, app.frame.maxX + 1)
         info.tap()
         XCTAssertNotEqual(size.value as? String, original)
         size.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
@@ -86,7 +142,7 @@ final class CityShellUITests: XCTestCase {
         XCTAssertTrue(web.staticTexts["Current location"].firstMatch.waitForExistence(timeout: 22))
         web.buttons["Use suggested question"].tap()
         XCTAssertEqual(web.textViews.firstMatch.value as? String, "Which playgrounds are near me?")
-        web.buttons["Send question"].tap()
+        web.buttons["Ask"].tap()
         XCTAssertTrue(web.descendants(matching: .any).matching(identifier: "Playgrounds near you").firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.tabBars.buttons["Chat"].isSelected)
     }
@@ -160,7 +216,7 @@ final class CityShellUITests: XCTestCase {
         shot("home")
         accept.tap()
         shot("question")
-        web.buttons["Send question"].tap()
+        web.buttons["Ask"].tap()
         let heat = web.staticTexts.containing(NSPredicate(format: "label CONTAINS '68°F'")).firstMatch
         XCTAssertTrue(heat.waitForExistence(timeout: 15))
         if heat.frame.midY > app.frame.height * 0.56 { scrollChat(0.26) }
@@ -179,7 +235,7 @@ final class CityShellUITests: XCTestCase {
         XCTAssertTrue(web.staticTexts["Current location"].firstMatch.waitForExistence(timeout: 20))
         accept.tap()
         shot("nearby")
-        web.buttons["Send question"].tap()
+        web.buttons["Ask"].tap()
         let map = web.images.containing(NSPredicate(format: "label CONTAINS[c] 'Playgrounds map'")).firstMatch
         XCTAssertTrue(map.waitForExistence(timeout: 12))
         for _ in 0..<4 where map.frame.midY > app.frame.height * 0.55 { scrollChat(0.28) }
@@ -202,7 +258,7 @@ final class CityShellUITests: XCTestCase {
         shot("larger")
         tabs.buttons["Chat"].tap()
         XCTAssertTrue(map.exists)
-        let sendButton = web.buttons["Send question"]
+        let sendButton = web.buttons["Ask"]
         XCTAssertLessThanOrEqual(sendButton.frame.maxX, app.frame.maxX + 1)
         XCTAssertGreaterThanOrEqual(sendButton.frame.minX, app.frame.minX - 1)
         shot("backToChat")

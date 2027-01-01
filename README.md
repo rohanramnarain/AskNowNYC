@@ -525,6 +525,12 @@ npm run build
 firebase deploy --only hosting --project asknownyc
 ```
 
+### Maintainer handoff
+
+- **GitHub.** Start with this repository, [plan.md](plan.md), and the [iPhone walkthrough](AskNowNYC%20-%20iPhone%20app%20walkthrough.mp4). Build from a fresh checkout and confirm access in the receiving GitHub account or organization before a transfer. [GitHub repository transfer](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)
+- **Firebase.** Arrange access to the `asknownyc` project for Hosting and Authentication. Download the iOS client configuration through the Firebase Console as described in the [iPhone setup](docs/ios-guest.md). Keep signing credentials, service account keys, and private test data outside the repository. [Firebase project access](https://firebase.google.com/docs/projects/iam/overview)
+- **Apple.** Confirm which Apple Developer team will sign `com.asknownyc.app` before distributing it. If an App Store Connect record exists by the time of handoff, check its transfer eligibility with both account holders. [Apple app transfer guide](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer/)
+
 ## Remaining work
 
 - Expand full text in focused, measurable releases. Add definitions and exceptions from linked sections and label the coverage of each release.

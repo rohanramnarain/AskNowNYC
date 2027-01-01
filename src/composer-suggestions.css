@@ -54,10 +54,23 @@
 }
 
 .composer-suggestion-list li[aria-selected="true"],
+.composer-suggestion-list li[data-active="true"],
 .composer-suggestion-list li:hover {
   background: #e0f1cf;
   box-shadow: inset 3px 0 #36834d;
 }
+
+.composer-suggestion-list[data-phone-suggestions] li { padding: 0; }
+.composer-suggestion-list[data-phone-suggestions] button {
+  display: flex;
+  align-items: center;
+  min-height: max(44px, 2.75rem);
+  width: 100%;
+  gap: .48rem;
+  padding: .37rem .6rem;
+  text-align: start;
+}
+.composer-suggestion-list[data-phone-suggestions] button:focus-visible { outline-offset: -3px; }
 
 .composer-suggestion-list li svg { flex-shrink: 0; }
 .composer-suggestion-list strong, .composer-suggestion-list small { display: block; line-height: 1.22; }

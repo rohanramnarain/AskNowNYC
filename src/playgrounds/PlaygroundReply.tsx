@@ -115,7 +115,7 @@ function Results({ result, question, initialView, onNewQuestion }: {
       <ol>{shown.map(({ site, distance }, index) => <li key={site.id} className="local-map-result"
         data-active={highlighted === site.id} {...map.hoverProps(site.id)}>
         <button type="button" className="playground-name" {...map.buttonProps(site.id)}>
-          <span>{index + 1}</span>{site.name}
+          <span aria-hidden="true">{index + 1}</span>{site.name}
         </button>
         <p>{[site.location, site.borough, distanceLabel(distance)].filter(Boolean).join(' · ')}</p>
         <PlaygroundAccess site={site} />

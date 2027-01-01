@@ -6,8 +6,8 @@ import './address-suggestions.css';
 export function AddressSuggestions({ autocomplete }: { autocomplete: AddressAutocomplete }) {
   const { addresses, active, listId, optionId, state, choose, indexReady, retry, retryButton, leaveAutocomplete } = autocomplete;
   return <>
-    <ComposerSuggestionList label="Matching NYC addresses" listId={listId} optionId={optionId} active={active} choose={choose}
-      announcement={`${addresses.length} NYC address suggestions. Use the arrow keys to choose.`}
+    <ComposerSuggestionList label="Matching NYC addresses" listId={listId} optionId={optionId} active={active} choose={choose} onLeave={leaveAutocomplete}
+      announcement={`${addresses.length} NYC address suggestions.`}
       options={addresses.map(address => ({ key: `${address.label}:${address.point.join(',')}`, content: <>
         <MapPin size={19} aria-hidden="true" />
         <span><strong>{address.streetAddress}</strong><small>{address.borough}{address.zip && ` ${address.zip}`}</small></span>
